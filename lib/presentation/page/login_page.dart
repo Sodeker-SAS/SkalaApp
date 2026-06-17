@@ -1,10 +1,17 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:go_router/go_router.dart';
 import 'package:skala/core/build_context_extension.dart';
 import 'package:skala/presentation/controller/login_controller.dart';
 import 'package:skala/presentation/theme/app_color.dart';
 
 final _loginHeaderBlue = AppColors.primary;
+
+/// Margen extra entre el card y el teclado (sube el valor = más espacio).
+const _keyboardCardGap = 16;
+
+/// Qué tan abajo queda el card con teclado abierto (1.0 = pegado, 0.85 = más arriba).
+const _keyboardAlignFactor = 0.8;
 
 class Loginpage extends StatefulWidget {
   const Loginpage({super.key});
@@ -39,8 +46,7 @@ class _LoginpageState extends State<Loginpage> {
         ),
         child: Scaffold(
           backgroundColor: Colors.white,
-          // Fix: el scaffold redimensiona con el teclado; evita saltar de abajo al centro.
-          resizeToAvoidBottomInset: true,
+          resizeToAvoidBottomInset: false,
           body: isLandscape ? _buildLandscapeLayout() : _buildPortraitLayout(),
         ),
       ),
@@ -85,35 +91,38 @@ class _LoginpageState extends State<Loginpage> {
         Positioned.fill(
           child: LayoutBuilder(
             builder: (context, constraints) {
-              // Fix: interpolar alineación con el teclado acerca el card sin saltar al cerrar.
-              final keyboardHeight =
-                  (MediaQuery.paddingOf(context).bottom -
-                          MediaQuery.viewPaddingOf(context).bottom)
-                      .clamp(0.0, double.infinity);
-              final keyboardT = (keyboardHeight / 300).clamp(0.0, 1.0);
-              final alignY = keyboardT * 0.9;
+              // Fix: viewInsets + alineación continua pegan el card al teclado sin salto al cerrar.
+              final keyboardInset = MediaQuery.viewInsetsOf(context).bottom;
+              final keyboardT = (keyboardInset / 260).clamp(0.0, 1.0);
+              final alignY = keyboardT * _keyboardAlignFactor;
+              final visibleHeight = constraints.maxHeight - keyboardInset;
 
-              return SingleChildScrollView(
-                physics: const ClampingScrollPhysics(),
-                keyboardDismissBehavior:
-                    ScrollViewKeyboardDismissBehavior.onDrag,
-                child: ConstrainedBox(
-                  constraints: BoxConstraints(minHeight: constraints.maxHeight),
-                  child: Align(
-                    alignment: Alignment(0, alignY),
-                    child: Padding(
-                      padding: EdgeInsets.fromLTRB(
-                        28,
-                        0,
-                        28,
-                        keyboardHeight > 0 ? 8 : 0,
+              return Padding(
+                padding: EdgeInsets.only(
+                  bottom: keyboardInset + _keyboardCardGap,
+                ),
+                child: SingleChildScrollView(
+                  physics: const ClampingScrollPhysics(),
+                  keyboardDismissBehavior:
+                      ScrollViewKeyboardDismissBehavior.onDrag,
+                  child: ConstrainedBox(
+                    constraints: BoxConstraints(
+                      minHeight: visibleHeight.clamp(
+                        0.0,
+                        constraints.maxHeight,
                       ),
-                      child: ConstrainedBox(
-                        constraints: BoxConstraints(maxWidth: maxW),
-                        child: _LoginCard(
-                          controller: _controller,
-                          onTogglePassword: () =>
-                              setState(_controller.toggleContrasena),
+                    ),
+                    child: Align(
+                      alignment: Alignment(0, alignY),
+                      child: Padding(
+                        padding: const EdgeInsets.symmetric(horizontal: 28),
+                        child: ConstrainedBox(
+                          constraints: BoxConstraints(maxWidth: maxW),
+                          child: _LoginCard(
+                            controller: _controller,
+                            onTogglePassword: () =>
+                                setState(_controller.toggleContrasena),
+                          ),
                         ),
                       ),
                     ),
@@ -206,7 +215,7 @@ class _LoginCard extends StatelessWidget {
       padding: const EdgeInsets.fromLTRB(28, 32, 28, 32),
       decoration: BoxDecoration(
         color: Colors.white,
-        borderRadius: BorderRadius.circular(30),
+        borderRadius: BorderRadius.circular(5),
         boxShadow: [
           BoxShadow(
             color: Colors.black.withValues(alpha: 0.12),
@@ -270,13 +279,15 @@ class _LoginCard extends StatelessWidget {
           SizedBox(
             height: 52 * fontScale,
             child: ElevatedButton(
-              onPressed: () {},
+              onPressed: () => context.push('/menu'),
               style: ElevatedButton.styleFrom(
                 backgroundColor: _loginHeaderBlue,
                 foregroundColor: Colors.white,
                 elevation: 2,
                 shadowColor: _loginHeaderBlue.withValues(alpha: 0.35),
-                shape: const StadiumBorder(),
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(5),
+                ),
               ),
               child: Text(
                 'INGRESAR',
@@ -330,15 +341,15 @@ class _LoginCard extends StatelessWidget {
         ),
         suffixIcon: suffix,
         border: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(10),
+          borderRadius: BorderRadius.circular(5),
           borderSide: BorderSide(color: hasError ? errorColor : _fieldBorder),
         ),
         enabledBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(10),
+          borderRadius: BorderRadius.circular(5),
           borderSide: BorderSide(color: hasError ? errorColor : _fieldBorder),
         ),
         focusedBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(10),
+          borderRadius: BorderRadius.circular(5),
           borderSide: BorderSide(color: focusColor, width: 1.5),
         ),
       ),
@@ -353,16 +364,13 @@ class _LoginHeaderClipper extends CustomClipper<Path> {
 
   @override
   Path getClip(Size size) {
+    // Fix: pico hacia abajo; antes la curva subía en el centro (^).
     return Path()
       ..moveTo(0, 0)
       ..lineTo(size.width, 0)
-      ..lineTo(size.width, size.height)
-      ..quadraticBezierTo(
-        size.width / 2,
-        size.height - curveDepth,
-        0,
-        size.height,
-      )
+      ..lineTo(size.width, size.height - curveDepth)
+      ..lineTo(size.width / 2, size.height)
+      ..lineTo(0, size.height - curveDepth)
       ..close();
   }
 
