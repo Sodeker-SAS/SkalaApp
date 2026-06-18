@@ -85,6 +85,7 @@ class MenuPage extends StatelessWidget {
                       ),
                     ),
                   ),
+
                   Padding(
                     padding: const EdgeInsets.fromLTRB(24, 0, 24, 20),
                     child: Center(
