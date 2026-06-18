@@ -20,3 +20,4 @@ flutter:
   uses-material-design: true
   assets:
     - assets/logo_blanco_skala.png
+    - assets/icons/icon_recibido.png

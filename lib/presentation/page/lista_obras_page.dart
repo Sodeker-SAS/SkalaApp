@@ -192,11 +192,20 @@ class _ObrasItem extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
+                  obra.obra.toUpperCase(),
+                  style: TextStyle(
+                    fontSize: 14 * fontScale,
+                    fontWeight: FontWeight.bold,
+                    color: AppColors.text1,
+                  ),
+                ),
+                const SizedBox(height: 4),
+                Text(
                   obra.direccion.toUpperCase(),
                   style: TextStyle(
                     fontSize: 13 * fontScale,
-                    fontWeight: FontWeight.w700,
-                    color: AppColors.text1,
+                    fontWeight: FontWeight.bold,
+                    color: _subtitleGrey,
                     height: 1.25,
                   ),
                 ),
@@ -207,6 +216,7 @@ class _ObrasItem extends StatelessWidget {
                     fontSize: 12 * fontScale,
                     color: _subtitleGrey,
                     height: 1.2,
+                    fontWeight: FontWeight.bold,
                   ),
                 ),
                 const SizedBox(height: 5),
