@@ -10,6 +10,9 @@ final _loginHeaderBlue = AppColors.primary;
 /// Margen extra entre el card y el teclado (sube el valor = más espacio).
 const _keyboardCardGap = 16;
 
+/// Ancho máximo del card de login en pantallas anchas (móvil sigue a ancho completo menos padding).
+const _loginCardMaxWidth = 400.0;
+
 /// Qué tan abajo queda el card con teclado abierto (1.0 = pegado, 0.85 = más arriba).
 const _keyboardAlignFactor = 0.8;
 
@@ -30,11 +33,13 @@ class _LoginpageState extends State<Loginpage> {
     super.dispose();
   }
 
+  void _login() async {
+    context.pushReplacement('/menu');
+    _controller.limpiarCampos();
+  }
+
   @override
   Widget build(BuildContext context) {
-    final isLandscape =
-        MediaQuery.of(context).orientation == Orientation.landscape;
-
     return GestureDetector(
       behavior: HitTestBehavior.opaque,
       onTap: () => FocusScope.of(context).unfocus(),
@@ -45,9 +50,10 @@ class _LoginpageState extends State<Loginpage> {
           statusBarBrightness: Brightness.dark,
         ),
         child: Scaffold(
-          backgroundColor: Colors.white,
+          backgroundColor: AppColors.background,
           resizeToAvoidBottomInset: false,
-          body: isLandscape ? _buildLandscapeLayout() : _buildPortraitLayout(),
+          // Fix: mismo layout en todos los tamaños; antes landscape/tablet usaban fila dividida.
+          body: _buildPortraitLayout(),
         ),
       ),
     );
@@ -55,10 +61,8 @@ class _LoginpageState extends State<Loginpage> {
 
   Widget _buildPortraitLayout() {
     final screenHeight = MediaQuery.sizeOf(context).height;
-    final screenWidth = MediaQuery.sizeOf(context).width;
     final topInset = MediaQuery.paddingOf(context).top;
     final headerHeight = screenHeight * 0.40;
-    final maxW = screenWidth > 520 ? 400.0 : double.infinity;
 
     return Stack(
       children: [
@@ -116,10 +120,14 @@ class _LoginpageState extends State<Loginpage> {
                       alignment: Alignment(0, alignY),
                       child: Padding(
                         padding: const EdgeInsets.symmetric(horizontal: 28),
+                        // Fix: tope de ancho en tablets/desktop; en móvil el padding ya lo acota.
                         child: ConstrainedBox(
-                          constraints: BoxConstraints(maxWidth: maxW),
+                          constraints: const BoxConstraints(
+                            maxWidth: _loginCardMaxWidth,
+                          ),
                           child: _LoginCard(
                             controller: _controller,
+                            onlogin: _login,
                             onTogglePassword: () =>
                                 setState(_controller.toggleContrasena),
                           ),
@@ -135,74 +143,22 @@ class _LoginpageState extends State<Loginpage> {
       ],
     );
   }
-
-  Widget _buildLandscapeLayout() {
-    return Row(
-      children: [
-        Expanded(
-          child: ColoredBox(
-            color: _loginHeaderBlue,
-            child: SafeArea(
-              right: false,
-              child: Center(
-                child: Padding(
-                  padding: const EdgeInsets.all(40),
-                  child: Image.asset(
-                    'assets/logo_blanco_skala.png',
-                    fit: BoxFit.contain,
-                  ),
-                ),
-              ),
-            ),
-          ),
-        ),
-        Expanded(
-          child: ColoredBox(
-            color: Colors.white,
-            child: SafeArea(
-              left: false,
-              child: Center(
-                child: SingleChildScrollView(
-                  physics: const AlwaysScrollableScrollPhysics(),
-                  keyboardDismissBehavior:
-                      ScrollViewKeyboardDismissBehavior.onDrag,
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 32,
-                    vertical: 24,
-                  ),
-                  child: ConstrainedBox(
-                    constraints: const BoxConstraints(maxWidth: 400),
-                    child: Column(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        _LoginCard(
-                          controller: _controller,
-                          onTogglePassword: () =>
-                              setState(_controller.toggleContrasena),
-                        ),
-                        const SizedBox(height: 24),
-                      ],
-                    ),
-                  ),
-                ),
-              ),
-            ),
-          ),
-        ),
-      ],
-    );
-  }
 }
 
 class _LoginCard extends StatelessWidget {
-  const _LoginCard({required this.controller, required this.onTogglePassword});
+  _LoginCard({
+    required this.controller,
+    required this.onTogglePassword,
+    required this.onlogin,
+  });
 
   final LoginController controller;
   final VoidCallback onTogglePassword;
+  final VoidCallback onlogin;
 
-  static const _fieldBorder = Color(0xFFE0E4EC);
-  static const _labelColor = Color(0xFF8A94A6);
-  static const _hintColor = Color(0xFFB8BEC9);
+  final _fieldBorder = AppColors.text2;
+  final _labelColor = AppColors.text2;
+  final _hintColor = AppColors.text2;
 
   @override
   Widget build(BuildContext context) {
@@ -279,7 +235,7 @@ class _LoginCard extends StatelessWidget {
           SizedBox(
             height: 52 * fontScale,
             child: ElevatedButton(
-              onPressed: () => context.push('/menu'),
+              onPressed: onlogin,
               style: ElevatedButton.styleFrom(
                 backgroundColor: _loginHeaderBlue,
                 foregroundColor: Colors.white,
@@ -332,7 +288,7 @@ class _LoginCard extends StatelessWidget {
       textInputAction: textInputAction,
       decoration: InputDecoration(
         hintText: hint,
-        hintStyle: const TextStyle(color: _hintColor, fontSize: 14),
+        hintStyle: TextStyle(color: _hintColor, fontSize: 14),
         filled: true,
         fillColor: Colors.white,
         contentPadding: const EdgeInsets.symmetric(

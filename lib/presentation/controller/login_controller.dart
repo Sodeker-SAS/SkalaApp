@@ -1,10 +1,8 @@
 import 'package:flutter/material.dart';
 
 class LoginController {
-
   final TextEditingController usuarioController = TextEditingController();
   final TextEditingController contrasenaController = TextEditingController();
-
 
   bool ocultarContrasena = true;
   bool hasErrorUsuario = false;
@@ -27,6 +25,7 @@ class LoginController {
   }
 
   void limpiarCampos() {
+    usuarioController.clear();
     contrasenaController.clear();
   }
 }
