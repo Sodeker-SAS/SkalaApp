@@ -11,4 +11,9 @@ final class AppColors {
   static Color danger = const Color(0xFFf06548);
 
   ///////////////////////////////////////////////////////
+
+  static Color background = Colors.white;
+  static Color text1 = Colors.black;
+  static Color text2 = Colors.grey[600]!;
+  static Color text3 = Colors.white;
 }
