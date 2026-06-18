@@ -5,10 +5,10 @@ import 'package:skala/core/build_context_extension.dart';
 import 'package:skala/presentation/theme/app_color.dart';
 
 class MenuPage extends StatelessWidget {
-  const MenuPage({super.key});
+  MenuPage({super.key});
 
-  static const _titleColor = Color(0xFF1E2430);
-  static const _subtitleColor = Color(0xFF8A94A6);
+  final _titleColor = AppColors.text1;
+  final _subtitleColor = AppColors.text2;
 
   @override
   Widget build(BuildContext context) {
@@ -22,7 +22,7 @@ class MenuPage extends StatelessWidget {
         statusBarBrightness: Brightness.light,
       ),
       child: Scaffold(
-        backgroundColor: Colors.white,
+        backgroundColor: AppColors.background,
         body: Stack(
           children: [
             const _MenuBackgroundDecor(),
@@ -30,9 +30,9 @@ class MenuPage extends StatelessWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  const SizedBox(height: 16),
+                  const SizedBox(height: 80),
                   const Center(child: _MenuLogo()),
-                  const SizedBox(height: 14),
+                  const SizedBox(height: 16),
                   Center(
                     child: Container(
                       width: 36,
@@ -43,7 +43,7 @@ class MenuPage extends StatelessWidget {
                       ),
                     ),
                   ),
-                  const SizedBox(height: 28),
+                  const SizedBox(height: 10),
                   Padding(
                     padding: const EdgeInsets.symmetric(horizontal: 28),
                     child: Column(
@@ -78,7 +78,9 @@ class MenuPage extends StatelessWidget {
                       child: Center(
                         child: ConstrainedBox(
                           constraints: BoxConstraints(maxWidth: maxW),
-                          child: _MenuHeroTile(onTap: () => context.push('')),
+                          child: _MenuHeroTile(
+                            onTap: () => context.push('/listado_obras'),
+                          ),
                         ),
                       ),
                     ),
@@ -193,7 +195,7 @@ class _MenuHeroTile extends StatelessWidget {
     return Material(
       elevation: 8,
       shadowColor: AppColors.primary.withValues(alpha: 0.35),
-      borderRadius: BorderRadius.circular(22),
+      borderRadius: BorderRadius.circular(5),
       clipBehavior: Clip.antiAlias,
       child: InkWell(
         onTap: onTap,
@@ -209,7 +211,9 @@ class _MenuHeroTile extends StatelessWidget {
                 end: Alignment.centerRight,
                 colors: [AppColors.primary, AppColors.secondary],
               ),
+              borderRadius: BorderRadius.circular(5),
             ),
+
             child: Stack(
               clipBehavior: Clip.none,
               children: [
@@ -283,7 +287,7 @@ class _MenuHeroTile extends StatelessWidget {
                         ),
                         decoration: BoxDecoration(
                           color: Colors.white,
-                          borderRadius: BorderRadius.circular(24),
+                          borderRadius: BorderRadius.circular(5),
                         ),
                         child: Row(
                           mainAxisSize: MainAxisSize.min,
@@ -361,7 +365,7 @@ class _LogoutBar extends StatelessWidget {
       color: Colors.white,
       elevation: 2,
       shadowColor: Colors.black.withValues(alpha: 0.08),
-      borderRadius: BorderRadius.circular(16),
+      borderRadius: BorderRadius.circular(0),
       clipBehavior: Clip.antiAlias,
       child: InkWell(
         onTap: onTap,
