@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:skala/core/build_context_extension.dart';
 import 'package:skala/presentation/theme/app_color.dart';
 
 class SubMenuPage extends StatefulWidget {
@@ -96,7 +97,7 @@ class _DotGrid extends StatelessWidget {
         itemBuilder: (_, _) => Container(
           decoration: const BoxDecoration(
             shape: BoxShape.circle,
-            color: Color(0xFFD8DEE8),
+            color: Color.fromARGB(255, 12, 105, 255),
           ),
         ),
       ),
@@ -126,8 +127,25 @@ class _SubmenuRecibe extends StatelessWidget {
         onTap: ontap,
         child: Column(
           children: [
-            SizedBox(width: 100, height: 100, child: Image.asset(imagen)),
-            Text(titulo),
+            Padding(
+              padding: const EdgeInsets.only(top: 80, bottom: 20),
+              child: SizedBox(
+                width: 100,
+                height: 100,
+                child: Image.asset(imagen),
+              ),
+            ),
+            Padding(
+              padding: const EdgeInsets.only(bottom: 60),
+              child: Text(
+                titulo,
+                style: TextStyle(
+                  color: AppColors.text3,
+                  fontSize: 20 * context.fontScale,
+                  fontWeight: FontWeight.w700,
+                ),
+              ),
+            ),
           ],
         ),
       ),
