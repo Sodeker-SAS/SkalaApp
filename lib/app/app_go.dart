@@ -1,10 +1,13 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:go_router/go_router.dart';
 import 'package:skala/presentation/controller/lista_obras_controller.dart';
 import 'package:skala/presentation/page/lista_obras_page.dart';
 import 'package:skala/presentation/page/login_page.dart';
 import 'package:skala/presentation/page/menu_page.dart';
 import 'package:skala/presentation/page/sub_menu_page.dart';
+import 'package:skala/presentation/theme/app_color.dart';
+import 'package:skala/presentation/theme/fecha_qx_date_picker_theme.dart';
 
 class MainApp extends StatefulWidget {
   const MainApp({super.key});
@@ -32,6 +35,21 @@ class _MainAppState extends State<MainApp> {
     return MaterialApp.router(
       routerConfig: _router,
       debugShowCheckedModeBanner: false,
+      theme: ThemeData(
+        useMaterial3: true,
+        colorScheme: ColorScheme.fromSeed(
+          seedColor: AppColors.primary,
+          brightness: Brightness.light,
+        ),
+        // Refactor: estilos globales del CalendarDatePicker usados por FechaQxPicker.
+        datePickerTheme: buildFechaQxDatePickerTheme(),
+      ),
+      localizationsDelegates: const [
+        GlobalMaterialLocalizations.delegate,
+        GlobalWidgetsLocalizations.delegate,
+        GlobalCupertinoLocalizations.delegate,
+      ],
+      supportedLocales: const [Locale('es', '')],
     );
   }
 }
