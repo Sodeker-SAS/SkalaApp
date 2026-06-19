@@ -5,6 +5,7 @@ import 'package:skala/core/logging/app_logger.dart';
 import 'package:skala/domian/entities/obra.dart';
 import 'package:skala/domian/entities/estado_remision.dart';
 import 'package:skala/presentation/controller/lista_obras_controller.dart';
+import 'package:skala/presentation/widgets/fecha_qx_picker.dart';
 import 'package:skala/presentation/theme/app_color.dart';
 import 'package:skala/presentation/utils/estado_color_utils.dart';
 import 'package:skala/presentation/utils/estado_remision_ui.dart';
@@ -66,17 +67,13 @@ class _ListaObrasPageState extends State<ListaObrasPage> {
     super.dispose();
   }
 
-  // Fix: centralizar apertura del date picker; la page solo delega al controller.
+  // Refactor: Fecha Qx vía showFechaQxPicker; la page solo aplica filtro y log.
   Future<void> _abrirCalendario(BuildContext context) async {
     FocusManager.instance.primaryFocus?.unfocus();
-
-    final fecha = await showDatePicker(
-      context: context,
+    final fecha = await showFechaQxPicker(
+      context,
       initialDate: _controller.fechaSeleccionada ?? DateTime.now(),
-      firstDate: DateTime(2020),
-      lastDate: DateTime(2030, 12, 31),
     );
-
     if (fecha != null) {
       _controller.setFechaSeleccionada(fecha);
       AppLogger.instance.info('Fecha seleccionada: $fecha');
