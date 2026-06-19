@@ -35,6 +35,14 @@ class _SubMenuPageState extends State<SubMenuPage> {
                     ontap: () {},
                   ),
                 ),
+                Padding(
+                  padding: const EdgeInsets.all(8.0),
+                  child: _SubmenuRecibe(
+                    titulo: 'Instalar',
+                    imagen: 'assets/icons/icon_instalar.png',
+                    ontap: () {},
+                  ),
+                ),
               ],
             ),
           ),
