@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:skala/core/build_context_extension.dart';
+import 'package:skala/core/logging/app_logger.dart';
 import 'package:skala/domian/entities/obra.dart';
 import 'package:skala/domian/entities/estado_remision.dart';
 import 'package:skala/presentation/controller/lista_obras_controller.dart';
@@ -12,6 +13,34 @@ import 'package:skala/presentation/utils/estado_remision_ui.dart';
 final _actionGreen = AppColors.secondary;
 final _borderGrey = Color(0xFFD9D9D9);
 final _subtitleGrey = AppColors.text2;
+
+InputDecoration _busquedaDecoration(
+  BuildContext context, {
+  String? hintText,
+  Widget? prefixIcon,
+  Widget? suffixIcon,
+}) {
+  return InputDecoration(
+    hintText: hintText,
+    hintStyle: TextStyle(
+      color: _subtitleGrey,
+      fontSize: 14 * context.fontScale,
+    ),
+    prefixIcon: prefixIcon,
+    suffixIcon: suffixIcon,
+    filled: true,
+    fillColor: Colors.white,
+    contentPadding: const EdgeInsets.symmetric(vertical: 12),
+    enabledBorder: OutlineInputBorder(
+      borderRadius: BorderRadius.circular(8),
+      borderSide: BorderSide(color: _borderGrey),
+    ),
+    focusedBorder: OutlineInputBorder(
+      borderRadius: BorderRadius.circular(8),
+      borderSide: BorderSide(color: _borderGrey),
+    ),
+  );
+}
 
 class ListaObrasPage extends StatefulWidget {
   const ListaObrasPage({super.key, required this.controller});
@@ -35,6 +64,23 @@ class _ListaObrasPageState extends State<ListaObrasPage> {
   void dispose() {
     _controller.dispose();
     super.dispose();
+  }
+
+  // Fix: centralizar apertura del date picker; la page solo delega al controller.
+  Future<void> _abrirCalendario(BuildContext context) async {
+    FocusManager.instance.primaryFocus?.unfocus();
+
+    final fecha = await showDatePicker(
+      context: context,
+      initialDate: _controller.fechaSeleccionada ?? DateTime.now(),
+      firstDate: DateTime(2020),
+      lastDate: DateTime(2030, 12, 31),
+    );
+
+    if (fecha != null) {
+      _controller.setFechaSeleccionada(fecha);
+      AppLogger.instance.info('Fecha seleccionada: $fecha');
+    }
   }
 
   @override
@@ -61,44 +107,68 @@ class _ListaObrasPageState extends State<ListaObrasPage> {
             listenable: _controller,
             builder: (context, _) {
               final queryTrim = _controller.buscarcontroller.text.trim();
+              final fechaSeleccionada = _controller.fechaSeleccionada;
               return Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Padding(
                     padding: const EdgeInsets.fromLTRB(16, 14, 16, 10),
-                    child: TextField(
-                      controller: _controller.buscarcontroller,
-                      decoration: InputDecoration(
-                        hintText: 'Buscar obra',
-                        hintStyle: TextStyle(
-                          color: _subtitleGrey,
-                          fontSize: 14 * context.fontScale,
-                        ),
-                        prefixIcon: Icon(Icons.search, color: _subtitleGrey),
-                        suffixIcon: queryTrim.isNotEmpty
-                            ? IconButton(
-                                icon: Icon(Icons.clear, color: _subtitleGrey),
-                                onPressed: () {
-                                  _controller.clearSearch();
-                                  FocusManager.instance.primaryFocus?.unfocus();
-                                },
-                              )
-                            : null,
-                        filled: true,
-                        fillColor: Colors.white,
-                        contentPadding: const EdgeInsets.symmetric(
-                          vertical: 12,
-                        ),
-                        enabledBorder: OutlineInputBorder(
-                          borderRadius: BorderRadius.circular(8),
-                          borderSide: BorderSide(color: _borderGrey),
-                        ),
-                        focusedBorder: OutlineInputBorder(
-                          borderRadius: BorderRadius.circular(8),
-                          borderSide: BorderSide(color: _borderGrey),
-                        ),
-                      ),
-                    ),
+                    child: fechaSeleccionada != null
+                        ? TextField(
+                            // Fix: con fecha activa el campo muestra el texto y la X reemplaza al calendario.
+                            controller: _controller.fechaController,
+                            readOnly: true,
+                            style: TextStyle(
+                              color: AppColors.primary,
+                              fontWeight: FontWeight.w600,
+                              fontSize: 14 * context.fontScale,
+                            ),
+                            decoration: _busquedaDecoration(
+                              context,
+                              prefixIcon: Icon(Icons.calendar_month),
+                              suffixIcon: IconButton(
+                                icon: Icon(
+                                  Icons.close /*color: _subtitleGrey*/,
+                                ),
+                                onPressed: _controller.clearFechaSeleccionada,
+                              ),
+                            ),
+                          )
+                        : TextField(
+                            controller: _controller.buscarcontroller,
+                            decoration: _busquedaDecoration(
+                              context,
+                              hintText: 'Buscar obra',
+                              prefixIcon: Icon(
+                                Icons.search,
+                                color: _subtitleGrey,
+                              ),
+                              suffixIcon: Row(
+                                mainAxisSize: MainAxisSize.min,
+                                children: [
+                                  if (queryTrim.isNotEmpty)
+                                    IconButton(
+                                      icon: Icon(
+                                        Icons.clear,
+                                        //color: _subtitleGrey,
+                                      ),
+                                      onPressed: () {
+                                        _controller.clearSearch();
+                                        FocusManager.instance.primaryFocus
+                                            ?.unfocus();
+                                      },
+                                    ),
+                                  IconButton(
+                                    onPressed: () => _abrirCalendario(context),
+                                    icon: Icon(
+                                      Icons.calendar_month,
+                                      //color: _subtitleGrey,
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
+                          ),
                   ),
                   Filtroboton(
                     estadoseleccionado: _controller.estadoSeleccionado,
@@ -235,40 +305,6 @@ class _ObrasItem extends StatelessWidget {
                   ),
                 ),
                 const SizedBox(height: 5),
-                /*Container(
-                  width: 120,
-                  padding: EdgeInsets.all(0),
-                  decoration: BoxDecoration(
-                    color: EstadoColorUtils.colorEstados(
-                      obra.estado.toString(),
-                    ).withValues(alpha: 0.08),
-                    borderRadius: BorderRadius.circular(5),
-                    border: Border.all(
-                      color: EstadoColorUtils.colorEstados(
-                        obra.estado.toString(),
-                      ),
-                    ),
-                  ),
-                  child: Center(
-                    child: Padding(
-                      padding: const EdgeInsets.symmetric(vertical: 4),
-                      child: Text(
-                        estadoRemisionLabel(
-                          EstadoRemision.fromString(
-                            obra.estado.toString(),
-                          ),
-                        ),
-                        style: TextStyle(
-                          fontSize: 12 * fontScale,
-                          fontWeight: FontWeight.bold,
-                          color: EstadoColorUtils.colorEstados(
-                            obra.estado.toString(),
-                          ),
-                        ),
-                      ),
-                    ),
-                  ),
-                ),*/
               ],
             ),
           ),
