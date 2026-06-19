@@ -1,6 +1,6 @@
 import 'dart:ui';
 
-import 'package:skala/domian/model/estado_remision.dart';
+import 'package:skala/domian/entities/estado_remision.dart';
 import 'package:skala/presentation/theme/app_color.dart';
 
 class EstadoColorUtils {

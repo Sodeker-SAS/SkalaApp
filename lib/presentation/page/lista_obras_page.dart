@@ -1,10 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:skala/core/build_context_extension.dart';
-import 'package:skala/domian/model/estado_remision.dart';
+import 'package:skala/domian/entities/obra.dart';
+import 'package:skala/domian/entities/estado_remision.dart';
 import 'package:skala/presentation/controller/lista_obras_controller.dart';
 import 'package:skala/presentation/theme/app_color.dart';
 import 'package:skala/presentation/utils/estado_color_utils.dart';
+import 'package:skala/presentation/utils/estado_remision_ui.dart';
 
 // Colores alineados con la referencia visual de la pantalla de listado.
 final _actionGreen = AppColors.secondary;
@@ -12,7 +14,9 @@ final _borderGrey = Color(0xFFD9D9D9);
 final _subtitleGrey = AppColors.text2;
 
 class ListaObrasPage extends StatefulWidget {
-  const ListaObrasPage({super.key});
+  const ListaObrasPage({super.key, required this.controller});
+
+  final ListaObrasController controller;
 
   @override
   State<ListaObrasPage> createState() => _ListaObrasPageState();
@@ -43,7 +47,7 @@ class _ListaObrasPageState extends State<ListaObrasPage> {
         elevation: 0,
         centerTitle: true,
         title: Text(
-          'Listado de obras',
+          'Obras',
           style: TextStyle(
             fontSize: 18 * context.fontScale,
             fontWeight: FontWeight.w600,
@@ -54,42 +58,53 @@ class _ListaObrasPageState extends State<ListaObrasPage> {
       body: Column(
         children: [
           ListenableBuilder(
-            listenable: _controller.buscarcontroller,
+            listenable: _controller,
             builder: (context, _) {
               final queryTrim = _controller.buscarcontroller.text.trim();
-              return Padding(
-                padding: const EdgeInsets.fromLTRB(16, 14, 16, 10),
-                child: TextField(
-                  controller: _controller.buscarcontroller,
-                  decoration: InputDecoration(
-                    hintText: 'Buscar obra',
-                    hintStyle: TextStyle(
-                      color: _subtitleGrey,
-                      fontSize: 14 * context.fontScale,
-                    ),
-                    prefixIcon: Icon(Icons.search, color: _subtitleGrey),
-                    suffixIcon: queryTrim.isNotEmpty
-                        ? IconButton(
-                            icon: Icon(Icons.clear, color: _subtitleGrey),
-                            onPressed: () {
-                              _controller.clearSearch();
-                              FocusManager.instance.primaryFocus?.unfocus();
-                            },
-                          )
-                        : null,
-                    filled: true,
-                    fillColor: Colors.white,
-                    contentPadding: const EdgeInsets.symmetric(vertical: 12),
-                    enabledBorder: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(8),
-                      borderSide: BorderSide(color: _borderGrey),
-                    ),
-                    focusedBorder: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(8),
-                      borderSide: BorderSide(color: _borderGrey),
+              return Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Padding(
+                    padding: const EdgeInsets.fromLTRB(16, 14, 16, 10),
+                    child: TextField(
+                      controller: _controller.buscarcontroller,
+                      decoration: InputDecoration(
+                        hintText: 'Buscar obra',
+                        hintStyle: TextStyle(
+                          color: _subtitleGrey,
+                          fontSize: 14 * context.fontScale,
+                        ),
+                        prefixIcon: Icon(Icons.search, color: _subtitleGrey),
+                        suffixIcon: queryTrim.isNotEmpty
+                            ? IconButton(
+                                icon: Icon(Icons.clear, color: _subtitleGrey),
+                                onPressed: () {
+                                  _controller.clearSearch();
+                                  FocusManager.instance.primaryFocus?.unfocus();
+                                },
+                              )
+                            : null,
+                        filled: true,
+                        fillColor: Colors.white,
+                        contentPadding: const EdgeInsets.symmetric(
+                          vertical: 12,
+                        ),
+                        enabledBorder: OutlineInputBorder(
+                          borderRadius: BorderRadius.circular(8),
+                          borderSide: BorderSide(color: _borderGrey),
+                        ),
+                        focusedBorder: OutlineInputBorder(
+                          borderRadius: BorderRadius.circular(8),
+                          borderSide: BorderSide(color: _borderGrey),
+                        ),
+                      ),
                     ),
                   ),
-                ),
+                  Filtroboton(
+                    estadoseleccionado: _controller.estadoSeleccionado,
+                    onEstadosSeleccionados: _controller.setEstadosSeleccionados,
+                  ),
+                ],
               );
             },
           ),
@@ -238,9 +253,11 @@ class _ObrasItem extends StatelessWidget {
                     child: Padding(
                       padding: const EdgeInsets.symmetric(vertical: 4),
                       child: Text(
-                        EstadoRemision.fromString(
-                          obra.estado.toString(),
-                        ).labelUi,
+                        estadoRemisionLabel(
+                          EstadoRemision.fromString(
+                            obra.estado.toString(),
+                          ),
+                        ),
                         style: TextStyle(
                           fontSize: 12 * fontScale,
                           fontWeight: FontWeight.bold,
@@ -283,9 +300,11 @@ class _ObrasItem extends StatelessWidget {
                           child: Padding(
                             padding: const EdgeInsets.symmetric(vertical: 4),
                             child: Text(
-                              EstadoRemision.fromString(
-                                obra.estado.toString(),
-                              ).labelUi,
+                              estadoRemisionLabel(
+                                EstadoRemision.fromString(
+                                  obra.estado.toString(),
+                                ),
+                              ),
                               style: TextStyle(
                                 fontSize: 12 * fontScale,
                                 fontWeight: FontWeight.bold,
@@ -319,6 +338,115 @@ class _ObrasItem extends StatelessWidget {
             ),
           ),
         ],
+      ),
+    );
+  }
+}
+
+class Filtroboton extends StatefulWidget {
+  const Filtroboton({
+    super.key,
+    required this.estadoseleccionado,
+    required this.onEstadosSeleccionados,
+  });
+
+  final EstadoRemision? estadoseleccionado;
+  final ValueChanged<EstadoRemision?> onEstadosSeleccionados;
+
+  @override
+  State<Filtroboton> createState() => _FiltrobotonState();
+}
+
+class _FiltrobotonState extends State<Filtroboton> {
+  static const _filtroEstados = [
+    EstadoRemision.creado,
+    EstadoRemision.enTransito,
+    EstadoRemision.finalizado,
+    EstadoRemision.anulado,
+  ];
+
+  @override
+  Widget build(BuildContext context) {
+    final scale = context.scale;
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 2),
+      child: SizedBox(
+        height: 35 * scale,
+        child: ListView.separated(
+          // Fix: itemBuilder incompleto; faltaban args de _FiltroporBoton.
+          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 0),
+          scrollDirection: Axis.horizontal,
+          itemCount: _filtroEstados.length,
+          separatorBuilder: (_, _) => const SizedBox(width: 8),
+          itemBuilder: (context, index) {
+            final estado = _filtroEstados[index];
+            final seleccionado = widget.estadoseleccionado == estado;
+            final color = EstadoColorUtils.colorEstados(estado.code.toString());
+
+            return _FiltroporBoton(
+              text: estadoRemisionLabel(estado),
+              color: color,
+              seleccionado: seleccionado,
+              textseleccionado: false,
+              ontap: () {
+                widget.onEstadosSeleccionados(seleccionado ? null : estado);
+              },
+            );
+          },
+        ),
+      ),
+    );
+  }
+}
+
+class _FiltroporBoton extends StatelessWidget {
+  final String text;
+  final Color color;
+  final bool seleccionado;
+  final bool textseleccionado;
+  final VoidCallback ontap;
+
+  const _FiltroporBoton({
+    required this.text,
+    required this.color,
+    required this.seleccionado,
+    required this.textseleccionado,
+    required this.ontap,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final scale = context.scale;
+    final fontScale = context.fontScale;
+    return InkWell(
+      onTap: ontap,
+      borderRadius: BorderRadius.circular(5),
+      splashColor: color.withValues(alpha: 0.2),
+      child: Container(
+        width: 130 * scale,
+        height: 50 * scale,
+        decoration: BoxDecoration(
+          color: seleccionado
+              ? color.withValues(alpha: 0.12)
+              : Color.fromARGB(255, 250, 250, 250),
+          borderRadius: BorderRadius.circular(5),
+          border: Border.all(
+            color: seleccionado ? color : Colors.black.withValues(alpha: 0.1),
+            width: seleccionado ? 1.5 : 1,
+          ),
+        ),
+        child: Center(
+          child: Text(
+            text,
+            style: TextStyle(
+              fontWeight: FontWeight.bold,
+              color: seleccionado
+                  ? (textseleccionado ? Colors.black : color)
+                  : Colors.black,
+              fontSize: 12 * fontScale,
+            ),
+          ),
+        ),
       ),
     );
   }

@@ -1,24 +1,14 @@
 import 'package:flutter/material.dart';
-
-class Obra {
-  final String obra;
-  final String direccion;
-  final String referencia;
-  final int estado;
-
-  const Obra({
-    required this.obra,
-    required this.direccion,
-    required this.referencia,
-    required this.estado,
-  });
-}
+import 'package:skala/domian/entities/obra.dart';
+import 'package:skala/domian/entities/estado_remision.dart';
 
 class ListaObrasController extends ChangeNotifier {
   final TextEditingController buscarcontroller = TextEditingController();
 
   List<Obra>? obras;
   bool busy = false;
+  //List<EstadoRemision> estadosSeleccionados = [];
+  EstadoRemision? estadoSeleccionado;
 
   ListaObrasController() {
     buscarcontroller.addListener(notifyListeners);
@@ -29,14 +19,27 @@ class ListaObrasController extends ChangeNotifier {
   List<Obra> get obrasFiltradas {
     final todas = obras ?? [];
     final termino = buscarcontroller.text.trim().toLowerCase();
-    if (termino.isEmpty) return todas;
-    return todas
-        .where(
-          (obra) =>
-              obra.direccion.toLowerCase().contains(termino) ||
-              obra.referencia.toLowerCase().contains(termino),
-        )
-        .toList();
+
+    Iterable<Obra> resultado = todas;
+    if (termino.isNotEmpty) {
+      resultado = resultado.where(
+        (obra) =>
+            obra.direccion.toLowerCase().contains(termino) ||
+            obra.referencia.toLowerCase().contains(termino),
+      );
+    }
+    if (estadoSeleccionado != null) {
+      resultado = resultado.where(
+        (obra) => (EstadoRemision.fromCode(obra.estado) == estadoSeleccionado),
+      );
+    }
+    return resultado.toList();
+  }
+
+  // Fix: filtro por estado en capa presentation/controller; la UI solo delega el toggle.
+  void setEstadosSeleccionados(EstadoRemision? estados) {
+    estadoSeleccionado = estados;
+    notifyListeners();
   }
 
   void clearSearch() {

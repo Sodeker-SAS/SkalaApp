@@ -26,10 +26,13 @@ class _SubMenuPageState extends State<SubMenuPage> {
               crossAxisAlignment: CrossAxisAlignment.stretch,
 
               children: [
-                _SubmenuRecibe(
-                  titulo: 'Recibe',
-                  imagen: 'assets/icons/icon_recibido.png',
-                  ontap: () {},
+                Padding(
+                  padding: const EdgeInsets.all(8.0),
+                  child: _SubmenuRecibe(
+                    titulo: 'Recibe',
+                    imagen: 'assets/icons/icon_recibido.png',
+                    ontap: () {},
+                  ),
                 ),
               ],
             ),
