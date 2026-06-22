@@ -15,11 +15,11 @@ class _SubMenuPageState extends State<SubMenuPage> {
     return Scaffold(
       backgroundColor: AppColors.background,
       appBar: AppBar(
-        foregroundColor: AppColors.primary,
-        backgroundColor: Colors.transparent,
+        foregroundColor: AppColors.text3,
+        backgroundColor: AppColors.primary,
         systemOverlayStyle: const SystemUiOverlayStyle(
           statusBarColor: Colors.transparent,
-          statusBarIconBrightness: Brightness.dark,
+          statusBarIconBrightness: Brightness.light,
           statusBarBrightness: Brightness.light,
         ),
         title: Text('Nombre de la obra'),
@@ -53,6 +53,8 @@ class _SubMenuPageState extends State<SubMenuPage> {
                               color: AppColors.primary,
                               titulo: 'Recibe',
                               imagen: 'assets/icons/icon_recibido.png',
+                              descripcion:
+                                  'Registra y confirma los \nmateriales que llegan \na la obra.',
                               ontap: () {},
                             ),
                           ),
@@ -64,7 +66,8 @@ class _SubMenuPageState extends State<SubMenuPage> {
                             color: AppColors.secondary,
                             titulo: 'Instalar',
                             imagen: 'assets/icons/icon_instalar.png',
-                            // Fix: el PNG trae más padding vertical; escala para igualar peso visual con recibido.
+                            descripcion:
+                                'Registra e informa la \ninstalación de materiales \nen la obra.',
                             iconScale: 370 / 305,
                             ontap: () {},
                           ),
@@ -122,6 +125,7 @@ class _DotGrid extends StatelessWidget {
 
 class _SubmenuRecibe extends StatelessWidget {
   const _SubmenuRecibe({
+    required this.descripcion,
     required this.titulo,
     required this.imagen,
     required this.ontap,
@@ -130,6 +134,7 @@ class _SubmenuRecibe extends StatelessWidget {
   });
 
   final String titulo;
+  final String descripcion;
   final String imagen;
   final VoidCallback ontap;
   final Color color;
@@ -145,7 +150,7 @@ class _SubmenuRecibe extends StatelessWidget {
         child: InkWell(
           onTap: ontap,
           child: Row(
-            mainAxisAlignment: MainAxisAlignment.start,
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
               Container(
                 height: double.infinity,
@@ -161,10 +166,10 @@ class _SubmenuRecibe extends StatelessWidget {
               ),
 
               Padding(
-                padding: const EdgeInsets.only(left: 25),
+                padding: const EdgeInsets.only(left: 0),
                 child: Container(
-                  width: 115,
-                  height: 115,
+                  width: 100,
+                  height: 100,
                   clipBehavior: Clip.antiAlias,
                   // Fix: fondo suave + PNG teñido con `color`; `iconScale` compensa padding distinto entre assets.
                   decoration: BoxDecoration(
@@ -173,7 +178,7 @@ class _SubmenuRecibe extends StatelessWidget {
                   ),
 
                   child: Padding(
-                    padding: const EdgeInsets.all(30),
+                    padding: const EdgeInsets.all(20),
                     child: Transform.scale(
                       scale: iconScale,
                       child: Image.asset(
@@ -185,7 +190,7 @@ class _SubmenuRecibe extends StatelessWidget {
                   ),
                 ),
               ),
-              SizedBox(width: 20),
+
               Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 mainAxisAlignment: MainAxisAlignment.center,
@@ -198,13 +203,32 @@ class _SubmenuRecibe extends StatelessWidget {
                       fontWeight: FontWeight.w700,
                     ),
                   ),
-                  SizedBox(height: 20),
+                  SizedBox(height: 15),
                   Container(
                     width: 20,
                     height: 2,
                     decoration: BoxDecoration(color: color),
                   ),
+                  SizedBox(height: 15),
+                  Text(descripcion),
                 ],
+              ),
+              Padding(
+                padding: const EdgeInsets.only(right: 15),
+                child: Container(
+                  width: 45,
+                  height: 45,
+
+                  decoration: BoxDecoration(
+                    color: color.withValues(alpha: 0.1),
+                    borderRadius: BorderRadius.circular(100),
+                  ),
+                  child: Icon(
+                    Icons.arrow_forward_ios_rounded,
+                    color: AppColors.primary,
+                    size: 20,
+                  ),
+                ),
               ),
             ],
           ),
@@ -220,23 +244,39 @@ class _SubMenuGreeting extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Row(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Container(
-          width: 80,
-          height: 80,
-          decoration: BoxDecoration(
-            color: AppColors.primary.withValues(alpha: 0.1),
-            borderRadius: BorderRadius.circular(100),
+    return Padding(
+      padding: const EdgeInsets.only(top: 16),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Container(
+                width: 80,
+                height: 80,
+                decoration: BoxDecoration(
+                  color: AppColors.primary.withValues(alpha: 0.1),
+                  borderRadius: BorderRadius.circular(100),
+                ),
+                child: Icon(
+                  Icons.apartment_rounded,
+                  color: AppColors.primary,
+                  size: 45,
+                ),
+              ),
+              Text(
+                '¿Qué acción deseas realizar?',
+                style: TextStyle(
+                  color: AppColors.text1,
+                  fontSize: 14 * fontScale,
+                  fontWeight: FontWeight.w700,
+                ),
+              ),
+            ],
           ),
-          child: Icon(
-            Icons.apartment_rounded,
-            color: AppColors.primary,
-            size: 45,
-          ),
-        ),
-      ],
+        ],
+      ),
     );
   }
 }
