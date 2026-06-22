@@ -1,5 +1,5 @@
 class Remision {
-  final int codigoRemision;
+  final String codigoRemision;
   final DateTime fechaRemision;
   final int estadoRemision;
 

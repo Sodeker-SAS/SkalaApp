@@ -8,4 +8,8 @@ class RemisionRepositoryImpl implements RemisionRepository {
 
   @override
   Future<List<Remision>> fetchRemisiones() => _datasource.fetchRemisiones();
+
+  @override
+  Future<Remision?> obtenerRemisionPorCodigo(String codigo) =>
+      _datasource.fetchRemisionPorCodigo(codigo);
 }

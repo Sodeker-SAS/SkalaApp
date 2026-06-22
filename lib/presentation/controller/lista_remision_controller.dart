@@ -4,18 +4,24 @@ import 'package:skala/core/error/app_exception.dart';
 import 'package:skala/core/logging/app_logger.dart';
 import 'package:skala/domian/entities/estado_remision.dart';
 import 'package:skala/domian/entities/remision.dart';
+import 'package:skala/presentation/utils/fecha_format_utils.dart';
 
 class ListadoRemisionController extends ChangeNotifier {
   final TextEditingController buscarremisioncontroller =
       TextEditingController();
+
   final TextEditingController fechaControllerRemision = TextEditingController();
+
   DateTime? fechaseleccionadaremision;
+
   List<Remision>? remisiones;
 
   bool busy = false;
+
   EstadoRemision? estadoRemisionSeleccionado;
 
-  ListadoRemisionController(this._cargarRemisiones);
+  //ListadoRemisionController(this._cargarRemisiones);
+
   final CargarRemisionesUseCase _cargarRemisiones;
 
   Future<void> cargarRemisiones() async {
@@ -74,5 +80,43 @@ class ListadoRemisionController extends ChangeNotifier {
   void setEstadosSeleccionados(EstadoRemision? estados) {
     estadoRemisionSeleccionado = estados;
     notifyListeners();
+  }
+
+  void clearSearch() {
+    buscarremisioncontroller.clear();
+  }
+
+  // Fix: filtro por fecha requiere notifyListeners; la page solo abre el picker.
+  void setFechaSeleccionada(DateTime? fecha) {
+    fechaseleccionadaremision = fecha;
+    if (fecha != null) {
+      fechaControllerRemision.text = formatearFechaSinHora(fecha);
+    }
+    notifyListeners();
+  }
+
+  void clearFechaSeleccionada() {
+    fechaseleccionadaremision = null;
+    fechaControllerRemision.clear();
+    notifyListeners();
+  }
+
+  @override
+  void dispose() {
+    buscarremisioncontroller.dispose();
+    fechaControllerRemision.dispose();
+    super.dispose();
+  }
+
+  ListadoRemisionController(this._cargarRemisiones) {
+    buscarremisioncontroller.addListener(notifyListeners);
+  }
+
+  void buscarPorCodigoRemision(String codigoEscaneado) {
+    final normalizado = codigoEscaneado.trim();
+
+    if (normalizado.isEmpty) return;
+
+    buscarremisioncontroller.text = normalizado;
   }
 }

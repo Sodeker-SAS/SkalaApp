@@ -418,7 +418,7 @@ class _FiltrobotonState extends State<Filtroboton> {
   Widget build(BuildContext context) {
     final scale = context.scale;
     return Padding(
-      padding: const EdgeInsets.only(bottom: 2),
+      padding: const EdgeInsets.only(bottom: 10),
       child: SizedBox(
         height: 35 * scale,
         child: ListView.separated(

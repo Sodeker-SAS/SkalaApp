@@ -3,6 +3,7 @@ import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:go_router/go_router.dart';
 import 'package:skala/core/di/app_composition.dart';
 import 'package:skala/domian/entities/obra.dart';
+import 'package:skala/domian/entities/remision.dart';
 import 'package:skala/presentation/page/info_estructura_page.dart';
 import 'package:skala/presentation/page/lista_obras_page.dart';
 import 'package:skala/presentation/page/lista_remision_page.dart';
@@ -40,13 +41,20 @@ class _MainAppState extends State<MainApp> {
       ),
       GoRoute(
         path: '/listado_remision',
-        builder: (_, _) =>
-            ListadoRemisionPage(controller: createListadoRemisionController()),
+        builder: (_, _) => const ListadoRemisionScope(),
       ),
-      GoRoute(path: '/scaner', builder: (_, _) => ScanerPage()),
+      GoRoute(
+        path: '/scaner',
+        builder: (_, _) => ScanerPage(
+          obtenerRemisionPorCodigo: createObtenerRemisionPorCodigoUseCase(),
+        ),
+      ),
       GoRoute(
         path: '/info_estructura',
-        builder: (_, _) => InfoEstructuraPage(),
+        builder: (context, state) {
+          final remision = state.extra as Remision;
+          return InfoEstructuraPage(remision: remision);
+        },
       ),
     ],
   );

@@ -5,55 +5,64 @@ class RemisionMockDatasource {
     // Refactor: datos mock variados (código, fecha y estado) para probar listado y filtros.
     return [
       Remision(
-        codigoRemision: 7701103710614,
+        codigoRemision: '7701103710614',
         fechaRemision: DateTime(2026, 6, 22),
         estadoRemision: 1,
       ),
       Remision(
-        codigoRemision: 1234567890123,
+        codigoRemision: '1234567890123',
         fechaRemision: DateTime(2026, 6, 21),
         estadoRemision: 1,
       ),
       Remision(
-        codigoRemision: 8901234567890,
+        codigoRemision: '8901234567890',
         fechaRemision: DateTime(2026, 6, 20),
         estadoRemision: 3,
       ),
       Remision(
-        codigoRemision: 9012345678901,
+        codigoRemision: '9012345678901',
         fechaRemision: DateTime(2026, 6, 19),
         estadoRemision: 0,
       ),
       Remision(
-        codigoRemision: 7701103710615,
+        codigoRemision: '7701103710615',
         fechaRemision: DateTime(2026, 6, 18),
         estadoRemision: 1,
       ),
       Remision(
-        codigoRemision: 7701103710616,
+        codigoRemision: '7701103710616',
         fechaRemision: DateTime(2026, 6, 17),
         estadoRemision: 2,
       ),
       Remision(
-        codigoRemision: 7701103710617,
+        codigoRemision: '7701103710617',
         fechaRemision: DateTime(2026, 6, 16),
         estadoRemision: 1,
       ),
       Remision(
-        codigoRemision: 7701103710618,
+        codigoRemision: '7701103710618',
         fechaRemision: DateTime(2026, 6, 15),
         estadoRemision: 1,
       ),
       Remision(
-        codigoRemision: 7701103710619,
+        codigoRemision: '7701103710619',
         fechaRemision: DateTime(2026, 6, 14),
         estadoRemision: 3,
       ),
       Remision(
-        codigoRemision: 7701103710620,
+        codigoRemision: '7701103710620',
         fechaRemision: DateTime(2026, 6, 13),
         estadoRemision: 0,
       ),
     ];
+  }
+
+  // Fix: el QR puede no coincidir con ninguna remisión; el retorno debe ser nullable.
+  Future<Remision?> fetchRemisionPorCodigo(String codigo) async {
+    final remisiones = await fetchRemisiones();
+    for (final remision in remisiones) {
+      if (remision.codigoRemision == codigo) return remision;
+    }
+    return null;
   }
 }
