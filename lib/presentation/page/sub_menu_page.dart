@@ -1,10 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:go_router/go_router.dart';
 import 'package:skala/core/build_context_extension.dart';
+import 'package:skala/domian/entities/obra.dart';
 import 'package:skala/presentation/theme/app_color.dart';
 
 class SubMenuPage extends StatefulWidget {
-  const SubMenuPage({super.key});
+  const SubMenuPage({super.key, required this.obra});
+  final Obra obra;
   @override
   State<SubMenuPage> createState() => _SubMenuPageState();
 }
@@ -22,7 +25,7 @@ class _SubMenuPageState extends State<SubMenuPage> {
           statusBarIconBrightness: Brightness.light,
           statusBarBrightness: Brightness.light,
         ),
-        title: Text('Nombre de la obra'),
+        title: Text('Menu Obra'),
         centerTitle: true,
       ),
       body: Stack(
@@ -33,8 +36,16 @@ class _SubMenuPageState extends State<SubMenuPage> {
               child: Column(
                 children: [
                   Padding(
-                    padding: const EdgeInsets.only(left: 16, right: 16),
-                    child: _SubMenuGreeting(fontScale: context.fontScale),
+                    padding: const EdgeInsets.only(
+                      left: 16,
+                      right: 16,
+                      top: 10,
+                    ),
+                    child: _SubMenuGreeting(
+                      fontScale: context.fontScale,
+                      nombreObra: widget.obra.obra,
+                      direccionObra: widget.obra.direccion,
+                    ),
                   ),
                   SizedBox(height: 10),
                   Padding(
@@ -55,7 +66,9 @@ class _SubMenuPageState extends State<SubMenuPage> {
                               imagen: 'assets/icons/icon_recibido.png',
                               descripcion:
                                   'Registra y confirma los \nmateriales que llegan \na la obra.',
-                              ontap: () {},
+                              ontap: () {
+                                context.push('/listado_remision');
+                              },
                             ),
                           ),
                         ),
@@ -239,9 +252,14 @@ class _SubmenuRecibe extends StatelessWidget {
 }
 
 class _SubMenuGreeting extends StatelessWidget {
-  const _SubMenuGreeting({required this.fontScale});
+  const _SubMenuGreeting({
+    required this.fontScale,
+    required this.nombreObra,
+    required this.direccionObra,
+  });
   final double fontScale;
-
+  final String nombreObra;
+  final String direccionObra;
   @override
   Widget build(BuildContext context) {
     return Padding(
@@ -265,12 +283,27 @@ class _SubMenuGreeting extends StatelessWidget {
                   size: 45,
                 ),
               ),
-              Text(
-                '¿Qué acción deseas realizar?',
-                style: TextStyle(
-                  color: AppColors.text1,
-                  fontSize: 14 * fontScale,
-                  fontWeight: FontWeight.w700,
+
+              Padding(
+                padding: const EdgeInsets.only(top: 15, bottom: 50),
+                child: Column(
+                  children: [
+                    Text(
+                      nombreObra,
+                      style: TextStyle(
+                        color: AppColors.text1,
+                        fontSize: 18 * fontScale,
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
+                    Text(
+                      direccionObra,
+                      style: TextStyle(
+                        color: AppColors.text1,
+                        fontSize: 14 * fontScale,
+                      ),
+                    ),
+                  ],
                 ),
               ),
             ],

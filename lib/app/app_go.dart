@@ -1,9 +1,15 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:go_router/go_router.dart';
-import 'package:skala/presentation/page/lista_obras_scope.dart';
+import 'package:skala/core/di/app_composition.dart';
+import 'package:skala/domian/entities/obra.dart';
+import 'package:skala/presentation/controller/lista_remision_controller.dart';
+import 'package:skala/presentation/page/info_estructura_page.dart';
+import 'package:skala/presentation/page/lista_obras_page.dart';
+import 'package:skala/presentation/page/listado_remision_page.dart';
 import 'package:skala/presentation/page/login_page.dart';
 import 'package:skala/presentation/page/menu_page.dart';
+import 'package:skala/presentation/page/scaner_page.dart';
 import 'package:skala/presentation/page/sub_menu_page.dart';
 import 'package:skala/presentation/theme/app_color.dart';
 import 'package:skala/presentation/theme/fecha_qx_date_picker_theme.dart';
@@ -26,7 +32,23 @@ class _MainAppState extends State<MainApp> {
         builder: (_, _) => const ListaObrasScope(),
       ),
 
-      GoRoute(path: '/submennu_obra', builder: (_, _) => SubMenuPage()),
+      GoRoute(
+        path: '/submennu_obra',
+        builder: (context, state) {
+          final obra = state.extra as Obra;
+          return SubMenuPage(obra: obra);
+        },
+      ),
+      GoRoute(
+        path: '/listado_remision',
+        builder: (_, _) =>
+            ListadoRemisionPage(controller: createListadoRemisionController()),
+      ),
+      GoRoute(path: '/scaner', builder: (_, _) => ScanerPage()),
+      GoRoute(
+        path: '/info_estructura',
+        builder: (_, _) => InfoEstructuraPage(),
+      ),
     ],
   );
 

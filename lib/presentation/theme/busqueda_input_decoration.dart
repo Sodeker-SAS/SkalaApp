@@ -1,0 +1,35 @@
+// lib/presentation/theme/busqueda_input_decoration.dart
+import 'package:flutter/material.dart';
+import 'package:skala/core/build_context_extension.dart';
+import 'package:skala/presentation/theme/app_color.dart';
+
+// Refactor: decoración compartida de campos de búsqueda (lista obras, remisiones, etc.).
+InputDecoration busquedaInputDecoration(
+  BuildContext context, {
+  String? hintText,
+  Widget? prefixIcon,
+  Widget? suffixIcon,
+}) {
+  const borderGrey = Color(0xFFD9D9D9);
+
+  return InputDecoration(
+    hintText: hintText,
+    hintStyle: TextStyle(
+      color: AppColors.text2,
+      fontSize: 14 * context.fontScale,
+    ),
+    prefixIcon: prefixIcon,
+    suffixIcon: suffixIcon,
+    filled: true,
+    fillColor: Colors.white,
+    contentPadding: const EdgeInsets.symmetric(vertical: 12),
+    enabledBorder: OutlineInputBorder(
+      borderRadius: BorderRadius.circular(8),
+      borderSide: const BorderSide(color: borderGrey),
+    ),
+    focusedBorder: OutlineInputBorder(
+      borderRadius: BorderRadius.circular(8),
+      borderSide: const BorderSide(color: borderGrey),
+    ),
+  );
+}

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:skala/core/build_context_extension.dart';
+import 'package:skala/core/di/app_composition.dart';
 import 'package:skala/core/logging/app_logger.dart';
 import 'package:skala/domian/entities/obra.dart';
 import 'package:skala/domian/entities/estado_remision.dart';
@@ -9,6 +10,29 @@ import 'package:skala/presentation/widgets/fecha_qx_picker.dart';
 import 'package:skala/presentation/theme/app_color.dart';
 import 'package:skala/presentation/utils/estado_color_utils.dart';
 import 'package:skala/presentation/utils/estado_remision_ui.dart';
+
+// Refactor: scope en el mismo archivo; la ruta crea/dispose el controller, la page solo lo consume.
+class ListaObrasScope extends StatefulWidget {
+  const ListaObrasScope({super.key});
+
+  @override
+  State<ListaObrasScope> createState() => _ListaObrasScopeState();
+}
+
+class _ListaObrasScopeState extends State<ListaObrasScope> {
+  late final ListaObrasController _controller = createListaObrasController();
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return ListaObrasPage(controller: _controller);
+  }
+}
 
 // Colores alineados con la referencia visual de la pantalla de listado.
 final _actionGreen = AppColors.secondary;
@@ -168,7 +192,6 @@ class _ListaObrasPageState extends State<ListaObrasPage> {
               );
             },
           ),
-
           Expanded(child: _ObrasLista(controller: _controller)),
         ],
       ),
@@ -224,7 +247,7 @@ class _ObrasLista extends StatelessWidget {
                 final item = filtradas[index];
                 return InkWell(
                   onTap: () {
-                    context.push('/submennu_obra');
+                    context.push('/submennu_obra', extra: item);
                     FocusManager.instance.primaryFocus?.unfocus();
                   },
                   child: _ObrasItem(obra: item),
