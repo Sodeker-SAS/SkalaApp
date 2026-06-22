@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-
 import 'package:intl/date_symbol_data_local.dart';
 import 'package:skala/app/app_go.dart';
 import 'package:skala/core/logging/app_logger.dart';
