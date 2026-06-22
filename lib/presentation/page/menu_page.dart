@@ -23,80 +23,100 @@ class MenuPage extends StatelessWidget {
       ),
       child: Scaffold(
         backgroundColor: AppColors.background,
+        // Fix: fondo fijo fuera del scroll; contenido en SingleChildScrollView con
+        // minHeight para repartir espacio en pantallas altas y permitir scroll si desborda.
         body: Stack(
           children: [
-            const _MenuBackgroundDecor(),
-            SafeArea(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  const SizedBox(height: 80),
-                  const Center(child: _MenuLogo()),
-                  const SizedBox(height: 16),
-                  Center(
-                    child: Container(
-                      width: 36,
-                      height: 3,
-                      decoration: BoxDecoration(
-                        color: AppColors.primary,
-                        borderRadius: BorderRadius.circular(2),
+            const Positioned.fill(child: _MenuBackgroundDecor()),
+            LayoutBuilder(
+              builder: (context, constraints) {
+                return SingleChildScrollView(
+                  child: ConstrainedBox(
+                    constraints: BoxConstraints(
+                      minHeight: constraints.maxHeight,
+                    ),
+                    child: SafeArea(
+                      child: Column(
+                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          Column(
+                            crossAxisAlignment: CrossAxisAlignment.stretch,
+                            children: [
+                              const SizedBox(height: 80),
+                              const Center(child: _MenuLogo()),
+                              const SizedBox(height: 16),
+                              Center(
+                                child: Container(
+                                  width: 36,
+                                  height: 3,
+                                  decoration: BoxDecoration(
+                                    color: AppColors.primary,
+                                    borderRadius: BorderRadius.circular(2),
+                                  ),
+                                ),
+                              ),
+                              const SizedBox(height: 10),
+                              Padding(
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: 28,
+                                ),
+                                child: Column(
+                                  children: [
+                                    Text(
+                                      'Bienvenido',
+                                      textAlign: TextAlign.center,
+                                      style: TextStyle(
+                                        fontSize: 28 * context.fontScale,
+                                        fontWeight: FontWeight.w700,
+                                        color: _titleColor,
+                                        height: 1.15,
+                                      ),
+                                    ),
+                                    const SizedBox(height: 8),
+                                    Text(
+                                      'Accede al módulo principal del sistema',
+                                      textAlign: TextAlign.center,
+                                      style: TextStyle(
+                                        fontSize: 14 * context.fontScale,
+                                        color: _subtitleColor,
+                                        height: 1.4,
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              ),
+                            ],
+                          ),
+                          Padding(
+                            padding: const EdgeInsets.all(24),
+                            child: Center(
+                              child: ConstrainedBox(
+                                constraints: BoxConstraints(maxWidth: maxW),
+                                child: _MenuHeroTile(
+                                  onTap: () =>
+                                      context.push('/listado_obras'),
+                                ),
+                              ),
+                            ),
+                          ),
+                          Padding(
+                            padding: const EdgeInsets.fromLTRB(24, 0, 24, 20),
+                            child: Center(
+                              child: ConstrainedBox(
+                                constraints: BoxConstraints(maxWidth: maxW),
+                                child: _LogoutBar(
+                                  onTap: () => context.go('/login'),
+                                ),
+                              ),
+                            ),
+                          ),
+                        ],
                       ),
                     ),
                   ),
-                  const SizedBox(height: 10),
-                  Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 28),
-                    child: Column(
-                      children: [
-                        Text(
-                          'Bienvenido',
-                          textAlign: TextAlign.center,
-                          style: TextStyle(
-                            fontSize: 28 * context.fontScale,
-                            fontWeight: FontWeight.w700,
-                            color: _titleColor,
-                            height: 1.15,
-                          ),
-                        ),
-                        const SizedBox(height: 8),
-                        Text(
-                          'Accede al módulo principal del sistema',
-                          textAlign: TextAlign.center,
-                          style: TextStyle(
-                            fontSize: 14 * context.fontScale,
-                            color: _subtitleColor,
-                            height: 1.4,
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                  Expanded(
-                    child: Padding(
-                      //padding: const EdgeInsets.fromLTRB(24, 24, 24, 16),
-                      padding: const EdgeInsets.all(24),
-                      child: Center(
-                        child: ConstrainedBox(
-                          constraints: BoxConstraints(maxWidth: maxW),
-                          child: _MenuHeroTile(
-                            onTap: () => context.push('/listado_obras'),
-                          ),
-                        ),
-                      ),
-                    ),
-                  ),
-
-                  Padding(
-                    padding: const EdgeInsets.fromLTRB(24, 0, 24, 20),
-                    child: Center(
-                      child: ConstrainedBox(
-                        constraints: BoxConstraints(maxWidth: maxW),
-                        child: _LogoutBar(onTap: () => context.go('/login')),
-                      ),
-                    ),
-                  ),
-                ],
-              ),
+                );
+              },
             ),
           ],
         ),
@@ -110,7 +130,9 @@ class _MenuBackgroundDecor extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    // Fix: clipBehavior none para blobs decorativos fuera del bounds del Stack.
     return const Stack(
+      clipBehavior: Clip.none,
       children: [
         Positioned(
           top: -60,
