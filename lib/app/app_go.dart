@@ -1,8 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:go_router/go_router.dart';
-import 'package:skala/presentation/controller/lista_obras_controller.dart';
-import 'package:skala/presentation/page/lista_obras_page.dart';
+import 'package:skala/presentation/page/lista_obras_scope.dart';
 import 'package:skala/presentation/page/login_page.dart';
 import 'package:skala/presentation/page/menu_page.dart';
 import 'package:skala/presentation/page/sub_menu_page.dart';
@@ -24,8 +23,9 @@ class _MainAppState extends State<MainApp> {
       GoRoute(path: '/menu', builder: (_, _) => MenuPage()),
       GoRoute(
         path: '/listado_obras',
-        builder: (_, _) => ListaObrasPage(controller: ListaObrasController()),
+        builder: (_, _) => const ListaObrasScope(),
       ),
+
       GoRoute(path: '/submennu_obra', builder: (_, _) => SubMenuPage()),
     ],
   );

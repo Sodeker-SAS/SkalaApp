@@ -53,18 +53,11 @@ class ListaObrasPage extends StatefulWidget {
 }
 
 class _ListaObrasPageState extends State<ListaObrasPage> {
-  final _controller = ListaObrasController();
-
+  ListaObrasController get _controller => widget.controller;
   @override
   void initState() {
     super.initState();
     _controller.cargarObras();
-  }
-
-  @override
-  void dispose() {
-    _controller.dispose();
-    super.dispose();
   }
 
   // Refactor: Fecha Qx vía showFechaQxPicker; la page solo aplica filtro y log.
