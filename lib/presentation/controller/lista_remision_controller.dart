@@ -41,6 +41,36 @@ class ListadoRemisionController extends ChangeNotifier {
     }
   }
 
+  List<Remision> get remisionesFiltradas {
+    final todas = remisiones ?? [];
+    final termino = buscarremisioncontroller.text.trim().toLowerCase();
+
+    bool mismaFecha(DateTime a, DateTime b) {
+      return a.year == b.year && a.month == b.month && a.day == b.day;
+    }
+
+    Iterable<Remision> resultado = todas;
+    if (termino.isNotEmpty) {
+      resultado = resultado.where(
+        (remision) => remision.codigoRemision.toString().contains(termino),
+      );
+    }
+    if (estadoRemisionSeleccionado != null) {
+      resultado = resultado.where(
+        (remision) =>
+            (EstadoRemision.fromCode(remision.estadoRemision) ==
+            estadoRemisionSeleccionado),
+      );
+    }
+    if (fechaseleccionadaremision != null) {
+      resultado = resultado.where(
+        (remision) =>
+            mismaFecha(remision.fechaRemision, fechaseleccionadaremision!),
+      );
+    }
+    return resultado.toList();
+  }
+
   void setEstadosSeleccionados(EstadoRemision? estados) {
     estadoRemisionSeleccionado = estados;
     notifyListeners();

@@ -1,0 +1,425 @@
+import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
+import 'package:skala/core/build_context_extension.dart';
+import 'package:skala/domian/entities/estado_remision.dart';
+import 'package:skala/domian/entities/remision.dart';
+import 'package:skala/presentation/controller/lista_remision_controller.dart';
+import 'package:skala/presentation/theme/app_color.dart';
+import 'package:skala/presentation/theme/busqueda_input_decoration.dart';
+import 'package:skala/presentation/utils/estado_color_utils.dart';
+import 'package:skala/presentation/utils/estado_remision_ui.dart';
+import 'package:skala/presentation/utils/fecha_format_utils.dart';
+
+class ListadoRemisionPage extends StatefulWidget {
+  const ListadoRemisionPage({super.key, required this.controller});
+
+  final ListadoRemisionController controller;
+
+  @override
+  State<ListadoRemisionPage> createState() => _ListadoRemisionPageState();
+}
+
+class _ListadoRemisionPageState extends State<ListadoRemisionPage> {
+  ListadoRemisionController get _controller => widget.controller;
+  final _subtitleGrey = AppColors.text2;
+  @override
+  void initState() {
+    super.initState();
+    _controller.cargarRemisiones();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      backgroundColor: AppColors.background,
+      appBar: AppBar(
+        backgroundColor: AppColors.primary,
+        foregroundColor: AppColors.text3,
+        title: Text('Listado de Remisiones'),
+        centerTitle: true,
+      ),
+      body: Column(
+        children: [
+          ListenableBuilder(
+            listenable: _controller,
+            builder: (context, _) {
+              final queryTrim = _controller.buscarremisioncontroller.text
+                  .trim();
+              final fechaseleccionadaremision =
+                  _controller.fechaseleccionadaremision;
+              return Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Padding(
+                    padding: EdgeInsetsGeometry.fromLTRB(16, 14, 16, 10),
+                    child: fechaseleccionadaremision != null
+                        ? TextField(
+                            controller: _controller.fechaControllerRemision,
+                            readOnly: true,
+                            style: TextStyle(
+                              color: AppColors.primary,
+                              fontWeight: FontWeight.w600,
+                              fontSize: 14 * context.fontScale,
+                            ),
+                            decoration: busquedaInputDecoration(
+                              context,
+                              hintText: 'Seleccionar fecha',
+                              prefixIcon: Icon(
+                                Icons.calendar_month,
+                                color: AppColors.text2,
+                              ),
+                              suffixIcon: IconButton(
+                                onPressed: () {
+                                  _controller.fechaseleccionadaremision = null;
+                                  _controller.fechaControllerRemision.clear();
+                                },
+                                icon: Icon(Icons.close, color: AppColors.text2),
+                              ),
+                            ),
+                          )
+                        : TextField(
+                            controller: _controller.buscarremisioncontroller,
+                            decoration: busquedaInputDecoration(
+                              context,
+                              hintText: 'Buscar remisión',
+                              prefixIcon: Icon(
+                                Icons.search,
+                                color: _subtitleGrey,
+                              ),
+                              suffixIcon: Row(
+                                mainAxisSize: MainAxisSize.min,
+                                children: [
+                                  if (queryTrim.isNotEmpty)
+                                    IconButton(
+                                      onPressed: () {},
+                                      icon: Icon(Icons.clear),
+                                    ),
+                                  IconButton(
+                                    onPressed: () {},
+                                    icon: Icon(Icons.calendar_month),
+                                  ),
+                                ],
+                              ),
+                            ),
+                          ),
+                  ),
+                  Filtroboton(
+                    estadoseleccionado: _controller.estadoRemisionSeleccionado,
+                    onEstadosSeleccionados: _controller.setEstadosSeleccionados,
+                  ),
+                ],
+              );
+            },
+          ),
+
+          Expanded(child: _RemisionLista(controller: _controller)),
+        ],
+      ),
+      floatingActionButton: SizedBox(
+        width: 70,
+        height: 70,
+        child: IconButton(
+          style: IconButton.styleFrom(
+            backgroundColor: AppColors.secondary,
+            shape: CircleBorder(),
+          ),
+          onPressed: () async {
+            final code = await context.push<String>('/scaner');
+            if (code != null) {}
+          },
+          icon: Icon(Icons.qr_code_scanner, size: 30, color: AppColors.text3),
+        ),
+      ),
+    );
+  }
+}
+
+class _RemisionLista extends StatelessWidget {
+  final _borderGrey = Color(0xFFD9D9D9);
+  final ListadoRemisionController controller;
+
+  _RemisionLista({required this.controller});
+
+  @override
+  Widget build(BuildContext context) {
+    return ListenableBuilder(
+      listenable: controller,
+      builder: (context, _) {
+        final remisiones = controller.remisiones;
+        final remisionesfiltradas = controller.remisionesFiltradas;
+        final busqueda = controller.buscarremisioncontroller.text.trim();
+        if (remisiones == null) {
+          return const Center(child: CircularProgressIndicator());
+        }
+
+        Widget content;
+
+        if (remisionesfiltradas.isEmpty) {
+          content = Center(
+            child: Text(
+              busqueda.isEmpty ? 'No hay remisiones' : 'No hay resultados',
+              style: TextStyle(
+                fontSize: 14 * context.fontScale,
+                color: AppColors.text2,
+              ),
+            ),
+          );
+        } else {
+          final safeBottom = MediaQuery.paddingOf(context).bottom;
+
+          content = RepaintBoundary(
+            child: ListView.separated(
+              keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
+              padding: EdgeInsets.only(bottom: 88 + safeBottom),
+              itemCount: remisionesfiltradas.length,
+              separatorBuilder: (_, _) => Divider(
+                height: 1,
+                thickness: 1,
+                color: _borderGrey,
+                indent: 16,
+                endIndent: 16,
+              ),
+              itemBuilder: (context, index) {
+                final item = remisionesfiltradas[index];
+                return InkWell(
+                  onTap: () {
+                    context.push('/info_estructura', extra: item);
+                    FocusManager.instance.primaryFocus?.unfocus();
+                  },
+                  child: _RemisionItem(remision: item),
+                );
+              },
+            ),
+          );
+        }
+
+        return Stack(
+          children: [
+            Opacity(opacity: controller.busy ? 0.5 : 1, child: content),
+            if (controller.busy)
+              const Align(
+                alignment: Alignment.topCenter,
+                child: LinearProgressIndicator(minHeight: 2),
+              ),
+          ],
+        );
+      },
+    );
+  }
+}
+
+class _RemisionItem extends StatelessWidget {
+  final Remision remision;
+  const _RemisionItem({required this.remision});
+
+  @override
+  Widget build(BuildContext context) {
+    final fontScale = context.fontScale;
+    return Padding(
+      padding: EdgeInsets.fromLTRB(16, 12, 16, 12),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.center,
+        children: [
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  remision.codigoRemision.toString(),
+                  style: TextStyle(
+                    fontSize: 14 * fontScale,
+                    fontWeight: FontWeight.bold,
+                    color: AppColors.text1,
+                  ),
+                ),
+                const SizedBox(height: 4),
+                Text(
+                  // Fix: .toString() mostraba hora/min/seg; solo fecha en listado.
+                  formatearFechaSinHora(remision.fechaRemision),
+                  style: TextStyle(
+                    fontSize: 12 * fontScale,
+                    color: AppColors.text2,
+                  ),
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(width: 8),
+
+          SizedBox(
+            width: 120,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.center,
+              children: [
+                Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Expanded(
+                      child: Container(
+                        padding: EdgeInsets.all(0),
+                        decoration: BoxDecoration(
+                          color: EstadoColorUtils.colorEstados(
+                            remision.estadoRemision.toString(),
+                          ).withValues(alpha: 0.08),
+                          borderRadius: BorderRadius.circular(5),
+                          border: Border.all(
+                            color: EstadoColorUtils.colorEstados(
+                              remision.estadoRemision.toString(),
+                            ),
+                          ),
+                        ),
+                        child: Center(
+                          child: Padding(
+                            padding: const EdgeInsets.symmetric(vertical: 4),
+                            child: Text(
+                              estadoRemisionLabel(
+                                EstadoRemision.fromString(
+                                  remision.estadoRemision.toString(),
+                                ),
+                              ),
+                              style: TextStyle(
+                                fontSize: 12 * fontScale,
+                                fontWeight: FontWeight.bold,
+                                color: EstadoColorUtils.colorEstados(
+                                  remision.estadoRemision.toString(),
+                                ),
+                              ),
+                            ),
+                          ),
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 10),
+                Material(
+                  color: AppColors.secondary,
+                  shape: const CircleBorder(),
+                  clipBehavior: Clip.antiAlias,
+                  child: SizedBox(
+                    width: 36,
+                    height: 36,
+                    child: Icon(
+                      Icons.chevron_right,
+                      color: Colors.white,
+                      size: 22 * fontScale,
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class Filtroboton extends StatefulWidget {
+  const Filtroboton({
+    super.key,
+    required this.estadoseleccionado,
+    required this.onEstadosSeleccionados,
+  });
+
+  final EstadoRemision? estadoseleccionado;
+  final ValueChanged<EstadoRemision?> onEstadosSeleccionados;
+
+  @override
+  State<Filtroboton> createState() => _FiltrobotonState();
+}
+
+class _FiltrobotonState extends State<Filtroboton> {
+  static const _filtroEstados = [
+    EstadoRemision.creado,
+    EstadoRemision.enTransito,
+    EstadoRemision.finalizado,
+    EstadoRemision.anulado,
+  ];
+
+  @override
+  Widget build(BuildContext context) {
+    final scale = context.scale;
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 2),
+      child: SizedBox(
+        height: 35 * scale,
+        child: ListView.separated(
+          // Fix: itemBuilder incompleto; faltaban args de _FiltroporBoton.
+          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 0),
+          scrollDirection: Axis.horizontal,
+          itemCount: _filtroEstados.length,
+          separatorBuilder: (_, _) => const SizedBox(width: 8),
+          itemBuilder: (context, index) {
+            final estado = _filtroEstados[index];
+            final seleccionado = widget.estadoseleccionado == estado;
+            final color = EstadoColorUtils.colorEstados(estado.code.toString());
+
+            return _FiltroporBoton(
+              text: estadoRemisionLabel(estado),
+              color: color,
+              seleccionado: seleccionado,
+              textseleccionado: false,
+              ontap: () {
+                widget.onEstadosSeleccionados(seleccionado ? null : estado);
+              },
+            );
+          },
+        ),
+      ),
+    );
+  }
+}
+
+class _FiltroporBoton extends StatelessWidget {
+  final String text;
+  final Color color;
+  final bool seleccionado;
+  final bool textseleccionado;
+  final VoidCallback ontap;
+
+  const _FiltroporBoton({
+    required this.text,
+    required this.color,
+    required this.seleccionado,
+    required this.textseleccionado,
+    required this.ontap,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final scale = context.scale;
+    final fontScale = context.fontScale;
+    return InkWell(
+      onTap: ontap,
+      borderRadius: BorderRadius.circular(5),
+      splashColor: color.withValues(alpha: 0.2),
+      child: Container(
+        width: 130 * scale,
+        height: 50 * scale,
+        decoration: BoxDecoration(
+          color: seleccionado
+              ? color.withValues(alpha: 0.12)
+              : Color.fromARGB(255, 250, 250, 250),
+          borderRadius: BorderRadius.circular(5),
+          border: Border.all(
+            color: seleccionado ? color : Colors.black.withValues(alpha: 0.1),
+            width: seleccionado ? 1.5 : 1,
+          ),
+        ),
+        child: Center(
+          child: Text(
+            text,
+            style: TextStyle(
+              fontWeight: FontWeight.bold,
+              color: seleccionado
+                  ? (textseleccionado ? Colors.black : color)
+                  : Colors.black,
+              fontSize: 12 * fontScale,
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
