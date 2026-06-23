@@ -2,10 +2,24 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:go_router/go_router.dart';
 import 'package:skala/core/build_context_extension.dart';
+import 'package:skala/core/di/app_composition.dart';
 import 'package:skala/presentation/theme/app_color.dart';
 
+// Refactor: scope inyecta cerrar sesión; la page solo UI y navegación.
+class MenuScope extends StatelessWidget {
+  const MenuScope({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    final cerrarSesion = createCerrarSesionUseCase();
+    return MenuPage(onCerrarSesion: cerrarSesion.call);
+  }
+}
+
 class MenuPage extends StatelessWidget {
-  MenuPage({super.key});
+  MenuPage({super.key, required this.onCerrarSesion});
+
+  final Future<void> Function() onCerrarSesion;
 
   final _titleColor = AppColors.text1;
   final _subtitleColor = AppColors.text2;
@@ -106,7 +120,12 @@ class MenuPage extends StatelessWidget {
                               child: ConstrainedBox(
                                 constraints: BoxConstraints(maxWidth: maxW),
                                 child: _LogoutBar(
-                                  onTap: () => context.go('/login'),
+                                  onTap: () async {
+                                    await onCerrarSesion();
+                                    if (context.mounted) {
+                                      context.go('/login');
+                                    }
+                                  },
                                 ),
                               ),
                             ),
@@ -380,7 +399,7 @@ class _BuildingSilhouette extends StatelessWidget {
 class _LogoutBar extends StatelessWidget {
   const _LogoutBar({required this.onTap});
 
-  final VoidCallback onTap;
+  final Future<void> Function() onTap;
 
   @override
   Widget build(BuildContext context) {
@@ -391,7 +410,7 @@ class _LogoutBar extends StatelessWidget {
       borderRadius: BorderRadius.circular(0),
       clipBehavior: Clip.antiAlias,
       child: InkWell(
-        onTap: onTap,
+        onTap: () => onTap(),
         child: Padding(
           padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 18),
           child: Row(

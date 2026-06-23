@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:go_router/go_router.dart';
 import 'package:skala/core/build_context_extension.dart';
+import 'package:skala/core/di/app_composition.dart';
 import 'package:skala/presentation/controller/login_controller.dart';
 import 'package:skala/presentation/theme/app_color.dart';
 
@@ -16,26 +17,50 @@ const _loginCardMaxWidth = 400.0;
 /// Qué tan abajo queda el card con teclado abierto (1.0 = pegado, 0.85 = más arriba).
 const _keyboardAlignFactor = 0.8;
 
+// Refactor: scope conserva el controller; la page solo UI y navegación (paso 6 Fase 2).
+class LoginScope extends StatefulWidget {
+  const LoginScope({super.key});
+
+  @override
+  State<LoginScope> createState() => _LoginScopeState();
+}
+
+class _LoginScopeState extends State<LoginScope> {
+  late final LoginController _controller = createLoginController();
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Loginpage(controller: _controller);
+  }
+}
+
 class Loginpage extends StatefulWidget {
-  const Loginpage({super.key});
+  const Loginpage({super.key, required this.controller});
+
+  final LoginController controller;
 
   @override
   State<Loginpage> createState() => _LoginpageState();
 }
 
 class _LoginpageState extends State<Loginpage> {
-  final _controller = LoginController();
+  LoginController get _controller => widget.controller;
 
-  @override
-  void dispose() {
-    _controller.usuarioController.dispose();
-    _controller.contrasenaController.dispose();
-    super.dispose();
-  }
+  // Refactor: la page delega auth al controller; solo navega si iniciarSesion devuelve true.
+  Future<void> _login() async {
+    final ok = await _controller.iniciarSesion();
+    if (!mounted) return;
 
-  void _login() async {
-    context.pushReplacement('/menu');
-    _controller.limpiarCampos();
+    if (ok) {
+      context.pushReplacement('/menu');
+      _controller.limpiarCampos();
+    }
   }
 
   @override
@@ -125,11 +150,15 @@ class _LoginpageState extends State<Loginpage> {
                           constraints: const BoxConstraints(
                             maxWidth: _loginCardMaxWidth,
                           ),
-                          child: _LoginCard(
-                            controller: _controller,
-                            onlogin: _login,
-                            onTogglePassword: () =>
-                                setState(_controller.toggleContrasena),
+                          child: ListenableBuilder(
+                            listenable: _controller,
+                            builder: (context, _) {
+                              return _LoginCard(
+                                controller: _controller,
+                                onlogin: _controller.busy ? null : _login,
+                                onTogglePassword: _controller.toggleContrasena,
+                              );
+                            },
                           ),
                         ),
                       ),
@@ -154,7 +183,7 @@ class _LoginCard extends StatelessWidget {
 
   final LoginController controller;
   final VoidCallback onTogglePassword;
-  final VoidCallback onlogin;
+  final Future<void> Function()? onlogin;
 
   final _fieldBorder = AppColors.text2;
   final _labelColor = AppColors.text2;
@@ -220,13 +249,13 @@ class _LoginCard extends StatelessWidget {
               ),
             ),
           ),
-          if (hasError) ...[
+          if (hasError && controller.errorMessage != null) ...[
             const SizedBox(height: 12),
             Text(
-              'Usuario o contraseña incorrecta',
+              controller.errorMessage!,
               style: TextStyle(
                 fontSize: 12 * fontScale,
-                color: Colors.red.shade700,
+                color: AppColors.danger,
                 fontWeight: FontWeight.w500,
               ),
             ),
@@ -245,14 +274,23 @@ class _LoginCard extends StatelessWidget {
                   borderRadius: BorderRadius.circular(5),
                 ),
               ),
-              child: Text(
-                'INGRESAR',
-                style: TextStyle(
-                  fontSize: 15 * fontScale,
-                  fontWeight: FontWeight.w700,
-                  letterSpacing: 1,
-                ),
-              ),
+              child: controller.busy
+                  ? const SizedBox(
+                      height: 22,
+                      width: 22,
+                      child: CircularProgressIndicator(
+                        strokeWidth: 2,
+                        color: Colors.white,
+                      ),
+                    )
+                  : Text(
+                      'INGRESAR',
+                      style: TextStyle(
+                        fontSize: 15 * fontScale,
+                        fontWeight: FontWeight.w700,
+                        letterSpacing: 1,
+                      ),
+                    ),
             ),
           ),
         ],

@@ -22,42 +22,59 @@ class MainApp extends StatefulWidget {
 }
 
 class _MainAppState extends State<MainApp> {
-  late final GoRouter _router = GoRouter(
-    initialLocation: '/login',
-    routes: [
-      GoRoute(path: '/login', builder: (_, _) => Loginpage()),
-      GoRoute(path: '/menu', builder: (_, _) => MenuPage()),
-      GoRoute(
-        path: '/listado_obras',
-        builder: (_, _) => const ListaObrasScope(),
-      ),
+  late final GoRouter _router = _createRouter();
 
-      GoRoute(
-        path: '/submennu_obra',
-        builder: (context, state) {
-          final obra = state.extra as Obra;
-          return SubMenuPage(obra: obra);
-        },
-      ),
-      GoRoute(
-        path: '/listado_remision',
-        builder: (_, _) => const ListadoRemisionScope(),
-      ),
-      GoRoute(
-        path: '/scaner',
-        builder: (_, _) => ScanerPage(
-          obtenerRemisionPorCodigo: createObtenerRemisionPorCodigoUseCase(),
+  GoRouter _createRouter() {
+    final obtenerSesionGuardada = createObtenerSesionGuardadaUseCase();
+
+    return GoRouter(
+      initialLocation: '/login',
+      // Fix: si hay sesión guardada, ir al menú; si no, bloquear rutas privadas.
+      redirect: (context, state) async {
+        final sesion = await obtenerSesionGuardada();
+        final location = state.matchedLocation;
+        final enLogin = location == '/login';
+
+        if (sesion != null && enLogin) {
+          return '/menu';
+        }
+        if (sesion == null && !enLogin) {
+          return '/login';
+        }
+        return null;
+      },
+      routes: [
+        GoRoute(path: '/login', builder: (_, _) => const LoginScope()),
+        GoRoute(path: '/menu', builder: (_, _) => const MenuScope()),
+        GoRoute(
+          path: '/listado_obras',
+          builder: (_, _) => const ListaObrasScope(),
         ),
-      ),
-      GoRoute(
-        path: '/info_estructura',
-        builder: (context, state) {
-          final remision = state.extra as Remision;
-          return InfoEstructuraPage(remision: remision);
-        },
-      ),
-    ],
-  );
+        GoRoute(
+          path: '/submennu_obra',
+          builder: (context, state) {
+            final obra = state.extra as Obra;
+            return SubMenuPage(obra: obra);
+          },
+        ),
+        GoRoute(
+          path: '/listado_remision',
+          builder: (context, state) {
+            final obra = state.extra as Obra;
+            return ListadoRemisionScope(obra: obra);
+          },
+        ),
+        GoRoute(path: '/scaner', builder: (_, _) => const ScanerScope()),
+        GoRoute(
+          path: '/info_estructura',
+          builder: (context, state) {
+            final remision = state.extra as Remision;
+            return InfoEstructuraPage(remision: remision);
+          },
+        ),
+      ],
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
