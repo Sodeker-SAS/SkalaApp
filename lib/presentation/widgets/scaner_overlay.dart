@@ -8,14 +8,14 @@ import 'package:skala/presentation/theme/app_color.dart';
 class ScanerOverlay extends StatefulWidget {
   const ScanerOverlay({
     super.key,
-    this.overlayColor = const Color.fromARGB(56, 0, 0, 0),
+    this.overlayColor = const Color.fromARGB(88, 0, 0, 0),
     this.borderRadius = 5,
     this.cornerStrokeWidth = 6,
     this.accentColor,
     this.scanWidthFactor = 0.95,
     this.scanHeightFactor = 0.55,
     this.headerReserve = 100,
-    this.bottomReserve = 28,
+    this.bottomReserve = 100,
   });
 
   final Color overlayColor;

@@ -86,7 +86,7 @@ class _ScanerPageState extends State<ScanerPage> {
   @override
   Widget build(BuildContext context) {
     final topPadding = MediaQuery.paddingOf(context).top;
-
+    final bottomPadding = MediaQuery.paddingOf(context).bottom;
     return Scaffold(
       backgroundColor: Colors.black,
       body: ListenableBuilder(
@@ -151,6 +151,46 @@ class _ScanerPageState extends State<ScanerPage> {
                     fontWeight: FontWeight.bold,
                     color: AppColors.text3,
                     letterSpacing: 0.2,
+                  ),
+                ),
+              ),
+              Positioned(
+                bottom: bottomPadding + 50,
+                left: 0,
+                right: 0,
+                child: Padding(
+                  padding: const EdgeInsets.all(16),
+                  child: Container(
+                    padding: const EdgeInsets.symmetric(vertical: 12),
+                    decoration: BoxDecoration(
+                      color: AppColors.primary,
+                      borderRadius: BorderRadius.circular(10),
+                    ),
+                    child: InkWell(
+                      onTap: () => _controller.flashAlternado(),
+                      child: Row(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          Icon(
+                            Icons.lightbulb,
+                            size: 22 * context.fontScale,
+                            color: _controller.flashActivado
+                                ? AppColors
+                                      .warning // encendida → destacada
+                                : AppColors.text3, // apagada → neutra
+                          ),
+                          Text(
+                            'Linterna',
+                            style: TextStyle(
+                              fontSize: 18 * context.fontScale,
+                              fontWeight: FontWeight.w600,
+                              color: AppColors.text3,
+                              letterSpacing: 0.2,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
                   ),
                 ),
               ),

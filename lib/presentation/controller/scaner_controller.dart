@@ -8,10 +8,18 @@ import 'package:skala/domian/entities/remision.dart';
 
 class ScanerController extends ChangeNotifier {
   ScanerController(this._obtenerRemisionPorCodigo)
-    : scannerController = MobileScannerController();
+    : scannerController = MobileScannerController() {
+    scannerController.addListener(_syncTorchState);
+  }
 
   final ObtenerRemisionPorCodigoUseCase _obtenerRemisionPorCodigo;
   final MobileScannerController scannerController;
+
+  ScanerController? _controller;
+
+  ScanerController? get controller => _controller;
+
+  bool get isReady => scannerController.value.isInitialized;
 
   bool busy = false;
   String? errorMessage;
@@ -75,7 +83,33 @@ class ScanerController extends ChangeNotifier {
 
   @override
   void dispose() {
-    scannerController.dispose();
+    scannerController.removeListener(_syncTorchState);
     super.dispose();
+  }
+
+  bool flashActivado = false;
+
+  Future<void> flashAlternado() async {
+    if (!isReady || !scannerController.value.isRunning) return;
+
+    try {
+      await scannerController.toggleTorch();
+      // flashActivado se actualiza en _syncTorchState cuando llegue el evento del plugin.
+    } on MobileScannerException catch (e, st) {
+      AppLogger.instance.error(
+        'No se pudo alternar linterna',
+        error: e,
+        stackTrace: st,
+        tag: 'Scaner',
+      );
+    }
+  }
+
+  void _syncTorchState() {
+    final encendido = scannerController.value.torchState == TorchState.on;
+
+    if (flashActivado == encendido) return;
+    flashActivado = encendido;
+    notifyListeners();
   }
 }
