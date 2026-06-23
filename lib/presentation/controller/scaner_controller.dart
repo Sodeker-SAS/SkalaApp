@@ -1,22 +1,29 @@
+import 'package:flutter/foundation.dart';
 import 'package:mobile_scanner/mobile_scanner.dart';
+import 'package:skala/aplication/remisiones/obtener_remision_por_codigo.dart';
+import 'package:skala/core/error/app_exception.dart';
+import 'package:skala/core/error/error_mapper.dart';
+import 'package:skala/core/logging/app_logger.dart';
+import 'package:skala/domian/entities/remision.dart';
 
-class ScanerController {
-  ScanerController() : scannerController = MobileScannerController();
+class ScanerController extends ChangeNotifier {
+  ScanerController(this._obtenerRemisionPorCodigo)
+    : scannerController = MobileScannerController();
 
+  final ObtenerRemisionPorCodigoUseCase _obtenerRemisionPorCodigo;
   final MobileScannerController scannerController;
-  bool _isProcessing = false;
 
-  void dispose() {
-    scannerController.dispose();
-  }
+  bool busy = false;
+  String? errorMessage;
+  Remision? remisionEncontrada;
+  bool _isProcessing = false;
 
   bool tryCaptureBarcode(
     BarcodeCapture capture,
     void Function(String code) onCodeDetected,
   ) {
-    if (_isProcessing) return false;
+    if (_isProcessing || busy) return false;
     final code = capture.barcodes.firstOrNull?.rawValue;
-
     if (code == null) return false;
 
     _isProcessing = true;
@@ -24,5 +31,51 @@ class ScanerController {
     return true;
   }
 
+  // Refactor: la page no debe llamar al use case; el controller orquesta búsqueda y estado.
+  Future<void> procesarCodigo(String code) async {
+    busy = true;
+    errorMessage = null;
+    remisionEncontrada = null;
+    notifyListeners();
+
+    try {
+      remisionEncontrada = await _obtenerRemisionPorCodigo(code);
+      if (remisionEncontrada == null) {
+        errorMessage = 'No se encontró una remisión con ese código';
+      }
+    } on AppException catch (e, st) {
+      AppLogger.instance.error(
+        'Error buscando remisión por código',
+        error: e,
+        stackTrace: st,
+        tag: 'Scaner',
+      );
+      errorMessage = ErrorMapper.toUserMessage(e);
+    } catch (e, st) {
+      AppLogger.instance.error(
+        'Error inesperado buscando remisión',
+        error: e,
+        stackTrace: st,
+        tag: 'Scaner',
+      );
+      errorMessage = ErrorMapper.fromObject(e);
+    } finally {
+      busy = false;
+      notifyListeners();
+    }
+  }
+
+  void clearResultado() {
+    remisionEncontrada = null;
+    errorMessage = null;
+    notifyListeners();
+  }
+
   void resetProcessing() => _isProcessing = false;
+
+  @override
+  void dispose() {
+    scannerController.dispose();
+    super.dispose();
+  }
 }

@@ -1,64 +1,162 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:mobile_scanner/mobile_scanner.dart';
-import 'package:skala/aplication/remisiones/obtener_remision_por_codigo.dart';
+import 'package:skala/core/build_context_extension.dart';
+import 'package:skala/core/di/app_composition.dart';
 import 'package:skala/presentation/controller/scaner_controller.dart';
+import 'package:skala/presentation/theme/app_color.dart';
+import 'package:skala/presentation/widgets/scaner_overlay.dart';
+
+// Refactor: scope conserva el controller; la ruta no instancia use cases (mismo patrón que listados).
+class ScanerScope extends StatefulWidget {
+  const ScanerScope({super.key});
+
+  @override
+  State<ScanerScope> createState() => _ScanerScopeState();
+}
+
+class _ScanerScopeState extends State<ScanerScope> {
+  late final ScanerController _controller = createScanerController();
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return ScanerPage(controller: _controller);
+  }
+}
 
 class ScanerPage extends StatefulWidget {
-  const ScanerPage({super.key, required this.obtenerRemisionPorCodigo});
+  const ScanerPage({super.key, required this.controller});
 
-  final ObtenerRemisionPorCodigoUseCase obtenerRemisionPorCodigo;
+  final ScanerController controller;
 
   @override
   State<ScanerPage> createState() => _ScanerPageState();
 }
 
 class _ScanerPageState extends State<ScanerPage> {
-  late final ScanerController _scanerController;
+  ScanerController get _controller => widget.controller;
 
   @override
   void initState() {
     super.initState();
-    _scanerController = ScanerController();
+    _controller.addListener(_onControllerChanged);
   }
 
   @override
   void dispose() {
-    _scanerController.dispose();
+    _controller.removeListener(_onControllerChanged);
     super.dispose();
   }
 
-  Future<void> _handleBarcode(BarcodeCapture capture) async {
-    _scanerController.tryCaptureBarcode(capture, (code) async {
-      await _scanerController.scannerController.stop();
-      if (!mounted) return;
+  void _onControllerChanged() {
+    if (!mounted) return;
 
-      // Fix: info_estructura espera Remision, no el String crudo del QR.
-      final remision = await widget.obtenerRemisionPorCodigo(code);
-      if (!mounted) return;
+    if (_controller.errorMessage != null) {
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text(_controller.errorMessage!)));
+      _controller.clearResultado();
+      _controller.resetProcessing();
+      _controller.scannerController.start();
+      return;
+    }
 
-      if (remision == null) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
-            content: Text('No se encontró una remisión con ese código'),
-          ),
-        );
-        _scanerController.resetProcessing();
-        await _scanerController.scannerController.start();
-        return;
-      }
-
+    final remision = _controller.remisionEncontrada;
+    if (remision != null) {
+      _controller.clearResultado();
+      _controller.resetProcessing();
       context.pushReplacement('/info_estructura', extra: remision);
+    }
+  }
+
+  Future<void> _handleBarcode(BarcodeCapture capture) async {
+    _controller.tryCaptureBarcode(capture, (code) async {
+      await _controller.scannerController.stop();
+      if (!mounted) return;
+      await _controller.procesarCodigo(code);
     });
   }
 
   @override
   Widget build(BuildContext context) {
+    final topPadding = MediaQuery.paddingOf(context).top;
+
     return Scaffold(
-      appBar: AppBar(title: const Text('Escanear código')),
-      body: MobileScanner(
-        controller: _scanerController.scannerController,
-        onDetect: _handleBarcode,
+      backgroundColor: Colors.black,
+      body: ListenableBuilder(
+        listenable: _controller,
+        builder: (context, _) {
+          return Stack(
+            children: [
+              MobileScanner(
+                controller: _controller.scannerController,
+                onDetect: _handleBarcode,
+              ),
+              if (_controller.busy)
+                const ColoredBox(
+                  color: Color(0x66000000),
+                  child: Center(child: CircularProgressIndicator()),
+                ),
+              // Refactor: overlay con agujero central; fuera oscuro, dentro sigue viéndose la cámara.
+              const ScanerOverlay(),
+              // Refactor: cabecera tipo escáner QR (X Salir + título); sin logo ni linterna por ahora.
+              Positioned(
+                top: topPadding + 20,
+                left: 20,
+                child: InkWell(
+                  onTap: () => context.pop(),
+                  borderRadius: BorderRadius.circular(8),
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 4,
+                      vertical: 4,
+                    ),
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Icon(
+                          Icons.close,
+                          color: AppColors.text3,
+                          size: 22 * context.fontScale,
+                        ),
+                        const SizedBox(width: 6),
+                        Text(
+                          'Salir',
+                          style: TextStyle(
+                            fontSize: 16 * context.fontScale,
+                            fontWeight: FontWeight.w600,
+                            color: AppColors.text3,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+              ),
+              Positioned(
+                top: topPadding + 80,
+                left: 0,
+                right: 0,
+                child: Text(
+                  'Escanear código',
+                  textAlign: TextAlign.center,
+                  style: TextStyle(
+                    fontSize: 26 * context.fontScale,
+                    fontWeight: FontWeight.bold,
+                    color: AppColors.text3,
+                    letterSpacing: 0.2,
+                  ),
+                ),
+              ),
+            ],
+          );
+        },
       ),
     );
   }
