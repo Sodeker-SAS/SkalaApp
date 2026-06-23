@@ -54,6 +54,46 @@ class RemisionMockDatasource {
         fechaRemision: DateTime(2026, 6, 13),
         estadoRemision: 0,
       ),
+      Remision(
+        codigoRemision: '134556754645',
+        fechaRemision: DateTime(2026, 6, 12),
+        estadoRemision: 3,
+      ),
+      Remision(
+        codigoRemision: '174535467',
+        fechaRemision: DateTime(2026, 6, 11),
+        estadoRemision: 3,
+      ),
+      Remision(
+        codigoRemision: '1098764576',
+        fechaRemision: DateTime(2026, 6, 10),
+        estadoRemision: 0,
+      ),
+      Remision(
+        codigoRemision: '17697665756',
+        fechaRemision: DateTime(2026, 6, 9),
+        estadoRemision: 0,
+      ),
+      Remision(
+        codigoRemision: '167567567',
+        fechaRemision: DateTime(2026, 6, 8),
+        estadoRemision: 0,
+      ),
+      Remision(
+        codigoRemision: '156734354657',
+        fechaRemision: DateTime(2026, 6, 7),
+        estadoRemision: 2,
+      ),
+      Remision(
+        codigoRemision: '16586756',
+        fechaRemision: DateTime(2026, 6, 6),
+        estadoRemision: 2,
+      ),
+      Remision(
+        codigoRemision: '156753546365',
+        fechaRemision: DateTime(2026, 6, 5),
+        estadoRemision: 1,
+      ),
     ];
   }
 

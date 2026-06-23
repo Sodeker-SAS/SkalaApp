@@ -67,7 +67,10 @@ class _SubMenuPageState extends State<SubMenuPage> {
                               descripcion:
                                   'Registra y confirma los \nmateriales que llegan \na la obra.',
                               ontap: () {
-                                context.push('/listado_remision');
+                                context.push(
+                                  '/listado_remision',
+                                  extra: widget.obra,
+                                );
                               },
                             ),
                           ),

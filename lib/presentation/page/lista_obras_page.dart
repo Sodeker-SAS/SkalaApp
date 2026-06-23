@@ -4,12 +4,13 @@ import 'package:skala/core/build_context_extension.dart';
 import 'package:skala/core/di/app_composition.dart';
 import 'package:skala/core/logging/app_logger.dart';
 import 'package:skala/domian/entities/obra.dart';
-import 'package:skala/domian/entities/estado_remision.dart';
+//import 'package:skala/domian/entities/estado_remision.dart';
 import 'package:skala/presentation/controller/lista_obras_controller.dart';
+import 'package:skala/presentation/theme/busqueda_input_decoration.dart';
 import 'package:skala/presentation/widgets/fecha_qx_picker.dart';
 import 'package:skala/presentation/theme/app_color.dart';
-import 'package:skala/presentation/utils/estado_color_utils.dart';
-import 'package:skala/presentation/utils/estado_remision_ui.dart';
+//import 'package:skala/presentation/utils/estado_color_utils.dart';
+//import 'package:skala/presentation/utils/estado_remision_ui.dart';
 
 // Refactor: scope en el mismo archivo; la ruta crea/dispose el controller, la page solo lo consume.
 class ListaObrasScope extends StatefulWidget {
@@ -38,34 +39,6 @@ class _ListaObrasScopeState extends State<ListaObrasScope> {
 final _actionGreen = AppColors.secondary;
 final _borderGrey = Color(0xFFD9D9D9);
 final _subtitleGrey = AppColors.text2;
-
-InputDecoration _busquedaDecoration(
-  BuildContext context, {
-  String? hintText,
-  Widget? prefixIcon,
-  Widget? suffixIcon,
-}) {
-  return InputDecoration(
-    hintText: hintText,
-    hintStyle: TextStyle(
-      color: _subtitleGrey,
-      fontSize: 14 * context.fontScale,
-    ),
-    prefixIcon: prefixIcon,
-    suffixIcon: suffixIcon,
-    filled: true,
-    fillColor: Colors.white,
-    contentPadding: const EdgeInsets.symmetric(vertical: 12),
-    enabledBorder: OutlineInputBorder(
-      borderRadius: BorderRadius.circular(8),
-      borderSide: BorderSide(color: _borderGrey),
-    ),
-    focusedBorder: OutlineInputBorder(
-      borderRadius: BorderRadius.circular(8),
-      borderSide: BorderSide(color: _borderGrey),
-    ),
-  );
-}
 
 class ListaObrasPage extends StatefulWidget {
   const ListaObrasPage({super.key, required this.controller});
@@ -137,7 +110,7 @@ class _ListaObrasPageState extends State<ListaObrasPage> {
                               fontWeight: FontWeight.w600,
                               fontSize: 14 * context.fontScale,
                             ),
-                            decoration: _busquedaDecoration(
+                            decoration: busquedaInputDecoration(
                               context,
                               prefixIcon: Icon(Icons.calendar_month),
                               suffixIcon: IconButton(
@@ -150,7 +123,7 @@ class _ListaObrasPageState extends State<ListaObrasPage> {
                           )
                         : TextField(
                             controller: _controller.buscarcontroller,
-                            decoration: _busquedaDecoration(
+                            decoration: busquedaInputDecoration(
                               context,
                               hintText: 'Buscar obra',
                               prefixIcon: Icon(
@@ -184,10 +157,10 @@ class _ListaObrasPageState extends State<ListaObrasPage> {
                             ),
                           ),
                   ),
-                  Filtroboton(
+                  /*Filtroboton(
                     estadoseleccionado: _controller.estadoSeleccionado,
                     onEstadosSeleccionados: _controller.setEstadosSeleccionados,
-                  ),
+                  ),*/
                 ],
               );
             },
@@ -331,7 +304,7 @@ class _ObrasItem extends StatelessWidget {
                 Row(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    Expanded(
+                    /*Expanded(
                       child: Container(
                         padding: EdgeInsets.all(0),
                         decoration: BoxDecoration(
@@ -365,7 +338,7 @@ class _ObrasItem extends StatelessWidget {
                           ),
                         ),
                       ),
-                    ),
+                    ),*/
                   ],
                 ),
                 const SizedBox(height: 10),
@@ -392,7 +365,7 @@ class _ObrasItem extends StatelessWidget {
   }
 }
 
-class Filtroboton extends StatefulWidget {
+/*class Filtroboton extends StatefulWidget {
   const Filtroboton({
     super.key,
     required this.estadoseleccionado,
@@ -404,9 +377,9 @@ class Filtroboton extends StatefulWidget {
 
   @override
   State<Filtroboton> createState() => _FiltrobotonState();
-}
+}*/
 
-class _FiltrobotonState extends State<Filtroboton> {
+/*class _FiltrobotonState extends State<Filtroboton> {
   static const _filtroEstados = [
     EstadoRemision.creado,
     EstadoRemision.enTransito,
@@ -446,9 +419,9 @@ class _FiltrobotonState extends State<Filtroboton> {
       ),
     );
   }
-}
+}*/
 
-class _FiltroporBoton extends StatelessWidget {
+/*class _FiltroporBoton extends StatelessWidget {
   final String text;
   final Color color;
   final bool seleccionado;
@@ -499,4 +472,4 @@ class _FiltroporBoton extends StatelessWidget {
       ),
     );
   }
-}
+}*/

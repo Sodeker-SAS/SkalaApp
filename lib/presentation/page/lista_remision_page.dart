@@ -4,6 +4,7 @@ import 'package:skala/core/build_context_extension.dart';
 import 'package:skala/core/di/app_composition.dart';
 import 'package:skala/core/logging/app_logger.dart';
 import 'package:skala/domian/entities/estado_remision.dart';
+import 'package:skala/domian/entities/obra.dart';
 import 'package:skala/domian/entities/remision.dart';
 import 'package:skala/presentation/controller/lista_remision_controller.dart';
 import 'package:skala/presentation/theme/app_color.dart';
@@ -16,8 +17,9 @@ import 'package:skala/presentation/widgets/fecha_qx_picker.dart';
 // Fix: al volver de info_estructura GoRouter recreaba el controller en el builder
 // y remisiones quedaba null sin recargar; el scope conserva el controller en State.
 class ListadoRemisionScope extends StatefulWidget {
-  const ListadoRemisionScope({super.key});
+  const ListadoRemisionScope({super.key, required this.obra});
 
+  final Obra obra;
   @override
   State<ListadoRemisionScope> createState() => _ListadoRemisionScopeState();
 }
@@ -34,15 +36,25 @@ class _ListadoRemisionScopeState extends State<ListadoRemisionScope> {
 
   @override
   Widget build(BuildContext context) {
-    return ListadoRemisionPage(controller: _controller);
+    return ListadoRemisionPage(
+      controller: _controller,
+      nombreObra: widget.obra.obra,
+      direccion: widget.obra.direccion,
+    );
   }
 }
 
 class ListadoRemisionPage extends StatefulWidget {
-  const ListadoRemisionPage({super.key, required this.controller});
+  const ListadoRemisionPage({
+    super.key,
+    required this.controller,
+    required this.nombreObra,
+    required this.direccion,
+  });
 
   final ListadoRemisionController controller;
-
+  final String nombreObra;
+  final String direccion;
   @override
   State<ListadoRemisionPage> createState() => _ListadoRemisionPageState();
 }
@@ -95,62 +107,102 @@ class _ListadoRemisionPageState extends State<ListadoRemisionPage> {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Padding(
-                    padding: EdgeInsetsGeometry.fromLTRB(16, 14, 16, 10),
-                    child: fechaseleccionadaremision != null
-                        ? TextField(
-                            controller: _controller.fechaControllerRemision,
-                            readOnly: true,
-                            style: TextStyle(
-                              color: AppColors.primary,
-                              fontWeight: FontWeight.w600,
-                              fontSize: 14 * context.fontScale,
-                            ),
-                            decoration: busquedaInputDecoration(
-                              context,
-                              hintText: 'Seleccionar fecha',
-                              prefixIcon: Icon(
-                                Icons.calendar_month,
-                                color: AppColors.text2,
-                              ),
-                              suffixIcon: IconButton(
-                                onPressed: _controller.clearFechaSeleccionada,
-                                icon: Icon(Icons.close, color: AppColors.text2),
-                              ),
-                            ),
-                          )
-                        : TextField(
-                            controller: _controller.buscarremisioncontroller,
-                            decoration: busquedaInputDecoration(
-                              context,
-                              hintText: 'Buscar remisión',
-                              prefixIcon: Icon(
-                                Icons.search,
-                                color: _subtitleGrey,
-                              ),
-                              suffixIcon: Row(
-                                mainAxisSize: MainAxisSize.min,
-                                children: [
-                                  if (queryTrim.isNotEmpty)
-                                    IconButton(
-                                      onPressed: () {
-                                        _controller.clearSearch();
-                                        FocusManager.instance.primaryFocus
-                                            ?.unfocus();
-                                      },
-                                      icon: Icon(Icons.clear),
-                                    ),
-                                  IconButton(
-                                    onPressed: () => _abrirCalendario(context),
-                                    icon: Icon(Icons.calendar_month),
+                    padding: EdgeInsetsGeometry.only(
+                      left: 16,
+                      right: 16,
+                      top: 10,
+                      bottom: 10,
+                    ),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        fechaseleccionadaremision != null
+                            ? TextField(
+                                controller: _controller.fechaControllerRemision,
+                                readOnly: true,
+                                style: TextStyle(
+                                  color: AppColors.primary,
+                                  fontWeight: FontWeight.w600,
+                                  fontSize: 14 * context.fontScale,
+                                ),
+                                decoration: busquedaInputDecoration(
+                                  context,
+                                  hintText: 'Seleccionar fecha',
+                                  prefixIcon: Icon(
+                                    Icons.calendar_month,
+                                    color: AppColors.text2,
                                   ),
-                                ],
+                                  suffixIcon: IconButton(
+                                    onPressed:
+                                        _controller.clearFechaSeleccionada,
+                                    icon: Icon(
+                                      Icons.close,
+                                      color: AppColors.text2,
+                                    ),
+                                  ),
+                                ),
+                              )
+                            : TextField(
+                                controller:
+                                    _controller.buscarremisioncontroller,
+                                decoration: busquedaInputDecoration(
+                                  context,
+                                  hintText: 'Buscar remisión',
+                                  prefixIcon: Icon(
+                                    Icons.search,
+                                    color: _subtitleGrey,
+                                  ),
+                                  suffixIcon: Row(
+                                    mainAxisSize: MainAxisSize.min,
+                                    children: [
+                                      if (queryTrim.isNotEmpty)
+                                        IconButton(
+                                          onPressed: () {
+                                            _controller.clearSearch();
+                                            FocusManager.instance.primaryFocus
+                                                ?.unfocus();
+                                          },
+                                          icon: Icon(Icons.clear),
+                                        ),
+                                      IconButton(
+                                        onPressed: () =>
+                                            _abrirCalendario(context),
+                                        icon: Icon(Icons.calendar_month),
+                                      ),
+                                    ],
+                                  ),
+                                ),
                               ),
-                            ),
-                          ),
+                      ],
+                    ),
                   ),
                   Filtroboton(
                     estadoseleccionado: _controller.estadoRemisionSeleccionado,
                     onEstadosSeleccionados: _controller.setEstadosSeleccionados,
+                  ),
+                  Padding(
+                    padding: const EdgeInsets.only(left: 16, bottom: 2),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          widget.nombreObra.toString(),
+                          style: TextStyle(
+                            fontSize: 18 * context.fontScale,
+                            fontWeight: FontWeight.bold,
+                            color: AppColors.text1,
+                          ),
+                        ),
+
+                        Text(
+                          widget.direccion.toString(),
+                          style: TextStyle(
+                            fontSize: 14 * context.fontScale,
+                            color: AppColors.text2,
+                          ),
+                        ),
+                      ],
+                    ),
                   ),
                 ],
               );
