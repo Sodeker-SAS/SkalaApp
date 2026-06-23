@@ -14,6 +14,8 @@ import 'package:skala/presentation/utils/estado_remision_ui.dart';
 import 'package:skala/presentation/utils/fecha_format_utils.dart';
 import 'package:skala/presentation/widgets/fecha_qx_picker.dart';
 
+final _borderGrey = Color(0xFFD9D9D9);
+
 // Fix: al volver de info_estructura GoRouter recreaba el controller en el builder
 // y remisiones quedaba null sin recargar; el scope conserva el controller en State.
 class ListadoRemisionScope extends StatefulWidget {
@@ -94,7 +96,9 @@ class _ListadoRemisionPageState extends State<ListadoRemisionPage> {
         title: Text('Listado de Remisiones'),
         centerTitle: true,
       ),
+      // Fix: encabezado fijo (búsqueda + filtros); obra y lista comparten scroll abajo.
       body: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           ListenableBuilder(
             listenable: _controller,
@@ -103,113 +107,94 @@ class _ListadoRemisionPageState extends State<ListadoRemisionPage> {
                   .trim();
               final fechaseleccionadaremision =
                   _controller.fechaseleccionadaremision;
-              return Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Padding(
-                    padding: EdgeInsetsGeometry.only(
-                      left: 16,
-                      right: 16,
-                      top: 10,
-                      bottom: 10,
-                    ),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        fechaseleccionadaremision != null
-                            ? TextField(
-                                controller: _controller.fechaControllerRemision,
-                                readOnly: true,
-                                style: TextStyle(
-                                  color: AppColors.primary,
-                                  fontWeight: FontWeight.w600,
-                                  fontSize: 14 * context.fontScale,
-                                ),
-                                decoration: busquedaInputDecoration(
-                                  context,
-                                  hintText: 'Seleccionar fecha',
-                                  prefixIcon: Icon(
-                                    Icons.calendar_month,
-                                    color: AppColors.text2,
-                                  ),
-                                  suffixIcon: IconButton(
-                                    onPressed:
-                                        _controller.clearFechaSeleccionada,
-                                    icon: Icon(
-                                      Icons.close,
-                                      color: AppColors.text2,
-                                    ),
-                                  ),
-                                ),
-                              )
-                            : TextField(
-                                controller:
-                                    _controller.buscarremisioncontroller,
-                                decoration: busquedaInputDecoration(
-                                  context,
-                                  hintText: 'Buscar remisión',
-                                  prefixIcon: Icon(
-                                    Icons.search,
-                                    color: _subtitleGrey,
-                                  ),
-                                  suffixIcon: Row(
-                                    mainAxisSize: MainAxisSize.min,
-                                    children: [
-                                      if (queryTrim.isNotEmpty)
-                                        IconButton(
-                                          onPressed: () {
-                                            _controller.clearSearch();
-                                            FocusManager.instance.primaryFocus
-                                                ?.unfocus();
-                                          },
-                                          icon: Icon(Icons.clear),
-                                        ),
-                                      IconButton(
-                                        onPressed: () =>
-                                            _abrirCalendario(context),
-                                        icon: Icon(Icons.calendar_month),
-                                      ),
-                                    ],
-                                  ),
-                                ),
-                              ),
-                      ],
-                    ),
-                  ),
-                  Filtroboton(
-                    estadoseleccionado: _controller.estadoRemisionSeleccionado,
-                    onEstadosSeleccionados: _controller.setEstadosSeleccionados,
-                  ),
-                  Padding(
-                    padding: const EdgeInsets.only(left: 16, bottom: 2),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          widget.nombreObra.toString(),
+              // Fix: Column exige RenderBox; SliverToBoxAdapter solo vale dentro de CustomScrollView.
+              return Padding(
+                padding: const EdgeInsets.fromLTRB(10, 10, 10, 5),
+                child: fechaseleccionadaremision != null
+                    ? _RemisionBusquedaPill(
+                        child: TextField(
+                          controller: _controller.fechaControllerRemision,
+                          readOnly: true,
                           style: TextStyle(
-                            fontSize: 18 * context.fontScale,
-                            fontWeight: FontWeight.bold,
-                            color: AppColors.text1,
-                          ),
-                        ),
-
-                        Text(
-                          widget.direccion.toString(),
-                          style: TextStyle(
+                            color: AppColors.primary,
+                            fontWeight: FontWeight.w600,
                             fontSize: 14 * context.fontScale,
-                            color: AppColors.text2,
+                          ),
+                          decoration: busquedaInputDecoration(
+                            context,
+                            hintText: 'Seleccionar fecha',
+                            prefixIcon: Icon(
+                              Icons.event_rounded,
+                              color: AppColors.primary,
+                              size: 20,
+                            ),
+                            suffixIcon: IconButton(
+                              onPressed: _controller.clearFechaSeleccionada,
+                              icon: Icon(
+                                Icons.close_rounded,
+                                color: AppColors.text2,
+                              ),
+                            ),
                           ),
                         ),
-                      ],
-                    ),
-                  ),
-                ],
+                      )
+                    : _RemisionBusquedaPill(
+                        child: TextField(
+                          controller: _controller.buscarremisioncontroller,
+                          decoration: busquedaInputDecoration(
+                            context,
+                            hintText: 'Buscar remisión',
+                            prefixIcon: Icon(
+                              Icons.search_rounded,
+                              color: AppColors.text2,
+                              size: 22,
+                            ),
+                            suffixIcon: Row(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                if (queryTrim.isNotEmpty)
+                                  IconButton(
+                                    onPressed: () {
+                                      _controller.clearSearch();
+                                      FocusManager.instance.primaryFocus
+                                          ?.unfocus();
+                                    },
+                                    icon: const Icon(Icons.close_rounded),
+                                  ),
+                                IconButton(
+                                  onPressed: () => _abrirCalendario(context),
+                                  icon: Icon(
+                                    Icons.calendar_month_rounded,
+                                    color: AppColors.primary,
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                        ),
+                      ),
               );
             },
           ),
-
-          Expanded(child: _RemisionLista(controller: _controller)),
+          Padding(
+            padding: const EdgeInsets.only(left: 5, right: 5, top: 5),
+            child: ListenableBuilder(
+              listenable: _controller,
+              builder: (context, _) => Filtroboton(
+                estadoseleccionado: _controller.estadoRemisionSeleccionado,
+                onEstadosSeleccionados: _controller.setEstadosSeleccionados,
+              ),
+            ),
+          ),
+          Expanded(
+            child: _RemisionLista(
+              controller: _controller,
+              nombreObra: widget.nombreObra,
+              direccion: widget.direccion,
+              subtitleGrey: _subtitleGrey,
+              onAbrirCalendario: () => _abrirCalendario(context),
+            ),
+          ),
         ],
       ),
       floatingActionButton: SizedBox(
@@ -230,11 +215,45 @@ class _ListadoRemisionPageState extends State<ListadoRemisionPage> {
   }
 }
 
-class _RemisionLista extends StatelessWidget {
-  final _borderGrey = Color(0xFFD9D9D9);
-  final ListadoRemisionController controller;
+// Refactor: envoltorio con sombra suave para el campo de búsqueda en píldora.
+class _RemisionBusquedaPill extends StatelessWidget {
+  const _RemisionBusquedaPill({required this.child});
 
-  _RemisionLista({required this.controller});
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(5),
+        boxShadow: [
+          BoxShadow(
+            color: AppColors.primary.withValues(alpha: 0.08),
+            blurRadius: 5,
+            offset: const Offset(0, 4),
+          ),
+        ],
+      ),
+      child: ClipRRect(borderRadius: BorderRadius.circular(5), child: child),
+    );
+  }
+}
+
+class _RemisionLista extends StatelessWidget {
+  const _RemisionLista({
+    required this.controller,
+    required this.nombreObra,
+    required this.direccion,
+    required this.subtitleGrey,
+    required this.onAbrirCalendario,
+  });
+
+  final ListadoRemisionController controller;
+  // Fix: encabezado de obra vive en _RemisionLista; StatelessWidget no expone `widget`.
+  final String nombreObra;
+  final String direccion;
+  final Color subtitleGrey;
+  final Future<void> Function() onAbrirCalendario;
 
   @override
   Widget build(BuildContext context) {
@@ -243,59 +262,213 @@ class _RemisionLista extends StatelessWidget {
       builder: (context, _) {
         final remisiones = controller.remisiones;
         final remisionesfiltradas = controller.remisionesFiltradas;
-        final busqueda = controller.buscarremisioncontroller.text.trim();
+        final queryTrim = controller.buscarremisioncontroller.text.trim();
+        final fechaseleccionadaremision = controller.fechaseleccionadaremision;
         final hayFiltroActivo =
-            busqueda.isNotEmpty ||
-            controller.fechaseleccionadaremision != null ||
+            queryTrim.isNotEmpty ||
+            fechaseleccionadaremision != null ||
             controller.estadoRemisionSeleccionado != null;
+        final safeBottom = MediaQuery.paddingOf(context).bottom;
+
         if (remisiones == null) {
           return const Center(child: CircularProgressIndicator());
         }
 
-        Widget content;
-
-        if (remisionesfiltradas.isEmpty) {
-          content = Center(
-            child: Text(
-              hayFiltroActivo ? 'No hay resultados' : 'No hay remisiones',
-              style: TextStyle(
-                fontSize: 14 * context.fontScale,
-                color: AppColors.text2,
-              ),
-            ),
-          );
-        } else {
-          final safeBottom = MediaQuery.paddingOf(context).bottom;
-
-          content = RepaintBoundary(
-            child: ListView.separated(
-              keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
-              padding: EdgeInsets.only(bottom: 88 + safeBottom),
-              itemCount: remisionesfiltradas.length,
-              separatorBuilder: (_, _) => Divider(
-                height: 1,
-                thickness: 1,
-                color: _borderGrey,
-                indent: 16,
-                endIndent: 16,
-              ),
-              itemBuilder: (context, index) {
-                final item = remisionesfiltradas[index];
-                return InkWell(
-                  onTap: () {
-                    context.push('/info_estructura', extra: item);
-                    FocusManager.instance.primaryFocus?.unfocus();
-                  },
-                  child: _RemisionItem(remision: item),
-                );
-              },
-            ),
-          );
-        }
-
         return Stack(
           children: [
-            Opacity(opacity: controller.busy ? 0.5 : 1, child: content),
+            Opacity(
+              opacity: controller.busy ? 0.5 : 1,
+              child: CustomScrollView(
+                keyboardDismissBehavior:
+                    ScrollViewKeyboardDismissBehavior.onDrag,
+                slivers: [
+                  // Fix: CustomScrollView exige hijos Sliver; Padding directo provocaba RenderViewport crash.
+                  SliverToBoxAdapter(
+                    child: Padding(
+                      padding: const EdgeInsets.fromLTRB(10, 12, 10, 0),
+                      child: IntrinsicHeight(
+                        child: Container(
+                          height: 120,
+                          decoration: BoxDecoration(
+                            color: AppColors.secondary.withValues(alpha: 0.05),
+                            borderRadius: BorderRadius.circular(5),
+                            border: Border.all(
+                              color: AppColors.text2,
+                              width: 1,
+                            ),
+                          ),
+                          child: Row(
+                            children: [
+                              Padding(
+                                padding: const EdgeInsets.all(10),
+                                child: Container(
+                                  width: 100,
+                                  height: 100,
+                                  decoration: BoxDecoration(
+                                    color: AppColors.secondary.withValues(
+                                      alpha: 0.2,
+                                    ),
+                                    borderRadius: BorderRadius.circular(100),
+                                  ),
+                                ),
+                              ),
+                              const SizedBox(width: 12),
+                              Expanded(
+                                child: Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    Text(
+                                      'Obra',
+                                      style: TextStyle(
+                                        fontSize: 11 * context.fontScale,
+                                        fontWeight: FontWeight.w600,
+                                        color: AppColors.text2,
+                                        letterSpacing: 0.6,
+                                      ),
+                                    ),
+                                    const SizedBox(height: 4),
+                                    Text(
+                                      nombreObra,
+                                      maxLines: 2,
+                                      overflow: TextOverflow.ellipsis,
+                                      style: TextStyle(
+                                        fontSize: 17 * context.fontScale,
+                                        fontWeight: FontWeight.w800,
+                                        color: AppColors.text1,
+                                        height: 1.15,
+                                      ),
+                                    ),
+                                    const SizedBox(height: 4),
+                                    Text(
+                                      direccion,
+                                      maxLines: 2,
+                                      overflow: TextOverflow.ellipsis,
+                                      style: TextStyle(
+                                        fontSize: 13 * context.fontScale,
+                                        color: AppColors.text2,
+                                        height: 1.25,
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
+                  /*SliverToBoxAdapter(
+                    child: Padding(
+                      padding: const EdgeInsets.fromLTRB(10, 0, 10, 10),
+                      child: fechaseleccionadaremision != null
+                          ? _RemisionBusquedaPill(
+                              child: TextField(
+                                controller: controller.fechaControllerRemision,
+                                readOnly: true,
+                                style: TextStyle(
+                                  color: AppColors.primary,
+                                  fontWeight: FontWeight.w600,
+                                  fontSize: 14 * context.fontScale,
+                                ),
+                                decoration: busquedaInputDecoration(
+                                  context,
+                                  hintText: 'Seleccionar fecha',
+                                  prefixIcon: Icon(
+                                    Icons.event_rounded,
+                                    color: AppColors.primary,
+                                    size: 20,
+                                  ),
+                                  suffixIcon: IconButton(
+                                    onPressed:
+                                        controller.clearFechaSeleccionada,
+                                    icon: Icon(
+                                      Icons.close_rounded,
+                                      color: AppColors.text2,
+                                    ),
+                                  ),
+                                ),
+                              ),
+                            )
+                          : _RemisionBusquedaPill(
+                              child: TextField(
+                                controller: controller.buscarremisioncontroller,
+                                decoration: busquedaInputDecoration(
+                                  context,
+                                  hintText: 'Buscar remisión',
+                                  prefixIcon: Icon(
+                                    Icons.search_rounded,
+                                    color: subtitleGrey,
+                                    size: 22,
+                                  ),
+                                  suffixIcon: Row(
+                                    mainAxisSize: MainAxisSize.min,
+                                    children: [
+                                      if (queryTrim.isNotEmpty)
+                                        IconButton(
+                                          onPressed: () {
+                                            controller.clearSearch();
+                                            FocusManager.instance.primaryFocus
+                                                ?.unfocus();
+                                          },
+                                          icon: const Icon(Icons.close_rounded),
+                                        ),
+                                      IconButton(
+                                        onPressed: onAbrirCalendario,
+                                        icon: Icon(
+                                          Icons.calendar_month_rounded,
+                                          color: AppColors.primary,
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                ),
+                              ),
+                            ),
+                    ),
+                  ),*/
+                  if (remisionesfiltradas.isEmpty)
+                    SliverFillRemaining(
+                      hasScrollBody: false,
+                      child: Center(
+                        child: Text(
+                          hayFiltroActivo
+                              ? 'No hay resultados'
+                              : 'No hay remisiones',
+                          style: TextStyle(
+                            fontSize: 14 * context.fontScale,
+                            color: AppColors.text2,
+                          ),
+                        ),
+                      ),
+                    )
+                  else
+                    SliverList.separated(
+                      itemCount: remisionesfiltradas.length,
+                      separatorBuilder: (_, _) => Divider(
+                        height: 1,
+                        thickness: 1,
+                        color: _borderGrey,
+                        indent: 16,
+                        endIndent: 16,
+                      ),
+                      itemBuilder: (context, index) {
+                        final item = remisionesfiltradas[index];
+                        return InkWell(
+                          onTap: () {
+                            context.push('/info_estructura', extra: item);
+                            FocusManager.instance.primaryFocus?.unfocus();
+                          },
+                          child: _RemisionItem(remision: item),
+                        );
+                      },
+                    ),
+                  SliverPadding(
+                    padding: EdgeInsets.only(bottom: 88 + safeBottom),
+                  ),
+                ],
+              ),
+            ),
             if (controller.busy)
               const Align(
                 alignment: Alignment.topCenter,

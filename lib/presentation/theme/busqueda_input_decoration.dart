@@ -24,11 +24,11 @@ InputDecoration busquedaInputDecoration(
     fillColor: Colors.white,
     contentPadding: const EdgeInsets.symmetric(vertical: 12),
     enabledBorder: OutlineInputBorder(
-      borderRadius: BorderRadius.circular(8),
+      borderRadius: BorderRadius.circular(5),
       borderSide: const BorderSide(color: borderGrey),
     ),
     focusedBorder: OutlineInputBorder(
-      borderRadius: BorderRadius.circular(8),
+      borderRadius: BorderRadius.circular(5),
       borderSide: const BorderSide(color: borderGrey),
     ),
   );
