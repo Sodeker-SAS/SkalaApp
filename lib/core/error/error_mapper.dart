@@ -5,7 +5,11 @@ final class ErrorMapper {
   static String toUserMessage(AppException error) {
     return switch (error) {
       NetworkException _ => 'No fue posible conectar con el servidor.',
-      AuthException _ => 'Tu sesión expiró. Inicia sesión nuevamente.',
+      // Fix: login lanzaba AuthException con "Usuario o contraseña incorrecta"
+      // pero el mapper siempre mostraba sesión expirada; usar el mensaje del error.
+      AuthException e => e.message.isEmpty
+          ? 'Tu sesión expiró. Inicia sesión nuevamente.'
+          : e.message,
       StorageException _ =>
         'Ocurrió un problema al acceder a los datos locales.',
       SyncException _ => 'No fue posible completar la sincronización.',
