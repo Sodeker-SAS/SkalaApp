@@ -59,13 +59,7 @@ class ObraMockDatasource {
         referencia: ' #0031',
         estado: 2,
       ),
-      Obra(
-        obra: 'Connecta 80',
-        direccion: 'CRA 52 # 76-54',
-        fecha: DateTime(2026, 2, 1),
-        referencia: ' #0032',
-        estado: 1,
-      ),
+
       Obra(
         obra: 'Torre Central Park',
         direccion: 'CL 100 # 19-54',
@@ -114,13 +108,6 @@ class ObraMockDatasource {
         fecha: DateTime(2024, 12, 25),
         referencia: '#0039',
         estado: 2,
-      ),
-      Obra(
-        obra: 'Connecta 80',
-        direccion: 'CRA 52 # 76-54',
-        fecha: DateTime(2024, 1, 1),
-        referencia: ' #0040',
-        estado: 1,
       ),
     ];
   }
