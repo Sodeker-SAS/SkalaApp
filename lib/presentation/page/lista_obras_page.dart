@@ -263,7 +263,7 @@ class _ObrasItem extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  obra.obra.toUpperCase(),
+                  obra.obra,
                   style: TextStyle(
                     fontSize: 14 * fontScale,
                     fontWeight: FontWeight.bold,
@@ -272,7 +272,7 @@ class _ObrasItem extends StatelessWidget {
                 ),
                 const SizedBox(height: 4),
                 Text(
-                  obra.direccion.toUpperCase(),
+                  obra.direccion,
                   style: TextStyle(
                     fontSize: 13 * fontScale,
                     fontWeight: FontWeight.bold,
@@ -311,7 +311,7 @@ class _ObrasItem extends StatelessWidget {
                           color: EstadoColorUtils.colorEstados(
                             obra.estado.toString(),
                           ).withValues(alpha: 0.08),
-                          borderRadius: BorderRadius.circular(5),
+                          borderRadius: AppBorderRadius.circular,
                           border: Border.all(
                             color: EstadoColorUtils.colorEstados(
                               obra.estado.toString(),
@@ -442,7 +442,7 @@ class _ObrasItem extends StatelessWidget {
     final fontScale = context.fontScale;
     return InkWell(
       onTap: ontap,
-      borderRadius: BorderRadius.circular(5),
+      borderRadius: AppBorderRadius.circular,
       splashColor: color.withValues(alpha: 0.2),
       child: Container(
         width: 130 * scale,
@@ -451,7 +451,7 @@ class _ObrasItem extends StatelessWidget {
           color: seleccionado
               ? color.withValues(alpha: 0.12)
               : Color.fromARGB(255, 250, 250, 250),
-          borderRadius: BorderRadius.circular(5),
+          borderRadius: AppBorderRadius.circular,
           border: Border.all(
             color: seleccionado ? color : Colors.black.withValues(alpha: 0.1),
             width: seleccionado ? 1.5 : 1,
