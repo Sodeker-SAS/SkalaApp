@@ -4,7 +4,7 @@ import 'package:skala/core/error/app_exception.dart';
 import 'package:skala/core/error/error_mapper.dart';
 import 'package:skala/core/logging/app_logger.dart';
 import 'package:skala/domian/entities/obra.dart';
-import 'package:skala/domian/entities/estado_remision.dart';
+import 'package:skala/domian/entities/estado_obra.dart';
 
 class ListaObrasController extends ChangeNotifier {
   final TextEditingController buscarcontroller = TextEditingController();
@@ -12,9 +12,13 @@ class ListaObrasController extends ChangeNotifier {
   final TextEditingController fechaController = TextEditingController();
 
   List<Obra>? obras;
+
   bool busy = false;
-  //List<EstadoRemision> estadosSeleccionados = [];
-  EstadoRemision? estadoSeleccionado;
+  // Fix: guardar código int evita crash por hot reload con EstadoRemision en memoria.
+  int? _estadoObraFiltroCode;
+  EstadoObra? get estadoSeleccionado => _estadoObraFiltroCode == null
+      ? null
+      : EstadoObra.fromCode(_estadoObraFiltroCode!);
   String? errorMessage;
   ListaObrasController(this._cargarObras) {
     buscarcontroller.addListener(notifyListeners);
@@ -39,9 +43,9 @@ class ListaObrasController extends ChangeNotifier {
             obra.referencia.toLowerCase().contains(termino),
       );
     }
-    if (estadoSeleccionado != null) {
+    if (_estadoObraFiltroCode != null) {
       resultado = resultado.where(
-        (obra) => (EstadoRemision.fromCode(obra.estado) == estadoSeleccionado),
+        (obra) => obra.estado == _estadoObraFiltroCode,
       );
     }
     if (fechaSeleccionada != null) {
@@ -53,8 +57,8 @@ class ListaObrasController extends ChangeNotifier {
   }
 
   // Fix: filtro por estado en capa presentation/controller; la UI solo delega el toggle.
-  void setEstadosSeleccionados(EstadoRemision? estados) {
-    estadoSeleccionado = estados;
+  void setEstadosSeleccionados(EstadoObra? estados) {
+    _estadoObraFiltroCode = estados?.code;
     notifyListeners();
   }
 

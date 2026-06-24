@@ -1,16 +1,27 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:go_router/go_router.dart';
 import 'package:skala/core/build_context_extension.dart';
 import 'package:skala/core/di/app_composition.dart';
 import 'package:skala/core/logging/app_logger.dart';
+import 'package:skala/domian/entities/estado_obra.dart';
 import 'package:skala/domian/entities/obra.dart';
-//import 'package:skala/domian/entities/estado_remision.dart';
 import 'package:skala/presentation/controller/lista_obras_controller.dart';
+import 'package:skala/presentation/theme/app_border_radius.dart';
 import 'package:skala/presentation/theme/busqueda_input_decoration.dart';
+import 'package:skala/presentation/utils/fecha_format_utils.dart';
 import 'package:skala/presentation/widgets/fecha_qx_picker.dart';
 import 'package:skala/presentation/theme/app_color.dart';
-//import 'package:skala/presentation/utils/estado_color_utils.dart';
-//import 'package:skala/presentation/utils/estado_remision_ui.dart';
+import 'package:skala/presentation/utils/estado_color_utils.dart';
+import 'package:skala/presentation/utils/estado_obra_iu.dart';
+
+//const _remisionHeaderHeight = 120.0;
+const _remisionHeaderHeight = 140.0;
+//const _remisionSearchCardOverlap = 30.0;
+const _remisionSearchCardOverlap = 35.0;
+//const _remisionSearchCardBelowHeader = 50.0;
+const _remisionSearchCardBelowHeader = 100.0;
+//const _remisionBodyBackground = Color(0xFFF3F4F8);
 
 // Refactor: scope en el mismo archivo; la ruta crea/dispose el controller, la page solo lo consume.
 class ListaObrasScope extends StatefulWidget {
@@ -72,110 +83,138 @@ class _ListaObrasPageState extends State<ListaObrasPage> {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      backgroundColor: AppColors.background,
-      appBar: AppBar(
-        backgroundColor: AppColors.primary,
-        foregroundColor: AppColors.text3,
-        elevation: 0,
-        centerTitle: true,
-        title: Text(
-          'Obras',
-          style: TextStyle(
-            fontSize: 18 * context.fontScale,
-            fontWeight: FontWeight.w600,
-          ),
+    final topInset = MediaQuery.paddingOf(context).top;
+    final headerTotal = topInset + _remisionHeaderHeight;
+    return AnnotatedRegion<SystemUiOverlayStyle>(
+      value: const SystemUiOverlayStyle(
+        statusBarColor: Colors.transparent,
+        statusBarIconBrightness: Brightness.light,
+        statusBarBrightness: Brightness.light,
+      ),
+      child: Scaffold(
+        body: Stack(
+          clipBehavior: Clip.none,
+          children: [
+            Column(
+              children: [
+                _RemisionHeader(height: headerTotal),
+                Expanded(
+                  child: _ObrasLista(
+                    controller: _controller,
+                    // Fix: la lista debe empezar bajo la tarjeta de búsqueda flotante, no bajo el status bar.
+                    topPadding: _remisionSearchCardBelowHeader,
+                  ),
+                ),
+              ],
+            ),
+            Positioned(
+              top: headerTotal - _remisionSearchCardOverlap,
+              left: 10,
+              right: 10,
+              child: _RemisionSearchCard(
+                controller: _controller,
+                onAbrirCalendario: () => _abrirCalendario(context),
+              ),
+            ),
+          ],
         ),
       ),
+    );
+  }
+}
 
-      body: Column(
+class _RemisionHeader extends StatelessWidget {
+  const _RemisionHeader({required this.height});
+  final double height;
+  @override
+  Widget build(BuildContext context) {
+    final topInset = MediaQuery.paddingOf(context).top;
+    return Container(
+      height: height,
+      width: double.infinity,
+      color: AppColors.primary,
+      child: Stack(
         children: [
-          ListenableBuilder(
-            listenable: _controller,
-            builder: (context, _) {
-              final queryTrim = _controller.buscarcontroller.text.trim();
-              final fechaSeleccionada = _controller.fechaSeleccionada;
-              return Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Padding(
-                    padding: const EdgeInsets.fromLTRB(16, 14, 16, 10),
-                    child: fechaSeleccionada != null
-                        ? TextField(
-                            // Fix: con fecha activa el campo muestra el texto y la X reemplaza al calendario.
-                            controller: _controller.fechaController,
-                            readOnly: true,
-                            style: TextStyle(
-                              color: AppColors.primary,
-                              fontWeight: FontWeight.w600,
-                              fontSize: 14 * context.fontScale,
-                            ),
-                            decoration: busquedaInputDecoration(
-                              context,
-                              prefixIcon: Icon(Icons.calendar_month),
-                              suffixIcon: IconButton(
-                                icon: Icon(
-                                  Icons.close /*color: _subtitleGrey*/,
-                                ),
-                                onPressed: _controller.clearFechaSeleccionada,
-                              ),
-                            ),
-                          )
-                        : TextField(
-                            controller: _controller.buscarcontroller,
-                            decoration: busquedaInputDecoration(
-                              context,
-                              hintText: 'Buscar obra',
-                              prefixIcon: Icon(
-                                Icons.search,
-                                color: _subtitleGrey,
-                              ),
-                              suffixIcon: Row(
-                                mainAxisSize: MainAxisSize.min,
-                                children: [
-                                  if (queryTrim.isNotEmpty)
-                                    IconButton(
-                                      icon: Icon(
-                                        Icons.clear,
-                                        //color: _subtitleGrey,
-                                      ),
-                                      onPressed: () {
-                                        _controller.clearSearch();
-                                        FocusManager.instance.primaryFocus
-                                            ?.unfocus();
-                                      },
-                                    ),
-                                  IconButton(
-                                    onPressed: () => _abrirCalendario(context),
-                                    icon: Icon(
-                                      Icons.calendar_month,
-                                      //color: _subtitleGrey,
-                                    ),
-                                  ),
-                                ],
-                              ),
-                            ),
-                          ),
-                  ),
-                  /*Filtroboton(
-                    estadoseleccionado: _controller.estadoSeleccionado,
-                    onEstadosSeleccionados: _controller.setEstadosSeleccionados,
-                  ),*/
-                ],
-              );
-            },
+          Positioned(
+            right: 0,
+            child: Opacity(
+              opacity: 0.2,
+              child: Image.asset(
+                'assets/icons/construccion.png',
+                color: AppColors.text3,
+                height: 200,
+                fit: BoxFit.contain,
+              ),
+            ),
           ),
-          Expanded(child: _ObrasLista(controller: _controller)),
+          Padding(
+            padding: EdgeInsets.fromLTRB(16, topInset + 40, 16, 24),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Row(
+                  children: [
+                    _RemisionHeaderIconButton(
+                      icon: Icons.arrow_back,
+                      onTap: () {
+                        context.pop();
+                      },
+                    ),
+                  ],
+                ),
+              ],
+            ),
+          ),
         ],
       ),
     );
   }
 }
 
+class _RemisionHeaderIconButton extends StatelessWidget {
+  const _RemisionHeaderIconButton({required this.icon, required this.onTap});
+  final IconData icon;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.center,
+      children: [
+        Material(
+          color: Colors.transparent,
+          child: InkWell(
+            onTap: onTap,
+            borderRadius: AppBorderRadius.circular,
+            child: Container(
+              width: 40,
+              height: 40,
+              decoration: BoxDecoration(borderRadius: BorderRadius.circular(8)),
+              child: Icon(icon, color: AppColors.text3, size: 30),
+            ),
+          ),
+        ),
+        Padding(
+          padding: const EdgeInsets.only(left: 5),
+          child: Text(
+            'Obras',
+            style: TextStyle(
+              fontSize: 20 * context.fontScale,
+              fontWeight: FontWeight.w600,
+              color: AppColors.text3,
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+}
+
 class _ObrasLista extends StatelessWidget {
   final ListaObrasController controller;
+  final double topPadding;
 
-  const _ObrasLista({required this.controller});
+  const _ObrasLista({required this.controller, required this.topPadding});
 
   @override
   Widget build(BuildContext context) {
@@ -190,49 +229,54 @@ class _ObrasLista extends StatelessWidget {
         final filtradas = controller.obrasFiltradas;
         final busqueda = controller.buscarcontroller.text.trim();
 
-        Widget content;
-        if (filtradas.isEmpty) {
-          content = Center(
-            child: Text(
-              busqueda.isEmpty ? 'No hay obras' : 'No hay resultados',
-              style: TextStyle(
-                fontSize: 14 * context.fontScale,
-                color: _subtitleGrey,
-              ),
-            ),
-          );
-        } else {
-          final safeBottom = MediaQuery.paddingOf(context).bottom;
-
-          content = RepaintBoundary(
-            child: ListView.separated(
-              keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
-              padding: EdgeInsets.only(bottom: 88 + safeBottom),
-              itemCount: filtradas.length,
-              separatorBuilder: (_, _) => Divider(
-                height: 1,
-                thickness: 1,
-                color: _borderGrey,
-                indent: 16,
-                endIndent: 16,
-              ),
-              itemBuilder: (context, index) {
-                final item = filtradas[index];
-                return InkWell(
-                  onTap: () {
-                    context.push('/submennu_obra', extra: item);
-                    FocusManager.instance.primaryFocus?.unfocus();
-                  },
-                  child: _ObrasItem(obra: item),
-                );
-              },
-            ),
-          );
-        }
-
         return Stack(
           children: [
-            Opacity(opacity: controller.busy ? 0.5 : 1, child: content),
+            Opacity(
+              opacity: controller.busy ? 0.5 : 1,
+              child: CustomScrollView(
+                keyboardDismissBehavior:
+                    ScrollViewKeyboardDismissBehavior.onDrag,
+                slivers: [
+                  SliverPadding(padding: EdgeInsets.only(top: topPadding)),
+
+                  if (filtradas.isEmpty)
+                    SliverFillRemaining(
+                      hasScrollBody: false,
+                      child: Center(
+                        child: Text(
+                          busqueda.isEmpty
+                              ? 'No hay obras'
+                              : 'No hay resultados',
+                          style: TextStyle(
+                            fontSize: 14 * context.fontScale,
+                            color: _subtitleGrey,
+                          ),
+                        ),
+                      ),
+                    )
+                  else
+                    SliverList(
+                      delegate: SliverChildBuilderDelegate((context, index) {
+                        final item = filtradas[index];
+                        return Padding(
+                          padding: const EdgeInsets.only(
+                            bottom: 10,
+                            left: 10,
+                            right: 10,
+                          ),
+                          child: _ObrasItem(
+                            obra: item,
+                            onTap: () {
+                              context.push('/submennu_obra', extra: item);
+                              FocusManager.instance.primaryFocus?.unfocus();
+                            },
+                          ),
+                        );
+                      }, childCount: filtradas.length),
+                    ),
+                ],
+              ),
+            ),
             if (controller.busy)
               const Align(
                 alignment: Alignment.topCenter,
@@ -247,144 +291,268 @@ class _ObrasLista extends StatelessWidget {
 
 class _ObrasItem extends StatelessWidget {
   final Obra obra;
+  final VoidCallback onTap;
+  const _ObrasItem({required this.obra, required this.onTap});
 
-  const _ObrasItem({required this.obra});
+  IconData _iconEstadoObra(EstadoObra estado) => switch (estado) {
+    EstadoObra.enProceso => Icons.build,
+    EstadoObra.finalizado => Icons.check_circle,
+  };
 
   @override
   Widget build(BuildContext context) {
     final fontScale = context.fontScale;
-    return Padding(
-      padding: const EdgeInsets.fromLTRB(16, 12, 16, 12),
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.center,
-        children: [
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  obra.obra,
-                  style: TextStyle(
-                    fontSize: 14 * fontScale,
-                    fontWeight: FontWeight.bold,
-                    color: AppColors.text1,
+    final estadoObra = EstadoObra.fromString(obra.estado.toString());
+    final color = EstadoObraColorUtils.colorEstadosObra(
+      estadoObra.code.toString(),
+    );
+    // Fix: Row+stretch en SliverList recibe altura infinita; IntrinsicHeight acota la franja izquierda.
+    return Material(
+      shadowColor: Colors.black.withValues(alpha: 0.08),
+      elevation: 2,
+      borderRadius: AppBorderRadius.circular,
+      clipBehavior: Clip.antiAlias,
+      color: Colors.white,
+      child: InkWell(
+        onTap: onTap,
+        child: IntrinsicHeight(
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Container(
+                width: 4,
+                decoration: BoxDecoration(
+                  color: color,
+                  borderRadius: const BorderRadius.only(
+                    topLeft: AppBorderRadius.radius,
+                    bottomLeft: AppBorderRadius.radius,
                   ),
                 ),
-                const SizedBox(height: 4),
-                Text(
-                  obra.direccion,
-                  style: TextStyle(
-                    fontSize: 13 * fontScale,
-                    fontWeight: FontWeight.bold,
-                    color: _subtitleGrey,
-                    height: 1.25,
+              ),
+              Expanded(
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 12,
+                    vertical: 14,
                   ),
-                ),
-                const SizedBox(height: 4),
-                Text(
-                  'REM: ${obra.referencia}',
-                  style: TextStyle(
-                    fontSize: 12 * fontScale,
-                    color: _subtitleGrey,
-                    height: 1.2,
-                    fontWeight: FontWeight.bold,
-                  ),
-                ),
-                const SizedBox(height: 5),
-              ],
-            ),
-          ),
-          const SizedBox(width: 8),
-
-          SizedBox(
-            width: 120,
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.center,
-              children: [
-                Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    /*Expanded(
-                      child: Container(
-                        padding: EdgeInsets.all(0),
+                  child: Row(
+                    crossAxisAlignment: CrossAxisAlignment.center,
+                    children: [
+                      Container(
+                        width: 44,
+                        height: 44,
                         decoration: BoxDecoration(
-                          color: EstadoColorUtils.colorEstados(
-                            obra.estado.toString(),
-                          ).withValues(alpha: 0.08),
-                          borderRadius: AppBorderRadius.circular,
-                          border: Border.all(
-                            color: EstadoColorUtils.colorEstados(
-                              obra.estado.toString(),
-                            ),
-                          ),
+                          color: color.withValues(alpha: 0.12),
+                          shape: BoxShape.circle,
                         ),
-                        child: Center(
-                          child: Padding(
-                            padding: const EdgeInsets.symmetric(vertical: 4),
-                            child: Text(
-                              estadoRemisionLabel(
-                                EstadoRemision.fromString(
-                                  obra.estado.toString(),
-                                ),
+                        child: Icon(
+                          _iconEstadoObra(estadoObra),
+                          color: color,
+                          size: 22,
+                        ),
+                      ),
+                      const SizedBox(width: 12),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              obra.obra,
+                              style: TextStyle(
+                                fontSize: 14 * fontScale,
+                                fontWeight: FontWeight.bold,
+                                color: AppColors.text1,
                               ),
+                            ),
+                            Text(
+                              obra.direccion,
                               style: TextStyle(
                                 fontSize: 12 * fontScale,
-                                fontWeight: FontWeight.bold,
-                                color: EstadoColorUtils.colorEstados(
-                                  obra.estado.toString(),
-                                ),
+                                color: AppColors.text2,
                               ),
                             ),
+                            const SizedBox(height: 4),
+                            Row(
+                              children: [
+                                Icon(
+                                  Icons.calendar_today_outlined,
+                                  size: 14,
+                                  color: AppColors.text2,
+                                ),
+                                const SizedBox(width: 4),
+                                Text(
+                                  formatearFechaSinHora(obra.fecha),
+                                  style: TextStyle(
+                                    fontSize: 12 * fontScale,
+                                    color: AppColors.text2,
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ],
+                        ),
+                      ),
+                      Container(
+                        width: 120,
+                        height: 30,
+                        alignment: Alignment.center,
+                        decoration: BoxDecoration(
+                          color: color.withValues(alpha: 0.1),
+                          borderRadius: AppBorderRadius.circular,
+                        ),
+                        child: Text(
+                          estadoObraLabel(estadoObra),
+                          style: TextStyle(
+                            fontSize: 11 * fontScale,
+                            fontWeight: FontWeight.w600,
+                            color: color,
                           ),
                         ),
                       ),
-                    ),*/
-                  ],
-                ),
-                const SizedBox(height: 10),
-                Material(
-                  color: _actionGreen,
-                  shape: const CircleBorder(),
-                  clipBehavior: Clip.antiAlias,
-                  child: SizedBox(
-                    width: 36,
-                    height: 36,
-                    child: Icon(
-                      Icons.chevron_right,
-                      color: Colors.white,
-                      size: 22 * fontScale,
-                    ),
+                      const SizedBox(width: 4),
+                      Icon(
+                        Icons.chevron_right_rounded,
+                        color: AppColors.secondary,
+                        size: 22,
+                      ),
+                    ],
                   ),
                 ),
-              ],
-            ),
+              ),
+            ],
           ),
-        ],
+        ),
       ),
     );
   }
 }
 
-/*class Filtroboton extends StatefulWidget {
+class _RemisionSearchCard extends StatelessWidget {
+  const _RemisionSearchCard({
+    required this.controller,
+    required this.onAbrirCalendario,
+  });
+
+  final ListaObrasController controller;
+  final Future<void> Function() onAbrirCalendario;
+
+  @override
+  Widget build(BuildContext context) {
+    return Material(
+      elevation: 6,
+      shadowColor: AppColors.primary.withValues(alpha: 0.15),
+      borderRadius: AppBorderRadius.circular,
+      color: Colors.white,
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(10, 12, 10, 4),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            ListenableBuilder(
+              listenable: controller,
+              builder: (context, _) {
+                final queryTrim = controller.buscarcontroller.text.trim();
+                final fechaseleccionadaobra = controller.fechaSeleccionada;
+
+                if (fechaseleccionadaobra != null) {
+                  return TextField(
+                    controller: controller.fechaController,
+                    readOnly: true,
+                    style: TextStyle(
+                      color: AppColors.primary,
+                      fontWeight: FontWeight.w600,
+                      fontSize: 14 * context.fontScale,
+                    ),
+                    decoration: busquedaInputDecoration(
+                      context,
+                      hintText: 'Seleccionar fecha',
+                      prefixIcon: Icon(
+                        Icons.event_rounded,
+                        color: AppColors.primary,
+                        size: 20,
+                      ),
+                      suffixIcon: IconButton(
+                        onPressed: controller.clearFechaSeleccionada,
+                        icon: Icon(Icons.close_rounded, color: AppColors.text2),
+                      ),
+                    ),
+                  );
+                }
+
+                return Padding(
+                  padding: const EdgeInsets.only(
+                    left: 10,
+                    right: 10,
+                    bottom: 8,
+                  ),
+                  child: TextField(
+                    controller: controller.buscarcontroller,
+                    decoration: busquedaInputDecoration(
+                      context,
+                      hintText: 'Buscar obra',
+                      prefixIcon: Icon(
+                        Icons.search_rounded,
+                        color: AppColors.text2,
+                        size: 22,
+                      ),
+                      suffixIcon: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          if (queryTrim.isNotEmpty)
+                            IconButton(
+                              onPressed: () {
+                                controller.clearSearch();
+                                FocusManager.instance.primaryFocus?.unfocus();
+                              },
+                              icon: const Icon(Icons.close_rounded),
+                            ),
+                          IconButton(
+                            onPressed: onAbrirCalendario,
+                            icon: Icon(
+                              Icons.calendar_month_rounded,
+                              color: AppColors.primary,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                );
+              },
+            ),
+            ListenableBuilder(
+              listenable: controller,
+              builder: (context, _) => Filtroboton(
+                estadoseleccionado: controller.estadoSeleccionado,
+                onEstadosSeleccionados: controller.setEstadosSeleccionados,
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class Filtroboton extends StatefulWidget {
   const Filtroboton({
     super.key,
     required this.estadoseleccionado,
     required this.onEstadosSeleccionados,
   });
 
-  final EstadoRemision? estadoseleccionado;
-  final ValueChanged<EstadoRemision?> onEstadosSeleccionados;
+  final EstadoObra? estadoseleccionado;
+  final ValueChanged<EstadoObra?> onEstadosSeleccionados;
 
   @override
   State<Filtroboton> createState() => _FiltrobotonState();
-}*/
+}
 
-/*class _FiltrobotonState extends State<Filtroboton> {
+class _FiltrobotonState extends State<Filtroboton> {
+  // Fix: filtros de obra usan EstadoObra, no los estados de remisión copiados por error.
   static const _filtroEstados = [
-    EstadoRemision.creado,
-    EstadoRemision.enTransito,
-    EstadoRemision.finalizado,
-    EstadoRemision.anulado,
+    EstadoObra.enProceso,
+    EstadoObra.finalizado,
   ];
 
   @override
@@ -403,10 +571,12 @@ class _ObrasItem extends StatelessWidget {
           itemBuilder: (context, index) {
             final estado = _filtroEstados[index];
             final seleccionado = widget.estadoseleccionado == estado;
-            final color = EstadoColorUtils.colorEstados(estado.code.toString());
+            final color = EstadoObraColorUtils.colorEstadosObra(
+              estado.code.toString(),
+            );
 
             return _FiltroporBoton(
-              text: estadoRemisionLabel(estado),
+              text: estadoObraLabel(estado),
               color: color,
               seleccionado: seleccionado,
               textseleccionado: false,
@@ -419,9 +589,9 @@ class _ObrasItem extends StatelessWidget {
       ),
     );
   }
-}*/
+}
 
-/*class _FiltroporBoton extends StatelessWidget {
+class _FiltroporBoton extends StatelessWidget {
   final String text;
   final Color color;
   final bool seleccionado;
@@ -472,4 +642,4 @@ class _ObrasItem extends StatelessWidget {
       ),
     );
   }
-}*/
+}
