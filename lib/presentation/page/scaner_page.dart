@@ -4,6 +4,7 @@ import 'package:mobile_scanner/mobile_scanner.dart';
 import 'package:skala/core/build_context_extension.dart';
 import 'package:skala/core/di/app_composition.dart';
 import 'package:skala/presentation/controller/scaner_controller.dart';
+import 'package:skala/presentation/theme/app_border_radius.dart';
 import 'package:skala/presentation/theme/app_color.dart';
 import 'package:skala/presentation/widgets/scaner_overlay.dart';
 
@@ -164,7 +165,7 @@ class _ScanerPageState extends State<ScanerPage> {
                     padding: const EdgeInsets.symmetric(vertical: 12),
                     decoration: BoxDecoration(
                       color: AppColors.primary,
-                      borderRadius: BorderRadius.circular(10),
+                      borderRadius: AppBorderRadius.circular,
                     ),
                     child: InkWell(
                       onTap: () => _controller.flashAlternado(),
