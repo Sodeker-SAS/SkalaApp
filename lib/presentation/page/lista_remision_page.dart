@@ -17,9 +17,12 @@ import 'package:skala/presentation/utils/fecha_format_utils.dart';
 import 'package:skala/presentation/widgets/fecha_qx_picker.dart';
 
 // Fix: referencia visual — header azul + tarjeta flotante en el borde azul/gris.
-const _remisionHeaderHeight = 120.0;
-const _remisionSearchCardOverlap = 30.0;
-const _remisionSearchCardBelowHeader = 95.0;
+//const _remisionHeaderHeight = 120.0;
+const _remisionHeaderHeight = 140.0;
+//const _remisionSearchCardOverlap = 30.0;
+const _remisionSearchCardOverlap = 35.0;
+//const _remisionSearchCardBelowHeader = 50.0;
+const _remisionSearchCardBelowHeader = 100.0;
 const _remisionBodyBackground = Color(0xFFF3F4F8);
 
 // Fix: al volver de info_estructura GoRouter recreaba el controller en el builder
@@ -111,7 +114,12 @@ class _ListadoRemisionPageState extends State<ListadoRemisionPage> {
           children: [
             Column(
               children: [
-                _RemisionHeader(height: headerTotal),
+                _RemisionHeader(
+                  height: headerTotal,
+                  nombreObra: widget.nombreObra,
+                  direccion: widget.direccion,
+                  controller: _controller,
+                ),
                 Expanded(
                   child: _RemisionLista(
                     controller: _controller,
@@ -156,14 +164,20 @@ class _ListadoRemisionPageState extends State<ListadoRemisionPage> {
 
 // Fix: header custom multiparte; AppBar estándar no alinea título/subtítulo como la referencia.
 class _RemisionHeader extends StatelessWidget {
-  const _RemisionHeader({required this.height});
+  const _RemisionHeader({
+    required this.height,
+    required this.nombreObra,
+    required this.direccion,
+    required this.controller,
+  });
 
   final double height;
-
+  final ListadoRemisionController controller;
+  final String nombreObra;
+  final String direccion;
   @override
   Widget build(BuildContext context) {
     final topInset = MediaQuery.paddingOf(context).top;
-    final scale = context.fontScale;
 
     return Container(
       height: height,
@@ -187,7 +201,7 @@ class _RemisionHeader extends StatelessWidget {
             ),
           ),
           Padding(
-            padding: EdgeInsets.fromLTRB(16, topInset + 8, 16, 24),
+            padding: EdgeInsets.fromLTRB(16, topInset + 20, 16, 24),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
@@ -196,18 +210,52 @@ class _RemisionHeader extends StatelessWidget {
                     _RemisionHeaderIconButton(
                       icon: Icons.arrow_back_rounded,
                       onTap: () => context.pop(),
+                      nombreObra: nombreObra,
+                      direccion: direccion,
+                      controller: controller,
                     ),
                   ],
                 ),
 
-                Text(
-                  'Remisiones',
-                  style: TextStyle(
-                    color: AppColors.text3,
-                    fontSize: 26 * scale,
-                    fontWeight: FontWeight.w800,
+                /*Padding(
+                  padding: const EdgeInsets.only(left: 35),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        nombreObra,
+                        maxLines: 2,
+                        overflow: TextOverflow.ellipsis,
+                        style: TextStyle(
+                          fontSize: 20 * context.fontScale,
+                          fontWeight: FontWeight.w800,
+                          color: AppColors.text3,
+                          height: 1.15,
+                        ),
+                      ),
+                      Row(
+                        children: [
+                          Icon(
+                            Icons.location_on_outlined,
+                            color: AppColors.text3,
+                            size: 18 * context.fontScale,
+                          ),
+                          const SizedBox(width: 4),
+                          Text(
+                            direccion,
+                            maxLines: 2,
+                            overflow: TextOverflow.ellipsis,
+                            style: TextStyle(
+                              fontSize: 15 * context.fontScale,
+                              color: AppColors.text3,
+                              height: 1.25,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ],
                   ),
-                ),
+                ),*/
               ],
             ),
           ),
@@ -218,25 +266,78 @@ class _RemisionHeader extends StatelessWidget {
 }
 
 class _RemisionHeaderIconButton extends StatelessWidget {
-  const _RemisionHeaderIconButton({required this.icon, required this.onTap});
+  const _RemisionHeaderIconButton({
+    required this.icon,
+    required this.onTap,
+    required this.nombreObra,
+    required this.direccion,
+    required this.controller,
+  });
 
   final IconData icon;
   final VoidCallback onTap;
-
+  final String nombreObra;
+  final String direccion;
+  final ListadoRemisionController controller;
   @override
   Widget build(BuildContext context) {
-    return Material(
-      color: Colors.transparent,
-      child: InkWell(
-        onTap: onTap,
-        borderRadius: BorderRadius.circular(8),
-        child: Container(
-          width: 40,
-          height: 40,
-          decoration: BoxDecoration(borderRadius: BorderRadius.circular(8)),
-          child: Icon(icon, color: AppColors.text3, size: 22),
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      mainAxisAlignment: MainAxisAlignment.start,
+      children: [
+        Material(
+          color: Colors.transparent,
+          child: InkWell(
+            onTap: onTap,
+
+            child: Container(
+              width: 40,
+              height: 40,
+              decoration: BoxDecoration(borderRadius: BorderRadius.circular(8)),
+              child: Icon(icon, color: AppColors.text3, size: 30),
+            ),
+          ),
         ),
-      ),
+        Padding(
+          padding: const EdgeInsets.only(left: 5),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                nombreObra,
+                maxLines: 2,
+                overflow: TextOverflow.ellipsis,
+                style: TextStyle(
+                  fontSize: 20 * context.fontScale,
+                  fontWeight: FontWeight.w800,
+                  color: AppColors.text3,
+                  height: 1.15,
+                ),
+              ),
+              Row(
+                children: [
+                  Icon(
+                    Icons.location_on_outlined,
+                    color: AppColors.text3,
+                    size: 18 * context.fontScale,
+                  ),
+                  const SizedBox(width: 4),
+                  Text(
+                    direccion,
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(
+                      fontSize: 15 * context.fontScale,
+                      color: AppColors.text3,
+                      height: 1.25,
+                    ),
+                  ),
+                ],
+              ),
+            ],
+          ),
+        ),
+      ],
     );
   }
 }
@@ -396,105 +497,10 @@ class _RemisionLista extends StatelessWidget {
                 keyboardDismissBehavior:
                     ScrollViewKeyboardDismissBehavior.onDrag,
                 slivers: [
-                  // Fix: CustomScrollView exige hijos Sliver; Padding directo provocaba RenderViewport crash.
-                  SliverToBoxAdapter(
-                    child: Padding(
-                      padding: EdgeInsets.fromLTRB(10, topPadding + 12, 10, 10),
-                      child: IntrinsicHeight(
-                        child: Container(
-                          height: 120,
-                          decoration: BoxDecoration(
-                            color: AppColors.secondary.withValues(alpha: 0.09),
-                            borderRadius: AppBorderRadius.circular,
-                          ),
-                          child: Row(
-                            children: [
-                              Padding(
-                                padding: const EdgeInsets.all(10),
-                                child: Container(
-                                  width: 100,
-                                  height: 100,
-                                  decoration: BoxDecoration(
-                                    color: AppColors.secondary.withValues(
-                                      alpha: 0.2,
-                                    ),
-                                    borderRadius: BorderRadius.circular(100),
-                                  ),
-                                  child: Padding(
-                                    padding: const EdgeInsets.all(20),
-                                    child: Transform.scale(
-                                      scale: 1.2,
-                                      child: Image.asset(
-                                        'assets/icons/oficina.png',
-                                        color: AppColors.secondary,
-                                        fit: BoxFit.contain,
-                                      ),
-                                    ),
-                                  ),
-                                ),
-                              ),
-                              const SizedBox(width: 12),
-                              Expanded(
-                                child: Column(
-                                  crossAxisAlignment: CrossAxisAlignment.start,
-                                  mainAxisAlignment: MainAxisAlignment.center,
-                                  children: [
-                                    Row(
-                                      children: [
-                                        Text(
-                                          'Obra',
-                                          style: TextStyle(
-                                            fontSize: 11 * context.fontScale,
-                                            fontWeight: FontWeight.w600,
-                                            color: AppColors.text2,
-                                            letterSpacing: 0.6,
-                                          ),
-                                        ),
-                                      ],
-                                    ),
-                                    const SizedBox(height: 4),
-                                    Text(
-                                      nombreObra,
-                                      maxLines: 2,
-                                      overflow: TextOverflow.ellipsis,
-                                      style: TextStyle(
-                                        fontSize: 17 * context.fontScale,
-                                        fontWeight: FontWeight.w800,
-                                        color: AppColors.text1,
-                                        height: 1.15,
-                                      ),
-                                    ),
-                                    const SizedBox(height: 4),
-                                    Row(
-                                      children: [
-                                        Icon(
-                                          Icons.location_on_outlined,
-                                          color: AppColors.text2,
-                                          size: 18,
-                                        ),
-                                        const SizedBox(width: 4),
-                                        Text(
-                                          direccion,
-                                          maxLines: 2,
-                                          overflow: TextOverflow.ellipsis,
-                                          style: TextStyle(
-                                            fontSize: 13 * context.fontScale,
-                                            color: AppColors.text2,
-                                            height: 1.25,
-                                          ),
-                                        ),
-                                      ],
-                                    ),
-                                  ],
-                                ),
-                              ),
-                            ],
-                          ),
-                        ),
-                      ),
-                    ),
-                  ),
+                  // Fix: topPadding no movía la lista porque solo vivía en el SliverToBoxAdapter comentado.
+                  SliverPadding(padding: EdgeInsets.only(top: topPadding)),
 
+                  // Fix: CustomScrollView exige hijos Sliver; Padding directo provocaba RenderViewport crash.
                   if (remisionesfiltradas.isEmpty)
                     SliverFillRemaining(
                       hasScrollBody: false,
@@ -649,13 +655,16 @@ class _RemisionItem extends StatelessWidget {
                         ),
                       ),
                       Container(
-                        padding: const EdgeInsets.symmetric(
+                        /*padding: const EdgeInsets.symmetric(
                           horizontal: 10,
                           vertical: 4,
-                        ),
+                        ),*/
+                        width: 120,
+                        height: 30,
+                        alignment: Alignment.center,
                         decoration: BoxDecoration(
                           color: color.withValues(alpha: 0.1),
-                          borderRadius: BorderRadius.circular(20),
+                          borderRadius: AppBorderRadius.circular,
                         ),
                         child: Text(
                           estadoRemisionLabel(estado),
@@ -706,15 +715,19 @@ class _FiltrobotonState extends State<Filtroboton> {
     EstadoRemision.anulado,
   ];
 
-  @override
-  Widget build(BuildContext context) {
+  void _onTapEstado(EstadoRemision estado) {
+    final seleccionado = widget.estadoseleccionado == estado;
+    widget.onEstadosSeleccionados(seleccionado ? null : estado);
+  }
+
+  // Fix: vertical conserva el diseño original; horizontal usa fila compacta con ancho repartido.
+  Widget _buildPortraitFilters(BuildContext context) {
     final scale = context.scale;
     return Padding(
       padding: const EdgeInsets.only(bottom: 10),
       child: SizedBox(
         height: 35 * scale,
         child: ListView.separated(
-          // Fix: itemBuilder incompleto; faltaban args de _FiltroporBoton.
           padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 0),
           scrollDirection: Axis.horizontal,
           itemCount: _filtroEstados.length,
@@ -729,14 +742,53 @@ class _FiltrobotonState extends State<Filtroboton> {
               color: color,
               seleccionado: seleccionado,
               textseleccionado: false,
-              ontap: () {
-                widget.onEstadosSeleccionados(seleccionado ? null : estado);
-              },
+              ontap: () => _onTapEstado(estado),
             );
           },
         ),
       ),
     );
+  }
+
+  Widget _buildLandscapeFilters(BuildContext context) {
+    final buttonHeight = 40.0 * context.fontScale;
+    final buttonFontSize = 12.0 * context.fontScale;
+
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(8, 0, 8, 6),
+      child: SizedBox(
+        height: buttonHeight,
+        child: Row(
+          children: [
+            for (var i = 0; i < _filtroEstados.length; i++) ...[
+              if (i > 0) const SizedBox(width: 6),
+              Expanded(
+                child: _FiltroporBotonLandscape(
+                  text: estadoRemisionLabel(_filtroEstados[i]),
+                  color: EstadoColorUtils.colorEstados(
+                    _filtroEstados[i].code.toString(),
+                  ),
+                  seleccionado: widget.estadoseleccionado == _filtroEstados[i],
+                  height: buttonHeight,
+                  fontSize: buttonFontSize,
+                  ontap: () => _onTapEstado(_filtroEstados[i]),
+                ),
+              ),
+            ],
+          ],
+        ),
+      ),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final isLandscape =
+        MediaQuery.orientationOf(context) == Orientation.landscape;
+
+    return isLandscape
+        ? _buildLandscapeFilters(context)
+        : _buildPortraitFilters(context);
   }
 }
 
@@ -764,7 +816,7 @@ class _FiltroporBoton extends StatelessWidget {
       borderRadius: AppBorderRadius.circular,
       splashColor: color.withValues(alpha: 0.2),
       child: Container(
-        width: 130 * scale,
+        width: 100 * scale,
         height: 50 * scale,
         decoration: BoxDecoration(
           color: seleccionado
@@ -785,6 +837,59 @@ class _FiltroporBoton extends StatelessWidget {
                   ? (textseleccionado ? Colors.black : color)
                   : Colors.black,
               fontSize: 12 * fontScale,
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _FiltroporBotonLandscape extends StatelessWidget {
+  final String text;
+  final Color color;
+  final bool seleccionado;
+  final double height;
+  final double fontSize;
+  final VoidCallback ontap;
+
+  const _FiltroporBotonLandscape({
+    required this.text,
+    required this.color,
+    required this.seleccionado,
+    required this.height,
+    required this.fontSize,
+    required this.ontap,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return InkWell(
+      onTap: ontap,
+      borderRadius: AppBorderRadius.circular,
+      splashColor: color.withValues(alpha: 0.2),
+      child: Container(
+        width: double.infinity,
+        height: height,
+        decoration: BoxDecoration(
+          color: seleccionado
+              ? color.withValues(alpha: 0.12)
+              : Color.fromARGB(255, 250, 250, 250),
+          borderRadius: AppBorderRadius.circular,
+          border: Border.all(
+            color: seleccionado ? color : Colors.black.withValues(alpha: 0.1),
+            width: seleccionado ? 1.5 : 1,
+          ),
+        ),
+        child: Center(
+          child: Text(
+            text,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: TextStyle(
+              fontWeight: FontWeight.bold,
+              color: seleccionado ? color : Colors.black,
+              fontSize: fontSize,
             ),
           ),
         ),
