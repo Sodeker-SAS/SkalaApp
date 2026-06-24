@@ -7,7 +7,7 @@ class ObraMockDatasource {
         obra: 'Connecta 80',
         direccion: 'CRA 52 # 76-54',
         referencia: ' #0024',
-        estado: 3,
+        estado: 1,
         fecha: DateTime.now(),
       ),
       Obra(
@@ -15,7 +15,7 @@ class ObraMockDatasource {
         direccion: 'TCL 100 # 19-54',
         referencia: ' #0025',
         fecha: DateTime.now(),
-        estado: 3,
+        estado: 1,
       ),
       Obra(
         obra: 'Parque Central Tintal',
@@ -29,21 +29,21 @@ class ObraMockDatasource {
         direccion: 'KR 7 # 32-16',
         fecha: DateTime(2026, 6, 19),
         referencia: ' #0027',
-        estado: 3,
+        estado: 2,
       ),
       Obra(
         obra: 'Conjunto Bavaria',
         direccion: 'CL 13 # 65-47',
         fecha: DateTime.now(),
         referencia: ' #0028',
-        estado: 3,
+        estado: 2,
       ),
       Obra(
         obra: 'Edificio Horizonte',
         direccion: 'CRA 15 # 93-47',
         fecha: DateTime(2022, 12, 1),
         referencia: ' #0029',
-        estado: 3,
+        estado: 2,
       ),
       Obra(
         obra: 'Proyecto Alameda',
@@ -71,7 +71,7 @@ class ObraMockDatasource {
         direccion: 'CL 100 # 19-54',
         fecha: DateTime(2025, 1, 1),
         referencia: ' #0033',
-        estado: 3,
+        estado: 1,
       ),
       Obra(
         obra: 'Parque Central Tintal',
@@ -92,14 +92,14 @@ class ObraMockDatasource {
         direccion: 'CL 13 # 65-47',
         fecha: DateTime(2021, 1, 1),
         referencia: ' #0036',
-        estado: 3,
+        estado: 1,
       ),
       Obra(
         obra: 'Edificio Horizonte',
         direccion: 'CRA 15 # 93-47',
         fecha: DateTime(2023, 1, 6),
         referencia: ' #0037',
-        estado: 3,
+        estado: 1,
       ),
       Obra(
         obra: 'Proyecto Alameda',
@@ -113,7 +113,7 @@ class ObraMockDatasource {
         direccion: 'CL 26 # 13-45',
         fecha: DateTime(2024, 12, 25),
         referencia: '#0039',
-        estado: 0,
+        estado: 2,
       ),
       Obra(
         obra: 'Connecta 80',
