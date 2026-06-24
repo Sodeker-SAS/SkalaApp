@@ -7,6 +7,7 @@ import 'package:skala/presentation/controller/scaner_controller.dart';
 import 'package:skala/presentation/theme/app_border_radius.dart';
 import 'package:skala/presentation/theme/app_color.dart';
 import 'package:skala/presentation/widgets/scaner_overlay.dart';
+import 'package:flutter/services.dart';
 
 // Refactor: scope conserva el controller; la ruta no instancia use cases (mismo patrón que listados).
 class ScanerScope extends StatefulWidget {
@@ -19,8 +20,26 @@ class ScanerScope extends StatefulWidget {
 class _ScanerScopeState extends State<ScanerScope> {
   late final ScanerController _controller = createScanerController();
 
+  static const _orientacionesEscanner = [DeviceOrientation.portraitUp];
+
+  static const _orientacionesRestoApp = [
+    DeviceOrientation.portraitUp,
+    DeviceOrientation.portraitDown,
+    DeviceOrientation.landscapeLeft,
+    DeviceOrientation.landscapeRight,
+  ];
+
+  @override
+  void initState() {
+    super.initState();
+    // Fix: solo portrait en escáner; evita que cámara y overlay roten en horizontal.
+    SystemChrome.setPreferredOrientations(_orientacionesEscanner);
+  }
+
   @override
   void dispose() {
+    // Fix: al salir del escáner, restaurar orientaciones del resto de la app.
+    SystemChrome.setPreferredOrientations(_orientacionesRestoApp);
     _controller.dispose();
     super.dispose();
   }
