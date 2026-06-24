@@ -3,6 +3,7 @@ import 'package:skala/aplication/obras/cargar_obras.dart';
 import 'package:skala/core/error/app_exception.dart';
 import 'package:skala/core/error/error_mapper.dart';
 import 'package:skala/core/logging/app_logger.dart';
+import 'package:skala/core/text/display_text_normalizer.dart';
 import 'package:skala/domian/entities/obra.dart';
 import 'package:skala/domian/entities/estado_obra.dart';
 
@@ -29,7 +30,8 @@ class ListaObrasController extends ChangeNotifier {
 
   List<Obra> get obrasFiltradas {
     final todas = obras ?? [];
-    final termino = buscarcontroller.text.trim().toLowerCase();
+    // Fix: el hint dice "Buscar obra" pero solo filtraba dirección/referencia, no el nombre.
+    final termino = normalizeDisplayText(buscarcontroller.text);
 
     bool mismaFecha(DateTime a, DateTime b) {
       return a.year == b.year && a.month == b.month && a.day == b.day;
@@ -39,8 +41,9 @@ class ListaObrasController extends ChangeNotifier {
     if (termino.isNotEmpty) {
       resultado = resultado.where(
         (obra) =>
-            obra.direccion.toLowerCase().contains(termino) ||
-            obra.referencia.toLowerCase().contains(termino),
+            obra.obra.contains(termino) ||
+            obra.direccion.contains(termino) ||
+            obra.referencia.contains(termino),
       );
     }
     if (_estadoObraFiltroCode != null) {

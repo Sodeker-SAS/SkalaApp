@@ -15,13 +15,11 @@ import 'package:skala/presentation/theme/app_color.dart';
 import 'package:skala/presentation/utils/estado_color_utils.dart';
 import 'package:skala/presentation/utils/estado_obra_iu.dart';
 
-//const _remisionHeaderHeight = 120.0;
+// Fix: referencia visual — header azul + tarjeta flotante + fondo gris del cuerpo.
 const _remisionHeaderHeight = 140.0;
-//const _remisionSearchCardOverlap = 30.0;
 const _remisionSearchCardOverlap = 35.0;
-//const _remisionSearchCardBelowHeader = 50.0;
 const _remisionSearchCardBelowHeader = 100.0;
-//const _remisionBodyBackground = Color(0xFFF3F4F8);
+const _remisionBodyBackground = Color(0xFFF3F4F8);
 
 // Refactor: scope en el mismo archivo; la ruta crea/dispose el controller, la page solo lo consume.
 class ListaObrasScope extends StatefulWidget {
@@ -46,9 +44,7 @@ class _ListaObrasScopeState extends State<ListaObrasScope> {
   }
 }
 
-// Colores alineados con la referencia visual de la pantalla de listado.
-final _actionGreen = AppColors.secondary;
-final _borderGrey = Color(0xFFD9D9D9);
+// Fix: gris de subtítulos alineado con lista_remision_page.
 final _subtitleGrey = AppColors.text2;
 
 class ListaObrasPage extends StatefulWidget {
@@ -92,6 +88,8 @@ class _ListaObrasPageState extends State<ListaObrasPage> {
         statusBarBrightness: Brightness.light,
       ),
       child: Scaffold(
+        // Fix: sin fondo gris las tarjetas no contrastan como en lista_remision_page.
+        backgroundColor: _remisionBodyBackground,
         body: Stack(
           clipBehavior: Clip.none,
           children: [
@@ -137,6 +135,7 @@ class _RemisionHeader extends StatelessWidget {
         children: [
           Positioned(
             right: 0,
+            top: topInset,
             child: Opacity(
               opacity: 0.2,
               child: Image.asset(
@@ -148,17 +147,15 @@ class _RemisionHeader extends StatelessWidget {
             ),
           ),
           Padding(
-            padding: EdgeInsets.fromLTRB(16, topInset + 40, 16, 24),
+            padding: EdgeInsets.fromLTRB(16, topInset + 20, 16, 24),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Row(
                   children: [
                     _RemisionHeaderIconButton(
-                      icon: Icons.arrow_back,
-                      onTap: () {
-                        context.pop();
-                      },
+                      icon: Icons.arrow_back_rounded,
+                      onTap: () => context.pop(),
                     ),
                   ],
                 ),
@@ -179,13 +176,13 @@ class _RemisionHeaderIconButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Row(
-      crossAxisAlignment: CrossAxisAlignment.center,
+      crossAxisAlignment: CrossAxisAlignment.start,
+      mainAxisAlignment: MainAxisAlignment.start,
       children: [
         Material(
           color: Colors.transparent,
           child: InkWell(
             onTap: onTap,
-            borderRadius: AppBorderRadius.circular,
             child: Container(
               width: 40,
               height: 40,
@@ -200,8 +197,9 @@ class _RemisionHeaderIconButton extends StatelessWidget {
             'Obras',
             style: TextStyle(
               fontSize: 20 * context.fontScale,
-              fontWeight: FontWeight.w600,
+              fontWeight: FontWeight.w800,
               color: AppColors.text3,
+              height: 1.15,
             ),
           ),
         ),
@@ -227,7 +225,11 @@ class _ObrasLista extends StatelessWidget {
         }
 
         final filtradas = controller.obrasFiltradas;
-        final busqueda = controller.buscarcontroller.text.trim();
+        final queryTrim = controller.buscarcontroller.text.trim();
+        final hayFiltroActivo =
+            queryTrim.isNotEmpty ||
+            controller.fechaSeleccionada != null ||
+            controller.estadoSeleccionado != null;
 
         return Stack(
           children: [
@@ -244,9 +246,9 @@ class _ObrasLista extends StatelessWidget {
                       hasScrollBody: false,
                       child: Center(
                         child: Text(
-                          busqueda.isEmpty
-                              ? 'No hay obras'
-                              : 'No hay resultados',
+                          hayFiltroActivo
+                              ? 'No hay resultados'
+                              : 'No hay obras',
                           style: TextStyle(
                             fontSize: 14 * context.fontScale,
                             color: _subtitleGrey,
@@ -295,7 +297,7 @@ class _ObrasItem extends StatelessWidget {
   const _ObrasItem({required this.obra, required this.onTap});
 
   IconData _iconEstadoObra(EstadoObra estado) => switch (estado) {
-    EstadoObra.enProceso => Icons.build,
+    EstadoObra.enProceso => Icons.construction,
     EstadoObra.finalizado => Icons.check_circle,
   };
 
@@ -359,8 +361,8 @@ class _ObrasItem extends StatelessWidget {
                             Text(
                               obra.obra,
                               style: TextStyle(
-                                fontSize: 14 * fontScale,
-                                fontWeight: FontWeight.bold,
+                                fontSize: 15 * fontScale,
+                                fontWeight: FontWeight.w700,
                                 color: AppColors.text1,
                               ),
                             ),
@@ -550,44 +552,81 @@ class Filtroboton extends StatefulWidget {
 
 class _FiltrobotonState extends State<Filtroboton> {
   // Fix: filtros de obra usan EstadoObra, no los estados de remisión copiados por error.
-  static const _filtroEstados = [
-    EstadoObra.enProceso,
-    EstadoObra.finalizado,
-  ];
+  static const _filtroEstados = [EstadoObra.enProceso, EstadoObra.finalizado];
 
-  @override
-  Widget build(BuildContext context) {
+  void _onTapEstado(EstadoObra estado) {
+    final seleccionado = widget.estadoseleccionado == estado;
+    widget.onEstadosSeleccionados(seleccionado ? null : estado);
+  }
+
+  // Fix: vertical conserva el diseño de remisiones; horizontal reparte ancho en landscape.
+  Widget _buildPortraitFilters(BuildContext context) {
     final scale = context.scale;
     return Padding(
       padding: const EdgeInsets.only(bottom: 10),
       child: SizedBox(
         height: 35 * scale,
-        child: ListView.separated(
-          // Fix: itemBuilder incompleto; faltaban args de _FiltroporBoton.
-          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 0),
-          scrollDirection: Axis.horizontal,
-          itemCount: _filtroEstados.length,
-          separatorBuilder: (_, _) => const SizedBox(width: 8),
-          itemBuilder: (context, index) {
-            final estado = _filtroEstados[index];
-            final seleccionado = widget.estadoseleccionado == estado;
-            final color = EstadoObraColorUtils.colorEstadosObra(
-              estado.code.toString(),
-            );
-
-            return _FiltroporBoton(
-              text: estadoObraLabel(estado),
-              color: color,
-              seleccionado: seleccionado,
-              textseleccionado: false,
-              ontap: () {
-                widget.onEstadosSeleccionados(seleccionado ? null : estado);
-              },
-            );
-          },
+        child: Row(
+          // Fix: con solo 2 filtros el ListView los dejaba pegados a la izquierda.
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            for (var i = 0; i < _filtroEstados.length; i++) ...[
+              if (i > 0) const SizedBox(width: 8),
+              _FiltroporBoton(
+                text: estadoObraLabel(_filtroEstados[i]),
+                color: EstadoObraColorUtils.colorEstadosObra(
+                  _filtroEstados[i].code.toString(),
+                ),
+                seleccionado: widget.estadoseleccionado == _filtroEstados[i],
+                textseleccionado: false,
+                ontap: () => _onTapEstado(_filtroEstados[i]),
+              ),
+            ],
+          ],
         ),
       ),
     );
+  }
+
+  Widget _buildLandscapeFilters(BuildContext context) {
+    final buttonHeight = 40.0 * context.fontScale;
+    final buttonFontSize = 12.0 * context.fontScale;
+
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(8, 0, 8, 6),
+      child: SizedBox(
+        height: buttonHeight,
+        child: Row(
+          children: [
+            for (var i = 0; i < _filtroEstados.length; i++) ...[
+              if (i > 0) const SizedBox(width: 6),
+              Expanded(
+                child: _FiltroporBotonLandscape(
+                  text: estadoObraLabel(_filtroEstados[i]),
+                  color: EstadoObraColorUtils.colorEstadosObra(
+                    _filtroEstados[i].code.toString(),
+                  ),
+                  seleccionado: widget.estadoseleccionado == _filtroEstados[i],
+                  height: buttonHeight,
+                  fontSize: buttonFontSize,
+                  ontap: () => _onTapEstado(_filtroEstados[i]),
+                ),
+              ),
+            ],
+          ],
+        ),
+      ),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final isLandscape =
+        MediaQuery.orientationOf(context) == Orientation.landscape;
+
+    return isLandscape
+        ? _buildLandscapeFilters(context)
+        : _buildPortraitFilters(context);
   }
 }
 
@@ -615,7 +654,7 @@ class _FiltroporBoton extends StatelessWidget {
       borderRadius: AppBorderRadius.circular,
       splashColor: color.withValues(alpha: 0.2),
       child: Container(
-        width: 130 * scale,
+        width: 100 * scale,
         height: 50 * scale,
         decoration: BoxDecoration(
           color: seleccionado
@@ -636,6 +675,59 @@ class _FiltroporBoton extends StatelessWidget {
                   ? (textseleccionado ? Colors.black : color)
                   : Colors.black,
               fontSize: 12 * fontScale,
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _FiltroporBotonLandscape extends StatelessWidget {
+  final String text;
+  final Color color;
+  final bool seleccionado;
+  final double height;
+  final double fontSize;
+  final VoidCallback ontap;
+
+  const _FiltroporBotonLandscape({
+    required this.text,
+    required this.color,
+    required this.seleccionado,
+    required this.height,
+    required this.fontSize,
+    required this.ontap,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return InkWell(
+      onTap: ontap,
+      borderRadius: AppBorderRadius.circular,
+      splashColor: color.withValues(alpha: 0.2),
+      child: Container(
+        width: double.infinity,
+        height: height,
+        decoration: BoxDecoration(
+          color: seleccionado
+              ? color.withValues(alpha: 0.12)
+              : Color.fromARGB(255, 250, 250, 250),
+          borderRadius: AppBorderRadius.circular,
+          border: Border.all(
+            color: seleccionado ? color : Colors.black.withValues(alpha: 0.1),
+            width: seleccionado ? 1.5 : 1,
+          ),
+        ),
+        child: Center(
+          child: Text(
+            text,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: TextStyle(
+              fontWeight: FontWeight.bold,
+              color: seleccionado ? color : Colors.black,
+              fontSize: fontSize,
             ),
           ),
         ),
