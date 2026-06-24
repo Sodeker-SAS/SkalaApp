@@ -1,6 +1,7 @@
 // lib/presentation/theme/busqueda_input_decoration.dart
 import 'package:flutter/material.dart';
 import 'package:skala/core/build_context_extension.dart';
+import 'package:skala/presentation/theme/app_border_radius.dart';
 import 'package:skala/presentation/theme/app_color.dart';
 
 // Refactor: decoración compartida de campos de búsqueda (lista obras, remisiones, etc.).
@@ -24,11 +25,11 @@ InputDecoration busquedaInputDecoration(
     fillColor: Colors.white,
     contentPadding: const EdgeInsets.symmetric(vertical: 12),
     enabledBorder: OutlineInputBorder(
-      borderRadius: BorderRadius.circular(5),
+      borderRadius: AppBorderRadius.circular,
       borderSide: const BorderSide(color: borderGrey),
     ),
     focusedBorder: OutlineInputBorder(
-      borderRadius: BorderRadius.circular(5),
+      borderRadius: AppBorderRadius.circular,
       borderSide: const BorderSide(color: borderGrey),
     ),
   );

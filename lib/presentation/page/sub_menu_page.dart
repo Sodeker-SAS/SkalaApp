@@ -3,6 +3,7 @@ import 'package:flutter/services.dart';
 import 'package:go_router/go_router.dart';
 import 'package:skala/core/build_context_extension.dart';
 import 'package:skala/domian/entities/obra.dart';
+import 'package:skala/presentation/theme/app_border_radius.dart';
 import 'package:skala/presentation/theme/app_color.dart';
 
 class SubMenuPage extends StatefulWidget {
@@ -160,7 +161,7 @@ class _SubmenuRecibe extends StatelessWidget {
     return Material(
       elevation: 8,
 
-      borderRadius: BorderRadius.circular(5),
+      borderRadius: AppBorderRadius.circular,
       child: SizedBox(
         height: 180,
         child: InkWell(
@@ -174,9 +175,9 @@ class _SubmenuRecibe extends StatelessWidget {
 
                 decoration: BoxDecoration(
                   color: color,
-                  borderRadius: BorderRadius.only(
-                    topLeft: Radius.circular(5),
-                    bottomLeft: Radius.circular(5),
+                  borderRadius: const BorderRadius.only(
+                    topLeft: AppBorderRadius.radius,
+                    bottomLeft: AppBorderRadius.radius,
                   ),
                 ),
               ),
@@ -290,6 +291,7 @@ class _SubMenuGreeting extends StatelessWidget {
               Padding(
                 padding: const EdgeInsets.only(top: 15, bottom: 50),
                 child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
                       nombreObra,

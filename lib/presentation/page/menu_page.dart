@@ -3,6 +3,7 @@ import 'package:flutter/services.dart';
 import 'package:go_router/go_router.dart';
 import 'package:skala/core/build_context_extension.dart';
 import 'package:skala/core/di/app_composition.dart';
+import 'package:skala/presentation/theme/app_border_radius.dart';
 import 'package:skala/presentation/theme/app_color.dart';
 
 // Refactor: scope inyecta cerrar sesión; la page solo UI y navegación.
@@ -237,7 +238,7 @@ class _MenuHeroTile extends StatelessWidget {
     return Material(
       elevation: 8,
       shadowColor: AppColors.primary.withValues(alpha: 0.35),
-      borderRadius: BorderRadius.circular(5),
+      borderRadius: AppBorderRadius.circular,
       clipBehavior: Clip.antiAlias,
       child: InkWell(
         onTap: onTap,
@@ -253,7 +254,7 @@ class _MenuHeroTile extends StatelessWidget {
                 end: Alignment.centerRight,
                 colors: [AppColors.primary, AppColors.secondary],
               ),
-              borderRadius: BorderRadius.circular(5),
+              borderRadius: AppBorderRadius.circular,
             ),
 
             child: Stack(
@@ -329,7 +330,7 @@ class _MenuHeroTile extends StatelessWidget {
                         ),
                         decoration: BoxDecoration(
                           color: Colors.white,
-                          borderRadius: BorderRadius.circular(5),
+                          borderRadius: AppBorderRadius.circular,
                         ),
                         child: Row(
                           mainAxisSize: MainAxisSize.min,

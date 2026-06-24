@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 import 'package:skala/core/build_context_extension.dart';
 import 'package:skala/core/di/app_composition.dart';
 import 'package:skala/presentation/controller/login_controller.dart';
+import 'package:skala/presentation/theme/app_border_radius.dart';
 import 'package:skala/presentation/theme/app_color.dart';
 
 final _loginHeaderBlue = AppColors.primary;
@@ -200,7 +201,7 @@ class _LoginCard extends StatelessWidget {
       padding: const EdgeInsets.fromLTRB(28, 32, 28, 32),
       decoration: BoxDecoration(
         color: Colors.white,
-        borderRadius: BorderRadius.circular(5),
+        borderRadius: AppBorderRadius.circular,
         boxShadow: [
           BoxShadow(
             color: Colors.black.withValues(alpha: 0.12),
@@ -271,7 +272,7 @@ class _LoginCard extends StatelessWidget {
                 elevation: 2,
                 shadowColor: _loginHeaderBlue.withValues(alpha: 0.35),
                 shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(5),
+                  borderRadius: AppBorderRadius.circular,
                 ),
               ),
               child: controller.busy
@@ -335,15 +336,15 @@ class _LoginCard extends StatelessWidget {
         ),
         suffixIcon: suffix,
         border: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(5),
+          borderRadius: AppBorderRadius.circular,
           borderSide: BorderSide(color: hasError ? errorColor : _fieldBorder),
         ),
         enabledBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(5),
+          borderRadius: AppBorderRadius.circular,
           borderSide: BorderSide(color: hasError ? errorColor : _fieldBorder),
         ),
         focusedBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(5),
+          borderRadius: AppBorderRadius.circular,
           borderSide: BorderSide(color: focusColor, width: 1.5),
         ),
       ),

@@ -1,6 +1,7 @@
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
+import 'package:skala/presentation/theme/app_border_radius.dart';
 import 'package:skala/presentation/theme/app_color.dart';
 
 // Refactor: overlay visual del escáner vive en widget dedicado; la página solo compone UI.
@@ -9,7 +10,7 @@ class ScanerOverlay extends StatefulWidget {
   const ScanerOverlay({
     super.key,
     this.overlayColor = const Color.fromARGB(88, 0, 0, 0),
-    this.borderRadius = 5,
+    this.borderRadius = AppBorderRadius.value,
     this.cornerStrokeWidth = 6,
     this.accentColor,
     this.scanWidthFactor = 0.95,
