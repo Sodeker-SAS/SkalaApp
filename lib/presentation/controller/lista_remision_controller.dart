@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:skala/aplication/remisiones/cargar_remisiones.dart';
 import 'package:skala/core/error/app_exception.dart';
 import 'package:skala/core/logging/app_logger.dart';
+import 'package:skala/core/text/display_text_normalizer.dart';
 import 'package:skala/domian/entities/estado_remision.dart';
 import 'package:skala/domian/entities/remision.dart';
 import 'package:skala/presentation/utils/fecha_format_utils.dart';
@@ -49,7 +50,7 @@ class ListadoRemisionController extends ChangeNotifier {
 
   List<Remision> get remisionesFiltradas {
     final todas = remisiones ?? [];
-    final termino = buscarremisioncontroller.text.trim().toLowerCase();
+    final termino = normalizeDisplayText(buscarremisioncontroller.text);
 
     bool mismaFecha(DateTime a, DateTime b) {
       return a.year == b.year && a.month == b.month && a.day == b.day;
@@ -113,7 +114,7 @@ class ListadoRemisionController extends ChangeNotifier {
   }
 
   void buscarPorCodigoRemision(String codigoEscaneado) {
-    final normalizado = codigoEscaneado.trim();
+    final normalizado = normalizeDisplayText(codigoEscaneado);
 
     if (normalizado.isEmpty) return;
 

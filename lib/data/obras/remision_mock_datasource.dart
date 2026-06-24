@@ -1,3 +1,4 @@
+import 'package:skala/core/text/display_text_normalizer.dart';
 import 'package:skala/domian/entities/remision.dart';
 
 class RemisionMockDatasource {
@@ -99,9 +100,10 @@ class RemisionMockDatasource {
 
   // Fix: el QR puede no coincidir con ninguna remisión; el retorno debe ser nullable.
   Future<Remision?> fetchRemisionPorCodigo(String codigo) async {
+    final codigoNormalizado = normalizeDisplayText(codigo);
     final remisiones = await fetchRemisiones();
     for (final remision in remisiones) {
-      if (remision.codigoRemision == codigo) return remision;
+      if (remision.codigoRemision == codigoNormalizado) return remision;
     }
     return null;
   }
