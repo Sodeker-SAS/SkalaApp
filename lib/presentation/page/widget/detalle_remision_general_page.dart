@@ -38,13 +38,6 @@ class _DetalleRemisionGeneralPageState
                 value: widget.detalleRemisionGeneral.codigoObra.toString(),
                 color: AppColors.secondary,
               ),
-
-              /*_InfoRow(
-                icon: Icons.numbers,
-                text: 'REMISION',
-                value: 'Nº ${widget.remision.codigoRemision}',
-                color: AppColors.secondary,
-              ),*/
               _InfoRow(
                 icon: Icons.location_city,
                 text: 'OBRA',
@@ -300,7 +293,7 @@ class _FirmaField extends StatelessWidget {
                 ),
                 const SizedBox(height: 8),
                 Text(
-                  'Sin firma',
+                  'SIN FIRMA',
                   style: TextStyle(
                     fontSize: 14 * fontScale,
                     fontWeight: FontWeight.bold,
