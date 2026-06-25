@@ -1,7 +1,6 @@
 import 'package:skala/core/text/display_text_normalizer.dart';
 
 class DetalleRemisionGeneral {
-  final DateTime fecha;
   final int codigoObra;
   final String ciudad;
   final String direccion;
@@ -12,7 +11,6 @@ class DetalleRemisionGeneral {
   final double valor;
 
   const DetalleRemisionGeneral._({
-    required this.fecha,
     required this.codigoObra,
     required this.ciudad,
     required this.direccion,
@@ -34,7 +32,6 @@ class DetalleRemisionGeneral {
     required double valor,
   }) {
     return DetalleRemisionGeneral._(
-      fecha: fecha,
       codigoObra: codigoObra,
       ciudad: normalizeDisplayText(ciudad),
       direccion: normalizeDisplayText(direccion),

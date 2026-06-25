@@ -8,6 +8,7 @@ import 'package:skala/domian/entities/estado_remision.dart';
 import 'package:skala/domian/entities/obra.dart';
 import 'package:skala/domian/entities/remision.dart';
 import 'package:skala/presentation/controller/lista_remision_controller.dart';
+import 'package:skala/presentation/page/detalles_remision_page.dart';
 import 'package:skala/presentation/theme/app_border_radius.dart';
 import 'package:skala/presentation/theme/app_color.dart';
 import 'package:skala/presentation/theme/busqueda_input_decoration.dart';
@@ -357,7 +358,13 @@ class _RemisionLista extends StatelessWidget {
                           child: _RemisionItem(
                             remision: item,
                             onTap: () {
-                              context.push('/info_estructura', extra: item);
+                              context.push(
+                                '/info_estructura',
+                                extra: DetalleRemisionRouteArgs(
+                                  remision: item,
+                                  obra: nombreObra,
+                                ),
+                              );
                               FocusManager.instance.primaryFocus?.unfocus();
                             },
                           ),

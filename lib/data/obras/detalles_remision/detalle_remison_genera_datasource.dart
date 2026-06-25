@@ -5,7 +5,7 @@ class InfoEstructuraMockDatasource {
     return [
       DetalleRemisionGeneral(
         fecha: DateTime.now(),
-        codigoObra: 1234567890,
+        codigoObra: 1234567891,
         ciudad: 'Bogotá, d.c - Bogotá, d.c',
         direccion: 'arrera 13 bis # 43-23',
         conductor: 'Juan Perez',

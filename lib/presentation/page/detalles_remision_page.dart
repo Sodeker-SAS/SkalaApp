@@ -1,29 +1,118 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:go_router/go_router.dart';
+import 'package:skala/core/di/app_composition.dart';
+import 'package:skala/domian/entities/detalles_remision/detalles_remision_general.dart';
 import 'package:skala/domian/entities/remision.dart';
+import 'package:skala/presentation/controller/detalles_remision_controller.dart';
 import 'package:skala/presentation/page/widget/detalle_remision_detalles_page.dart';
 import 'package:skala/presentation/page/widget/detalle_remision_general_page.dart';
 import 'package:skala/presentation/theme/app_border_radius.dart';
 import 'package:skala/presentation/theme/app_color.dart';
 import 'package:skala/presentation/widgets/remision_header.dart';
 
-const _listaRemisionTopPadding = 40.0;
+const _listaRemisionTopPadding = 30.0;
 
-class InfoEstructuraPage extends StatefulWidget {
-  const InfoEstructuraPage({super.key, required this.remision});
+// Fix: GoRouter extra debe llevar remisión y nombre de obra; Remision no incluye obra en dominio.
+class DetalleRemisionRouteArgs {
+  const DetalleRemisionRouteArgs({required this.remision, required this.obra});
 
   final Remision remision;
-
-  @override
-  State<InfoEstructuraPage> createState() => _InfoEstructuraPageState();
+  final String obra;
 }
 
-class _InfoEstructuraPageState extends State<InfoEstructuraPage> {
+// Fix: el scope crea/dispose el controller; la page solo consume datos cargados.
+class InfoEstructuraScope extends StatefulWidget {
+  const InfoEstructuraScope({
+    super.key,
+    required this.remision,
+    required this.obra,
+  });
+
+  final Remision remision;
+  final String obra;
+
+  @override
+  State<InfoEstructuraScope> createState() => _InfoEstructuraScopeState();
+}
+
+class _InfoEstructuraScopeState extends State<InfoEstructuraScope> {
+  late final InfoEstucturaController _controller =
+      createInfoEstructuraController();
+
+  @override
+  void initState() {
+    super.initState();
+    _controller.cargarInfoEstructura();
+  }
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return InfoEstructuraPage(
+      controller: _controller,
+      remision: widget.remision,
+      obra: widget.obra,
+    );
+  }
+}
+
+class InfoEstructuraPage extends StatelessWidget {
+  const InfoEstructuraPage({
+    super.key,
+    required this.controller,
+    required this.remision,
+    required this.obra,
+  });
+
+  final InfoEstucturaController controller;
+  final Remision remision;
+  final String obra;
+
+  @override
+  Widget build(BuildContext context) {
+    return ListenableBuilder(
+      listenable: controller,
+      builder: (context, _) {
+        final detalle = controller.detalleRemisionGeneral?.firstOrNull;
+
+        if (detalle == null) {
+          return const Scaffold(
+            body: Center(child: CircularProgressIndicator()),
+          );
+        }
+
+        return _InfoEstructuraContent(
+          remision: remision,
+          obra: obra,
+          detalleRemisionGeneral: detalle,
+        );
+      },
+    );
+  }
+}
+
+class _InfoEstructuraContent extends StatelessWidget {
+  const _InfoEstructuraContent({
+    required this.remision,
+    required this.obra,
+    required this.detalleRemisionGeneral,
+  });
+
+  final Remision remision;
+  final String obra;
+  final DetalleRemisionGeneral detalleRemisionGeneral;
+
   @override
   Widget build(BuildContext context) {
     final topInset = MediaQuery.paddingOf(context).top;
     final headerTotal = topInset + remisionHeaderHeight;
+
     return AnnotatedRegion<SystemUiOverlayStyle>(
       value: const SystemUiOverlayStyle(
         statusBarColor: Colors.transparent,
@@ -46,11 +135,16 @@ class _InfoEstructuraPageState extends State<InfoEstructuraPage> {
                     backgroundImageHeight: 160,
                     onBack: () => context.pop(),
                     title: 'REMISIÓN DE DESPACHO',
-                    subtitle: 'Nº ${widget.remision.codigoRemision}',
+                    subtitle: 'Nº ${remision.codigoRemision}',
                     compactTypography: true,
                   ),
                   Expanded(
-                    child: _TabInfo(topPadding: _listaRemisionTopPadding),
+                    child: _TabInfo(
+                      topPadding: _listaRemisionTopPadding,
+                      obra: obra,
+                      remision: remision,
+                      detalleRemisionGeneral: detalleRemisionGeneral,
+                    ),
                   ),
                 ],
               ),
@@ -105,8 +199,17 @@ class _TabDetalles extends StatelessWidget {
 }
 
 class _TabInfo extends StatelessWidget {
-  const _TabInfo({required this.topPadding});
+  const _TabInfo({
+    required this.topPadding,
+    required this.obra,
+    required this.remision,
+    required this.detalleRemisionGeneral,
+  });
+
   final double topPadding;
+  final String obra;
+  final Remision remision;
+  final DetalleRemisionGeneral detalleRemisionGeneral;
 
   @override
   Widget build(BuildContext context) {
@@ -114,8 +217,15 @@ class _TabInfo extends StatelessWidget {
     // Padding + Expanded arriba acotan la altura; el scroll vive en cada pestaña si hace falta.
     return Padding(
       padding: EdgeInsets.only(top: topPadding),
-      child: const TabBarView(
-        children: [DetalleRemisionGeneralPage(), DetalleRemisionDetallesPage()],
+      child: TabBarView(
+        children: [
+          DetalleRemisionGeneralPage(
+            obra: obra,
+            remision: remision,
+            detalleRemisionGeneral: detalleRemisionGeneral,
+          ),
+          const DetalleRemisionDetallesPage(),
+        ],
       ),
     );
   }

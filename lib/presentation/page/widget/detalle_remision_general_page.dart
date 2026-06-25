@@ -1,10 +1,21 @@
 import 'package:flutter/material.dart';
 import 'package:skala/core/build_context_extension.dart';
+import 'package:skala/domian/entities/detalles_remision/detalles_remision_general.dart';
+import 'package:skala/domian/entities/remision.dart';
 import 'package:skala/presentation/theme/app_border_radius.dart';
 import 'package:skala/presentation/theme/app_color.dart';
+import 'package:skala/presentation/utils/fecha_format_utils.dart';
 
 class DetalleRemisionGeneralPage extends StatefulWidget {
-  const DetalleRemisionGeneralPage({super.key});
+  const DetalleRemisionGeneralPage({
+    super.key,
+    required this.obra,
+    required this.remision,
+    required this.detalleRemisionGeneral,
+  });
+  final String obra;
+  final Remision remision;
+  final DetalleRemisionGeneral detalleRemisionGeneral;
   @override
   State<DetalleRemisionGeneralPage> createState() =>
       _DetalleRemisionGeneralPageState();
@@ -14,15 +25,89 @@ class _DetalleRemisionGeneralPageState
     extends State<DetalleRemisionGeneralPage> {
   @override
   Widget build(BuildContext context) {
-    return Column(
-      children: [
-        _InfoRow(
-          icon: Icons.person,
-          text: 'Nombre',
-          value: 'Juan Perez',
-          color: AppColors.secondary,
-        ),
-      ],
+    return SingleChildScrollView(
+      child: Column(
+        children: [
+          _InfoCard(
+            icon: Icons.info,
+            title: 'INFORMACION GENERAL',
+            rows: [
+              _InfoRow(
+                icon: Icons.numbers,
+                text: 'CÓDIGO OBRA',
+                value: widget.detalleRemisionGeneral.codigoObra.toString(),
+                color: AppColors.secondary,
+              ),
+
+              /*_InfoRow(
+                icon: Icons.numbers,
+                text: 'REMISION',
+                value: 'Nº ${widget.remision.codigoRemision}',
+                color: AppColors.secondary,
+              ),*/
+              _InfoRow(
+                icon: Icons.location_city,
+                text: 'OBRA',
+                value: widget.obra,
+                color: AppColors.secondary,
+              ),
+              _InfoRow(
+                icon: Icons.location_on_outlined,
+                text: 'DIRECCIÓN',
+                value: widget.detalleRemisionGeneral.direccion,
+                color: AppColors.secondary,
+              ),
+              _InfoRow(
+                icon: Icons.calendar_month,
+                text: 'FECHA',
+                value: formatearFechaSinHora(widget.remision.fechaRemision),
+                color: AppColors.secondary,
+              ),
+              _InfoRow(
+                icon: Icons.attach_money,
+                text: 'VALOR',
+                value: widget.detalleRemisionGeneral.valor.toString(),
+                color: AppColors.secondary,
+              ),
+            ],
+          ),
+          _InfoCard(
+            title: 'INFORMACION ENTREGA',
+            icon: Icons.delivery_dining,
+            rows: [
+              _InfoRow(
+                icon: Icons.local_shipping,
+                text: 'TRANSPORTADORA',
+                value: widget.detalleRemisionGeneral.transportadora,
+                color: AppColors.secondary,
+              ),
+              _InfoRow(
+                icon: Icons.person,
+                text: 'CONDUCTOR',
+                value: widget.detalleRemisionGeneral.conductor,
+                color: AppColors.secondary,
+              ),
+              _InfoRow(
+                icon: Icons.pin,
+                text: 'PLACAS VEHÍCULO',
+                value: widget.detalleRemisionGeneral.placa,
+                color: AppColors.secondary,
+              ),
+            ],
+          ),
+          _InfoCard(
+            icon: Icons.draw,
+            title: 'FIRMAS',
+            children: const [
+              _FirmaField(label: 'DESPACHADO POR'),
+              SizedBox(height: 10),
+              _FirmaField(label: 'TRANSPORTADO POR'),
+              SizedBox(height: 10),
+              _FirmaField(label: 'RECIBIDO POR'),
+            ],
+          ),
+        ],
+      ),
     );
   }
 }
@@ -42,7 +127,7 @@ class _InfoRow extends StatelessWidget {
   Widget build(BuildContext context) {
     final fontScale = context.fontScale;
     final valueText = value.isEmpty ? '' : value;
-    final textColor = color ?? Colors.black;
+    final textColor = AppColors.text1;
     return Row(
       crossAxisAlignment: CrossAxisAlignment.center,
       children: [
@@ -81,6 +166,161 @@ class _InfoRow extends StatelessWidget {
           ),
         ),
       ],
+    );
+  }
+}
+
+class _InfoCard extends StatelessWidget {
+  const _InfoCard({
+    required this.icon,
+    required this.title,
+    this.rows = const [],
+    this.children = const [],
+  });
+  final IconData icon;
+  final String title;
+  final List<_InfoRow> rows;
+  // Fix: contenido custom (p. ej. campos de firma) dentro del mismo card.
+  final List<Widget> children;
+
+  List<Widget> _buildBodyChildren() {
+    if (children.isNotEmpty) return children;
+
+    return [
+      for (var i = 0; i < rows.length; i++) ...[
+        rows[i],
+        if (i < rows.length - 1) const SizedBox(height: 10),
+      ],
+    ];
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final headerColor = AppColors.secondary;
+    return Center(
+      child: Padding(
+        padding: const EdgeInsets.all(8.0),
+        child: Container(
+          width: 500,
+          decoration: BoxDecoration(
+            color: AppColors.background,
+            borderRadius: AppBorderRadius.circular,
+            boxShadow: [
+              BoxShadow(
+                color: AppColors.secondary.withValues(alpha: 0.1),
+                blurRadius: 10,
+                offset: Offset(0, 10),
+              ),
+            ],
+          ),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Container(
+                width: double.infinity,
+                padding: EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+                decoration: BoxDecoration(
+                  color: AppColors.secondary.withValues(alpha: 0.2),
+                  borderRadius: BorderRadius.only(
+                    topLeft: Radius.circular(5),
+                    topRight: Radius.circular(5),
+                  ),
+                ),
+                child: Row(
+                  children: [
+                    Container(
+                      padding: const EdgeInsets.all(8),
+                      decoration: BoxDecoration(
+                        color: AppColors.background,
+                        borderRadius: AppBorderRadius.circular,
+                      ),
+                      child: Icon(icon, size: 18, color: headerColor),
+                    ),
+                    const SizedBox(width: 10),
+                    Text(
+                      title,
+                      style: TextStyle(
+                        fontSize: 16,
+                        fontWeight: FontWeight.bold,
+                        color: AppColors.text1,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              Padding(
+                padding: const EdgeInsets.fromLTRB(16, 12, 16, 16),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: _buildBodyChildren(),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _FirmaField extends StatelessWidget {
+  const _FirmaField({required this.label});
+
+  final String label;
+
+  // Fix: medidas y decoración compartidas para que los 3 campos sean idénticos.
+  static const double _fieldHeight = 220;
+  static const EdgeInsets _padding = EdgeInsets.fromLTRB(16, 16, 16, 12);
+  static const BorderRadius _borderRadius = AppBorderRadius.circular;
+
+  static BoxDecoration _decoration() => BoxDecoration(
+    color: AppColors.background,
+    borderRadius: _borderRadius,
+    border: Border.all(color: AppColors.text2.withValues(alpha: 0.25)),
+  );
+
+  @override
+  Widget build(BuildContext context) {
+    final fontScale = context.fontScale;
+    return Container(
+      width: double.infinity,
+      height: _fieldHeight,
+      padding: _padding,
+      decoration: _decoration(),
+      child: Column(
+        children: [
+          Expanded(
+            child: Column(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                Icon(
+                  Icons.gesture_outlined,
+                  size: 36 * fontScale,
+                  color: AppColors.text2,
+                ),
+                const SizedBox(height: 8),
+                Text(
+                  'Sin firma',
+                  style: TextStyle(
+                    fontSize: 14 * fontScale,
+                    fontWeight: FontWeight.bold,
+                    color: AppColors.text2,
+                  ),
+                ),
+              ],
+            ),
+          ),
+          Text(
+            label,
+            textAlign: TextAlign.center,
+            style: TextStyle(
+              fontSize: 14 * fontScale,
+              //fontWeight: FontWeight.bold,
+              color: AppColors.text1,
+            ),
+          ),
+        ],
+      ),
     );
   }
 }

@@ -68,8 +68,16 @@ class _MainAppState extends State<MainApp> {
         GoRoute(
           path: '/info_estructura',
           builder: (context, state) {
-            final remision = state.extra as Remision;
-            return InfoEstructuraPage(remision: remision);
+            final extra = state.extra;
+            if (extra is DetalleRemisionRouteArgs) {
+              return InfoEstructuraScope(
+                remision: extra.remision,
+                obra: extra.obra,
+              );
+            }
+            // Fix: el escáner aún envía solo Remision; obra vacía hasta enlazar contexto.
+            final remision = extra as Remision;
+            return InfoEstructuraScope(remision: remision, obra: '');
           },
         ),
       ],
