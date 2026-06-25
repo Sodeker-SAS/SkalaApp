@@ -15,15 +15,10 @@ import 'package:skala/presentation/utils/estado_color_utils.dart';
 import 'package:skala/presentation/utils/estado_remision_ui.dart';
 import 'package:skala/presentation/utils/fecha_format_utils.dart';
 import 'package:skala/presentation/widgets/fecha_qx_picker.dart';
+import 'package:skala/presentation/widgets/remision_header.dart';
 
-// Fix: referencia visual — header azul + tarjeta flotante en el borde azul/gris.
-//const _remisionHeaderHeight = 120.0;
-const _remisionHeaderHeight = 140.0;
-//const _remisionSearchCardOverlap = 30.0;
-const _remisionSearchCardOverlap = 35.0;
-//const _remisionSearchCardBelowHeader = 50.0;
-const _remisionSearchCardBelowHeader = 100.0;
-const _remisionBodyBackground = Color(0xFFF3F4F8);
+// Fix: padding superior del listado bajo la tarjeta de búsqueda; la tarjeta de remisiones es más alta (título + filtros).
+const _listaRemisionTopPadding = 135.0;
 
 // Fix: al volver de info_estructura GoRouter recreaba el controller en el builder
 // y remisiones quedaba null sin recargar; el scope conserva el controller en State.
@@ -98,7 +93,7 @@ class _ListadoRemisionPageState extends State<ListadoRemisionPage> {
   @override
   Widget build(BuildContext context) {
     final topInset = MediaQuery.paddingOf(context).top;
-    final headerTotal = topInset + _remisionHeaderHeight;
+    final headerTotal = topInset + remisionHeaderHeight;
 
     return AnnotatedRegion<SystemUiOverlayStyle>(
       value: const SystemUiOverlayStyle(
@@ -107,18 +102,19 @@ class _ListadoRemisionPageState extends State<ListadoRemisionPage> {
         statusBarBrightness: Brightness.light,
       ),
       child: Scaffold(
-        backgroundColor: _remisionBodyBackground,
+        backgroundColor: remisionBodyBackground,
         // Fix: Stack + Positioned evita que AppBar tape la búsqueda (Transform.translate).
         body: Stack(
           clipBehavior: Clip.none,
           children: [
             Column(
               children: [
-                _RemisionHeader(
+                RemisionHeader(
                   height: headerTotal,
-                  nombreObra: widget.nombreObra,
-                  direccion: widget.direccion,
-                  controller: _controller,
+                  onBack: () => context.pop(),
+                  title: widget.nombreObra,
+                  subtitle: widget.direccion,
+                  showLocationIcon: true,
                 ),
                 Expanded(
                   child: _RemisionLista(
@@ -127,13 +123,13 @@ class _ListadoRemisionPageState extends State<ListadoRemisionPage> {
                     direccion: widget.direccion,
                     subtitleGrey: _subtitleGrey,
                     onAbrirCalendario: () => _abrirCalendario(context),
-                    topPadding: _remisionSearchCardBelowHeader,
+                    topPadding: _listaRemisionTopPadding,
                   ),
                 ),
               ],
             ),
             Positioned(
-              top: headerTotal - _remisionSearchCardOverlap,
+              top: headerTotal - remisionSearchCardOverlap,
               left: 10,
               right: 10,
               child: _RemisionSearchCard(
@@ -162,186 +158,6 @@ class _ListadoRemisionPageState extends State<ListadoRemisionPage> {
   }
 }
 
-// Fix: header custom multiparte; AppBar estándar no alinea título/subtítulo como la referencia.
-class _RemisionHeader extends StatelessWidget {
-  const _RemisionHeader({
-    required this.height,
-    required this.nombreObra,
-    required this.direccion,
-    required this.controller,
-  });
-
-  final double height;
-  final ListadoRemisionController controller;
-  final String nombreObra;
-  final String direccion;
-  @override
-  Widget build(BuildContext context) {
-    final topInset = MediaQuery.paddingOf(context).top;
-
-    return Container(
-      height: height,
-      width: double.infinity,
-      color: AppColors.primary,
-      child: Stack(
-        children: [
-          Positioned(
-            right: 0,
-            top: topInset,
-            child: Opacity(
-              opacity: 0.2,
-
-              child: Image.asset(
-                'assets/icons/construccion.png',
-                color: AppColors.text3,
-
-                height: 200,
-                fit: BoxFit.contain,
-              ),
-            ),
-          ),
-          Padding(
-            padding: EdgeInsets.fromLTRB(16, topInset + 20, 16, 24),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Row(
-                  children: [
-                    _RemisionHeaderIconButton(
-                      icon: Icons.arrow_back_rounded,
-                      onTap: () => context.pop(),
-                      nombreObra: nombreObra,
-                      direccion: direccion,
-                      controller: controller,
-                    ),
-                  ],
-                ),
-
-                /*Padding(
-                  padding: const EdgeInsets.only(left: 35),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        nombreObra,
-                        maxLines: 2,
-                        overflow: TextOverflow.ellipsis,
-                        style: TextStyle(
-                          fontSize: 20 * context.fontScale,
-                          fontWeight: FontWeight.w800,
-                          color: AppColors.text3,
-                          height: 1.15,
-                        ),
-                      ),
-                      Row(
-                        children: [
-                          Icon(
-                            Icons.location_on_outlined,
-                            color: AppColors.text3,
-                            size: 18 * context.fontScale,
-                          ),
-                          const SizedBox(width: 4),
-                          Text(
-                            direccion,
-                            maxLines: 2,
-                            overflow: TextOverflow.ellipsis,
-                            style: TextStyle(
-                              fontSize: 15 * context.fontScale,
-                              color: AppColors.text3,
-                              height: 1.25,
-                            ),
-                          ),
-                        ],
-                      ),
-                    ],
-                  ),
-                ),*/
-              ],
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-class _RemisionHeaderIconButton extends StatelessWidget {
-  const _RemisionHeaderIconButton({
-    required this.icon,
-    required this.onTap,
-    required this.nombreObra,
-    required this.direccion,
-    required this.controller,
-  });
-
-  final IconData icon;
-  final VoidCallback onTap;
-  final String nombreObra;
-  final String direccion;
-  final ListadoRemisionController controller;
-  @override
-  Widget build(BuildContext context) {
-    return Row(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      mainAxisAlignment: MainAxisAlignment.start,
-      children: [
-        Material(
-          color: Colors.transparent,
-          child: InkWell(
-            onTap: onTap,
-
-            child: Container(
-              width: 40,
-              height: 40,
-              decoration: BoxDecoration(borderRadius: BorderRadius.circular(8)),
-              child: Icon(icon, color: AppColors.text3, size: 30),
-            ),
-          ),
-        ),
-        Padding(
-          padding: const EdgeInsets.only(left: 5),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(
-                nombreObra,
-                maxLines: 2,
-                overflow: TextOverflow.ellipsis,
-                style: TextStyle(
-                  fontSize: 20 * context.fontScale,
-                  fontWeight: FontWeight.w800,
-                  color: AppColors.text3,
-                  height: 1.15,
-                ),
-              ),
-              Row(
-                children: [
-                  Icon(
-                    Icons.location_on_outlined,
-                    color: AppColors.text3,
-                    size: 18 * context.fontScale,
-                  ),
-                  const SizedBox(width: 4),
-                  Text(
-                    direccion,
-                    maxLines: 2,
-                    overflow: TextOverflow.ellipsis,
-                    style: TextStyle(
-                      fontSize: 15 * context.fontScale,
-                      color: AppColors.text3,
-                      height: 1.25,
-                    ),
-                  ),
-                ],
-              ),
-            ],
-          ),
-        ),
-      ],
-    );
-  }
-}
-
 // Fix: tarjeta única encima del borde header/body; va después en el Stack para no quedar tapada.
 class _RemisionSearchCard extends StatelessWidget {
   const _RemisionSearchCard({
@@ -362,8 +178,20 @@ class _RemisionSearchCard extends StatelessWidget {
       child: Padding(
         padding: const EdgeInsets.fromLTRB(10, 12, 10, 4),
         child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
           mainAxisSize: MainAxisSize.min,
           children: [
+            Padding(
+              padding: const EdgeInsets.only(left: 10, bottom: 5),
+              child: Text(
+                'Remisiones',
+                style: TextStyle(
+                  fontSize: 18 * context.fontScale,
+                  fontWeight: FontWeight.bold,
+                  color: AppColors.text1,
+                ),
+              ),
+            ),
             ListenableBuilder(
               listenable: controller,
               builder: (context, _) {
@@ -626,7 +454,7 @@ class _RemisionItem extends StatelessWidget {
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
                             Text(
-                              remision.codigoRemision.toString(),
+                              'Nº ${remision.codigoRemision.toString()}',
                               style: TextStyle(
                                 fontSize: 15 * fontScale,
                                 fontWeight: FontWeight.w700,

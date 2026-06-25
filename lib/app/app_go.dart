@@ -4,7 +4,7 @@ import 'package:go_router/go_router.dart';
 import 'package:skala/core/di/app_composition.dart';
 import 'package:skala/domian/entities/obra.dart';
 import 'package:skala/domian/entities/remision.dart';
-import 'package:skala/presentation/page/info_estructura_page.dart';
+import 'package:skala/presentation/page/detalles_remision_page.dart';
 import 'package:skala/presentation/page/lista_obras_page.dart';
 import 'package:skala/presentation/page/lista_remision_page.dart';
 import 'package:skala/presentation/page/login_page.dart';

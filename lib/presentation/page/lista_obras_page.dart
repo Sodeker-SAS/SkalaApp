@@ -11,15 +11,13 @@ import 'package:skala/presentation/theme/app_border_radius.dart';
 import 'package:skala/presentation/theme/busqueda_input_decoration.dart';
 import 'package:skala/presentation/utils/fecha_format_utils.dart';
 import 'package:skala/presentation/widgets/fecha_qx_picker.dart';
+import 'package:skala/presentation/widgets/remision_header.dart';
 import 'package:skala/presentation/theme/app_color.dart';
 import 'package:skala/presentation/utils/estado_color_utils.dart';
 import 'package:skala/presentation/utils/estado_obra_iu.dart';
 
-// Fix: referencia visual — header azul + tarjeta flotante + fondo gris del cuerpo.
-const _remisionHeaderHeight = 140.0;
-const _remisionSearchCardOverlap = 35.0;
-const _remisionSearchCardBelowHeader = 100.0;
-const _remisionBodyBackground = Color(0xFFF3F4F8);
+// Fix: padding superior del listado bajo la tarjeta de búsqueda; ajustar solo en esta pantalla.
+const _listaObrasTopPadding = 100.0;
 
 // Refactor: scope en el mismo archivo; la ruta crea/dispose el controller, la page solo lo consume.
 class ListaObrasScope extends StatefulWidget {
@@ -80,7 +78,7 @@ class _ListaObrasPageState extends State<ListaObrasPage> {
   @override
   Widget build(BuildContext context) {
     final topInset = MediaQuery.paddingOf(context).top;
-    final headerTotal = topInset + _remisionHeaderHeight;
+    final headerTotal = topInset + remisionHeaderHeight;
     return AnnotatedRegion<SystemUiOverlayStyle>(
       value: const SystemUiOverlayStyle(
         statusBarColor: Colors.transparent,
@@ -89,24 +87,28 @@ class _ListaObrasPageState extends State<ListaObrasPage> {
       ),
       child: Scaffold(
         // Fix: sin fondo gris las tarjetas no contrastan como en lista_remision_page.
-        backgroundColor: _remisionBodyBackground,
+        backgroundColor: remisionBodyBackground,
         body: Stack(
           clipBehavior: Clip.none,
           children: [
             Column(
               children: [
-                _RemisionHeader(height: headerTotal),
+                RemisionHeader(
+                  height: headerTotal,
+                  onBack: () => context.pop(),
+                  title: 'Obras',
+                ),
                 Expanded(
                   child: _ObrasLista(
                     controller: _controller,
                     // Fix: la lista debe empezar bajo la tarjeta de búsqueda flotante, no bajo el status bar.
-                    topPadding: _remisionSearchCardBelowHeader,
+                    topPadding: _listaObrasTopPadding,
                   ),
                 ),
               ],
             ),
             Positioned(
-              top: headerTotal - _remisionSearchCardOverlap,
+              top: headerTotal - remisionSearchCardOverlap,
               left: 10,
               right: 10,
               child: _RemisionSearchCard(
@@ -117,93 +119,6 @@ class _ListaObrasPageState extends State<ListaObrasPage> {
           ],
         ),
       ),
-    );
-  }
-}
-
-class _RemisionHeader extends StatelessWidget {
-  const _RemisionHeader({required this.height});
-  final double height;
-  @override
-  Widget build(BuildContext context) {
-    final topInset = MediaQuery.paddingOf(context).top;
-    return Container(
-      height: height,
-      width: double.infinity,
-      color: AppColors.primary,
-      child: Stack(
-        children: [
-          Positioned(
-            right: 0,
-            top: topInset,
-            child: Opacity(
-              opacity: 0.2,
-              child: Image.asset(
-                'assets/icons/construccion.png',
-                color: AppColors.text3,
-                height: 200,
-                fit: BoxFit.contain,
-              ),
-            ),
-          ),
-          Padding(
-            padding: EdgeInsets.fromLTRB(16, topInset + 20, 16, 24),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Row(
-                  children: [
-                    _RemisionHeaderIconButton(
-                      icon: Icons.arrow_back_rounded,
-                      onTap: () => context.pop(),
-                    ),
-                  ],
-                ),
-              ],
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-class _RemisionHeaderIconButton extends StatelessWidget {
-  const _RemisionHeaderIconButton({required this.icon, required this.onTap});
-  final IconData icon;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    return Row(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      mainAxisAlignment: MainAxisAlignment.start,
-      children: [
-        Material(
-          color: Colors.transparent,
-          child: InkWell(
-            onTap: onTap,
-            child: Container(
-              width: 40,
-              height: 40,
-              decoration: BoxDecoration(borderRadius: BorderRadius.circular(8)),
-              child: Icon(icon, color: AppColors.text3, size: 30),
-            ),
-          ),
-        ),
-        Padding(
-          padding: const EdgeInsets.only(left: 5),
-          child: Text(
-            'Obras',
-            style: TextStyle(
-              fontSize: 20 * context.fontScale,
-              fontWeight: FontWeight.w800,
-              color: AppColors.text3,
-              height: 1.15,
-            ),
-          ),
-        ),
-      ],
     );
   }
 }

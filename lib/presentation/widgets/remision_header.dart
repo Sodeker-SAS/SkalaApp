@@ -1,0 +1,184 @@
+import 'package:flutter/material.dart';
+import 'package:skala/core/build_context_extension.dart';
+import 'package:skala/presentation/theme/app_color.dart';
+
+// Refactor: constantes de layout del header azul + tarjeta flotante; antes duplicadas en cada page.
+const remisionHeaderHeight = 140.0;
+const remisionSearchCardOverlap = 35.0;
+final remisionBodyBackground = AppColors.remisionBodyBackground;
+
+/// Header azul con imagen de fondo y fila opcional atrás + título/subtítulo.
+class RemisionHeader extends StatelessWidget {
+  const RemisionHeader({
+    super.key,
+    required this.height,
+    this.backgroundAsset = 'assets/icons/construccion.png',
+    this.backgroundImageHeight = 200.0,
+    this.onBack,
+    this.title,
+    this.subtitle,
+    this.showLocationIcon = false,
+    this.compactTypography = false,
+  });
+
+  final double height;
+  final String backgroundAsset;
+  final double backgroundImageHeight;
+  final VoidCallback? onBack;
+  final String? title;
+  final String? subtitle;
+  final bool showLocationIcon;
+  final bool compactTypography;
+
+  @override
+  Widget build(BuildContext context) {
+    final topInset = MediaQuery.paddingOf(context).top;
+
+    return Container(
+      height: height,
+      width: double.infinity,
+      color: AppColors.primary,
+      child: Stack(
+        children: [
+          Positioned(
+            right: 0,
+            top: topInset,
+            child: Opacity(
+              opacity: 0.2,
+              child: Image.asset(
+                backgroundAsset,
+                color: AppColors.text3,
+                height: backgroundImageHeight,
+                fit: BoxFit.contain,
+              ),
+            ),
+          ),
+          Padding(
+            padding: EdgeInsets.fromLTRB(16, topInset + 20, 16, 24),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                if (onBack != null)
+                  Row(
+                    children: [
+                      RemisionHeaderBackRow(
+                        onBack: onBack!,
+                        title: title,
+                        subtitle: subtitle,
+                        showLocationIcon: showLocationIcon,
+                        compactTypography: compactTypography,
+                      ),
+                    ],
+                  ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+// Refactor: fila atrás + título extraída de lista_obras, lista_remision y sub_menu_page.
+class RemisionHeaderBackRow extends StatelessWidget {
+  const RemisionHeaderBackRow({
+    super.key,
+    required this.onBack,
+    this.title,
+    this.subtitle,
+    this.showLocationIcon = false,
+    this.compactTypography = false,
+  });
+
+  final VoidCallback onBack;
+  final String? title;
+  final String? subtitle;
+  final bool showLocationIcon;
+  final bool compactTypography;
+
+  @override
+  Widget build(BuildContext context) {
+    final fontScale = context.fontScale;
+    final titleLeftPadding = compactTypography ? 10.0 : 5.0;
+
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      mainAxisAlignment: MainAxisAlignment.start,
+      children: [
+        Material(
+          color: Colors.transparent,
+          child: InkWell(
+            onTap: onBack,
+            child: Container(
+              width: 40,
+              height: 40,
+              decoration: BoxDecoration(borderRadius: BorderRadius.circular(8)),
+              child: Icon(
+                Icons.arrow_back_rounded,
+                color: AppColors.text3,
+                size: 30,
+              ),
+            ),
+          ),
+        ),
+        if (title != null)
+          Padding(
+            padding: EdgeInsets.only(left: titleLeftPadding),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  title!,
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(
+                    fontSize: (compactTypography ? 18 : 20) * fontScale,
+                    fontWeight: compactTypography
+                        ? FontWeight.w700
+                        : FontWeight.w800,
+                    color: AppColors.text3,
+                    height: compactTypography ? null : 1.15,
+                  ),
+                ),
+                if (subtitle != null) ...[
+                  if (showLocationIcon)
+                    Row(
+                      children: [
+                        Icon(
+                          Icons.location_on_outlined,
+                          color: AppColors.text3,
+                          size: 18 * fontScale,
+                        ),
+                        const SizedBox(width: 4),
+                        Text(
+                          subtitle!,
+                          maxLines: 2,
+                          overflow: TextOverflow.ellipsis,
+                          style: TextStyle(
+                            fontSize: 18 * fontScale,
+                            fontWeight: FontWeight.bold,
+                            color: AppColors.text3,
+                            height: 1.25,
+                          ),
+                        ),
+                      ],
+                    )
+                  else
+                    Text(
+                      subtitle!,
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(
+                        fontSize: 18 * fontScale,
+                        fontWeight: FontWeight.bold,
+                        color: AppColors.text3,
+                      ),
+                    ),
+                ],
+              ],
+            ),
+          ),
+      ],
+    );
+  }
+}

@@ -5,8 +5,9 @@ import 'package:skala/core/build_context_extension.dart';
 import 'package:skala/domian/entities/obra.dart';
 import 'package:skala/presentation/theme/app_border_radius.dart';
 import 'package:skala/presentation/theme/app_color.dart';
+import 'package:skala/presentation/widgets/remision_header.dart';
 
-const _remisionHeaderHeight = 140.0;
+const _subMenuHeaderHeight = 80.0;
 
 class SubMenuPage extends StatefulWidget {
   const SubMenuPage({super.key, required this.obra});
@@ -19,7 +20,7 @@ class _SubMenuPageState extends State<SubMenuPage> {
   @override
   Widget build(BuildContext context) {
     final topInset = MediaQuery.paddingOf(context).top;
-    final headerTotal = topInset + _remisionHeaderHeight;
+    final headerTotal = topInset + remisionHeaderHeight;
     return AnnotatedRegion<SystemUiOverlayStyle>(
       value: const SystemUiOverlayStyle(
         statusBarColor: Colors.transparent,
@@ -29,111 +30,70 @@ class _SubMenuPageState extends State<SubMenuPage> {
       child: Scaffold(
         body: Stack(
           children: [
-            _SubMenuInstalar(height: headerTotal),
-            _SubMenuBackgroundDecor(),
-            SafeArea(
-              child: SingleChildScrollView(
-                child: Column(
-                  children: [
-                    Padding(
-                      padding: const EdgeInsets.only(
-                        left: 16,
-                        right: 16,
-                        top: 10,
-                      ),
-                      child: _SubMenuGreeting(
-                        fontScale: context.fontScale,
-                        nombreObra: widget.obra.obra,
-                        direccionObra: widget.obra.direccion,
-                      ),
-                    ),
-                    SizedBox(height: 10),
-                    Padding(
-                      padding: const EdgeInsets.only(
-                        left: 16,
-                        right: 16,
-                        top: 10,
-                        bottom: 10,
-                      ),
-                      child: Column(
-                        children: [
-                          Padding(
-                            padding: const EdgeInsets.all(5),
-                            child: SizedBox(
-                              child: _SubmenuRecibe(
-                                color: AppColors.primary,
-                                titulo: 'Recibe',
-                                imagen: 'assets/icons/icon_recibido.png',
-                                descripcion:
-                                    'Registra y confirma los \nmateriales que llegan \na la obra.',
-                                ontap: () {
-                                  context.push(
-                                    '/listado_remision',
-                                    extra: widget.obra,
-                                  );
-                                },
+            RemisionHeader(
+              height: headerTotal,
+              backgroundAsset: 'assets/icons/oficina.png',
+              backgroundImageHeight: 160,
+              onBack: () => context.pop(),
+              title: widget.obra.obra,
+              subtitle: widget.obra.direccion,
+              compactTypography: true,
+            ),
+            Center(
+              child: SafeArea(
+                child: SingleChildScrollView(
+                  child: Column(
+                    children: [
+                      SizedBox(height: _subMenuHeaderHeight),
+                      Padding(
+                        padding: const EdgeInsets.only(
+                          left: 16,
+                          right: 16,
+                          top: 10,
+                          bottom: 10,
+                        ),
+                        child: Column(
+                          children: [
+                            Padding(
+                              padding: const EdgeInsets.all(5),
+                              child: SizedBox(
+                                child: _SubmenuRecibe(
+                                  color: AppColors.primary,
+                                  titulo: 'Recibe',
+                                  imagen: 'assets/icons/icon_recibido.png',
+                                  descripcion:
+                                      'Registra y confirma los \nmateriales que llegan \na la obra.',
+                                  ontap: () {
+                                    context.push(
+                                      '/listado_remision',
+                                      extra: widget.obra,
+                                    );
+                                  },
+                                ),
                               ),
                             ),
-                          ),
-                          SizedBox(height: 20),
-                          Padding(
-                            padding: const EdgeInsets.all(5),
-                            child: _SubmenuRecibe(
-                              color: AppColors.secondary,
-                              titulo: 'Instalar',
-                              imagen: 'assets/icons/icon_instalar.png',
-                              descripcion:
-                                  'Registra e informa la \ninstalación de materiales \nen la obra.',
-                              iconScale: 370 / 305,
-                              ontap: () {},
+                            SizedBox(height: 20),
+                            Padding(
+                              padding: const EdgeInsets.all(5),
+                              child: _SubmenuRecibe(
+                                color: AppColors.secondary,
+                                titulo: 'Instalar',
+                                imagen: 'assets/icons/icon_instalar.png',
+                                descripcion:
+                                    'Registra e informa la \ninstalación de materiales \nen la obra.',
+                                iconScale: 370 / 305,
+                                ontap: () {},
+                              ),
                             ),
-                          ),
-                        ],
+                          ],
+                        ),
                       ),
-                    ),
-                  ],
+                    ],
+                  ),
                 ),
               ),
             ),
           ],
-        ),
-      ),
-    );
-  }
-}
-
-class _SubMenuBackgroundDecor extends StatelessWidget {
-  const _SubMenuBackgroundDecor();
-
-  @override
-  Widget build(BuildContext context) {
-    return const Stack(
-      children: [Positioned(top: 24, right: 16, child: _DotGrid())],
-    );
-  }
-}
-
-class _DotGrid extends StatelessWidget {
-  const _DotGrid();
-
-  @override
-  Widget build(BuildContext context) {
-    return SizedBox(
-      width: 72,
-      height: 56,
-      child: GridView.builder(
-        physics: const NeverScrollableScrollPhysics(),
-        gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-          crossAxisCount: 6,
-          mainAxisSpacing: 8,
-          crossAxisSpacing: 8,
-        ),
-        itemCount: 24,
-        itemBuilder: (_, _) => Container(
-          decoration: BoxDecoration(
-            shape: BoxShape.circle,
-            color: Color(0xFFD8DEE8),
-          ),
         ),
       ),
     );
@@ -256,101 +216,6 @@ class _SubmenuRecibe extends StatelessWidget {
             ],
           ),
         ),
-      ),
-    );
-  }
-}
-
-class _SubMenuGreeting extends StatelessWidget {
-  const _SubMenuGreeting({
-    required this.fontScale,
-    required this.nombreObra,
-    required this.direccionObra,
-  });
-  final double fontScale;
-  final String nombreObra;
-  final String direccionObra;
-  @override
-  Widget build(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.only(top: 16),
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Container(
-                width: 80,
-                height: 80,
-                decoration: BoxDecoration(
-                  color: AppColors.primary.withValues(alpha: 0.1),
-                  borderRadius: BorderRadius.circular(100),
-                ),
-                child: Icon(
-                  Icons.apartment_rounded,
-                  color: AppColors.primary,
-                  size: 45,
-                ),
-              ),
-
-              Padding(
-                padding: const EdgeInsets.only(top: 15, bottom: 50),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      nombreObra,
-                      style: TextStyle(
-                        color: AppColors.text1,
-                        fontSize: 18 * fontScale,
-                        fontWeight: FontWeight.w700,
-                      ),
-                    ),
-                    Text(
-                      direccionObra,
-                      style: TextStyle(
-                        color: AppColors.text1,
-                        fontSize: 14 * fontScale,
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-            ],
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-class _SubMenuInstalar extends StatelessWidget {
-  const _SubMenuInstalar({required this.height});
-  final double height;
-  @override
-  Widget build(BuildContext context) {
-    final topInset = MediaQuery.paddingOf(context).top;
-    return Container(
-      height: height,
-      width: double.infinity,
-      color: AppColors.primary,
-      child: Stack(
-        children: [
-          Positioned(
-            right: 0,
-            top: topInset,
-            child: Opacity(
-              opacity: 0.2,
-              child: Image.asset(
-                'assets/icons/construccion.png',
-                color: AppColors.text3,
-                height: 200,
-                fit: BoxFit.contain,
-              ),
-            ),
-          ),
-        ],
       ),
     );
   }

@@ -6,7 +6,7 @@ class RemisionMockDatasource {
     // Refactor: datos mock variados (código, fecha y estado) para probar listado y filtros.
     return [
       Remision(
-        codigoRemision: '7701103710614',
+        codigoRemision: '703',
         fechaRemision: DateTime(2026, 6, 22),
         estadoRemision: 1,
       ),
