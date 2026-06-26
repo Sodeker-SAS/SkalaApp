@@ -408,7 +408,10 @@ class _BotonFirma extends StatelessWidget {
               borderRadius: AppBorderRadius.circular,
             ),
           ),
-          onPressed: () => context.push('/firma'),
+          onPressed: () {
+            FocusManager.instance.primaryFocus?.unfocus();
+            context.push('/firma');
+          },
           child: Text(
             'FIRMAR',
             style: TextStyle(
