@@ -44,7 +44,12 @@ class DetalleRemisionDetallesPage extends StatelessWidget {
                         ),
                       ),
                     ),
-                    const SliverToBoxAdapter(child: _Observaciones()),
+                    SliverToBoxAdapter(
+                      child: _Observaciones(
+                        detallesController: detallesController,
+                        detalles: const [],
+                      ),
+                    ),
                   ],
                 );
               }
@@ -63,7 +68,12 @@ class DetalleRemisionDetallesPage extends StatelessWidget {
                       ),
                     ),
                   ),
-                  const SliverToBoxAdapter(child: _Observaciones()),
+                  SliverToBoxAdapter(
+                    child: _Observaciones(
+                      detallesController: detallesController,
+                      detalles: detalles,
+                    ),
+                  ),
                 ],
               );
             },
@@ -73,7 +83,6 @@ class DetalleRemisionDetallesPage extends StatelessWidget {
           listenable: Listenable.merge([controller, detallesController]),
           builder: (context, _) {
             final detalles = controller.detallesRemisionDetalles;
-            // Fix: ocultar FIRMAR mientras cargan datos o falta RECIBIDO en algún artículo.
             if (detalles == null ||
                 !detallesController.activarFirma(detalles)) {
               return const SizedBox.shrink();
@@ -322,28 +331,63 @@ class _CantidadRecibidoPanelState extends State<_CantidadRecibidoPanel> {
   }
 }
 
-class _Observaciones extends StatelessWidget {
-  const _Observaciones();
+class _Observaciones extends StatefulWidget {
+  const _Observaciones({
+    required this.detallesController,
+    required this.detalles,
+  });
+
+  final DetallesRemisionDetallesController detallesController;
+  final List<DetallesRemisionDetalles> detalles;
+
+  @override
+  State<_Observaciones> createState() => _ObservacionesState();
+}
+
+class _ObservacionesState extends State<_Observaciones> {
+  late final TextEditingController _controller;
+
+  @override
+  void initState() {
+    super.initState();
+    _controller = TextEditingController(
+      text: widget.detallesController.observaciones,
+    );
+  }
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.fromLTRB(12, 10, 12, 16),
-      child: Column(
-        children: [
-          TextField(
-            minLines: 2,
-            maxLines: null,
+    return ListenableBuilder(
+      listenable: widget.detallesController,
+      builder: (context, _) {
+        // Fix: si RECIBIDO no coincide, observaciones obligatorias antes de mostrar FIRMAR.
 
-            decoration: observacionesInputDecoration(
-              context,
-              labelText: 'OBSERVACIONES',
-              fillColor: AppColors.background,
-            ),
+        return Padding(
+          padding: const EdgeInsets.fromLTRB(12, 16, 12, 16),
+          child: Column(
+            children: [
+              TextField(
+                controller: _controller,
+                minLines: 2,
+                maxLines: null,
+                onChanged: widget.detallesController.actualizarObservaciones,
+                decoration: observacionesInputDecoration(
+                  context,
+                  labelText: 'OBSERVACIONES',
+                  fillColor: AppColors.background,
+                ),
+              ),
+              const SizedBox(height: 10),
+            ],
           ),
-          const SizedBox(height: 10),
-        ],
-      ),
+        );
+      },
     );
   }
 }

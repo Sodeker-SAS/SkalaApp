@@ -65,7 +65,7 @@ class _MainAppState extends State<MainApp> {
             return InfoEstructuraScope(remision: remision, obra: '');
           },
         ),
-        GoRoute(path: '/firma', builder: (_, _) => const FirmaPage()),
+        GoRoute(path: '/firma', builder: (_, _) => const FirmaScope()),
       ],
     );
   }
