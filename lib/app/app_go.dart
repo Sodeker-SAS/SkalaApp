@@ -1,10 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:go_router/go_router.dart';
-import 'package:skala/core/di/app_composition.dart';
 import 'package:skala/domian/entities/obra.dart';
 import 'package:skala/domian/entities/remision.dart';
 import 'package:skala/presentation/page/detalles_remision_page.dart';
+import 'package:skala/presentation/page/firma_page.dart';
 import 'package:skala/presentation/page/lista_obras_page.dart';
 import 'package:skala/presentation/page/lista_remision_page.dart';
 import 'package:skala/presentation/page/login_page.dart';
@@ -25,24 +25,9 @@ class _MainAppState extends State<MainApp> {
   late final GoRouter _router = _createRouter();
 
   GoRouter _createRouter() {
-    final obtenerSesionGuardada = createObtenerSesionGuardadaUseCase();
-
     return GoRouter(
       initialLocation: '/login',
-      // Fix: si hay sesión guardada, ir al menú; si no, bloquear rutas privadas.
-      redirect: (context, state) async {
-        final sesion = await obtenerSesionGuardada();
-        final location = state.matchedLocation;
-        final enLogin = location == '/login';
-
-        if (sesion != null && enLogin) {
-          return '/menu';
-        }
-        if (sesion == null && !enLogin) {
-          return '/login';
-        }
-        return null;
-      },
+      // Fix: sin redirect por sesión; rutas accesibles sin login mientras se desarrolla.
       routes: [
         GoRoute(path: '/login', builder: (_, _) => const LoginScope()),
         GoRoute(path: '/menu', builder: (_, _) => const MenuScope()),
@@ -80,6 +65,7 @@ class _MainAppState extends State<MainApp> {
             return InfoEstructuraScope(remision: remision, obra: '');
           },
         ),
+        GoRoute(path: '/firma', builder: (_, _) => const FirmaPage()),
       ],
     );
   }
