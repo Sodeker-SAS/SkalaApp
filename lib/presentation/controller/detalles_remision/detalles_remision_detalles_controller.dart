@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:skala/domian/entities/detalles_remision/detalles_remision_detalles.dart';
 import 'package:skala/presentation/theme/app_color.dart';
 
 enum RecibidoEstado { vacio, coincide, noCoincide, invalido }
@@ -31,5 +32,13 @@ class DetallesRemisionDetallesController extends ChangeNotifier {
       RecibidoEstado.coincide => AppColors.success,
       RecibidoEstado.noCoincide || RecibidoEstado.invalido => AppColors.danger,
     };
+  }
+
+  bool activarFirma(List<DetallesRemisionDetalles> detalles) {
+    if (detalles.isEmpty) return false;
+
+    return detalles.every(
+      (d) => estadoRecibido(d.op, d.cantidad) != RecibidoEstado.vacio,
+    );
   }
 }

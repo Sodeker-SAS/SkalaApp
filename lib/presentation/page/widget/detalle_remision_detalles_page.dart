@@ -20,55 +20,67 @@ class DetalleRemisionDetallesPage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    // Fix: la pestaña quedaba vacía; ListenableBuilder reacciona al fetch del controller.
     return Column(
       children: [
-        ListenableBuilder(
-          listenable: controller,
-          builder: (context, _) {
-            final detalles = controller.detallesRemisionDetalles;
+        Expanded(
+          child: ListenableBuilder(
+            listenable: controller,
+            builder: (context, _) {
+              final detalles = controller.detallesRemisionDetalles;
 
-            if (detalles == null) {
-              return const Center(child: CircularProgressIndicator());
-            }
+              if (detalles == null) {
+                return const Center(child: CircularProgressIndicator());
+              }
 
-            if (detalles.isEmpty) {
+              if (detalles.isEmpty) {
+                return CustomScrollView(
+                  slivers: [
+                    SliverFillRemaining(
+                      hasScrollBody: false,
+                      child: Center(
+                        child: Text(
+                          'No hay artículos en esta remisión',
+                          style: TextStyle(color: AppColors.text2),
+                        ),
+                      ),
+                    ),
+                    const SliverToBoxAdapter(child: _Observaciones()),
+                  ],
+                );
+              }
+
+              // Fix: observaciones al final del scroll; un solo CustomScrollView evita ListView anidado en Column.
               return CustomScrollView(
                 slivers: [
-                  SliverFillRemaining(
-                    hasScrollBody: false,
-                    child: Center(
-                      child: Text(
-                        'No hay artículos en esta remisión',
-                        style: TextStyle(color: AppColors.text2),
+                  SliverPadding(
+                    padding: const EdgeInsets.only(left: 12, right: 12, top: 3),
+                    sliver: SliverList.separated(
+                      itemCount: detalles.length,
+                      separatorBuilder: (_, _) => const SizedBox(height: 10),
+                      itemBuilder: (context, index) => _ArticulosLista(
+                        detalle: detalles[index],
+                        detallesController: detallesController,
                       ),
                     ),
                   ),
                   const SliverToBoxAdapter(child: _Observaciones()),
                 ],
               );
+            },
+          ),
+        ),
+        ListenableBuilder(
+          listenable: Listenable.merge([controller, detallesController]),
+          builder: (context, _) {
+            final detalles = controller.detallesRemisionDetalles;
+            // Fix: ocultar FIRMAR mientras cargan datos o falta RECIBIDO en algún artículo.
+            if (detalles == null ||
+                !detallesController.activarFirma(detalles)) {
+              return const SizedBox.shrink();
             }
-
-            // Fix: observaciones al final del scroll; un solo CustomScrollView evita ListView anidado en Column.
-            return CustomScrollView(
-              slivers: [
-                SliverPadding(
-                  padding: const EdgeInsets.only(left: 12, right: 12, top: 3),
-                  sliver: SliverList.separated(
-                    itemCount: detalles.length,
-                    separatorBuilder: (_, _) => const SizedBox(height: 10),
-                    itemBuilder: (context, index) => _ArticulosLista(
-                      detalle: detalles[index],
-                      detallesController: detallesController,
-                    ),
-                  ),
-                ),
-                const SliverToBoxAdapter(child: _Observaciones()),
-              ],
-            );
+            return _BotonFirma();
           },
         ),
-        _BotonFirma(),
       ],
     );
   }
@@ -339,9 +351,29 @@ class _Observaciones extends StatelessWidget {
 class _BotonFirma extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
-    return ElevatedButton(
-      onPressed: () => context.push('/firma'),
-      child: Text('FIRMAR'),
+    return Padding(
+      padding: const EdgeInsets.all(8.0),
+      child: SizedBox(
+        width: double.infinity,
+        height: 55,
+        child: ElevatedButton(
+          style: ElevatedButton.styleFrom(
+            backgroundColor: AppColors.primary,
+            foregroundColor: AppColors.text3,
+            shape: RoundedRectangleBorder(
+              borderRadius: AppBorderRadius.circular,
+            ),
+          ),
+          onPressed: () => context.push('/firma'),
+          child: Text(
+            'FIRMAR',
+            style: TextStyle(
+              fontSize: 16 * context.fontScale,
+              fontWeight: FontWeight.bold,
+            ),
+          ),
+        ),
+      ),
     );
   }
 }
