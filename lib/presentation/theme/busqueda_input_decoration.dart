@@ -34,3 +34,23 @@ InputDecoration busquedaInputDecoration(
     ),
   );
 }
+
+InputDecoration observacionesInputDecoration(
+  BuildContext context, {
+  String? labelText,
+  String? hintText,
+  Color? fillColor,
+}) {
+  return InputDecoration(
+    labelText: labelText,
+    alignLabelWithHint: true,
+    hintText: hintText,
+    fillColor: fillColor,
+    hintStyle: TextStyle(
+      color: AppColors.text2,
+      fontSize: 14 * context.fontScale,
+    ),
+    filled: true, // ← activa el fondo
+    border: OutlineInputBorder(borderRadius: AppBorderRadius.circular),
+  );
+}

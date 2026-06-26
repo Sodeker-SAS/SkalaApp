@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 import 'package:skala/core/di/app_composition.dart';
 import 'package:skala/domian/entities/detalles_remision/detalles_remision_general.dart';
 import 'package:skala/domian/entities/remision.dart';
+import 'package:skala/presentation/controller/detalles_remision/detalles_remision_detalles_controller.dart';
 import 'package:skala/presentation/controller/detalles_remision_controller.dart';
 import 'package:skala/presentation/page/widget/detalle_remision_detalles_page.dart';
 import 'package:skala/presentation/page/widget/detalle_remision_general_page.dart';
@@ -39,16 +40,22 @@ class InfoEstructuraScope extends StatefulWidget {
 class _InfoEstructuraScopeState extends State<InfoEstructuraScope> {
   late final InfoEstucturaController _controller =
       createInfoEstructuraController();
+  // Fix: estado RECIBIDO y color del botón CANTIDAD en controller de la pestaña Detalles.
+  late final DetallesRemisionDetallesController _detallesController =
+      DetallesRemisionDetallesController();
 
   @override
   void initState() {
     super.initState();
     _controller.cargarInfoEstructura();
+    // Fix: la pestaña Detalles necesita su lista; el controller ya expone el use case.
+    _controller.cargarDetallesRemisionDetalles();
   }
 
   @override
   void dispose() {
     _controller.dispose();
+    _detallesController.dispose();
     super.dispose();
   }
 
@@ -56,6 +63,7 @@ class _InfoEstructuraScopeState extends State<InfoEstructuraScope> {
   Widget build(BuildContext context) {
     return InfoEstructuraPage(
       controller: _controller,
+      detallesController: _detallesController,
       remision: widget.remision,
       obra: widget.obra,
     );
@@ -66,11 +74,13 @@ class InfoEstructuraPage extends StatelessWidget {
   const InfoEstructuraPage({
     super.key,
     required this.controller,
+    required this.detallesController,
     required this.remision,
     required this.obra,
   });
 
   final InfoEstucturaController controller;
+  final DetallesRemisionDetallesController detallesController;
   final Remision remision;
   final String obra;
 
@@ -88,6 +98,8 @@ class InfoEstructuraPage extends StatelessWidget {
         }
 
         return _InfoEstructuraContent(
+          controller: controller,
+          detallesController: detallesController,
           remision: remision,
           obra: obra,
           detalleRemisionGeneral: detalle,
@@ -99,11 +111,15 @@ class InfoEstructuraPage extends StatelessWidget {
 
 class _InfoEstructuraContent extends StatelessWidget {
   const _InfoEstructuraContent({
+    required this.controller,
+    required this.detallesController,
     required this.remision,
     required this.obra,
     required this.detalleRemisionGeneral,
   });
 
+  final InfoEstucturaController controller;
+  final DetallesRemisionDetallesController detallesController;
   final Remision remision;
   final String obra;
   final DetalleRemisionGeneral detalleRemisionGeneral;
@@ -141,6 +157,8 @@ class _InfoEstructuraContent extends StatelessWidget {
                   Expanded(
                     child: _TabInfo(
                       topPadding: _listaRemisionTopPadding,
+                      controller: controller,
+                      detallesController: detallesController,
                       obra: obra,
                       remision: remision,
                       detalleRemisionGeneral: detalleRemisionGeneral,
@@ -189,8 +207,8 @@ class _TabDetalles extends StatelessWidget {
           overlayColor: const WidgetStatePropertyAll(Colors.transparent),
           splashFactory: NoSplash.splashFactory,
           tabs: const [
-            _TabLabel(icon: Icons.dashboard_outlined, label: 'General'),
-            _TabLabel(icon: Icons.list_alt_outlined, label: 'Detalles'),
+            _TabLabel(icon: Icons.dashboard_rounded, label: 'GENERAL'),
+            _TabLabel(icon: Icons.list_alt_outlined, label: 'DETALLES'),
           ],
         ),
       ),
@@ -201,12 +219,16 @@ class _TabDetalles extends StatelessWidget {
 class _TabInfo extends StatelessWidget {
   const _TabInfo({
     required this.topPadding,
+    required this.controller,
+    required this.detallesController,
     required this.obra,
     required this.remision,
     required this.detalleRemisionGeneral,
   });
 
   final double topPadding;
+  final InfoEstucturaController controller;
+  final DetallesRemisionDetallesController detallesController;
   final String obra;
   final Remision remision;
   final DetalleRemisionGeneral detalleRemisionGeneral;
@@ -224,7 +246,10 @@ class _TabInfo extends StatelessWidget {
             remision: remision,
             detalleRemisionGeneral: detalleRemisionGeneral,
           ),
-          const DetalleRemisionDetallesPage(),
+          DetalleRemisionDetallesPage(
+            controller: controller,
+            detallesController: detallesController,
+          ),
         ],
       ),
     );

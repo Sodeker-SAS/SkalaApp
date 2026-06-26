@@ -92,8 +92,6 @@ class _DetalleRemisionGeneralPageState
             icon: Icons.draw,
             title: 'FIRMAS',
             children: const [
-              _FirmaField(label: 'DESPACHADO POR'),
-              SizedBox(height: 10),
               _FirmaField(label: 'TRANSPORTADO POR'),
               SizedBox(height: 10),
               _FirmaField(label: 'RECIBIDO POR'),
@@ -192,7 +190,7 @@ class _InfoCard extends StatelessWidget {
     final headerColor = AppColors.secondary;
     return Center(
       child: Padding(
-        padding: const EdgeInsets.all(8.0),
+        padding: const EdgeInsets.only(bottom: 10, left: 11, right: 11),
         child: Container(
           width: 500,
           decoration: BoxDecoration(
@@ -201,7 +199,7 @@ class _InfoCard extends StatelessWidget {
             boxShadow: [
               BoxShadow(
                 color: AppColors.secondary.withValues(alpha: 0.1),
-                blurRadius: 10,
+                blurRadius: 5,
                 offset: Offset(0, 10),
               ),
             ],
