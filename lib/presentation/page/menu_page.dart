@@ -3,8 +3,9 @@ import 'package:flutter/services.dart';
 import 'package:go_router/go_router.dart';
 import 'package:skala/core/build_context_extension.dart';
 import 'package:skala/core/di/app_composition.dart';
-import 'package:skala/presentation/theme/app_border_radius.dart';
 import 'package:skala/presentation/theme/app_color.dart';
+import 'package:skala/presentation/utils/menu_hero_item.dart';
+import 'package:skala/presentation/widgets/menu_hero_tile.dart';
 
 // Refactor: scope inyecta cerrar sesión; la page solo UI y navegación.
 class MenuScope extends StatelessWidget {
@@ -108,9 +109,23 @@ class MenuPage extends StatelessWidget {
                             child: Center(
                               child: ConstrainedBox(
                                 constraints: BoxConstraints(maxWidth: maxW),
-                                child: _MenuHeroTile(
-                                  onTap: () =>
-                                      context.push('/listado_obras'),
+                                // Refactor: lista de MenuHeroItem; agregar opciones sin nuevos widgets.
+                                child: Builder(
+                                  builder: (context) {
+                                    final items = _menuItems(context);
+                                    return Column(
+                                      children: [
+                                        for (
+                                          var i = 0;
+                                          i < items.length;
+                                          i++
+                                        ) ...[
+                                          if (i > 0) const SizedBox(height: 16),
+                                          MenuHeroTile(item: items[i]),
+                                        ],
+                                      ],
+                                    );
+                                  },
                                 ),
                               ),
                             ),
@@ -226,176 +241,23 @@ class _MenuLogo extends StatelessWidget {
   }
 }
 
-class _MenuHeroTile extends StatelessWidget {
-  const _MenuHeroTile({required this.onTap});
-
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    final fontScale = context.fontScale;
-
-    return Material(
-      elevation: 8,
-      shadowColor: AppColors.primary.withValues(alpha: 0.35),
-      borderRadius: AppBorderRadius.circular,
-      clipBehavior: Clip.antiAlias,
-      child: InkWell(
-        onTap: onTap,
-        // Fix: Column con mainAxisSize.min crece con fontScale; antes height fija + Spacer
-        // desbordaba ~22px cuando los textos escalaban en pantallas estrechas.
-        child: ConstrainedBox(
-          constraints: const BoxConstraints(minHeight: 210),
-          child: Ink(
-            width: double.infinity,
-            decoration: BoxDecoration(
-              gradient: LinearGradient(
-                begin: Alignment.centerLeft,
-                end: Alignment.centerRight,
-                colors: [AppColors.primary, AppColors.secondary],
-              ),
-              borderRadius: AppBorderRadius.circular,
-            ),
-
-            child: Stack(
-              clipBehavior: Clip.none,
-              children: [
-                Positioned(
-                  left: -30,
-                  bottom: -30,
-                  child: Container(
-                    width: 120,
-                    height: 120,
-                    decoration: BoxDecoration(
-                      shape: BoxShape.circle,
-                      color: Colors.white.withValues(alpha: 0.06),
-                    ),
-                  ),
-                ),
-                Positioned(
-                  right: 8,
-                  bottom: 0,
-                  top: 0,
-                  child: Row(
-                    crossAxisAlignment: CrossAxisAlignment.end,
-                    children: [
-                      _BuildingSilhouette(height: 90, opacity: 0.07),
-                      const SizedBox(width: 4),
-                      _BuildingSilhouette(height: 120, opacity: 0.1),
-                      const SizedBox(width: 4),
-                      _BuildingSilhouette(height: 75, opacity: 0.06),
-                    ],
-                  ),
-                ),
-                Padding(
-                  padding: const EdgeInsets.all(22),
-                  child: Column(
-                    mainAxisSize: MainAxisSize.min,
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      const _MenuHeroIcon(),
-                      const SizedBox(height: 18),
-                      Text(
-                        'Obras',
-                        style: TextStyle(
-                          fontSize: 26 * fontScale,
-                          fontWeight: FontWeight.w700,
-                          color: Colors.white,
-                          height: 1.2,
-                        ),
-                      ),
-                      const SizedBox(height: 6),
-                      Container(
-                        width: 28,
-                        height: 3,
-                        decoration: BoxDecoration(
-                          color: AppColors.success,
-                          borderRadius: BorderRadius.circular(2),
-                        ),
-                      ),
-                      const SizedBox(height: 8),
-                      Text(
-                        'Ver y administrar proyectos',
-                        style: TextStyle(
-                          fontSize: 13 * fontScale,
-                          color: Colors.white.withValues(alpha: 0.9),
-                          height: 1.3,
-                        ),
-                      ),
-                      const SizedBox(height: 12),
-                      Container(
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 18,
-                          vertical: 10,
-                        ),
-                        decoration: BoxDecoration(
-                          color: Colors.white,
-                          borderRadius: AppBorderRadius.circular,
-                        ),
-                        child: Row(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            Text(
-                              'Ingresar',
-                              style: TextStyle(
-                                fontSize: 14 * fontScale,
-                                fontWeight: FontWeight.w600,
-                                color: AppColors.primary,
-                              ),
-                            ),
-                            const SizedBox(width: 6),
-                            Icon(
-                              Icons.arrow_forward_rounded,
-                              size: 18 * fontScale,
-                              color: AppColors.primary,
-                            ),
-                          ],
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-              ],
-            ),
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-class _MenuHeroIcon extends StatelessWidget {
-  const _MenuHeroIcon();
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      width: 46,
-      height: 46,
-      decoration: BoxDecoration(
-        color: Colors.white.withValues(alpha: 0.18),
-        shape: BoxShape.circle,
-      ),
-      child: const Icon(Icons.apartment_rounded, color: Colors.white, size: 24),
-    );
-  }
-}
-
-class _BuildingSilhouette extends StatelessWidget {
-  const _BuildingSilhouette({required this.height, required this.opacity});
-
-  final double height;
-  final double opacity;
-
-  @override
-  Widget build(BuildContext context) {
-    return Icon(
-      Icons.apartment_rounded,
-      size: height,
-      color: Colors.white.withValues(alpha: opacity),
-    );
-  }
-}
+// Refactor: datos del menú centralizados; cada opción solo define textos, colores y ruta.
+List<MenuHeroItem> _menuItems(BuildContext context) => [
+  MenuHeroItem(
+    title: 'Obras',
+    subtitle: 'Ver y administrar proyectos',
+    icon: Icons.apartment_rounded,
+    onTap: () => context.push('/listado_obras'),
+  ),
+  MenuHeroItem(
+    title: 'Instalar',
+    subtitle: 'Registra e informa la instalación de materiales en la obra.',
+    icon: Icons.install_desktop_rounded,
+    gradientStart: AppColors.secondary,
+    gradientEnd: AppColors.primary,
+    onTap: () => context.push('/instalar'),
+  ),
+];
 
 class _LogoutBar extends StatelessWidget {
   const _LogoutBar({required this.onTap});

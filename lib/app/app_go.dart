@@ -5,6 +5,7 @@ import 'package:skala/domian/entities/obra.dart';
 import 'package:skala/domian/entities/remision.dart';
 import 'package:skala/presentation/page/detalles_remision_page.dart';
 import 'package:skala/presentation/page/firma_page.dart';
+import 'package:skala/presentation/page/instalar_page.dart';
 import 'package:skala/presentation/page/lista_obras_page.dart';
 import 'package:skala/presentation/page/lista_remision_page.dart';
 import 'package:skala/presentation/page/login_page.dart';
@@ -66,6 +67,7 @@ class _MainAppState extends State<MainApp> {
           },
         ),
         GoRoute(path: '/firma', builder: (_, _) => const FirmaScope()),
+        GoRoute(path: '/instalar', builder: (_, _) => const InstalarPage()),
       ],
     );
   }
