@@ -6,6 +6,7 @@ import 'package:skala/core/build_context_extension.dart';
 import 'package:skala/presentation/controller/firma_controller.dart';
 import 'package:skala/presentation/theme/app_border_radius.dart';
 import 'package:skala/presentation/theme/app_color.dart';
+import 'package:skala/presentation/widgets/app_alert_dialog.dart';
 
 // Refactor: scope conserva el controller; la ruta no instancia FirmaPage sin dependencias.
 class FirmaScope extends StatefulWidget {
@@ -43,24 +44,59 @@ class _FirmaPageState extends State<FirmaPage> {
     DeviceOrientation.landscapeRight,
   ];
 
-  static const _orientacionesRestoApp = [
-    DeviceOrientation.portraitUp,
-    DeviceOrientation.portraitDown,
-    DeviceOrientation.landscapeLeft,
-    DeviceOrientation.landscapeRight,
-  ];
+  // Fix: al volver de firma, forzar portrait evita viewport corrupto en la pantalla anterior.
+  static const _orientacionesRestoApp = [DeviceOrientation.portraitUp];
 
   @override
   void initState() {
     super.initState();
-    // Fix: firma en horizontal; al salir dispose restaura portrait del resto de la app.
-    SystemChrome.setPreferredOrientations(_orientacionesFirma);
+    // Fix: aplicar landscape tras el primer frame; reduce parpadeo al entrar.
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      _bloquearOrientacionFirma();
+    });
   }
 
   @override
   void dispose() {
+    // Fix: red de seguridad si la ruta se destruye sin pasar por _salirFirma.
     SystemChrome.setPreferredOrientations(_orientacionesRestoApp);
     super.dispose();
+  }
+
+  Future<void> _bloquearOrientacionFirma() {
+    return SystemChrome.setPreferredOrientations(_orientacionesFirma);
+  }
+
+  Future<void> _restaurarOrientacionApp() {
+    return SystemChrome.setPreferredOrientations(_orientacionesRestoApp);
+  }
+
+  // Fix: restaurar portrait y esperar antes del pop; evita mitad negra al volver a remisión.
+  Future<void> _salirFirma() async {
+    await _restaurarOrientacionApp();
+    if (!mounted) return;
+    context.pop();
+  }
+
+  // Fix: si hay trazos en el canvas, confirmar antes de borrar y salir.
+  Future<void> _onSalir() async {
+    final firma = widget.controller.signatureController;
+    if (firma.isNotEmpty) {
+      final confirmado = await AppAlertDialog.showConfirmacion(
+        context: context,
+        titulo: '¿Salir sin guardar?',
+        mensaje:
+            'Tienes una firma sin guardar. Si sales, se borrará y perderás los cambios.',
+        cancelarTexto: 'CANCELAR',
+        confirmarTexto: 'SALIR',
+        iconAsset: 'assets/icons/alerta.svg',
+      );
+      if (!mounted) return;
+      if (confirmado != true) return;
+      firma.clear();
+    }
+    await _salirFirma();
   }
 
   @override
@@ -69,6 +105,7 @@ class _FirmaPageState extends State<FirmaPage> {
       canPop: false,
       onPopInvokedWithResult: (didPop, result) async {
         if (didPop) return;
+        await _onSalir();
       },
       child: Scaffold(
         backgroundColor: AppColors.background,
@@ -78,7 +115,7 @@ class _FirmaPageState extends State<FirmaPage> {
           foregroundColor: AppColors.text3,
           centerTitle: true,
           leading: IconButton(
-            onPressed: () => Navigator.pop(context),
+            onPressed: _onSalir,
             icon: Icon(Icons.arrow_back),
           ),
         ),
@@ -140,7 +177,7 @@ class _FirmaPageState extends State<FirmaPage> {
                           borderRadius: AppBorderRadius.circular,
                         ),
                       ),
-                      onPressed: () => context.pop(),
+                      onPressed: _salirFirma,
                       child: Text(
                         'GUARDAR',
                         style: TextStyle(
