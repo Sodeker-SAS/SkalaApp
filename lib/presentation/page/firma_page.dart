@@ -88,8 +88,8 @@ class _FirmaPageState extends State<FirmaPage> {
         titulo: '¿Salir sin guardar?',
         mensaje:
             'Tienes una firma sin guardar. Si sales, se borrará y perderás los cambios.',
-        cancelarTexto: 'CANCELAR',
-        confirmarTexto: 'SALIR',
+        cancelarTexto: 'Cancelar',
+        confirmarTexto: 'Salir',
         iconAsset: 'assets/icons/alerta.svg',
       );
       if (!mounted) return;
@@ -158,7 +158,7 @@ class _FirmaPageState extends State<FirmaPage> {
                       onPressed: () =>
                           widget.controller.signatureController.clear(),
                       child: Text(
-                        'BORRAR',
+                        'Borrar',
                         style: TextStyle(
                           fontSize: 16 * context.fontScale,
                           fontWeight: FontWeight.bold,
@@ -179,7 +179,7 @@ class _FirmaPageState extends State<FirmaPage> {
                       ),
                       onPressed: _salirFirma,
                       child: Text(
-                        'GUARDAR',
+                        'Guardar',
                         style: TextStyle(
                           fontSize: 16 * context.fontScale,
                           fontWeight: FontWeight.bold,
