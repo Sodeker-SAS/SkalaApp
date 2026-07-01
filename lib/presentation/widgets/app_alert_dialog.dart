@@ -22,6 +22,21 @@ class AppAlertDialog {
   /// Color por defecto del botón cancelar en diálogos de confirmación.
   static const Color _cancelarColorDefault = Color(0xFFf06548);
 
+  // Fix: padding, radio y separación uniformes en todos los diálogos.
+  static const EdgeInsets _insetPadding = EdgeInsets.symmetric(
+    horizontal: 28,
+    vertical: 24,
+  );
+  static const EdgeInsets _contentPadding = EdgeInsets.fromLTRB(24, 12, 24, 8);
+  static const EdgeInsets _actionsPadding = EdgeInsets.fromLTRB(20, 4, 20, 20);
+  static const double _espacioEntreBotones = 16;
+  static const double _borderRadiusDefault = 16;
+
+  static ShapeBorder _formaDialogo({double borderRadius = _borderRadiusDefault}) =>
+      RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(borderRadius),
+      );
+
   static double _tituloEscalado(
     double fontScale, {
     double? override,
@@ -99,9 +114,11 @@ class AppAlertDialog {
       context: context,
       builder: (dialogContext) => AlertDialog(
         backgroundColor: _fondoBlanco,
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(borderRadius),
-        ),
+        surfaceTintColor: Colors.transparent,
+        insetPadding: _insetPadding,
+        contentPadding: _contentPadding,
+        actionsPadding: _actionsPadding,
+        shape: _formaDialogo(borderRadius: borderRadius),
         title: Column(
           children: [
             SvgPicture.asset(iconAsset, width: iconSize, height: iconSize),
@@ -182,13 +199,15 @@ class AppAlertDialog {
     return showDialog<bool>(
       context: context,
       builder: (dialogContext) {
-        final screenWidth = MediaQuery.of(dialogContext).size.width;
-        final anchoBoton = buttonWidthFromScreen
-            ? screenWidth * 0.3
-            : (buttonWidth ?? 120 * (usarEscala ? fs : 1));
+        final anchoBoton = 120.0;
 
         return AlertDialog(
           backgroundColor: _fondoBlanco,
+          surfaceTintColor: Colors.transparent,
+          insetPadding: _insetPadding,
+          contentPadding: _contentPadding,
+          actionsPadding: _actionsPadding,
+          shape: _formaDialogo(),
           titleTextStyle: estiloTitulo(),
           contentTextStyle: estiloContenido(),
           title: iconAsset != null
@@ -218,7 +237,7 @@ class AppAlertDialog {
           ),
           actions: [
             Row(
-              mainAxisAlignment: MainAxisAlignment.spaceAround,
+              mainAxisAlignment: MainAxisAlignment.center,
               children: [
                 SizedBox(
                   width: anchoBoton,
@@ -240,6 +259,7 @@ class AppAlertDialog {
                     ),
                   ),
                 ),
+                const SizedBox(width: _espacioEntreBotones),
                 SizedBox(
                   width: anchoBoton,
                   child: ElevatedButton(
@@ -279,17 +299,29 @@ class AppAlertDialog {
     return showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
+        backgroundColor: _fondoBlanco,
+        surfaceTintColor: Colors.transparent,
+        insetPadding: _insetPadding,
+        contentPadding: _contentPadding,
+        actionsPadding: _actionsPadding,
+        shape: _formaDialogo(),
         title: Text(titulo),
         content: Text(mensaje),
         actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(ctx, false),
-            child: Text(cancelarTexto),
-          ),
-          TextButton(
-            style: TextButton.styleFrom(foregroundColor: AppColors.danger),
-            onPressed: () => Navigator.pop(ctx, true),
-            child: Text(confirmarTexto),
+          Row(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              TextButton(
+                onPressed: () => Navigator.pop(ctx, false),
+                child: Text(cancelarTexto),
+              ),
+              const SizedBox(width: _espacioEntreBotones),
+              TextButton(
+                style: TextButton.styleFrom(foregroundColor: AppColors.danger),
+                onPressed: () => Navigator.pop(ctx, true),
+                child: Text(confirmarTexto),
+              ),
+            ],
           ),
         ],
       ),
@@ -308,6 +340,9 @@ class AppAlertDialog {
     return AlertDialog(
       backgroundColor: _fondoBlanco,
       surfaceTintColor: Colors.transparent,
+      insetPadding: _insetPadding,
+      contentPadding: _contentPadding,
+      shape: _formaDialogo(),
       content: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
@@ -363,6 +398,11 @@ class AppAlertDialog {
 
   static Widget procesando({required String titulo, required String mensaje}) {
     return AlertDialog(
+      backgroundColor: _fondoBlanco,
+      surfaceTintColor: Colors.transparent,
+      insetPadding: _insetPadding,
+      contentPadding: _contentPadding,
+      shape: _formaDialogo(),
       content: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
@@ -408,6 +448,9 @@ class AppAlertDialog {
     return AlertDialog(
       backgroundColor: _fondoBlanco,
       surfaceTintColor: Colors.transparent,
+      insetPadding: _insetPadding,
+      contentPadding: _contentPadding,
+      shape: _formaDialogo(),
       content: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
