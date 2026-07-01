@@ -3,12 +3,13 @@ import 'package:flutter/services.dart';
 import 'package:go_router/go_router.dart';
 import 'package:signature/signature.dart';
 import 'package:skala/core/build_context_extension.dart';
+import 'package:skala/core/di/app_composition.dart';
 import 'package:skala/presentation/controller/firma_controller.dart';
 import 'package:skala/presentation/theme/app_border_radius.dart';
 import 'package:skala/presentation/theme/app_color.dart';
 import 'package:skala/presentation/widgets/app_alert_dialog.dart';
 
-// Refactor: scope conserva el controller; la ruta no instancia FirmaPage sin dependencias.
+// Refactor: scope inyecta use case vía DI; la page solo UI y navegación.
 class FirmaScope extends StatefulWidget {
   const FirmaScope({super.key});
 
@@ -17,7 +18,7 @@ class FirmaScope extends StatefulWidget {
 }
 
 class _FirmaScopeState extends State<FirmaScope> {
-  late final FirmaController _controller = FirmaController();
+  late final FirmaController _controller = createFirmaController();
 
   @override
   void dispose() {
@@ -47,9 +48,12 @@ class _FirmaPageState extends State<FirmaPage> {
   // Fix: al volver de firma, forzar portrait evita viewport corrupto en la pantalla anterior.
   static const _orientacionesRestoApp = [DeviceOrientation.portraitUp];
 
+  FirmaController get _controller => widget.controller;
+
   @override
   void initState() {
     super.initState();
+    _controller.addListener(_onControllerChanged);
     // Fix: aplicar landscape tras el primer frame; reduce parpadeo al entrar.
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
@@ -59,9 +63,21 @@ class _FirmaPageState extends State<FirmaPage> {
 
   @override
   void dispose() {
+    _controller.removeListener(_onControllerChanged);
     // Fix: red de seguridad si la ruta se destruye sin pasar por _salirFirma.
     SystemChrome.setPreferredOrientations(_orientacionesRestoApp);
     super.dispose();
+  }
+
+  void _onControllerChanged() {
+    if (!mounted) return;
+    final error = _controller.errorMessage;
+    if (error != null && !_controller.busy) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(error)),
+      );
+    }
+    setState(() {});
   }
 
   Future<void> _bloquearOrientacionFirma() {
@@ -81,8 +97,7 @@ class _FirmaPageState extends State<FirmaPage> {
 
   // Fix: si hay trazos en el canvas, confirmar antes de borrar y salir.
   Future<void> _onSalir() async {
-    final firma = widget.controller.signatureController;
-    if (firma.isNotEmpty) {
+    if (_controller.tieneTrazos) {
       final confirmado = await AppAlertDialog.showConfirmacion(
         context: context,
         titulo: '¿Salir sin guardar?',
@@ -94,9 +109,15 @@ class _FirmaPageState extends State<FirmaPage> {
       );
       if (!mounted) return;
       if (confirmado != true) return;
-      firma.clear();
+      _controller.clear();
     }
     await _salirFirma();
+  }
+
+  Future<void> _onGuardar() async {
+    final guardado = await _controller.guardarFirma();
+    if (!mounted) return;
+    if (guardado) await _salirFirma();
   }
 
   @override
@@ -115,7 +136,7 @@ class _FirmaPageState extends State<FirmaPage> {
           foregroundColor: AppColors.text3,
           centerTitle: true,
           leading: IconButton(
-            onPressed: _onSalir,
+            onPressed: _controller.busy ? null : _onSalir,
             icon: Icon(Icons.arrow_back),
           ),
         ),
@@ -125,7 +146,7 @@ class _FirmaPageState extends State<FirmaPage> {
               child: Stack(
                 children: [
                   Signature(
-                    controller: widget.controller.signatureController,
+                    controller: _controller.signatureController,
                     backgroundColor: Colors.grey[200]!,
                   ),
                   Positioned(
@@ -136,6 +157,11 @@ class _FirmaPageState extends State<FirmaPage> {
                       child: Divider(color: Colors.grey[400], thickness: 2),
                     ),
                   ),
+                  if (_controller.busy)
+                    const ColoredBox(
+                      color: Color(0x44FFFFFF),
+                      child: Center(child: CircularProgressIndicator()),
+                    ),
                 ],
               ),
             ),
@@ -155,8 +181,9 @@ class _FirmaPageState extends State<FirmaPage> {
                           borderRadius: AppBorderRadius.circular,
                         ),
                       ),
-                      onPressed: () =>
-                          widget.controller.signatureController.clear(),
+                      onPressed: _controller.busy
+                          ? null
+                          : () => _controller.clear(),
                       child: Text(
                         'Borrar',
                         style: TextStyle(
@@ -177,7 +204,7 @@ class _FirmaPageState extends State<FirmaPage> {
                           borderRadius: AppBorderRadius.circular,
                         ),
                       ),
-                      onPressed: _salirFirma,
+                      onPressed: _controller.busy ? null : _onGuardar,
                       child: Text(
                         'Guardar',
                         style: TextStyle(

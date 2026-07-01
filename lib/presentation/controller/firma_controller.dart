@@ -1,10 +1,74 @@
+import 'package:flutter/foundation.dart';
 import 'package:signature/signature.dart';
+import 'package:skala/aplication/firma/guardar_firma.dart';
+import 'package:skala/core/error/app_exception.dart';
+import 'package:skala/core/error/error_mapper.dart';
+import 'package:skala/core/logging/app_logger.dart';
+import 'package:skala/domian/entities/firma_digital.dart';
 
-class FirmaController {
-  final SignatureController signatureController = SignatureController();
+// Refactor: orquesta canvas (UI) y persistencia vía GuardarFirmaUseCase.
+class FirmaController extends ChangeNotifier {
+  FirmaController(this._guardarFirma)
+      : signatureController = SignatureController();
 
-  // Fix: liberar el canvas de firma al salir de la pantalla (mismo ciclo que LoginScope).
+  final GuardarFirmaUseCase _guardarFirma;
+  final SignatureController signatureController;
+
+  bool busy = false;
+  String? errorMessage;
+
+  bool get tieneTrazos => signatureController.isNotEmpty;
+
+  void clear() => signatureController.clear();
+
+  Future<bool> guardarFirma() async {
+    if (!tieneTrazos) {
+      errorMessage = 'Dibuja tu firma antes de guardar';
+      notifyListeners();
+      return false;
+    }
+
+    busy = true;
+    errorMessage = null;
+    notifyListeners();
+
+    try {
+      final bytes = await signatureController.toPngBytes();
+      if (bytes == null || bytes.isEmpty) {
+        throw const ValidationException('No se pudo exportar la firma');
+      }
+
+      await _guardarFirma(
+        FirmaDigital(pngBytes: bytes, fecha: DateTime.now()),
+      );
+      return true;
+    } on AppException catch (e, st) {
+      AppLogger.instance.error(
+        'Error guardando firma',
+        error: e,
+        stackTrace: st,
+        tag: 'Firma',
+      );
+      errorMessage = ErrorMapper.toUserMessage(e);
+      return false;
+    } catch (e, st) {
+      AppLogger.instance.error(
+        'Error inesperado guardando firma',
+        error: e,
+        stackTrace: st,
+        tag: 'Firma',
+      );
+      errorMessage = ErrorMapper.fromObject(e);
+      return false;
+    } finally {
+      busy = false;
+      notifyListeners();
+    }
+  }
+
+  @override
   void dispose() {
     signatureController.dispose();
+    super.dispose();
   }
 }
