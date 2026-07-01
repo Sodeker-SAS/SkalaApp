@@ -5,6 +5,7 @@ import 'package:skala/core/build_context_extension.dart';
 import 'package:skala/core/di/app_composition.dart';
 import 'package:skala/presentation/theme/app_color.dart';
 import 'package:skala/presentation/utils/menu_hero_item.dart';
+import 'package:skala/presentation/widgets/app_alert_dialog.dart';
 import 'package:skala/presentation/widgets/menu_hero_tile.dart';
 
 // Refactor: scope inyecta cerrar sesión; la page solo UI y navegación.
@@ -25,6 +26,25 @@ class MenuPage extends StatelessWidget {
 
   final _titleColor = AppColors.text1;
   final _subtitleColor = AppColors.text2;
+
+  // Fix: BuildContext como parámetro; StatelessWidget no tiene context ni mounted.
+  Future<void> _confirmarCerrarSesion(BuildContext context) async {
+    final confirmado = await AppAlertDialog.showConfirmacion(
+      context: context,
+      titulo: '¿Cerrar sesión?',
+      mensaje: '¿Desea cerrar sesión?',
+      cancelarTexto: 'Cancelar',
+      confirmarTexto: 'Cerrar sesión',
+      iconAsset: 'assets/icons/alerta.svg',
+    );
+    if (!context.mounted) return;
+    if (confirmado != true) return;
+
+    await onCerrarSesion();
+    if (context.mounted) {
+      context.go('/login');
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -136,12 +156,7 @@ class MenuPage extends StatelessWidget {
                               child: ConstrainedBox(
                                 constraints: BoxConstraints(maxWidth: maxW),
                                 child: _LogoutBar(
-                                  onTap: () async {
-                                    await onCerrarSesion();
-                                    if (context.mounted) {
-                                      context.go('/login');
-                                    }
-                                  },
+                                  onTap: () => _confirmarCerrarSesion(context),
                                 ),
                               ),
                             ),
