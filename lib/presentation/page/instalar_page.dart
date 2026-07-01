@@ -114,7 +114,7 @@ class _InformacionInstalacionCardState
   @override
   Widget build(BuildContext context) {
     return Padding(
-      padding: const EdgeInsets.only(top: 130),
+      padding: const EdgeInsets.only(top: 150),
       child: Stack(
         clipBehavior: Clip.none,
         children: [
@@ -254,13 +254,6 @@ class _InformacionInstalacionCardState
                                     ),
                                   ],
                                 ),
-                                /*Text(
-                                  porcentajeTexto(_porcentaje),
-                                  style: TextStyle(
-                                    fontSize: 14 * context.fontScale,
-                                    fontWeight: FontWeight.bold,
-                                  ),
-                                ),*/
                               ],
                             ),
                             _buildPorcentajeBar(_porcentaje),
@@ -332,6 +325,7 @@ class _InformacionInstalacionCardState
                             bottom: 20,
                           ),
                           child: Container(
+                            height: 85,
                             decoration: BoxDecoration(
                               color: AppColors.success.withValues(alpha: 0.2),
                               borderRadius: AppBorderRadius.circular,
@@ -352,9 +346,11 @@ class _InformacionInstalacionCardState
                                     color: AppColors.success,
                                     size: 30,
                                   ),
+                                  SizedBox(width: 10),
                                   Column(
                                     crossAxisAlignment:
                                         CrossAxisAlignment.start,
+                                    mainAxisAlignment: MainAxisAlignment.center,
                                     children: [
                                       Text(
                                         'Instalación completada',
