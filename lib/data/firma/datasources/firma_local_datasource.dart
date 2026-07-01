@@ -1,5 +1,3 @@
-import 'dart:convert';
-
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:skala/core/error/app_exception.dart';
 import 'package:skala/domian/entities/firma_digital.dart';
@@ -11,19 +9,10 @@ class FirmaLocalDatasource {
   Future<void> guardar(FirmaDigital firma) async {
     try {
       final prefs = await SharedPreferences.getInstance();
-      await prefs.setString(
-        _keyFirmaBase64,
-        base64Encode(firma.pngBytes),
-      );
-      await prefs.setString(
-        _keyFirmaFecha,
-        firma.fecha.toIso8601String(),
-      );
+      await prefs.setString(_keyFirmaBase64, firma.base64Png);
+      await prefs.setString(_keyFirmaFecha, firma.fecha.toIso8601String());
     } catch (e) {
-      throw StorageException(
-        'No se pudo guardar la firma',
-        cause: e,
-      );
+      throw StorageException('No se pudo guardar la firma', cause: e);
     }
   }
 }

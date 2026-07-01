@@ -4,12 +4,11 @@ import 'package:skala/aplication/firma/guardar_firma.dart';
 import 'package:skala/core/error/app_exception.dart';
 import 'package:skala/core/error/error_mapper.dart';
 import 'package:skala/core/logging/app_logger.dart';
-import 'package:skala/domian/entities/firma_digital.dart';
 
 // Refactor: orquesta canvas (UI) y persistencia vía GuardarFirmaUseCase.
 class FirmaController extends ChangeNotifier {
   FirmaController(this._guardarFirma)
-      : signatureController = SignatureController();
+    : signatureController = SignatureController();
 
   final GuardarFirmaUseCase _guardarFirma;
   final SignatureController signatureController;
@@ -38,9 +37,7 @@ class FirmaController extends ChangeNotifier {
         throw const ValidationException('No se pudo exportar la firma');
       }
 
-      await _guardarFirma(
-        FirmaDigital(pngBytes: bytes, fecha: DateTime.now()),
-      );
+      await _guardarFirma(pngBytes: bytes, fecha: DateTime.now());
       return true;
     } on AppException catch (e, st) {
       AppLogger.instance.error(

@@ -1,9 +1,6 @@
 class FirmaDigital {
-  const FirmaDigital({
-    required this.pngBytes,
-    required this.fecha,
-  });
+  const FirmaDigital({required this.base64Png, required this.fecha});
 
-  final List<int> pngBytes;
+  final String base64Png;
   final DateTime fecha;
 }

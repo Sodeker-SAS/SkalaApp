@@ -1,0 +1,1 @@
+enum TipoFirmaRemision { transportadoPor, recibidoPor }
