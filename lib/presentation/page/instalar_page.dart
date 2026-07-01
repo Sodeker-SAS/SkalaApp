@@ -114,7 +114,7 @@ class _InformacionInstalacionCardState
   @override
   Widget build(BuildContext context) {
     return Padding(
-      padding: const EdgeInsets.only(top: 150),
+      padding: const EdgeInsets.only(top: 160),
       child: Stack(
         clipBehavior: Clip.none,
         children: [
@@ -162,16 +162,16 @@ class _InformacionInstalacionCardState
                           iconSize: 40,
                         ),
                         Container(
-                          width: 165,
-                          height: 165,
+                          width: 175,
+                          height: 175,
                           decoration: BoxDecoration(
                             color: colorBadgePorcentaje(_porcentaje),
                             borderRadius: BorderRadius.circular(100),
                           ),
                           child: Center(
                             child: Container(
-                              width: 150,
-                              height: 150,
+                              width: 160,
+                              height: 160,
                               decoration: BoxDecoration(
                                 borderRadius: BorderRadius.circular(100),
                                 color: Colors.white,
@@ -262,7 +262,7 @@ class _InformacionInstalacionCardState
                       ),
                     ),
                   ),
-                  _porcentaje <= 0.99
+                  mostrarRecordatorioInstalacion(_porcentaje)
                       ? Padding(
                           padding: const EdgeInsets.only(
                             left: 20,
@@ -288,7 +288,7 @@ class _InformacionInstalacionCardState
                                 mainAxisAlignment: MainAxisAlignment.start,
                                 children: [
                                   Icon(
-                                    _porcentaje <= 0.6
+                                    iconoAdvertenciaInstalacion(_porcentaje)
                                         ? Icons.warning
                                         : Icons.info,
                                     color: colorBadgePorcentaje(_porcentaje),
@@ -373,7 +373,7 @@ class _InformacionInstalacionCardState
                     padding: const EdgeInsets.only(left: 20, right: 20),
                     child: SizedBox(
                       width: double.infinity,
-                      height: 50,
+                      height: 60,
                       child: ElevatedButton(
                         style: ElevatedButton.styleFrom(
                           backgroundColor: AppColors.primary,
@@ -400,7 +400,7 @@ class _InformacionInstalacionCardState
           ),
 
           Positioned(
-            top: -70,
+            top: -65,
             left: 0,
             right: 0,
 

@@ -5,8 +5,12 @@ class PorcentajeInstalacionReglas {
   const PorcentajeInstalacionReglas._();
 
   static const double paso = 0.1;
+  static const int _pasoEntero = 10;
 
   static double normalizar(double porcentaje) => porcentaje.clamp(0.0, 1.0);
+
+  // Fix: pasos en enteros evitan 0.999… tras sumar 0.1 diez veces (muestra 100% pero + activo).
+  static double _desdeEntero(int valor) => normalizar(valor / 100.0);
 
   static int porcentajeEntero(double porcentaje) =>
       (normalizar(porcentaje) * 100).round().clamp(0, 100);
@@ -20,18 +24,30 @@ class PorcentajeInstalacionReglas {
     return NivelProgresoInstalacion.completo;
   }
 
-  static double aumentar(double porcentaje) =>
-      normalizar(porcentaje + paso);
+  static double aumentar(double porcentaje) {
+    final actual = porcentajeEntero(porcentaje);
+    return _desdeEntero((actual + _pasoEntero).clamp(0, 100));
+  }
 
-  static double disminuir(double porcentaje) =>
-      normalizar(porcentaje - paso);
+  static double disminuir(double porcentaje) {
+    final actual = porcentajeEntero(porcentaje);
+    return _desdeEntero((actual - _pasoEntero).clamp(0, 100));
+  }
 
-  static bool puedeAumentar(double porcentaje) => porcentaje < 1;
+  static bool puedeAumentar(double porcentaje) =>
+      porcentajeEntero(porcentaje) < 100;
 
-  static bool puedeDisminuir(double porcentaje) => porcentaje > 0;
+  static bool puedeDisminuir(double porcentaje) =>
+      porcentajeEntero(porcentaje) > 0;
 
   /// Umbral usado por la UI para mostrar mensaje de instalación completada.
-  static bool esCasiCompleto(double porcentaje) => porcentaje >= 0.99;
+  static bool esCasiCompleto(double porcentaje) =>
+      porcentajeEntero(porcentaje) >= 100;
 
-  static bool mostrarRecordatorio(double porcentaje) => !esCasiCompleto(porcentaje);
+  static bool mostrarRecordatorio(double porcentaje) =>
+      !esCasiCompleto(porcentaje);
+
+  // Fix: mismo umbral que colorBadge (nivel bajo ≤ 50%), no 60% hardcodeado en UI.
+  static bool mostrarIconoAdvertencia(double porcentaje) =>
+      nivel(porcentaje) == NivelProgresoInstalacion.bajo;
 }

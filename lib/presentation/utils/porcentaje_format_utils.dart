@@ -22,7 +22,7 @@ bool mostrarRecordatorioInstalacion(double porcentaje) =>
     PorcentajeInstalacionReglas.mostrarRecordatorio(porcentaje);
 
 bool iconoAdvertenciaInstalacion(double porcentaje) =>
-    PorcentajeInstalacionReglas.porcentajeEntero(porcentaje) <= 60;
+    PorcentajeInstalacionReglas.mostrarIconoAdvertencia(porcentaje);
 
 // Fix: delegados de presentación; la página no importa domian directamente.
 double aumentarPorcentaje(double porcentaje) =>
