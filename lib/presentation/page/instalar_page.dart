@@ -11,7 +11,11 @@ import 'package:skala/presentation/widgets/remision_header.dart';
 const double _anchuraBarra = 20;
 
 class InstalarPage extends StatefulWidget {
-  const InstalarPage({super.key});
+  // Fix: la ruta /instalar envía el nombre de obra vía state.extra.
+  const InstalarPage({super.key, required this.obra});
+
+  final String obra;
+
   @override
   State<InstalarPage> createState() => _InstalarPageState();
 }
@@ -45,7 +49,7 @@ class _InstalarPageState extends State<InstalarPage> {
                   child: Column(
                     children: [
                       _InformacionInstalacionCard(
-                        obra: 'Obra 1',
+                        obra: widget.obra,
                         porcentajeInicial: 0.0,
                       ),
                     ],
@@ -209,10 +213,10 @@ class _InformacionInstalacionCardState
                   ),
                   Padding(
                     padding: const EdgeInsets.only(
-                      top: 30,
+                      top: 50,
                       left: 20,
                       right: 20,
-                      bottom: 40,
+                      bottom: 30,
                     ),
                     child: Container(
                       decoration: BoxDecoration(
@@ -369,105 +373,6 @@ class _InformacionInstalacionCardState
                             ),
                           ),
                         ),
-
-                  // Fix: _porcentaje es 0.0–1.0; 100% es 1.0, no 100.
-                  /*if (_porcentaje <= 0.99)
-                    Padding(
-                      padding: const EdgeInsets.only(
-                        left: 20,
-                        right: 20,
-                        bottom: 20,
-                      ),
-                      child: Container(
-                        decoration: BoxDecoration(
-                          color: AppColors.success.withValues(alpha: 0.2),
-                          borderRadius: AppBorderRadius.circular,
-                        ),
-                        width: double.infinity,
-                        child: Padding(
-                          padding: const EdgeInsets.only(
-                            top: 10,
-                            bottom: 10,
-                            left: 20,
-                            right: 20,
-                          ),
-                          child: Row(
-                            mainAxisAlignment: MainAxisAlignment.start,
-                            children: [
-                              Icon(
-                                Icons.check_circle,
-                                color: AppColors.success,
-                                size: 30,
-                              ),
-                              Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children: [
-                                  Text(
-                                    'INSTALACIÓN COMPLETADA',
-                                    style: TextStyle(
-                                      fontSize: 14 * context.fontScale,
-                                      fontWeight: FontWeight.bold,
-                                    ),
-                                  ),
-                                  Text('La instalación ha calcanzado el 100%.'),
-                                ],
-                              ),
-                            ],
-                          ),
-                        ),
-                      ),
-                    ),
-                  if (_porcentaje >= 1)
-                    Padding(
-                      padding: const EdgeInsets.only(
-                        left: 20,
-                        right: 20,
-                        bottom: 20,
-                      ),
-                      child: Container(
-                        decoration: BoxDecoration(
-                          color: AppColors.success.withValues(alpha: 0.2),
-                          borderRadius: AppBorderRadius.circular,
-                        ),
-                        width: double.infinity,
-                        child: Padding(
-                          padding: const EdgeInsets.only(
-                            top: 10,
-                            bottom: 10,
-                            left: 20,
-                            right: 20,
-                          ),
-                          child: Row(
-                            mainAxisAlignment: MainAxisAlignment.start,
-                            children: [
-                              Icon(
-                                Icons.check_circle,
-                                color: AppColors.success,
-                                size: 30,
-                              ),
-                              Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children: [
-                                  Text(
-                                    'INSTALACIÓN COMPLETADA',
-                                    style: TextStyle(
-                                      fontSize: 14 * context.fontScale,
-                                      fontWeight: FontWeight.bold,
-                                    ),
-                                  ),
-                                  Text('La instalación ha calcanzado el 100%.'),
-                                ],
-                              ),
-                            ],
-                          ),
-                        ),
-                      ),
-                    ),*/
-                  /*if (_porcentaje < 1)
-                    Padding(
-                      padding: const EdgeInsets.only(left: 20, right: 20),
-                      child: SizedBox(width: double.infinity, height: 79),
-                    ),*/
                   Padding(
                     padding: const EdgeInsets.only(left: 20, right: 20),
                     child: SizedBox(

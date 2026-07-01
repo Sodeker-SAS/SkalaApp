@@ -67,7 +67,15 @@ class _MainAppState extends State<MainApp> {
           },
         ),
         GoRoute(path: '/firma', builder: (_, _) => const FirmaScope()),
-        GoRoute(path: '/instalar', builder: (_, _) => const InstalarPage()),
+        GoRoute(
+          path: '/instalar',
+          builder: (context, state) {
+            final obra = state.extra is String
+                ? state.extra as String
+                : 'Obra 1';
+            return InstalarPage(obra: obra);
+          },
+        ),
       ],
     );
   }
