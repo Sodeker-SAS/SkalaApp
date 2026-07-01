@@ -1,0 +1,13 @@
+import 'package:flutter/material.dart';
+import 'package:skala/domian/entities/recibido_estado.dart';
+import 'package:skala/presentation/theme/app_color.dart';
+
+class RecibidoEstadoColorUtils {
+  static Color colorDe(RecibidoEstado estado) {
+    return switch (estado) {
+      RecibidoEstado.vacio => AppColors.primary,
+      RecibidoEstado.coincide => AppColors.success,
+      RecibidoEstado.noCoincide || RecibidoEstado.invalido => AppColors.danger,
+    };
+  }
+}

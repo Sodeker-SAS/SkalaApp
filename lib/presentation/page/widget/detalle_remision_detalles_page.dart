@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:go_router/go_router.dart';
 import 'package:skala/core/build_context_extension.dart';
 import 'package:skala/domian/entities/detalles_remision/detalles_remision_detalles.dart';
@@ -310,6 +311,7 @@ class _CantidadRecibidoPanelState extends State<_CantidadRecibidoPanel> {
               height: widget.controlAlto,
               child: TextField(
                 keyboardType: TextInputType.number,
+                inputFormatters: [FilteringTextInputFormatter.digitsOnly],
                 textAlign: TextAlign.center,
                 controller: _recibidoController,
                 onChanged: (value) => widget.detallesController

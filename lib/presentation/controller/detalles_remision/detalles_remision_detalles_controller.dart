@@ -1,11 +1,14 @@
 import 'package:flutter/material.dart';
+import 'package:skala/aplication/detalle_remision/validar_firma_remision.dart';
 import 'package:skala/domian/entities/detalles_remision/detalles_remision_detalles.dart';
-import 'package:skala/presentation/theme/app_color.dart';
+import 'package:skala/domian/entities/recibido_estado.dart';
+import 'package:skala/presentation/utils/recibido_estado_color_utils.dart';
 
-enum RecibidoEstado { vacio, coincide, noCoincide, invalido }
-
-// Fix: estado editable de RECIBIDO por OP y color del botón CANTIDAD viven en presentation/controller.
+// Refactor: solo estado editable de pantalla; reglas en domian + ValidarFirmaRemisionUseCase.
 class DetallesRemisionDetallesController extends ChangeNotifier {
+  DetallesRemisionDetallesController(this._validarFirmaRemision);
+
+  final ValidarFirmaRemisionUseCase _validarFirmaRemision;
   final Map<int, String> _recibidoPorOp = {};
   String _observaciones = '';
 
@@ -23,50 +26,31 @@ class DetallesRemisionDetallesController extends ChangeNotifier {
     notifyListeners();
   }
 
-  // Fix: RECIBIDO distinto de CANTIDAD (o inválido) exige observaciones para firmar.
   bool requiereObservacion(List<DetallesRemisionDetalles> detalles) {
-    return _hayDiscrepancia(detalles);
-  }
-
-  bool _hayDiscrepancia(List<DetallesRemisionDetalles> detalles) {
-    return detalles.any((d) {
-      final estado = estadoRecibido(d.op, d.cantidad);
-      return estado == RecibidoEstado.noCoincide ||
-          estado == RecibidoEstado.invalido;
-    });
+    return _validarFirmaRemision.requiereObservacion(
+      detalles: detalles,
+      recibidoPorOp: _recibidoPorOp,
+    );
   }
 
   RecibidoEstado estadoRecibido(int op, int cantidadEsperada) {
-    final text = recibidoDe(op).trim();
-    if (text.isEmpty) return RecibidoEstado.vacio;
-
-    final recibido = int.tryParse(text);
-    if (recibido == null) return RecibidoEstado.invalido;
-    if (recibido == cantidadEsperada) return RecibidoEstado.coincide;
-
-    return RecibidoEstado.noCoincide;
+    return _validarFirmaRemision.evaluarRecibido(
+      recibidoDe(op),
+      cantidadEsperada,
+    );
   }
 
   Color colorCantidadButton(int op, int cantidadEsperada) {
-    return switch (estadoRecibido(op, cantidadEsperada)) {
-      RecibidoEstado.vacio => AppColors.primary,
-      RecibidoEstado.coincide => AppColors.success,
-      RecibidoEstado.noCoincide || RecibidoEstado.invalido => AppColors.danger,
-    };
+    return RecibidoEstadoColorUtils.colorDe(
+      estadoRecibido(op, cantidadEsperada),
+    );
   }
 
   bool activarFirma(List<DetallesRemisionDetalles> detalles) {
-    if (detalles.isEmpty) return false;
-
-    final todosConRecibido = detalles.every(
-      (d) => estadoRecibido(d.op, d.cantidad) != RecibidoEstado.vacio,
+    return _validarFirmaRemision.puedeActivarFirma(
+      detalles: detalles,
+      recibidoPorOp: _recibidoPorOp,
+      observaciones: _observaciones,
     );
-    if (!todosConRecibido) return false;
-
-    if (_hayDiscrepancia(detalles)) {
-      return _observaciones.trim().isNotEmpty;
-    }
-
-    return true;
   }
 }

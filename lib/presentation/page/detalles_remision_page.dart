@@ -42,7 +42,7 @@ class _InfoEstructuraScopeState extends State<InfoEstructuraScope> {
       createInfoEstructuraController();
   // Fix: estado RECIBIDO y color del botón CANTIDAD en controller de la pestaña Detalles.
   late final DetallesRemisionDetallesController _detallesController =
-      DetallesRemisionDetallesController();
+      createDetallesRemisionDetallesController();
 
   @override
   void initState() {
