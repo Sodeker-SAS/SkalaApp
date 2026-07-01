@@ -23,11 +23,34 @@ dev_dependencies:
   flutter_test:
     sdk: flutter
   flutter_lints: ^6.0.0
+  flutter_launcher_icons: ^0.14.4
+
+flutter_launcher_icons:
+  android: true
+  ios: true
+  image_path: assets/logo_blanco_skala_iconoapp.png
+  adaptive_icon_background: "#ffffff"
+  adaptive_icon_foreground: assets/logo_blanco_skala_iconoapp_foreground.png
+  remove_alpha_ios: true
+  web:
+    generate: true
+    image_path: assets/logo_blanco_skala_iconoapp.png
+    background_color: "#ffffff"
+    theme_color: "#ffffff"
+  windows:
+    generate: true
+    image_path: assets/logo_blanco_skala_iconoapp.png
+  macos:
+    generate: true
+    image_path: assets/logo_blanco_skala_iconoapp.png
 
 flutter:
   uses-material-design: true
   assets:
     - assets/logo_blanco_skala.png
+    - assets/logo_blanco_skala_transparente.png
+    - assets/logo_blanco_skala_iconoapp.png
+    - assets/logo_blanco_skala_iconoapp_foreground.png
     - assets/icons/icon_recibido.png
     - assets/icons/icon_instalar.png
     - assets/icons/oficina.png
