@@ -1,44 +1,38 @@
 import 'package:flutter/material.dart';
+import 'package:skala/domian/entities/nivel_progreso_instalacion.dart';
+import 'package:skala/domian/services/porcentaje_instalacion_reglas.dart';
 import 'package:skala/presentation/theme/app_color.dart';
 
-// Fix: porcentaje interno es double 0–1; la UI debe mostrar entero sin decimales (0% no 0.0%).
-String porcentajeTexto(double porcentaje) => '${(porcentaje * 100).round()}%';
+// Refactor: solo mapeo visual; las reglas de paso y umbrales viven en domian.
+String porcentajeTexto(double porcentaje) =>
+    PorcentajeInstalacionReglas.texto(porcentaje);
 
-/// Convierte 0.0–1.0 a entero 0–100 para comparar rangos de color.
-int _porcentajeEntero(double porcentaje) =>
-    (porcentaje * 100).round().clamp(0, 100);
-
-// Fix: las comparaciones deben usar 0–100 (entero), no el decimal 0.0–1.0 directamente.
 Color colorBadgePorcentaje(double porcentaje) {
-  final valor = _porcentajeEntero(porcentaje);
-
-  if (valor <= 50) {
-    return AppColors.danger;
-  }
-  if (valor < 100) {
-    return AppColors.warning;
-  }
-  return AppColors.success;
+  return switch (PorcentajeInstalacionReglas.nivel(porcentaje)) {
+    NivelProgresoInstalacion.bajo => AppColors.danger,
+    NivelProgresoInstalacion.medio => AppColors.warning,
+    NivelProgresoInstalacion.completo => AppColors.success,
+  };
 }
 
-const double pasoPorcentaje = 0.1; // 10% en escala interna 0.0–1.0
+bool esInstalacionCasiCompleta(double porcentaje) =>
+    PorcentajeInstalacionReglas.esCasiCompleto(porcentaje);
 
+bool mostrarRecordatorioInstalacion(double porcentaje) =>
+    PorcentajeInstalacionReglas.mostrarRecordatorio(porcentaje);
+
+bool iconoAdvertenciaInstalacion(double porcentaje) =>
+    PorcentajeInstalacionReglas.porcentajeEntero(porcentaje) <= 60;
+
+// Fix: delegados de presentación; la página no importa domian directamente.
 double aumentarPorcentaje(double porcentaje) =>
-    (porcentaje + pasoPorcentaje).clamp(0.0, 1.0);
+    PorcentajeInstalacionReglas.aumentar(porcentaje);
 
 double disminuirPorcentaje(double porcentaje) =>
-    (porcentaje - pasoPorcentaje).clamp(0.0, 1.0);
+    PorcentajeInstalacionReglas.disminuir(porcentaje);
 
-bool puedeAumentarPorcentaje(double porcentaje) {
-  if (porcentaje >= 1) {
-    return false;
-  }
-  return true;
-}
+bool puedeAumentarPorcentaje(double porcentaje) =>
+    PorcentajeInstalacionReglas.puedeAumentar(porcentaje);
 
-bool puedeDisminuirPorcentaje(double porcentaje) {
-  if (porcentaje <= 0) {
-    return false;
-  }
-  return true;
-}
+bool puedeDisminuirPorcentaje(double porcentaje) =>
+    PorcentajeInstalacionReglas.puedeDisminuir(porcentaje);
