@@ -4,6 +4,10 @@ import 'package:skala/aplication/auth/iniciar_sesion.dart';
 import 'package:skala/aplication/auth/obtener_sesion_guardada.dart';
 import 'package:skala/aplication/detalle_remision/cargar_detalle_remision_general.dart';
 import 'package:skala/aplication/detalle_remision/cargar_detalles_remision_detalles.dart';
+import 'package:skala/aplication/detalle_remision/validar_firma_remision.dart';
+import 'package:skala/aplication/firma/guardar_firma.dart';
+import 'package:skala/aplication/instalacion/cargar_instalacion.dart';
+import 'package:skala/aplication/instalacion/guardar_instalacion.dart';
 import 'package:skala/aplication/obras/cargar_obras.dart';
 import 'package:skala/aplication/remisiones/cargar_remisiones.dart';
 import 'package:skala/aplication/remisiones/obtener_remision_por_codigo.dart';
@@ -18,6 +22,13 @@ import 'package:skala/data/auth/repositories/sesion_local_repository_impl.dart';
 import 'package:skala/data/obras/obra_mock_datasource.dart';
 import 'package:skala/data/obras/remision_mock_datasource.dart';
 import 'package:skala/data/obras/repositories/remision_repository_impl.dart';
+import 'package:skala/data/firma/datasources/firma_local_datasource.dart';
+import 'package:skala/data/firma/repositories/firma_repository_impl.dart';
+import 'package:skala/data/instalacion/datasources/instalacion_local_datasource.dart';
+import 'package:skala/data/instalacion/repositories/instalacion_repository_impl.dart';
+import 'package:skala/presentation/controller/detalles_remision/detalles_remision_detalles_controller.dart';
+import 'package:skala/presentation/controller/firma_controller.dart';
+import 'package:skala/presentation/controller/instalar_controller.dart';
 import 'package:skala/presentation/controller/lista_obras_controller.dart';
 import 'package:skala/data/obras/repositories/obra_repository_impl.dart';
 import 'package:skala/presentation/controller/lista_remision_controller.dart';
@@ -30,6 +41,13 @@ final _remisionDatasource = RemisionMockDatasource();
 
 final _sesionLocalDatasource = SesionLocalDatasource();
 final _sesionLocalRepository = SesionLocalRepositoryImpl(_sesionLocalDatasource);
+
+final _instalacionDatasource = InstalacionLocalDatasource();
+final _instalacionRepository =
+    InstalacionRepositoryImpl(_instalacionDatasource);
+
+final _firmaDatasource = FirmaLocalDatasource();
+final _firmaRepository = FirmaRepositoryImpl(_firmaDatasource);
 
 RemisionRepositoryImpl _createRemisionRepository() =>
     RemisionRepositoryImpl(_remisionDatasource);
@@ -79,4 +97,24 @@ InfoEstucturaController createInfoEstructuraController() {
   final cargarDetalles = CargarDetallesRemisionDetalles(detallesRepository);
 
   return InfoEstucturaController(cargarGeneral, cargarDetalles);
+}
+
+DetallesRemisionDetallesController createDetallesRemisionDetallesController() {
+  const validarFirmaRemision = ValidarFirmaRemisionUseCase();
+  return DetallesRemisionDetallesController(validarFirmaRemision);
+}
+
+InstalarController createInstalarController({String obra = 'Obra 1'}) {
+  final cargarInstalacion = CargarInstalacionUseCase(_instalacionRepository);
+  final guardarInstalacion = GuardarInstalacionUseCase(_instalacionRepository);
+  return InstalarController(
+    cargarInstalacion,
+    guardarInstalacion,
+    obra: obra,
+  );
+}
+
+FirmaController createFirmaController() {
+  final guardarFirma = GuardarFirmaUseCase(_firmaRepository);
+  return FirmaController(guardarFirma);
 }
