@@ -32,10 +32,10 @@ class AppAlertDialog {
   static const double _espacioEntreBotones = 16;
   static const double _borderRadiusDefault = 16;
 
-  static ShapeBorder _formaDialogo({double borderRadius = _borderRadiusDefault}) =>
-      RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(borderRadius),
-      );
+  static ShapeBorder _formaDialogo({
+    double borderRadius = _borderRadiusDefault,
+  }) =>
+      RoundedRectangleBorder(borderRadius: BorderRadius.circular(borderRadius));
 
   static double _tituloEscalado(
     double fontScale, {
@@ -241,6 +241,7 @@ class AppAlertDialog {
               children: [
                 SizedBox(
                   width: anchoBoton,
+                  height: 50,
                   child: ElevatedButton(
                     style: _estiloBotonElevado(backgroundColor: cancelarColor),
                     onPressed: () {
@@ -262,6 +263,7 @@ class AppAlertDialog {
                 const SizedBox(width: _espacioEntreBotones),
                 SizedBox(
                   width: anchoBoton,
+                  height: 50,
                   child: ElevatedButton(
                     style: _estiloBotonElevado(backgroundColor: colorConfirmar),
                     onPressed: () => Navigator.of(dialogContext).pop(true),

@@ -107,7 +107,7 @@ class _LoginpageState extends State<Loginpage> {
           height: headerHeight * 0.45,
           child: Center(
             child: Image.asset(
-              'assets/logo_blanco_skala.png',
+              'assets/logo_blanco_skala_transparente.png',
               height: 72,
               fit: BoxFit.contain,
             ),

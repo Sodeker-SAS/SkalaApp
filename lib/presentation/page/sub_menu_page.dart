@@ -62,7 +62,7 @@ class _SubMenuPageState extends State<SubMenuPage> {
                                   titulo: 'Recibe',
                                   imagen: 'assets/icons/icon_recibido.png',
                                   descripcion:
-                                      'Registra y confirma los \nmateriales que llegan \na la obra.',
+                                      'Registra y confirma los materiales que llegan a la obra.',
                                   ontap: () {
                                     context.push(
                                       '/listado_remision',
@@ -80,7 +80,7 @@ class _SubMenuPageState extends State<SubMenuPage> {
                                 titulo: 'Instalar',
                                 imagen: 'assets/icons/icon_instalar.png',
                                 descripcion:
-                                    'Registra e informa la \ninstalación de materiales \nen la obra.',
+                                    'Registra e informa la instalación de materiales en la obra.',
                                 iconScale: 370 / 305,
                                 ontap: () {},
                               ),
@@ -150,7 +150,7 @@ class _SubmenuRecibe extends StatelessWidget {
                 children: [
                   const SizedBox(width: 15),
                   Padding(
-                    padding: const EdgeInsets.only(left: 0),
+                    padding: const EdgeInsets.only(left: 10, right: 20),
                     child: Container(
                       width: 100,
                       height: 100,
@@ -173,30 +173,32 @@ class _SubmenuRecibe extends StatelessWidget {
                       ),
                     ),
                   ),
-                  Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: [
-                      Text(
-                        titulo,
-                        style: TextStyle(
-                          color: AppColors.text1,
-                          fontSize: 20 * context.fontScale,
-                          fontWeight: FontWeight.w700,
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        Text(
+                          titulo,
+                          style: TextStyle(
+                            color: AppColors.text1,
+                            fontSize: 20 * context.fontScale,
+                            fontWeight: FontWeight.w700,
+                          ),
                         ),
-                      ),
-                      SizedBox(height: 15),
-                      Container(
-                        width: 20,
-                        height: 2,
-                        decoration: BoxDecoration(color: color),
-                      ),
-                      SizedBox(height: 15),
-                      Text(descripcion),
-                    ],
+                        SizedBox(height: 15),
+                        Container(
+                          width: 20,
+                          height: 2,
+                          decoration: BoxDecoration(color: color),
+                        ),
+                        SizedBox(height: 15),
+                        Text(descripcion),
+                      ],
+                    ),
                   ),
                   Padding(
-                    padding: const EdgeInsets.only(right: 15),
+                    padding: const EdgeInsets.only(right: 15, left: 15),
                     child: Container(
                       width: 45,
                       height: 45,

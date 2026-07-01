@@ -244,14 +244,18 @@ class _MenuLogo extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      width: 156,
+      width: 200,
       height: 88,
       decoration: BoxDecoration(
-        color: AppColors.primary,
+        //color: AppColors.primary,
         borderRadius: BorderRadius.circular(14),
       ),
       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
-      child: Image.asset('assets/logo_blanco_skala.png', fit: BoxFit.contain),
+      child: Image.asset(
+        'assets/logo_blanco_skala.png',
+        fit: BoxFit.contain,
+        //color: AppColors.primary,
+      ),
     );
   }
 }
