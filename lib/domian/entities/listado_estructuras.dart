@@ -1,0 +1,37 @@
+import 'package:skala/core/text/display_text_normalizer.dart';
+
+class ListadoEstructuras {
+  final String referencia;
+  final double alto;
+  final double ancho;
+  final String color;
+  final String vidrio;
+  final String ubicacion;
+
+  const ListadoEstructuras._({
+    required this.referencia,
+    required this.alto,
+    required this.ancho,
+    required this.color,
+    required this.vidrio,
+    required this.ubicacion,
+  });
+
+  factory ListadoEstructuras({
+    required String referencia,
+    required double alto,
+    required double ancho,
+    required String color,
+    required String vidrio,
+    required String ubicacion,
+  }) {
+    return ListadoEstructuras._(
+      referencia: normalizeDisplayText(referencia),
+      alto: alto,
+      ancho: ancho,
+      color: normalizeDisplayText(color),
+      vidrio: normalizeDisplayText(vidrio),
+      ubicacion: normalizeDisplayText(ubicacion),
+    );
+  }
+}
