@@ -7,6 +7,7 @@ class ListadoEstructuras {
   final String color;
   final String vidrio;
   final String ubicacion;
+  final double porcentajeInstalacion;
 
   const ListadoEstructuras._({
     required this.referencia,
@@ -15,6 +16,7 @@ class ListadoEstructuras {
     required this.color,
     required this.vidrio,
     required this.ubicacion,
+    required this.porcentajeInstalacion,
   });
 
   factory ListadoEstructuras({
@@ -24,6 +26,7 @@ class ListadoEstructuras {
     required String color,
     required String vidrio,
     required String ubicacion,
+    required double porcentajeInstalacion,
   }) {
     return ListadoEstructuras._(
       referencia: normalizeDisplayText(referencia),
@@ -32,6 +35,7 @@ class ListadoEstructuras {
       color: normalizeDisplayText(color),
       vidrio: normalizeDisplayText(vidrio),
       ubicacion: normalizeDisplayText(ubicacion),
+      porcentajeInstalacion: porcentajeInstalacion,
     );
   }
 }
