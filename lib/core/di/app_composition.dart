@@ -8,6 +8,7 @@ import 'package:skala/aplication/detalle_remision/validar_firma_remision.dart';
 import 'package:skala/aplication/firma/guardar_firma.dart';
 import 'package:skala/aplication/instalacion/cargar_instalacion.dart';
 import 'package:skala/aplication/instalacion/guardar_instalacion.dart';
+import 'package:skala/aplication/lista_obras/cargar_listas_obras.dart';
 import 'package:skala/aplication/obras/cargar_obras.dart';
 import 'package:skala/aplication/remisiones/cargar_remisiones.dart';
 import 'package:skala/aplication/remisiones/obtener_remision_por_codigo.dart';
@@ -19,7 +20,9 @@ import 'package:skala/data/auth/datasources/auth_mock_datasource.dart';
 import 'package:skala/data/auth/datasources/sesion_local_datasource.dart';
 import 'package:skala/data/auth/repositories/auth_repository_impl.dart';
 import 'package:skala/data/auth/repositories/sesion_local_repository_impl.dart';
+import 'package:skala/data/obras/listados_estructuras_mock_datasource.dart';
 import 'package:skala/data/obras/obra_mock_datasource.dart';
+import 'package:skala/data/obras/repositories/listados_estructura_repository_impl.dart';
 import 'package:skala/data/obras/remision_mock_datasource.dart';
 import 'package:skala/data/obras/repositories/remision_repository_impl.dart';
 import 'package:skala/data/firma/datasources/firma_local_datasource.dart';
@@ -29,6 +32,7 @@ import 'package:skala/data/instalacion/repositories/instalacion_repository_impl.
 import 'package:skala/presentation/controller/detalles_remision/detalles_remision_detalles_controller.dart';
 import 'package:skala/presentation/controller/firma_controller.dart';
 import 'package:skala/presentation/controller/instalar_controller.dart';
+import 'package:skala/presentation/controller/listado_estructura_controller.dart';
 import 'package:skala/presentation/controller/lista_obras_controller.dart';
 import 'package:skala/data/obras/repositories/obra_repository_impl.dart';
 import 'package:skala/presentation/controller/lista_remision_controller.dart';
@@ -51,6 +55,13 @@ final _firmaRepository = FirmaRepositoryImpl(_firmaDatasource);
 
 RemisionRepositoryImpl _createRemisionRepository() =>
     RemisionRepositoryImpl(_remisionDatasource);
+
+ListadoEstructurasController createListadoEstructurasController() {
+  final datasource = ListadosEstructurasMockDatasource();
+  final repository = ListadosEstructuraRepositoryImpl(datasource);
+  final cargarListado = CargarListasObras(repository);
+  return ListadoEstructurasController(cargarListado);
+}
 
 ListaObrasController createListaObrasController() {
   final datasource = ObraMockDatasource();
