@@ -8,6 +8,7 @@ import 'package:skala/presentation/page/firma_page.dart';
 import 'package:skala/presentation/page/instalar_page.dart';
 import 'package:skala/presentation/page/lista_obras_page.dart';
 import 'package:skala/presentation/page/lista_remision_page.dart';
+import 'package:skala/presentation/page/listado_estructuras.dart';
 import 'package:skala/presentation/page/login_page.dart';
 import 'package:skala/presentation/page/menu_page.dart';
 import 'package:skala/presentation/page/scaner_page.dart';
@@ -75,6 +76,10 @@ class _MainAppState extends State<MainApp> {
                 : 'Obra 1';
             return InstalarPage(obra: obra);
           },
+        ),
+        GoRoute(
+          path: '/listado_estructura',
+          builder: (_, _) => const ListadoEstructuras(),
         ),
       ],
     );

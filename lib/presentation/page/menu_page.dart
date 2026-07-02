@@ -274,7 +274,7 @@ List<MenuHeroItem> _menuItems(BuildContext context) => [
     icon: Icons.install_desktop_rounded,
     gradientStart: AppColors.secondary,
     gradientEnd: AppColors.primary,
-    onTap: () => context.push('/instalar'),
+    onTap: () => context.push('/listado_estructura'),
   ),
 ];
 
