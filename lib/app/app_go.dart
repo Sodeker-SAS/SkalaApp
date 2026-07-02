@@ -5,10 +5,12 @@ import 'package:skala/domian/entities/obra.dart';
 import 'package:skala/domian/entities/remision.dart';
 import 'package:skala/presentation/page/detalles_remision_page.dart';
 import 'package:skala/presentation/page/firma_page.dart';
+import 'package:skala/domian/entities/listado_estructuras.dart';
 import 'package:skala/presentation/page/instalar_page.dart';
 import 'package:skala/presentation/page/lista_obras_page.dart';
 import 'package:skala/presentation/page/lista_remision_page.dart';
-import 'package:skala/presentation/page/listado_estructuras.dart';
+import 'package:skala/presentation/page/listado_estructuras.dart'
+    hide ListadoEstructuras;
 import 'package:skala/presentation/page/login_page.dart';
 import 'package:skala/presentation/page/menu_page.dart';
 import 'package:skala/presentation/page/scaner_page.dart';
@@ -71,15 +73,24 @@ class _MainAppState extends State<MainApp> {
         GoRoute(
           path: '/instalar',
           builder: (context, state) {
-            final obra = state.extra is String
-                ? state.extra as String
-                : 'Obra 1';
-            return InstalarPage(obra: obra);
+            // Fix: el listado envía ListadoEstructuras; fallback mock para deep links.
+            final estructura = state.extra is ListadoEstructuras
+                ? state.extra as ListadoEstructuras
+                : ListadoEstructuras(
+                    referencia: 'v-instalacion',
+                    alto: 2.31,
+                    ancho: 3.37,
+                    color: 'blanco brillante 9003 y cristal importado',
+                    vidrio: 'Vidrio 1',
+                    ubicacion: 'piso 2 a piso 9',
+                    porcentajeInstalacion: 0.6,
+                  );
+            return InstalarPage(estructura: estructura);
           },
         ),
         GoRoute(
           path: '/listado_estructura',
-          builder: (_, _) => const ListadoEstructuras(),
+          builder: (_, _) => const ListadoEstructurasScope(),
         ),
       ],
     );
