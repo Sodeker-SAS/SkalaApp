@@ -7,6 +7,9 @@ import 'package:skala/presentation/theme/app_color.dart';
 String porcentajeTexto(double porcentaje) =>
     PorcentajeInstalacionReglas.texto(porcentaje);
 
+NivelProgresoInstalacion nivelPorcentajeInstalacion(double porcentaje) =>
+    PorcentajeInstalacionReglas.nivel(porcentaje);
+
 Color colorBadgePorcentaje(double porcentaje) {
   return switch (PorcentajeInstalacionReglas.nivel(porcentaje)) {
     NivelProgresoInstalacion.bajo => AppColors.danger,

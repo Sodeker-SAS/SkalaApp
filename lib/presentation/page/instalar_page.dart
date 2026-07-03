@@ -7,6 +7,7 @@ import 'package:skala/presentation/theme/app_border_radius.dart';
 import 'package:skala/presentation/widgets/app_alert_dialog.dart';
 import 'package:skala/presentation/theme/app_color.dart';
 import 'package:skala/presentation/utils/porcentaje_format_utils.dart';
+import 'package:skala/presentation/widgets/porcentaje_avance_ring.dart';
 import 'package:skala/presentation/widgets/remision_header.dart';
 
 const double _anchuraBarra = 20;
@@ -34,17 +35,10 @@ class _InstalarPageState extends State<InstalarPage> {
       ),
       child: Scaffold(
         backgroundColor: AppColors.remisionBodyBackground,
+        // Fix: el header debe quedar encima en el Stack; Center a pantalla completa
+        // interceptaba los toques del botón atrás aunque context.pop() fuera correcto.
         body: Stack(
           children: [
-            RemisionHeader(
-              height: headerTotal,
-              onBack: () => context.pop(),
-              backgroundAsset: 'assets/icons/oficina.png',
-              backgroundImageHeight: 160,
-              title: widget.estructura.referencia.toUpperCase(),
-              subtitle: widget.estructura.ubicacion,
-              compactTypography: true,
-            ),
             Center(
               child: SafeArea(
                 child: SingleChildScrollView(
@@ -57,6 +51,15 @@ class _InstalarPageState extends State<InstalarPage> {
                   ),
                 ),
               ),
+            ),
+            RemisionHeader(
+              height: headerTotal,
+              onBack: () => context.pop(),
+              backgroundAsset: 'assets/icons/oficina.png',
+              backgroundImageHeight: 160,
+              title: widget.estructura.referencia.toUpperCase(),
+              subtitle: widget.estructura.ubicacion,
+              compactTypography: true,
             ),
           ],
         ),
@@ -139,39 +142,8 @@ class _InformacionInstalacionCardState
                       ),
                       iconSize: 40,
                     ),
-                    Container(
-                      width: 175,
-                      height: 175,
-                      decoration: BoxDecoration(
-                        color: colorBadgePorcentaje(_porcentaje),
-                        borderRadius: BorderRadius.circular(100),
-                      ),
-                      child: Center(
-                        child: Container(
-                          width: 160,
-                          height: 160,
-                          decoration: BoxDecoration(
-                            borderRadius: BorderRadius.circular(100),
-                            color: Colors.white,
-                          ),
-                          child: Center(
-                            child: Padding(
-                              padding: const EdgeInsets.only(
-                                left: 15,
-                                right: 15,
-                              ),
-                              child: Text(
-                                porcentajeTexto(_porcentaje),
-                                style: TextStyle(
-                                  fontSize: 40 * context.fontScale,
-                                  fontWeight: FontWeight.bold,
-                                ),
-                              ),
-                            ),
-                          ),
-                        ),
-                      ),
-                    ),
+                    // Refactor: anillo circular con avance real en lugar de contenedores estáticos.
+                    PorcentajeAvanceRing(porcentaje: _porcentaje),
                     IconButton(
                       onPressed: puedeAumentarPorcentaje(_porcentaje)
                           ? _aumentarPorcentaje
