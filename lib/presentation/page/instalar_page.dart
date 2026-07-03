@@ -35,31 +35,38 @@ class _InstalarPageState extends State<InstalarPage> {
       ),
       child: Scaffold(
         backgroundColor: AppColors.remisionBodyBackground,
-        // Fix: el header debe quedar encima en el Stack; Center a pantalla completa
-        // interceptaba los toques del botón atrás aunque context.pop() fuera correcto.
+        // Fix: el Stack se encogía al header (único hijo no posicionado), así que el
+        // `bottom: 0` del Positioned quedaba a ~35px y recortaba la tarjeta. El Column
+        // con Spacer estira el Stack a pantalla completa; el SingleChildScrollView deja
+        // ver toda la tarjeta con scroll. La tarjeta va encima del header (solape).
         body: Stack(
+          clipBehavior: Clip.none,
           children: [
-            Center(
-              child: SafeArea(
-                child: SingleChildScrollView(
-                  child: Column(
-                    children: [
-                      _InformacionInstalacionCard(
-                        estructura: widget.estructura,
-                      ),
-                    ],
-                  ),
+            Column(
+              children: [
+                RemisionHeader(
+                  height: headerTotal,
+                  onBack: () => context.pop(),
+                  backgroundAsset: 'assets/icons/oficina.png',
+                  backgroundImageHeight: 160,
+                  title: widget.estructura.referencia.toUpperCase(),
+                  subtitle: widget.estructura.ubicacion,
+                  compactTypography: true,
+                ),
+                const Spacer(),
+              ],
+            ),
+            Positioned(
+              top: headerTotal - remisionSearchCardOverlap,
+              left: 10,
+              right: 10,
+              bottom: 0,
+              child: SingleChildScrollView(
+                padding: const EdgeInsets.only(bottom: 20),
+                child: _InformacionInstalacionCard(
+                  estructura: widget.estructura,
                 ),
               ),
-            ),
-            RemisionHeader(
-              height: headerTotal,
-              onBack: () => context.pop(),
-              backgroundAsset: 'assets/icons/oficina.png',
-              backgroundImageHeight: 160,
-              title: widget.estructura.referencia.toUpperCase(),
-              subtitle: widget.estructura.ubicacion,
-              compactTypography: true,
             ),
           ],
         ),
@@ -113,235 +120,232 @@ class _InformacionInstalacionCardState
 
   @override
   Widget build(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.only(top: 150),
-      child: Center(
-        child: Card(
-          color: AppColors.background,
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.center,
-            children: [
-              _EstructuraEspecificacionesPanel(estructura: widget.estructura),
-              const SizedBox(height: 10),
-              Padding(
-                padding: const EdgeInsets.only(left: 20, right: 20),
-                child: Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  children: [
-                    IconButton(
-                      onPressed: puedeDisminuirPorcentaje(_porcentaje)
-                          ? _disminuirPorcentaje
-                          : null,
-                      icon: Icon(Icons.remove),
-                      style: IconButton.styleFrom(
-                        foregroundColor: AppColors.text3,
-                        backgroundColor: AppColors.danger,
-                        shape: RoundedRectangleBorder(
-                          borderRadius: AppBorderRadius.circular,
-                        ),
+    return Center(
+      child: Card(
+        color: AppColors.background,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.center,
+          children: [
+            _EstructuraEspecificacionesPanel(estructura: widget.estructura),
+            const SizedBox(height: 20),
+            Padding(
+              padding: const EdgeInsets.only(left: 20, right: 20),
+              child: Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  IconButton(
+                    onPressed: puedeDisminuirPorcentaje(_porcentaje)
+                        ? _disminuirPorcentaje
+                        : null,
+                    icon: Icon(Icons.remove),
+                    style: IconButton.styleFrom(
+                      foregroundColor: AppColors.text3,
+                      backgroundColor: AppColors.danger,
+                      shape: RoundedRectangleBorder(
+                        borderRadius: AppBorderRadius.circular,
                       ),
-                      iconSize: 40,
                     ),
-                    // Refactor: anillo circular con avance real en lugar de contenedores estáticos.
-                    PorcentajeAvanceRing(porcentaje: _porcentaje),
-                    IconButton(
-                      onPressed: puedeAumentarPorcentaje(_porcentaje)
-                          ? _aumentarPorcentaje
-                          : null,
-                      icon: Icon(Icons.add),
-                      style: IconButton.styleFrom(
-                        foregroundColor: AppColors.text3,
-                        backgroundColor: AppColors.primary,
-                        shape: RoundedRectangleBorder(
-                          borderRadius: AppBorderRadius.circular,
-                        ),
-                      ),
-                      iconSize: 40,
-                    ),
-                  ],
-                ),
-              ),
-              Padding(
-                padding: const EdgeInsets.only(
-                  top: 50,
-                  left: 20,
-                  right: 20,
-                  bottom: 30,
-                ),
-                child: Container(
-                  decoration: BoxDecoration(
-                    color: colorBadgePorcentaje(
-                      _porcentaje,
-                    ).withValues(alpha: 0.2),
-                    borderRadius: AppBorderRadius.circular,
+                    iconSize: 40,
                   ),
-                  child: Padding(
-                    padding: const EdgeInsets.only(
-                      top: 10,
-                      bottom: 10,
-                      left: 20,
-                      right: 20,
-                    ),
-                    child: Column(
-                      children: [
-                        Row(
-                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                          children: [
-                            Row(
-                              children: [
-                                Icon(
-                                  Icons.flag,
-                                  color: colorBadgePorcentaje(_porcentaje),
-                                  size: 30,
-                                ),
-                                SizedBox(width: 10),
-                                Text(
-                                  'Progreso de la instalación',
-                                  style: TextStyle(
-                                    fontSize: 14 * context.fontScale,
-                                    fontWeight: FontWeight.bold,
-                                  ),
-                                ),
-                              ],
-                            ),
-                          ],
-                        ),
-                        _buildPorcentajeBar(_porcentaje),
-                      ],
-                    ),
-                  ),
-                ),
-              ),
-              mostrarRecordatorioInstalacion(_porcentaje)
-                  ? Padding(
-                      padding: const EdgeInsets.only(
-                        left: 20,
-                        right: 20,
-                        bottom: 20,
+                  // Refactor: anillo circular con avance real en lugar de contenedores estáticos.
+                  PorcentajeAvanceRing(porcentaje: _porcentaje),
+                  IconButton(
+                    onPressed: puedeAumentarPorcentaje(_porcentaje)
+                        ? _aumentarPorcentaje
+                        : null,
+                    icon: Icon(Icons.add),
+                    style: IconButton.styleFrom(
+                      foregroundColor: AppColors.text3,
+                      backgroundColor: AppColors.primary,
+                      shape: RoundedRectangleBorder(
+                        borderRadius: AppBorderRadius.circular,
                       ),
-                      child: Container(
-                        decoration: BoxDecoration(
-                          color: colorBadgePorcentaje(
-                            _porcentaje,
-                          ).withValues(alpha: 0.2),
-                          borderRadius: AppBorderRadius.circular,
-                        ),
-                        width: double.infinity,
-                        child: Padding(
-                          padding: const EdgeInsets.only(
-                            top: 10,
-                            bottom: 10,
-                            left: 20,
-                            right: 20,
-                          ),
-                          child: Row(
-                            mainAxisAlignment: MainAxisAlignment.start,
+                    ),
+                    iconSize: 40,
+                  ),
+                ],
+              ),
+            ),
+            Padding(
+              padding: const EdgeInsets.only(
+                top: 40,
+                left: 20,
+                right: 20,
+                bottom: 20,
+              ),
+              child: Container(
+                decoration: BoxDecoration(
+                  color: colorBadgePorcentaje(
+                    _porcentaje,
+                  ).withValues(alpha: 0.2),
+                  borderRadius: AppBorderRadius.circular,
+                ),
+                child: Padding(
+                  padding: const EdgeInsets.only(
+                    top: 10,
+                    bottom: 10,
+                    left: 20,
+                    right: 20,
+                  ),
+                  child: Column(
+                    children: [
+                      Row(
+                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                        children: [
+                          Row(
                             children: [
                               Icon(
-                                iconoAdvertenciaInstalacion(_porcentaje)
-                                    ? Icons.warning
-                                    : Icons.info,
+                                Icons.flag,
                                 color: colorBadgePorcentaje(_porcentaje),
                                 size: 30,
                               ),
                               SizedBox(width: 10),
-                              Expanded(
-                                child: Column(
-                                  crossAxisAlignment: CrossAxisAlignment.start,
-                                  children: [
-                                    Text(
-                                      'Recuerda',
-                                      style: TextStyle(
-                                        fontSize: 14 * context.fontScale,
-                                        fontWeight: FontWeight.bold,
-                                      ),
-                                    ),
-                                    Text(
-                                      'Guarda el progreso con frecuencia para mantener tu instalación al actualizada.',
-                                    ),
-                                  ],
+                              Text(
+                                'Progreso de la instalación',
+                                style: TextStyle(
+                                  fontSize: 14 * context.fontScale,
+                                  fontWeight: FontWeight.bold,
                                 ),
                               ),
                             ],
                           ),
-                        ),
+                        ],
                       ),
-                    )
-                  : Padding(
-                      padding: const EdgeInsets.only(
-                        left: 20,
-                        right: 20,
-                        bottom: 20,
+                      _buildPorcentajeBar(_porcentaje),
+                    ],
+                  ),
+                ),
+              ),
+            ),
+            mostrarRecordatorioInstalacion(_porcentaje)
+                ? Padding(
+                    padding: const EdgeInsets.only(
+                      left: 20,
+                      right: 20,
+                      bottom: 20,
+                    ),
+                    child: Container(
+                      decoration: BoxDecoration(
+                        color: colorBadgePorcentaje(
+                          _porcentaje,
+                        ).withValues(alpha: 0.2),
+                        borderRadius: AppBorderRadius.circular,
                       ),
-                      child: Container(
-                        height: 85,
-                        decoration: BoxDecoration(
-                          color: AppColors.success.withValues(alpha: 0.2),
-                          borderRadius: AppBorderRadius.circular,
+                      width: double.infinity,
+                      child: Padding(
+                        padding: const EdgeInsets.only(
+                          top: 10,
+                          bottom: 10,
+                          left: 20,
+                          right: 20,
                         ),
-                        width: double.infinity,
-                        child: Padding(
-                          padding: const EdgeInsets.only(
-                            top: 10,
-                            bottom: 10,
-                            left: 20,
-                            right: 20,
-                          ),
-                          child: Row(
-                            mainAxisAlignment: MainAxisAlignment.start,
-                            children: [
-                              Icon(
-                                Icons.check_circle,
-                                color: AppColors.success,
-                                size: 30,
-                              ),
-                              SizedBox(width: 10),
-                              Column(
+                        child: Row(
+                          mainAxisAlignment: MainAxisAlignment.start,
+                          children: [
+                            Icon(
+                              iconoAdvertenciaInstalacion(_porcentaje)
+                                  ? Icons.warning
+                                  : Icons.info,
+                              color: colorBadgePorcentaje(_porcentaje),
+                              size: 30,
+                            ),
+                            SizedBox(width: 10),
+                            Expanded(
+                              child: Column(
                                 crossAxisAlignment: CrossAxisAlignment.start,
-                                mainAxisAlignment: MainAxisAlignment.center,
                                 children: [
                                   Text(
-                                    'Instalación completada',
+                                    'Recuerda',
                                     style: TextStyle(
                                       fontSize: 14 * context.fontScale,
                                       fontWeight: FontWeight.bold,
                                     ),
                                   ),
-                                  Text('La instalación ha calcanzado el 100%.'),
+                                  Text(
+                                    'Guarda el progreso con frecuencia para mantener tu instalación al actualizada.',
+                                  ),
                                 ],
                               ),
-                            ],
-                          ),
+                            ),
+                          ],
                         ),
                       ),
                     ),
-              Padding(
-                padding: const EdgeInsets.only(left: 20, right: 20),
-                child: SizedBox(
-                  width: double.infinity,
-                  height: 60,
-                  child: ElevatedButton(
-                    style: ElevatedButton.styleFrom(
-                      backgroundColor: AppColors.primary,
-                      foregroundColor: AppColors.text3,
-                      shape: RoundedRectangleBorder(
+                  )
+                : Padding(
+                    padding: const EdgeInsets.only(
+                      left: 20,
+                      right: 20,
+                      bottom: 20,
+                    ),
+                    child: Container(
+                      height: 85,
+                      decoration: BoxDecoration(
+                        color: AppColors.success.withValues(alpha: 0.2),
                         borderRadius: AppBorderRadius.circular,
                       ),
-                    ),
-                    onPressed: _confirmarGuardado,
-                    child: Text(
-                      'GUARDAR',
-                      style: TextStyle(
-                        fontSize: 16 * context.fontScale,
-                        fontWeight: FontWeight.bold,
+                      width: double.infinity,
+                      child: Padding(
+                        padding: const EdgeInsets.only(
+                          top: 10,
+                          bottom: 10,
+                          left: 20,
+                          right: 20,
+                        ),
+                        child: Row(
+                          mainAxisAlignment: MainAxisAlignment.start,
+                          children: [
+                            Icon(
+                              Icons.check_circle,
+                              color: AppColors.success,
+                              size: 30,
+                            ),
+                            SizedBox(width: 10),
+                            Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              mainAxisAlignment: MainAxisAlignment.center,
+                              children: [
+                                Text(
+                                  'Instalación completada',
+                                  style: TextStyle(
+                                    fontSize: 14 * context.fontScale,
+                                    fontWeight: FontWeight.bold,
+                                  ),
+                                ),
+                                Text('La instalación ha calcanzado el 100%.'),
+                              ],
+                            ),
+                          ],
+                        ),
                       ),
+                    ),
+                  ),
+            Padding(
+              padding: const EdgeInsets.only(left: 20, right: 20),
+              child: SizedBox(
+                width: double.infinity,
+                height: 60,
+                child: ElevatedButton(
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: AppColors.primary,
+                    foregroundColor: AppColors.text3,
+                    shape: RoundedRectangleBorder(
+                      borderRadius: AppBorderRadius.circular,
+                    ),
+                  ),
+                  onPressed: _confirmarGuardado,
+                  child: Text(
+                    'GUARDAR',
+                    style: TextStyle(
+                      fontSize: 16 * context.fontScale,
+                      fontWeight: FontWeight.bold,
                     ),
                   ),
                 ),
               ),
-              const SizedBox(height: 20),
-            ],
-          ),
+            ),
+            const SizedBox(height: 20),
+          ],
         ),
       ),
     );
@@ -354,21 +358,18 @@ class _EstructuraEspecificacionesPanel extends StatelessWidget {
 
   final ListadoEstructuras estructura;
 
-  static const _panelRadius = 16.0;
-
   @override
   Widget build(BuildContext context) {
     final fontScale = context.fontScale;
     final borderColor = AppColors.primary.withValues(alpha: 0.12);
     final dividerColor = AppColors.primary.withValues(alpha: 0.08);
-    final surfaceColor = AppColors.primary.withValues(alpha: 0.035);
 
     return Padding(
-      padding: const EdgeInsets.fromLTRB(16, 20, 16, 0),
+      padding: const EdgeInsets.fromLTRB(0, 0, 0, 0),
       child: DecoratedBox(
         decoration: BoxDecoration(
           color: AppColors.background,
-          borderRadius: BorderRadius.circular(_panelRadius),
+          borderRadius: AppBorderRadius.circular,
           border: Border.all(color: borderColor),
           boxShadow: [
             BoxShadow(
@@ -379,11 +380,11 @@ class _EstructuraEspecificacionesPanel extends StatelessWidget {
           ],
         ),
         child: ClipRRect(
-          borderRadius: BorderRadius.circular(_panelRadius),
+          borderRadius: AppBorderRadius.circular,
           child: Column(
             children: [
               ColoredBox(
-                color: surfaceColor,
+                color: AppColors.background,
                 child: IntrinsicHeight(
                   child: Row(
                     crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -397,14 +398,7 @@ class _EstructuraEspecificacionesPanel extends StatelessWidget {
                         ),
                       ),
                       _EstructuraPanelDivider(color: dividerColor),
-                      Expanded(
-                        child: _EstructuraEspecificacionColumna(
-                          icon: Icons.window_rounded,
-                          label: 'Vidrio',
-                          value: estructura.vidrio.toUpperCase(),
-                          destacada: true,
-                        ),
-                      ),
+
                       _EstructuraPanelDivider(color: dividerColor),
                       Expanded(
                         child: _EstructuraEspecificacionColumna(
@@ -434,56 +428,113 @@ class _EstructuraEspecificacionesPanel extends StatelessWidget {
                       horizontal: 14,
                       vertical: 12,
                     ),
-                    child: Row(
-                      crossAxisAlignment: CrossAxisAlignment.start,
+                    child: Column(
                       children: [
-                        Container(
-                          width: 38,
-                          height: 38,
-                          decoration: BoxDecoration(
-                            gradient: LinearGradient(
-                              begin: Alignment.topLeft,
-                              end: Alignment.bottomRight,
-                              colors: [
-                                AppColors.primary.withValues(alpha: 0.14),
-                                AppColors.secondary.withValues(alpha: 0.1),
-                              ],
+                        Row(
+                          crossAxisAlignment: CrossAxisAlignment.center,
+                          children: [
+                            Container(
+                              width: 38,
+                              height: 38,
+                              decoration: BoxDecoration(
+                                gradient: LinearGradient(
+                                  begin: Alignment.topLeft,
+                                  end: Alignment.bottomRight,
+                                  colors: [
+                                    AppColors.primary.withValues(alpha: 0.14),
+                                    AppColors.secondary.withValues(alpha: 0.1),
+                                  ],
+                                ),
+                                borderRadius: BorderRadius.circular(10),
+                              ),
+                              child: Icon(
+                                Icons.window_rounded,
+                                size: 20,
+                                color: AppColors.primary,
+                              ),
                             ),
-                            borderRadius: BorderRadius.circular(10),
-                          ),
-                          child: Icon(
-                            Icons.palette_outlined,
-                            size: 20,
-                            color: AppColors.primary,
-                          ),
+                            const SizedBox(width: 12),
+                            Expanded(
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Text(
+                                    'Vidrio',
+                                    style: TextStyle(
+                                      fontSize: 11 * fontScale,
+                                      fontWeight: FontWeight.w600,
+                                      color: AppColors.text2,
+                                      letterSpacing: 0.6,
+                                    ),
+                                  ),
+                                  const SizedBox(height: 6),
+                                  Text(
+                                    estructura.vidrio.toUpperCase(),
+                                    style: TextStyle(
+                                      fontSize: 14 * fontScale,
+                                      fontWeight: FontWeight.bold,
+
+                                      height: 1.35,
+                                      letterSpacing: 0.2,
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
+                          ],
                         ),
-                        const SizedBox(width: 12),
-                        Expanded(
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Text(
-                                'Color y acabado',
-                                style: TextStyle(
-                                  fontSize: 11 * fontScale,
-                                  fontWeight: FontWeight.w600,
-                                  color: AppColors.text2,
-                                  letterSpacing: 0.6,
+                        Row(
+                          crossAxisAlignment: CrossAxisAlignment.center,
+                          children: [
+                            Container(
+                              width: 38,
+                              height: 38,
+                              decoration: BoxDecoration(
+                                gradient: LinearGradient(
+                                  begin: Alignment.topLeft,
+                                  end: Alignment.bottomRight,
+                                  colors: [
+                                    AppColors.primary.withValues(alpha: 0.14),
+                                    AppColors.secondary.withValues(alpha: 0.1),
+                                  ],
                                 ),
+                                borderRadius: BorderRadius.circular(10),
                               ),
-                              const SizedBox(height: 6),
-                              Text(
-                                estructura.color.toUpperCase(),
-                                style: TextStyle(
-                                  fontSize: 14 * fontScale,
-                                  fontWeight: FontWeight.w800,
-                                  color: AppColors.primary,
-                                  height: 1.35,
-                                  letterSpacing: 0.2,
-                                ),
+                              child: Icon(
+                                Icons.palette_outlined,
+                                size: 20,
+                                color: AppColors.primary,
                               ),
-                            ],
-                          ),
+                            ),
+                            const SizedBox(width: 12),
+                            Expanded(
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Text(
+                                    'Color y acabado',
+                                    style: TextStyle(
+                                      fontSize: 11 * fontScale,
+                                      fontWeight: FontWeight.w600,
+                                      color: AppColors.text2,
+                                      letterSpacing: 0.6,
+                                    ),
+                                  ),
+                                  const SizedBox(height: 6),
+                                  Text(
+                                    estructura.color.toUpperCase(),
+                                    style: TextStyle(
+                                      fontSize: 14 * fontScale,
+                                      fontWeight: FontWeight.bold,
+
+                                      height: 1.35,
+                                      letterSpacing: 0.2,
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
+                          ],
                         ),
                       ],
                     ),
@@ -518,24 +569,23 @@ class _EstructuraEspecificacionColumna extends StatelessWidget {
     required this.label,
     required this.value,
     this.unit,
-    this.destacada = false,
   });
 
   final IconData icon;
   final String label;
   final String value;
   final String? unit;
-  final bool destacada;
 
   @override
   Widget build(BuildContext context) {
     final fontScale = context.fontScale;
-    final iconSize = destacada ? 42.0 : 38.0;
-    final iconGlyphSize = destacada ? 22.0 : 20.0;
+    // Refactor: 'destacada' quedó sin uso al mover Vidrio fuera del panel; se colapsa al estilo base.
+    const iconSize = 38.0;
+    const iconGlyphSize = 20.0;
 
     return Padding(
-      padding: EdgeInsets.symmetric(
-        vertical: destacada ? 18 : 16,
+      padding: const EdgeInsets.symmetric(
+        vertical: 16,
         horizontal: 4,
       ),
       child: Column(
@@ -548,35 +598,19 @@ class _EstructuraEspecificacionColumna extends StatelessWidget {
               gradient: LinearGradient(
                 begin: Alignment.topLeft,
                 end: Alignment.bottomRight,
-                colors: destacada
-                    ? [
-                        AppColors.primary.withValues(alpha: 0.18),
-                        AppColors.secondary.withValues(alpha: 0.12),
-                      ]
-                    : [
-                        AppColors.primary.withValues(alpha: 0.12),
-                        AppColors.primary.withValues(alpha: 0.06),
-                      ],
+                colors: [
+                  AppColors.primary.withValues(alpha: 0.12),
+                  AppColors.primary.withValues(alpha: 0.06),
+                ],
               ),
               borderRadius: BorderRadius.circular(10),
               border: Border.all(
-                color: AppColors.primary.withValues(
-                  alpha: destacada ? 0.22 : 0.1,
-                ),
+                color: AppColors.primary.withValues(alpha: 0.1),
               ),
-              boxShadow: destacada
-                  ? [
-                      BoxShadow(
-                        color: AppColors.primary.withValues(alpha: 0.1),
-                        blurRadius: 8,
-                        offset: const Offset(0, 3),
-                      ),
-                    ]
-                  : null,
             ),
             child: Icon(icon, size: iconGlyphSize, color: AppColors.primary),
           ),
-          SizedBox(height: destacada ? 10 : 8),
+          const SizedBox(height: 8),
           Text(
             label.toUpperCase(),
             style: TextStyle(
@@ -594,7 +628,7 @@ class _EstructuraEspecificacionColumna extends StatelessWidget {
                   maxLines: 2,
                   overflow: TextOverflow.ellipsis,
                   style: TextStyle(
-                    fontSize: (destacada ? 14 : 13) * fontScale,
+                    fontSize: 13 * fontScale,
                     fontWeight: FontWeight.w800,
                     color: AppColors.primary,
                     height: 1.2,
@@ -607,7 +641,7 @@ class _EstructuraEspecificacionColumna extends StatelessWidget {
                       TextSpan(
                         text: value,
                         style: TextStyle(
-                          fontSize: (destacada ? 16 : 15) * fontScale,
+                          fontSize: 15 * fontScale,
                           fontWeight: FontWeight.w800,
                           color: AppColors.primary,
                           height: 1.1,

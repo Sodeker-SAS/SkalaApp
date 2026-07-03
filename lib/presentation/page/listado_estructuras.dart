@@ -707,16 +707,6 @@ class _EstructurasAvanceRing extends StatelessWidget {
                       height: 1,
                     ),
                   ),
-                  Text(
-                    'AVANCE',
-                    style: TextStyle(
-                      fontSize: 8.5 * fontScale,
-                      fontWeight: FontWeight.w600,
-                      color: AppColors.text2,
-                      letterSpacing: 0.2,
-                      height: 1.1,
-                    ),
-                  ),
                 ],
               ),
             ],
