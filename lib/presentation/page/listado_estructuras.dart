@@ -675,49 +675,56 @@ class _EstructurasAvanceRing extends StatelessWidget {
     final fontScale = context.fontScale;
     final valor = porcentaje.clamp(0.0, 1.0);
 
-    return SizedBox(
-      width: 62,
-      height: 62,
-      child: Stack(
-        alignment: Alignment.center,
-        children: [
-          SizedBox(
-            width: 62,
-            height: 62,
-            child: CircularProgressIndicator(
-              value: valor,
-              strokeWidth: 5,
-              backgroundColor: color.withValues(alpha: 0.14),
-              color: color,
-              strokeCap: StrokeCap.round,
-            ),
-          ),
-          Column(
-            mainAxisSize: MainAxisSize.min,
+    return Row(
+      mainAxisAlignment: MainAxisAlignment.center,
+      children: [
+        SizedBox(
+          width: 62,
+          height: 62,
+          child: Stack(
+            alignment: Alignment.center,
             children: [
-              Text(
-                porcentajeTexto(porcentaje),
-                style: TextStyle(
-                  fontSize: 13 * fontScale,
-                  fontWeight: FontWeight.w800,
+              SizedBox(
+                width: 62,
+                height: 62,
+                child: CircularProgressIndicator(
+                  value: valor,
+                  strokeWidth: 5,
+                  backgroundColor: color.withValues(alpha: 0.14),
                   color: color,
-                  height: 1,
+                  strokeCap: StrokeCap.round,
                 ),
               ),
-              Text(
-                'AVANCE',
-                style: TextStyle(
-                  fontSize: 8.5 * fontScale,
-                  fontWeight: FontWeight.w600,
-                  color: AppColors.text2,
-                  letterSpacing: 0.2,
-                  height: 1.1,
-                ),
+              Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Text(
+                    porcentajeTexto(porcentaje),
+                    style: TextStyle(
+                      fontSize: 13 * fontScale,
+                      fontWeight: FontWeight.w800,
+                      color: color,
+                      height: 1,
+                    ),
+                  ),
+                  Text(
+                    'AVANCE',
+                    style: TextStyle(
+                      fontSize: 8.5 * fontScale,
+                      fontWeight: FontWeight.w600,
+                      color: AppColors.text2,
+                      letterSpacing: 0.2,
+                      height: 1.1,
+                    ),
+                  ),
+                ],
               ),
             ],
           ),
-        ],
-      ),
+        ),
+        const SizedBox(width: 10),
+        Icon(Icons.arrow_forward_ios_rounded, size: 25, color: AppColors.text2),
+      ],
     );
   }
 }
