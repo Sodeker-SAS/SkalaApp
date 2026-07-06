@@ -212,6 +212,7 @@ class _ObrasItem extends StatelessWidget {
   const _ObrasItem({required this.obra, required this.onTap});
 
   IconData _iconEstadoObra(EstadoObra estado) => switch (estado) {
+    EstadoObra.todos => Icons.apps_rounded,
     EstadoObra.enProceso => Icons.construction,
     EstadoObra.finalizado => Icons.check_circle,
   };
@@ -327,11 +328,7 @@ class _ObrasItem extends StatelessWidget {
                         ),
                       ),
                       const SizedBox(width: 4),
-                      Icon(
-                        Icons.chevron_right_rounded,
-                        color: AppColors.secondary,
-                        size: 22,
-                      ),
+                      Icon(Icons.chevron_right_rounded, size: 30, color: color),
                     ],
                   ),
                 ),
@@ -466,38 +463,54 @@ class Filtroboton extends StatefulWidget {
 }
 
 class _FiltrobotonState extends State<Filtroboton> {
-  // Fix: filtros de obra usan EstadoObra, no los estados de remisión copiados por error.
-  static const _filtroEstados = [EstadoObra.enProceso, EstadoObra.finalizado];
+  // Fix: incluye TODAS como primer chip; sin filtro activo equivale a todos.
+  static const _filtroEstados = [
+    EstadoObra.todos,
+    EstadoObra.enProceso,
+    EstadoObra.finalizado,
+  ];
+
+  bool _estaSeleccionado(EstadoObra estado) {
+    if (estado == EstadoObra.todos) {
+      return widget.estadoseleccionado == null;
+    }
+    return widget.estadoseleccionado == estado;
+  }
 
   void _onTapEstado(EstadoObra estado) {
+    // Fix: TODAS limpia el filtro; no usar código 0 en el controller.
+    if (estado == EstadoObra.todos) {
+      widget.onEstadosSeleccionados(null);
+      return;
+    }
     final seleccionado = widget.estadoseleccionado == estado;
     widget.onEstadosSeleccionados(seleccionado ? null : estado);
   }
 
-  // Fix: vertical conserva el diseño de remisiones; horizontal reparte ancho en landscape.
+  // Fix: con 3 chips, scroll horizontal evita overflow en pantallas estrechas.
   Widget _buildPortraitFilters(BuildContext context) {
     final scale = context.scale;
     return Padding(
       padding: const EdgeInsets.only(bottom: 10),
       child: SizedBox(
         height: 35 * scale,
-        child: Row(
-          // Fix: con solo 2 filtros el ListView los dejaba pegados a la izquierda.
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            for (var i = 0; i < _filtroEstados.length; i++) ...[
-              if (i > 0) const SizedBox(width: 8),
-              _FiltroporBoton(
-                text: estadoObraLabel(_filtroEstados[i]),
-                color: EstadoObraColorUtils.colorEstadosObra(
-                  _filtroEstados[i].code.toString(),
-                ),
-                seleccionado: widget.estadoseleccionado == _filtroEstados[i],
-                textseleccionado: false,
-                ontap: () => _onTapEstado(_filtroEstados[i]),
+        child: ListView.separated(
+          padding: const EdgeInsets.symmetric(horizontal: 8),
+          scrollDirection: Axis.horizontal,
+          itemCount: _filtroEstados.length,
+          separatorBuilder: (_, _) => const SizedBox(width: 8),
+          itemBuilder: (context, index) {
+            final estado = _filtroEstados[index];
+            return _FiltroporBoton(
+              text: estadoObraLabel(estado),
+              color: EstadoObraColorUtils.colorEstadosObra(
+                estado.code.toString(),
               ),
-            ],
-          ],
+              seleccionado: _estaSeleccionado(estado),
+              textseleccionado: false,
+              ontap: () => _onTapEstado(estado),
+            );
+          },
         ),
       ),
     );
@@ -521,7 +534,7 @@ class _FiltrobotonState extends State<Filtroboton> {
                   color: EstadoObraColorUtils.colorEstadosObra(
                     _filtroEstados[i].code.toString(),
                   ),
-                  seleccionado: widget.estadoseleccionado == _filtroEstados[i],
+                  seleccionado: _estaSeleccionado(_filtroEstados[i]),
                   height: buttonHeight,
                   fontSize: buttonFontSize,
                   ontap: () => _onTapEstado(_filtroEstados[i]),
