@@ -9,6 +9,7 @@ import 'package:skala/presentation/controller/listado_estructura_controller.dart
 import 'package:skala/presentation/theme/app_border_radius.dart';
 import 'package:skala/presentation/theme/app_color.dart';
 import 'package:skala/presentation/theme/busqueda_input_decoration.dart';
+import 'package:skala/presentation/utils/nivel_progreso_instalacion_ui.dart';
 import 'package:skala/presentation/utils/porcentaje_format_utils.dart';
 import 'package:skala/presentation/widgets/remision_header.dart';
 
@@ -50,45 +51,11 @@ class ListadoEstructuras extends StatefulWidget {
 
 class _ListadoEstructurasState extends State<ListadoEstructuras> {
   ListadoEstructurasController get _controller => widget.controller;
-  final TextEditingController _buscarController = TextEditingController();
-  NivelProgresoInstalacion? _filtroAvance;
 
   @override
   void initState() {
     super.initState();
     _controller.cargarEstructuras();
-    _buscarController.addListener(_onBusquedaCambiada);
-  }
-
-  @override
-  void dispose() {
-    _buscarController
-      ..removeListener(_onBusquedaCambiada)
-      ..dispose();
-    super.dispose();
-  }
-
-  void _onBusquedaCambiada() => setState(() {});
-
-  List<entity.ListadoEstructuras> _estructurasFiltradas(
-    List<entity.ListadoEstructuras> estructuras,
-  ) {
-    final query = _buscarController.text.trim().toLowerCase();
-    return estructuras.where((item) {
-      final coincideBusqueda =
-          query.isEmpty ||
-          item.referencia.toLowerCase().contains(query) ||
-          item.ubicacion.toLowerCase().contains(query) ||
-          item.vidrio.toLowerCase().contains(query) ||
-          item.color.toLowerCase().contains(query);
-
-      final coincideFiltro =
-          _filtroAvance == null ||
-          nivelPorcentajeInstalacion(item.porcentajeInstalacion) ==
-              _filtroAvance;
-
-      return coincideBusqueda && coincideFiltro;
-    }).toList();
   }
 
   @override
@@ -117,9 +84,8 @@ class _ListadoEstructurasState extends State<ListadoEstructuras> {
                 ),
                 Expanded(
                   child: _ListadoEstructuras(
-                    controller: widget.controller,
+                    controller: _controller,
                     topPadding: _listadoEstructurasTopPadding,
-                    estructurasFiltradas: _estructurasFiltradas,
                   ),
                 ),
               ],
@@ -128,16 +94,7 @@ class _ListadoEstructurasState extends State<ListadoEstructuras> {
               top: headerTotal - remisionSearchCardOverlap,
               left: 10,
               right: 10,
-              child: _EstructurasSearchCard(
-                controller: _buscarController,
-                filtroAvance: _filtroAvance,
-                onFiltroAvance: (nivel) =>
-                    setState(() => _filtroAvance = nivel),
-                onLimpiarBusqueda: () {
-                  _buscarController.clear();
-                  FocusManager.instance.primaryFocus?.unfocus();
-                },
-              ),
+              child: _EstructurasSearchCard(controller: _controller),
             ),
           ],
         ),
@@ -148,22 +105,12 @@ class _ListadoEstructurasState extends State<ListadoEstructuras> {
 
 // Fix: tarjeta de búsqueda alineada con lista_remision_page (título + campo + chips).
 class _EstructurasSearchCard extends StatelessWidget {
-  const _EstructurasSearchCard({
-    required this.controller,
-    required this.filtroAvance,
-    required this.onFiltroAvance,
-    required this.onLimpiarBusqueda,
-  });
+  const _EstructurasSearchCard({required this.controller});
 
-  final TextEditingController controller;
-  final NivelProgresoInstalacion? filtroAvance;
-  final ValueChanged<NivelProgresoInstalacion?> onFiltroAvance;
-  final VoidCallback onLimpiarBusqueda;
+  final ListadoEstructurasController controller;
 
   @override
   Widget build(BuildContext context) {
-    final queryTrim = controller.text.trim();
-
     return Material(
       elevation: 6,
       shadowColor: AppColors.primary.withValues(alpha: 0.15),
@@ -175,30 +122,42 @@ class _EstructurasSearchCard extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.start,
           mainAxisSize: MainAxisSize.min,
           children: [
-            Padding(
-              padding: const EdgeInsets.only(left: 10, right: 10, bottom: 8),
-              child: TextField(
-                controller: controller,
-                decoration: busquedaInputDecoration(
-                  context,
-                  hintText: 'Buscar estructura...',
-                  prefixIcon: Icon(
-                    Icons.search_rounded,
-                    color: AppColors.text2,
-                    size: 22,
+            ListenableBuilder(
+              listenable: controller,
+              builder: (context, _) {
+                final queryTrim = controller.buscarController.text.trim();
+                return Padding(
+                  padding: const EdgeInsets.only(left: 10, right: 10, bottom: 8),
+                  child: TextField(
+                    controller: controller.buscarController,
+                    decoration: busquedaInputDecoration(
+                      context,
+                      hintText: 'Buscar estructura...',
+                      prefixIcon: Icon(
+                        Icons.search_rounded,
+                        color: AppColors.text2,
+                        size: 22,
+                      ),
+                      suffixIcon: queryTrim.isNotEmpty
+                          ? IconButton(
+                              onPressed: () {
+                                controller.clearSearch();
+                                FocusManager.instance.primaryFocus?.unfocus();
+                              },
+                              icon: const Icon(Icons.close_rounded),
+                            )
+                          : null,
+                    ),
                   ),
-                  suffixIcon: queryTrim.isNotEmpty
-                      ? IconButton(
-                          onPressed: onLimpiarBusqueda,
-                          icon: const Icon(Icons.close_rounded),
-                        )
-                      : null,
-                ),
-              ),
+                );
+              },
             ),
-            FiltroAvanceBoton(
-              avanceSeleccionado: filtroAvance,
-              onAvanceSeleccionado: onFiltroAvance,
+            ListenableBuilder(
+              listenable: controller,
+              builder: (context, _) => FiltroAvanceBoton(
+                avanceSeleccionado: controller.filtroAvance,
+                onAvanceSeleccionado: controller.setFiltroAvance,
+              ),
             ),
           ],
         ),
@@ -224,47 +183,56 @@ class FiltroAvanceBoton extends StatefulWidget {
 
 class _FiltroAvanceBotonState extends State<FiltroAvanceBoton> {
   static const _filtroAvances = [
+    NivelProgresoInstalacion.todos,
     NivelProgresoInstalacion.bajo,
     NivelProgresoInstalacion.medio,
     NivelProgresoInstalacion.completo,
   ];
 
+  bool _estaSeleccionado(NivelProgresoInstalacion nivel) {
+    if (nivel == NivelProgresoInstalacion.todos) {
+      return widget.avanceSeleccionado == null ||
+          widget.avanceSeleccionado == NivelProgresoInstalacion.todos;
+    }
+    return widget.avanceSeleccionado == nivel;
+  }
+
   void _onTapAvance(NivelProgresoInstalacion nivel) {
+    // Fix: TODOS limpia el filtro; PorcentajeInstalacionReglas.nivel nunca devuelve todos.
+    if (nivel == NivelProgresoInstalacion.todos) {
+      widget.onAvanceSeleccionado(null);
+      return;
+    }
     final seleccionado = widget.avanceSeleccionado == nivel;
     widget.onAvanceSeleccionado(seleccionado ? null : nivel);
   }
 
-  Color _colorAvance(NivelProgresoInstalacion nivel) => switch (nivel) {
-    NivelProgresoInstalacion.bajo => AppColors.danger,
-    NivelProgresoInstalacion.medio => AppColors.warning,
-    NivelProgresoInstalacion.completo => AppColors.success,
-  };
-
-  String _labelAvance(NivelProgresoInstalacion nivel) => switch (nivel) {
-    NivelProgresoInstalacion.bajo => 'Bajo',
-    NivelProgresoInstalacion.medio => 'Medio',
-    NivelProgresoInstalacion.completo => 'Completo',
-  };
-
+  // Fix: en vertical un Row fijo no desplaza los chips en pantallas estrechas;
+  // ListView horizontal como Filtroboton en lista_remision_page.
   Widget _buildPortraitFilters(BuildContext context) {
     final scale = context.scale;
+    // Fix: la altura del contenedor debe coincidir con la del chip (50*scale)
+    // para evitar recorte y permitir scroll horizontal fluido.
+    final buttonHeight = 35 * scale;
+
     return Padding(
       padding: const EdgeInsets.only(bottom: 10),
       child: SizedBox(
-        height: 35 * scale,
-        child: Row(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            for (var i = 0; i < _filtroAvances.length; i++) ...[
-              if (i > 0) const SizedBox(width: 8),
-              _FiltroporBotonAvance(
-                text: _labelAvance(_filtroAvances[i]),
-                color: _colorAvance(_filtroAvances[i]),
-                seleccionado: widget.avanceSeleccionado == _filtroAvances[i],
-                ontap: () => _onTapAvance(_filtroAvances[i]),
-              ),
-            ],
-          ],
+        height: buttonHeight,
+        child: ListView.separated(
+          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 0),
+          scrollDirection: Axis.horizontal,
+          itemCount: _filtroAvances.length,
+          separatorBuilder: (_, _) => const SizedBox(width: 8),
+          itemBuilder: (context, index) {
+            final nivel = _filtroAvances[index];
+            return _FiltroporBotonAvance(
+              text: nivelProgresoInstalacionLabel(nivel),
+              color: colorNivelProgresoInstalacion(nivel),
+              seleccionado: _estaSeleccionado(nivel),
+              ontap: () => _onTapAvance(nivel),
+            );
+          },
         ),
       ),
     );
@@ -284,9 +252,9 @@ class _FiltroAvanceBotonState extends State<FiltroAvanceBoton> {
               if (i > 0) const SizedBox(width: 6),
               Expanded(
                 child: _FiltroporBotonAvanceLandscape(
-                  text: _labelAvance(_filtroAvances[i]),
-                  color: _colorAvance(_filtroAvances[i]),
-                  seleccionado: widget.avanceSeleccionado == _filtroAvances[i],
+                  text: nivelProgresoInstalacionLabel(_filtroAvances[i]),
+                  color: colorNivelProgresoInstalacion(_filtroAvances[i]),
+                  seleccionado: _estaSeleccionado(_filtroAvances[i]),
                   height: buttonHeight,
                   fontSize: buttonFontSize,
                   ontap: () => _onTapAvance(_filtroAvances[i]),
@@ -416,15 +384,10 @@ class _ListadoEstructuras extends StatelessWidget {
   const _ListadoEstructuras({
     required this.controller,
     required this.topPadding,
-    required this.estructurasFiltradas,
   });
 
   final ListadoEstructurasController controller;
   final double topPadding;
-  final List<entity.ListadoEstructuras> Function(
-    List<entity.ListadoEstructuras>,
-  )
-  estructurasFiltradas;
 
   @override
   Widget build(BuildContext context) {
@@ -452,8 +415,8 @@ class _ListadoEstructuras extends StatelessWidget {
           );
         }
 
-        final filtradas = estructurasFiltradas(estructuras);
-        final hayFiltroActivo = filtradas.length != estructuras.length;
+        final filtradas = controller.estructurasFiltradas;
+        final hayFiltroActivo = controller.hayFiltroActivo;
 
         return Stack(
           children: [
