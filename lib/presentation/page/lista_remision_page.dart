@@ -396,6 +396,7 @@ class _RemisionItem extends StatelessWidget {
   final VoidCallback onTap;
 
   IconData _iconoEstado(EstadoRemision estado) => switch (estado) {
+    EstadoRemision.todos => Icons.construction,
     EstadoRemision.creado => Icons.description_outlined,
     EstadoRemision.enTransito => Icons.schedule_rounded,
     EstadoRemision.finalizado => Icons.check_circle_outline,
@@ -544,13 +545,27 @@ class Filtroboton extends StatefulWidget {
 
 class _FiltrobotonState extends State<Filtroboton> {
   static const _filtroEstados = [
+    EstadoRemision.todos,
     EstadoRemision.creado,
     EstadoRemision.enTransito,
     EstadoRemision.finalizado,
     EstadoRemision.anulado,
   ];
 
+  bool _estaSeleccionado(EstadoRemision estado) {
+    if (estado == EstadoRemision.todos) {
+      return widget.estadoseleccionado == null ||
+          widget.estadoseleccionado == EstadoRemision.todos;
+    }
+    return widget.estadoseleccionado == estado;
+  }
+
   void _onTapEstado(EstadoRemision estado) {
+    // Fix: TODOS limpia el filtro; antes guardaba código 0 y ocultaba remisiones reales.
+    if (estado == EstadoRemision.todos) {
+      widget.onEstadosSeleccionados(null);
+      return;
+    }
     final seleccionado = widget.estadoseleccionado == estado;
     widget.onEstadosSeleccionados(seleccionado ? null : estado);
   }
@@ -569,8 +584,8 @@ class _FiltrobotonState extends State<Filtroboton> {
           separatorBuilder: (_, _) => const SizedBox(width: 8),
           itemBuilder: (context, index) {
             final estado = _filtroEstados[index];
-            final seleccionado = widget.estadoseleccionado == estado;
-            final color = EstadoColorUtils.colorEstados(estado.code.toString());
+            final seleccionado = _estaSeleccionado(estado);
+            final color = EstadoColorUtils.colorEstadoRemision(estado);
 
             return _FiltroporBoton(
               text: estadoRemisionLabel(estado),
@@ -600,10 +615,10 @@ class _FiltrobotonState extends State<Filtroboton> {
               Expanded(
                 child: _FiltroporBotonLandscape(
                   text: estadoRemisionLabel(_filtroEstados[i]),
-                  color: EstadoColorUtils.colorEstados(
-                    _filtroEstados[i].code.toString(),
+                  color: EstadoColorUtils.colorEstadoRemision(
+                    _filtroEstados[i],
                   ),
-                  seleccionado: widget.estadoseleccionado == _filtroEstados[i],
+                  seleccionado: _estaSeleccionado(_filtroEstados[i]),
                   height: buttonHeight,
                   fontSize: buttonFontSize,
                   ontap: () => _onTapEstado(_filtroEstados[i]),

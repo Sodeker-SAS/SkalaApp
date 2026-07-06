@@ -62,11 +62,12 @@ class ListadoRemisionController extends ChangeNotifier {
         (remision) => remision.codigoRemision.toString().contains(termino),
       );
     }
-    if (estadoRemisionSeleccionado != null) {
+    // Fix: TODOS no filtra; null o todos equivalen a mostrar todas las remisiones.
+    final estadoFiltro = estadoRemisionSeleccionado;
+    if (estadoFiltro != null && estadoFiltro != EstadoRemision.todos) {
       resultado = resultado.where(
         (remision) =>
-            (EstadoRemision.fromCode(remision.estadoRemision) ==
-            estadoRemisionSeleccionado),
+            EstadoRemision.fromCode(remision.estadoRemision) == estadoFiltro,
       );
     }
     if (fechaseleccionadaremision != null) {
