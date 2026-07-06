@@ -192,7 +192,7 @@ class _InfoCard extends StatelessWidget {
       child: Padding(
         padding: const EdgeInsets.only(bottom: 10, left: 11, right: 11),
         child: Container(
-          width: 500,
+          width: double.infinity,
           decoration: BoxDecoration(
             color: AppColors.background,
             borderRadius: AppBorderRadius.circular,
@@ -273,44 +273,46 @@ class _FirmaField extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final fontScale = context.fontScale;
-    return Container(
-      width: double.infinity,
-      height: _fieldHeight,
-      padding: _padding,
-      decoration: _decoration(),
-      child: Column(
-        children: [
-          Expanded(
-            child: Column(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                Icon(
-                  Icons.gesture_outlined,
-                  size: 36 * fontScale,
-                  color: AppColors.text2,
-                ),
-                const SizedBox(height: 8),
-                Text(
-                  'SIN FIRMA',
-                  style: TextStyle(
-                    fontSize: 14 * fontScale,
-                    fontWeight: FontWeight.bold,
+    return Center(
+      child: Container(
+        width: 500,
+        height: _fieldHeight,
+        padding: _padding,
+        decoration: _decoration(),
+        child: Column(
+          children: [
+            Expanded(
+              child: Column(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  Icon(
+                    Icons.gesture_outlined,
+                    size: 36 * fontScale,
                     color: AppColors.text2,
                   ),
-                ),
-              ],
+                  const SizedBox(height: 8),
+                  Text(
+                    'SIN FIRMA',
+                    style: TextStyle(
+                      fontSize: 14 * fontScale,
+                      fontWeight: FontWeight.bold,
+                      color: AppColors.text2,
+                    ),
+                  ),
+                ],
+              ),
             ),
-          ),
-          Text(
-            label,
-            textAlign: TextAlign.center,
-            style: TextStyle(
-              fontSize: 14 * fontScale,
-              //fontWeight: FontWeight.bold,
-              color: AppColors.text1,
+            Text(
+              label,
+              textAlign: TextAlign.center,
+              style: TextStyle(
+                fontSize: 14 * fontScale,
+                //fontWeight: FontWeight.bold,
+                color: AppColors.text1,
+              ),
             ),
-          ),
-        ],
+          ],
+        ),
       ),
     );
   }

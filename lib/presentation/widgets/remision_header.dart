@@ -102,16 +102,16 @@ class RemisionHeaderBackRow extends StatelessWidget {
     final titleLeftPadding = compactTypography ? 10.0 : 5.0;
 
     return Row(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      mainAxisAlignment: MainAxisAlignment.start,
+      crossAxisAlignment: CrossAxisAlignment.center,
+      mainAxisAlignment: MainAxisAlignment.center,
       children: [
         Material(
           color: Colors.transparent,
           child: InkWell(
             onTap: onBack,
             child: Container(
-              width: 40,
-              height: 40,
+              width: 55,
+              height: 55,
               decoration: BoxDecoration(borderRadius: BorderRadius.circular(8)),
               child: Icon(
                 Icons.arrow_back_rounded,

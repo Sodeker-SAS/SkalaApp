@@ -21,78 +21,87 @@ class DetalleRemisionDetallesPage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Column(
-      children: [
-        Expanded(
-          child: ListenableBuilder(
-            listenable: controller,
-            builder: (context, _) {
-              final detalles = controller.detallesRemisionDetalles;
+    return ListenableBuilder(
+      listenable: Listenable.merge([controller, detallesController]),
+      builder: (context, _) {
+        final detalles = controller.detallesRemisionDetalles;
+        final keyboardInset = MediaQuery.viewInsetsOf(context).bottom;
 
-              if (detalles == null) {
-                return const Center(child: CircularProgressIndicator());
-              }
+        if (detalles == null) {
+          return const Center(child: CircularProgressIndicator());
+        }
 
-              if (detalles.isEmpty) {
-                return CustomScrollView(
-                  slivers: [
-                    SliverFillRemaining(
-                      hasScrollBody: false,
-                      child: Center(
-                        child: Text(
-                          'No hay artículos en esta remisión',
-                          style: TextStyle(color: AppColors.text2),
-                        ),
-                      ),
-                    ),
-                    SliverToBoxAdapter(
-                      child: _Observaciones(
-                        detallesController: detallesController,
-                        detalles: const [],
-                      ),
-                    ),
-                  ],
-                );
-              }
+        final mostrarFirma = detallesController.activarFirma(detalles);
+        // Fix: botón flotante fuera del scroll; oculto con IME para no desbordar en landscape.
+        final mostrarBotonFlotante = mostrarFirma && keyboardInset == 0;
+        const reservaBotonFlotante = 71.0;
 
-              // Fix: observaciones al final del scroll; un solo CustomScrollView evita ListView anidado en Column.
-              return CustomScrollView(
-                slivers: [
-                  SliverPadding(
-                    padding: const EdgeInsets.only(left: 12, right: 12, top: 3),
-                    sliver: SliverList.separated(
-                      itemCount: detalles.length,
-                      separatorBuilder: (_, _) => const SizedBox(height: 10),
-                      itemBuilder: (context, index) => _ArticulosLista(
-                        detalle: detalles[index],
-                        detallesController: detallesController,
-                      ),
-                    ),
-                  ),
-                  SliverToBoxAdapter(
-                    child: _Observaciones(
-                      detallesController: detallesController,
-                      detalles: detalles,
-                    ),
-                  ),
-                ],
-              );
-            },
+        return Stack(
+          fit: StackFit.expand,
+          children: [
+            Padding(
+              padding: EdgeInsets.only(
+                bottom:
+                    keyboardInset +
+                    (mostrarBotonFlotante ? reservaBotonFlotante : 0),
+              ),
+              child: CustomScrollView(
+                slivers: _contenidoSlivers(detalles),
+              ),
+            ),
+            if (mostrarBotonFlotante)
+              const Positioned(
+                left: 16,
+                right: 16,
+                bottom: 16,
+                child: _BotonFirma(),
+              ),
+          ],
+        );
+      },
+    );
+  }
+
+  List<Widget> _contenidoSlivers(List<DetallesRemisionDetalles> detalles) {
+    if (detalles.isEmpty) {
+      return [
+        SliverFillRemaining(
+          hasScrollBody: false,
+          child: Center(
+            child: Text(
+              'No hay artículos en esta remisión',
+              style: TextStyle(color: AppColors.text2),
+            ),
           ),
         ),
-        ListenableBuilder(
-          listenable: Listenable.merge([controller, detallesController]),
-          builder: (context, _) {
-            final detalles = controller.detallesRemisionDetalles;
-            if (detalles == null ||
-                !detallesController.activarFirma(detalles)) {
-              return const SizedBox.shrink();
-            }
-            return _BotonFirma();
-          },
+        SliverToBoxAdapter(
+          child: _Observaciones(
+            detallesController: detallesController,
+            detalles: const [],
+          ),
         ),
-      ],
-    );
+      ];
+    }
+
+    return [
+      SliverPadding(
+        padding: const EdgeInsets.only(left: 12, right: 12, top: 3),
+        sliver: SliverList.separated(
+          itemCount: detalles.length,
+          separatorBuilder: (_, _) => const SizedBox(height: 10),
+          itemBuilder: (context, index) => _ArticulosLista(
+            detalle: detalles[index],
+            detallesController: detallesController,
+          ),
+        ),
+      ),
+      SliverToBoxAdapter(
+        child: _Observaciones(
+          detallesController: detallesController,
+          detalles: detalles,
+        ),
+      ),
+    ];
   }
 }
 
@@ -395,10 +404,16 @@ class _ObservacionesState extends State<_Observaciones> {
 }
 
 class _BotonFirma extends StatelessWidget {
+  const _BotonFirma();
+
   @override
   Widget build(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.all(8.0),
+    // Fix: Material + elevation para botón flotante sobre el scroll.
+    return Material(
+      elevation: 8,
+      shadowColor: Colors.black.withValues(alpha: 0.2),
+      borderRadius: AppBorderRadius.circular,
+      clipBehavior: Clip.antiAlias,
       child: SizedBox(
         width: double.infinity,
         height: 55,
@@ -406,6 +421,8 @@ class _BotonFirma extends StatelessWidget {
           style: ElevatedButton.styleFrom(
             backgroundColor: AppColors.primary,
             foregroundColor: AppColors.text3,
+            elevation: 0,
+            shadowColor: Colors.transparent,
             shape: RoundedRectangleBorder(
               borderRadius: AppBorderRadius.circular,
             ),

@@ -202,25 +202,30 @@ class _RemisionSearchCard extends StatelessWidget {
                     controller.fechaseleccionadaremision;
 
                 if (fechaseleccionadaremision != null) {
-                  return TextField(
-                    controller: controller.fechaControllerRemision,
-                    readOnly: true,
-                    style: TextStyle(
-                      color: AppColors.primary,
-                      fontWeight: FontWeight.w600,
-                      fontSize: 14 * context.fontScale,
+                  return Padding(
+                    padding: const EdgeInsets.only(
+                      left: 10,
+                      right: 10,
+                      bottom: 8,
                     ),
-                    decoration: busquedaInputDecoration(
-                      context,
-                      hintText: 'Seleccionar fecha',
-                      prefixIcon: Icon(
-                        Icons.event_rounded,
-                        color: AppColors.primary,
-                        size: 20,
+                    child: TextField(
+                      controller: controller.fechaControllerRemision,
+                      readOnly: true,
+                      style: TextStyle(
+                        fontWeight: FontWeight.w600,
+                        fontSize: 14 * context.fontScale,
                       ),
-                      suffixIcon: IconButton(
-                        onPressed: controller.clearFechaSeleccionada,
-                        icon: Icon(Icons.close_rounded, color: AppColors.text2),
+                      decoration: busquedaInputDecoration(
+                        context,
+                        hintText: 'Seleccionar fecha',
+                        prefixIcon: Icon(Icons.event_rounded, size: 22),
+                        suffixIcon: IconButton(
+                          onPressed: controller.clearFechaSeleccionada,
+                          icon: Icon(
+                            Icons.close_rounded,
+                            color: AppColors.text2,
+                          ),
+                        ),
                       ),
                     ),
                   );

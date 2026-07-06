@@ -28,6 +28,8 @@ DateTime _clampFechaQx(DateTime date) {
 
 const int _kFirstYear = 2000;
 const int _kLastYear = 2100;
+const double _kCalendarioAlturaIdeal = 288;
+const double _kCalendarioCabeceraOculta = 56;
 final DateTime _kFirstDate = DateTime(_kFirstYear);
 final DateTime _kLastDate = DateTime(_kLastYear, 12, 31);
 
@@ -92,53 +94,99 @@ class _FechaQxPickerDialogState extends State<_FechaQxPickerDialog> {
     final mesAnio = DateFormat('MM / yyyy').format(_displayedMonth);
     final puedeRetroceder = _displayedMonth.isAfter(DateTime(_kFirstYear, 1));
     final puedeAvanzar = _displayedMonth.isBefore(DateTime(_kLastYear, 12));
+    final media = MediaQuery.of(context);
+    final isLandscape = media.orientation == Orientation.landscape;
+    final maxDialogHeight = media.size.height * (isLandscape ? 0.92 : 0.85);
 
     return Dialog(
       backgroundColor: Colors.white,
       clipBehavior: Clip.antiAlias,
+      insetPadding: EdgeInsets.symmetric(
+        horizontal: isLandscape ? 24 : 16,
+        vertical: isLandscape ? 12 : 24,
+      ),
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          _FechaQxCabecera(fecha: _selectedDate, formato: _headerFormat),
-          if (_vista == _FechaQxVista.calendario) ...[
-            _BarraNavegacionMes(
-              mesAnio: mesAnio,
-              puedeRetroceder: puedeRetroceder,
-              puedeAvanzar: puedeAvanzar,
-              onTapMesAnio: () => setState(() => _vista = _FechaQxVista.ruedas),
-              onPrevious: _previousMonth,
-              onNext: _nextMonth,
-            ),
-            _CalendarioFechaQx(
-              displayedMonth: _displayedMonth,
-              selectedDate: _selectedDate,
-              onDateChanged: _setSelectedDate,
-            ),
-          ] else ...[
-            Align(
-              alignment: Alignment.centerLeft,
-              child: TextButton.icon(
-                onPressed: () =>
-                    setState(() => _vista = _FechaQxVista.calendario),
-                icon: Icon(Icons.calendar_month, color: AppColors.primary),
-                label: Text(
-                  'Ver calendario',
-                  style: TextStyle(color: AppColors.primary),
+      child: ConstrainedBox(
+        constraints: BoxConstraints(
+          maxWidth: isLandscape ? 420 : 400,
+          maxHeight: maxDialogHeight,
+        ),
+      child: LayoutBuilder(
+        builder: (context, constraints) {
+          const cabeceraAprox = 91.0;
+          const barraMesAprox = 54.0;
+          const accionesAprox = 56.0;
+          const botonCalendarioAprox = 48.0;
+          const ruedasAprox = 236.0;
+          final chromeFijo = cabeceraAprox +
+              accionesAprox +
+              (_vista == _FechaQxVista.calendario
+                  ? barraMesAprox
+                  : botonCalendarioAprox);
+          // Fix: CalendarDatePicker con altura fija; solo el viewport hace scroll si falta espacio.
+          // Comprimir el grid aplastaba los números en landscape.
+          final cuerpoIdeal = _vista == _FechaQxVista.calendario
+              ? _kCalendarioAlturaIdeal
+              : ruedasAprox;
+          final alturaCuerpo = (constraints.maxHeight - chromeFijo)
+              .clamp(0.0, cuerpoIdeal);
+
+          return Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              _FechaQxCabecera(fecha: _selectedDate, formato: _headerFormat),
+              if (_vista == _FechaQxVista.calendario) ...[
+                _BarraNavegacionMes(
+                  mesAnio: mesAnio,
+                  puedeRetroceder: puedeRetroceder,
+                  puedeAvanzar: puedeAvanzar,
+                  onTapMesAnio: () =>
+                      setState(() => _vista = _FechaQxVista.ruedas),
+                  onPrevious: _previousMonth,
+                  onNext: _nextMonth,
                 ),
+                ConstrainedBox(
+                  constraints: BoxConstraints(maxHeight: alturaCuerpo),
+                  child: SingleChildScrollView(
+                    child: _CalendarioFechaQx(
+                      displayedMonth: _displayedMonth,
+                      selectedDate: _selectedDate,
+                      onDateChanged: _setSelectedDate,
+                    ),
+                  ),
+                ),
+              ] else ...[
+                Align(
+                  alignment: Alignment.centerLeft,
+                  child: TextButton.icon(
+                    onPressed: () =>
+                        setState(() => _vista = _FechaQxVista.calendario),
+                    icon: Icon(Icons.calendar_month, color: AppColors.primary),
+                    label: Text(
+                      'Ver calendario',
+                      style: TextStyle(color: AppColors.primary),
+                    ),
+                  ),
+                ),
+                ConstrainedBox(
+                  constraints: BoxConstraints(maxHeight: alturaCuerpo),
+                  child: SingleChildScrollView(
+                    child: _RuedasDiaMesAnio(
+                      key: _ruedasKey,
+                      initialDate: _selectedDate,
+                      onDateChanged: _setSelectedDate,
+                    ),
+                  ),
+                ),
+              ],
+              _BarraAccionesFechaQx(
+                onCancelar: () => Navigator.of(context).pop(),
+                onAceptar: () => Navigator.of(context).pop(_fechaParaAceptar()),
               ),
-            ),
-            _RuedasDiaMesAnio(
-              key: _ruedasKey,
-              initialDate: _selectedDate,
-              onDateChanged: _setSelectedDate,
-            ),
-          ],
-          _BarraAccionesFechaQx(
-            onCancelar: () => Navigator.of(context).pop(),
-            onAceptar: () => Navigator.of(context).pop(_fechaParaAceptar()),
-          ),
-        ],
+            ],
+          );
+        },
+      ),
       ),
     );
   }
@@ -261,10 +309,10 @@ class _CalendarioFechaQx extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return SizedBox(
-      height: 288,
+      height: _kCalendarioAlturaIdeal,
       child: ClipRect(
         child: Transform.translate(
-          offset: const Offset(0, -56),
+          offset: const Offset(0, -_kCalendarioCabeceraOculta),
           child: CalendarDatePicker(
             key: ValueKey('${displayedMonth.year}-${displayedMonth.month}'),
             initialDate: DateTime(

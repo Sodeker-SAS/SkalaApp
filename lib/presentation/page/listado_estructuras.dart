@@ -127,7 +127,11 @@ class _EstructurasSearchCard extends StatelessWidget {
               builder: (context, _) {
                 final queryTrim = controller.buscarController.text.trim();
                 return Padding(
-                  padding: const EdgeInsets.only(left: 10, right: 10, bottom: 8),
+                  padding: const EdgeInsets.only(
+                    left: 10,
+                    right: 10,
+                    bottom: 8,
+                  ),
                   child: TextField(
                     controller: controller.buscarController,
                     decoration: busquedaInputDecoration(
@@ -448,7 +452,7 @@ class _ListadoEstructuras extends StatelessWidget {
                         10,
                         0,
                         10,
-                        88 + MediaQuery.paddingOf(context).bottom,
+                        5 + MediaQuery.paddingOf(context).bottom,
                       ),
                       sliver: SliverList(
                         delegate: SliverChildBuilderDelegate((context, index) {
@@ -605,7 +609,7 @@ class _EstructurasInfoRow extends StatelessWidget {
     return Padding(
       padding: const EdgeInsets.only(bottom: 2),
       child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
+        crossAxisAlignment: CrossAxisAlignment.center,
         children: [
           Icon(icon, size: 14, color: AppColors.text2),
           const SizedBox(width: 6),

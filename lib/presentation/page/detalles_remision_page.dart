@@ -138,41 +138,44 @@ class _InfoEstructuraContent extends StatelessWidget {
       // Fix: TabBar exige TabController; DefaultTabController cubre barra y futuro TabBarView.
       child: DefaultTabController(
         length: 2,
-        child: Scaffold(
-          backgroundColor: remisionBodyBackground,
-          body: Stack(
-            clipBehavior: Clip.none,
-            children: [
-              Column(
-                children: [
-                  RemisionHeader(
-                    height: headerTotal,
-                    backgroundAsset: 'assets/icons/oficina.png',
-                    backgroundImageHeight: 160,
-                    onBack: () => context.pop(),
-                    title: 'REMISIÓN DE DESPACHO',
-                    subtitle: 'Nº ${remision.codigoRemision}',
-                    compactTypography: true,
-                  ),
-                  Expanded(
-                    child: _TabInfo(
-                      topPadding: _listaRemisionTopPadding,
-                      controller: controller,
-                      detallesController: detallesController,
-                      obra: obra,
-                      remision: remision,
-                      detalleRemisionGeneral: detalleRemisionGeneral,
+        // Fix: al cambiar de pestaña (tap o swipe) el TextField de Detalles conservaba foco y el IME seguía visible.
+        child: _DismissKeyboardOnTabChange(
+          child: Scaffold(
+            backgroundColor: remisionBodyBackground,
+            body: Stack(
+              clipBehavior: Clip.none,
+              children: [
+                Column(
+                  children: [
+                    RemisionHeader(
+                      height: headerTotal,
+                      backgroundAsset: 'assets/icons/oficina.png',
+                      backgroundImageHeight: 160,
+                      onBack: () => context.pop(),
+                      title: 'REMISIÓN DE DESPACHO',
+                      subtitle: 'Nº ${remision.codigoRemision}',
+                      compactTypography: true,
                     ),
-                  ),
-                ],
-              ),
-              Positioned(
-                top: headerTotal - remisionSearchCardOverlap,
-                left: 10,
-                right: 10,
-                child: const _TabDetalles(),
-              ),
-            ],
+                    Expanded(
+                      child: _TabInfo(
+                        topPadding: _listaRemisionTopPadding,
+                        controller: controller,
+                        detallesController: detallesController,
+                        obra: obra,
+                        remision: remision,
+                        detalleRemisionGeneral: detalleRemisionGeneral,
+                      ),
+                    ),
+                  ],
+                ),
+                Positioned(
+                  top: headerTotal - remisionSearchCardOverlap,
+                  left: 10,
+                  right: 10,
+                  child: const _TabDetalles(),
+                ),
+              ],
+            ),
           ),
         ),
       ),
@@ -193,6 +196,8 @@ class _TabDetalles extends StatelessWidget {
       child: Padding(
         padding: const EdgeInsets.fromLTRB(10, 5, 10, 5),
         child: TabBar(
+          // Fix: quitar foco al tocar pestaña; el listener del TabController cubre el swipe.
+          onTap: (_) => FocusManager.instance.primaryFocus?.unfocus(),
           // Fix: fondo del botón activo con indicator; icono/texto heredan labelColor del TabBar.
           dividerColor: Colors.transparent,
           indicatorSize: TabBarIndicatorSize.tab,
@@ -273,4 +278,45 @@ class _TabLabel extends StatelessWidget {
       ),
     );
   }
+}
+
+// Fix: DefaultTabController no oculta el teclado al cambiar de pestaña; listener + onTap en TabBar.
+class _DismissKeyboardOnTabChange extends StatefulWidget {
+  const _DismissKeyboardOnTabChange({required this.child});
+
+  final Widget child;
+
+  @override
+  State<_DismissKeyboardOnTabChange> createState() =>
+      _DismissKeyboardOnTabChangeState();
+}
+
+class _DismissKeyboardOnTabChangeState extends State<_DismissKeyboardOnTabChange> {
+  TabController? _tabController;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    final controller = DefaultTabController.of(context);
+    if (_tabController != controller) {
+      _tabController?.removeListener(_onTabChanged);
+      _tabController = controller;
+      _tabController?.addListener(_onTabChanged);
+    }
+  }
+
+  void _onTabChanged() {
+    if (_tabController?.indexIsChanging ?? false) {
+      FocusManager.instance.primaryFocus?.unfocus();
+    }
+  }
+
+  @override
+  void dispose() {
+    _tabController?.removeListener(_onTabChanged);
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => widget.child;
 }
