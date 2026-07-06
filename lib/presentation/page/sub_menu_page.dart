@@ -7,8 +7,6 @@ import 'package:skala/presentation/theme/app_border_radius.dart';
 import 'package:skala/presentation/theme/app_color.dart';
 import 'package:skala/presentation/widgets/remision_header.dart';
 
-const _subMenuHeaderHeight = 80.0;
-
 class SubMenuPage extends StatefulWidget {
   const SubMenuPage({super.key, required this.obra});
   final Obra obra;
@@ -28,7 +26,8 @@ class _SubMenuPageState extends State<SubMenuPage> {
         statusBarBrightness: Brightness.light,
       ),
       child: Scaffold(
-        body: Stack(
+        // Fix: Column en lugar de Stack; el scroll a pantalla completa tapaba el InkWell del atrás en landscape.
+        body: Column(
           children: [
             RemisionHeader(
               height: headerTotal,
@@ -39,57 +38,46 @@ class _SubMenuPageState extends State<SubMenuPage> {
               subtitle: widget.obra.direccion,
               compactTypography: true,
             ),
-            Center(
-              child: SafeArea(
-                child: SingleChildScrollView(
-                  child: Column(
-                    children: [
-                      SizedBox(height: _subMenuHeaderHeight),
-                      Padding(
-                        padding: const EdgeInsets.only(
-                          left: 16,
-                          right: 16,
-                          top: 10,
-                          bottom: 10,
-                        ),
-                        child: Column(
-                          children: [
-                            Padding(
-                              padding: const EdgeInsets.all(5),
-                              child: SizedBox(
-                                child: _SubmenuRecibe(
-                                  color: AppColors.primary,
-                                  titulo: 'Recibe',
-                                  imagen: 'assets/icons/icon_recibido.png',
-                                  descripcion:
-                                      'Registra y confirma los materiales que llegan a la obra.',
-                                  ontap: () {
-                                    context.push(
-                                      '/listado_remision',
-                                      extra: widget.obra,
-                                    );
-                                  },
-                                ),
-                              ),
-                            ),
-                            SizedBox(height: 20),
-                            Padding(
-                              padding: const EdgeInsets.all(5),
-                              child: _SubmenuRecibe(
-                                color: AppColors.secondary,
-                                titulo: 'Instalar',
-                                imagen: 'assets/icons/icon_instalar.png',
-                                descripcion:
-                                    'Registra e informa la instalación de materiales en la obra.',
-                                iconScale: 370 / 305,
-                                ontap: () {},
-                              ),
-                            ),
-                          ],
-                        ),
+            Expanded(
+              child: SingleChildScrollView(
+                padding: const EdgeInsets.only(
+                  left: 16,
+                  right: 16,
+                  top: 10,
+                  bottom: 10,
+                ),
+                child: Column(
+                  children: [
+                    Padding(
+                      padding: const EdgeInsets.all(5),
+                      child: _SubmenuRecibe(
+                        color: AppColors.primary,
+                        titulo: 'Recibe',
+                        imagen: 'assets/icons/icon_recibido.png',
+                        descripcion:
+                            'Registra y confirma los materiales que llegan a la obra.',
+                        ontap: () {
+                          context.push(
+                            '/listado_remision',
+                            extra: widget.obra,
+                          );
+                        },
                       ),
-                    ],
-                  ),
+                    ),
+                    const SizedBox(height: 20),
+                    Padding(
+                      padding: const EdgeInsets.all(5),
+                      child: _SubmenuRecibe(
+                        color: AppColors.secondary,
+                        titulo: 'Instalar',
+                        imagen: 'assets/icons/icon_instalar.png',
+                        descripcion:
+                            'Registra e informa la instalación de materiales en la obra.',
+                        iconScale: 370 / 305,
+                        ontap: () {},
+                      ),
+                    ),
+                  ],
                 ),
               ),
             ),
