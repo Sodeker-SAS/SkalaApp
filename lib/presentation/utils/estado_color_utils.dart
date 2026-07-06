@@ -6,7 +6,13 @@ import 'package:skala/presentation/theme/app_color.dart';
 
 class EstadoColorUtils {
   static Color colorEstados(String estado) {
-    return switch (EstadoRemision.fromString(estado)) {
+    return colorEstadoRemision(EstadoRemision.fromString(estado));
+  }
+
+  // Fix: chips de filtro usan el enum directo; TODOS no pasa por fromCode de API.
+  static Color colorEstadoRemision(EstadoRemision estado) {
+    return switch (estado) {
+      EstadoRemision.todos => AppColors.primary,
       EstadoRemision.creado => AppColors.info,
       EstadoRemision.enTransito => AppColors.warning,
       EstadoRemision.finalizado => AppColors.success,
@@ -18,6 +24,8 @@ class EstadoColorUtils {
 class EstadoObraColorUtils {
   static Color colorEstadosObra(String estado) {
     return switch (EstadoObra.fromString(estado)) {
+      // Fix: color del chip TODAS; solo UI de filtro, no estado real de obra.
+      EstadoObra.todos => AppColors.primary,
       EstadoObra.enProceso => AppColors.warning,
       EstadoObra.finalizado => AppColors.success,
     };

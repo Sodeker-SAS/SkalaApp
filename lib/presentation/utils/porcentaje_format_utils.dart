@@ -10,13 +10,17 @@ String porcentajeTexto(double porcentaje) =>
 NivelProgresoInstalacion nivelPorcentajeInstalacion(double porcentaje) =>
     PorcentajeInstalacionReglas.nivel(porcentaje);
 
-Color colorBadgePorcentaje(double porcentaje) {
-  return switch (PorcentajeInstalacionReglas.nivel(porcentaje)) {
-    NivelProgresoInstalacion.bajo => AppColors.danger,
-    NivelProgresoInstalacion.medio => AppColors.warning,
-    NivelProgresoInstalacion.completo => AppColors.success,
-  };
-}
+// Fix: colores de chips de filtro por enum; todos no sale de un porcentaje real.
+Color colorNivelProgresoInstalacion(NivelProgresoInstalacion nivel) =>
+    switch (nivel) {
+      NivelProgresoInstalacion.todos => AppColors.primary,
+      NivelProgresoInstalacion.bajo => AppColors.danger,
+      NivelProgresoInstalacion.medio => AppColors.warning,
+      NivelProgresoInstalacion.completo => AppColors.success,
+    };
+
+Color colorBadgePorcentaje(double porcentaje) =>
+    colorNivelProgresoInstalacion(PorcentajeInstalacionReglas.nivel(porcentaje));
 
 bool esInstalacionCasiCompleta(double porcentaje) =>
     PorcentajeInstalacionReglas.esCasiCompleto(porcentaje);
