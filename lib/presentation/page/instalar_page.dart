@@ -417,8 +417,8 @@ class _EstructuraEspecificacionesPanel extends StatelessWidget {
                 padding: const EdgeInsets.fromLTRB(12, 12, 12, 14),
                 child: DecoratedBox(
                   decoration: BoxDecoration(
-                    color: AppColors.primary.withValues(alpha: 0.05),
-                    borderRadius: BorderRadius.circular(12),
+                    //color: AppColors.primary.withValues(alpha: 0.05),
+                    borderRadius: AppBorderRadius.circular,
                     border: Border.all(
                       color: AppColors.primary.withValues(alpha: 0.1),
                     ),
@@ -445,7 +445,7 @@ class _EstructuraEspecificacionesPanel extends StatelessWidget {
                                     AppColors.secondary.withValues(alpha: 0.1),
                                   ],
                                 ),
-                                borderRadius: BorderRadius.circular(10),
+                                borderRadius: AppBorderRadius.circular,
                               ),
                               child: Icon(
                                 Icons.window_rounded,
@@ -483,6 +483,7 @@ class _EstructuraEspecificacionesPanel extends StatelessWidget {
                             ),
                           ],
                         ),
+                        Divider(color: dividerColor),
                         Row(
                           crossAxisAlignment: CrossAxisAlignment.center,
                           children: [
@@ -498,11 +499,11 @@ class _EstructuraEspecificacionesPanel extends StatelessWidget {
                                     AppColors.secondary.withValues(alpha: 0.1),
                                   ],
                                 ),
-                                borderRadius: BorderRadius.circular(10),
+                                borderRadius: AppBorderRadius.circular,
                               ),
                               child: Icon(
                                 Icons.palette_outlined,
-                                size: 20,
+                                size: 25,
                                 color: AppColors.primary,
                               ),
                             ),
@@ -584,10 +585,7 @@ class _EstructuraEspecificacionColumna extends StatelessWidget {
     const iconGlyphSize = 20.0;
 
     return Padding(
-      padding: const EdgeInsets.symmetric(
-        vertical: 16,
-        horizontal: 4,
-      ),
+      padding: const EdgeInsets.symmetric(vertical: 16, horizontal: 4),
       child: Column(
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
@@ -603,7 +601,7 @@ class _EstructuraEspecificacionColumna extends StatelessWidget {
                   AppColors.primary.withValues(alpha: 0.06),
                 ],
               ),
-              borderRadius: BorderRadius.circular(10),
+              borderRadius: AppBorderRadius.circular,
               border: Border.all(
                 color: AppColors.primary.withValues(alpha: 0.1),
               ),
@@ -629,8 +627,8 @@ class _EstructuraEspecificacionColumna extends StatelessWidget {
                   overflow: TextOverflow.ellipsis,
                   style: TextStyle(
                     fontSize: 13 * fontScale,
-                    fontWeight: FontWeight.w800,
-                    color: AppColors.primary,
+                    fontWeight: FontWeight.bold,
+                    color: AppColors.text1,
                     height: 1.2,
                     letterSpacing: 0.2,
                   ),
@@ -642,8 +640,8 @@ class _EstructuraEspecificacionColumna extends StatelessWidget {
                         text: value,
                         style: TextStyle(
                           fontSize: 15 * fontScale,
-                          fontWeight: FontWeight.w800,
-                          color: AppColors.primary,
+                          fontWeight: FontWeight.bold,
+                          color: AppColors.text1,
                           height: 1.1,
                         ),
                       ),
