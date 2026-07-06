@@ -38,47 +38,58 @@ class _SubMenuPageState extends State<SubMenuPage> {
               subtitle: widget.obra.direccion,
               compactTypography: true,
             ),
+            // Fix: LayoutBuilder + minHeight centra las tarjetas en vertical; el scroll sigue si no caben.
             Expanded(
-              child: SingleChildScrollView(
-                padding: const EdgeInsets.only(
-                  left: 16,
-                  right: 16,
-                  top: 10,
-                  bottom: 10,
-                ),
-                child: Column(
-                  children: [
-                    Padding(
-                      padding: const EdgeInsets.all(5),
-                      child: _SubmenuRecibe(
-                        color: AppColors.primary,
-                        titulo: 'Recibe',
-                        imagen: 'assets/icons/icon_recibido.png',
-                        descripcion:
-                            'Registra y confirma los materiales que llegan a la obra.',
-                        ontap: () {
-                          context.push(
-                            '/listado_remision',
-                            extra: widget.obra,
-                          );
-                        },
+              child: LayoutBuilder(
+                builder: (context, constraints) {
+                  return SingleChildScrollView(
+                    padding: const EdgeInsets.only(
+                      left: 16,
+                      right: 16,
+                      top: 10,
+                      bottom: 10,
+                    ),
+                    child: ConstrainedBox(
+                      constraints: BoxConstraints(
+                        minHeight: constraints.maxHeight,
+                      ),
+                      child: Column(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          Padding(
+                            padding: const EdgeInsets.all(5),
+                            child: _SubmenuRecibe(
+                              color: AppColors.primary,
+                              titulo: 'Recibe',
+                              imagen: 'assets/icons/icon_recibido.png',
+                              descripcion:
+                                  'Registra y confirma los materiales que llegan a la obra.',
+                              ontap: () {
+                                context.push(
+                                  '/listado_remision',
+                                  extra: widget.obra,
+                                );
+                              },
+                            ),
+                          ),
+                          const SizedBox(height: 20),
+                          Padding(
+                            padding: const EdgeInsets.all(5),
+                            child: _SubmenuRecibe(
+                              color: AppColors.secondary,
+                              titulo: 'Instalar',
+                              imagen: 'assets/icons/icon_instalar.png',
+                              descripcion:
+                                  'Registra e informa la instalación de materiales en la obra.',
+                              iconScale: 370 / 305,
+                              ontap: () {},
+                            ),
+                          ),
+                        ],
                       ),
                     ),
-                    const SizedBox(height: 20),
-                    Padding(
-                      padding: const EdgeInsets.all(5),
-                      child: _SubmenuRecibe(
-                        color: AppColors.secondary,
-                        titulo: 'Instalar',
-                        imagen: 'assets/icons/icon_instalar.png',
-                        descripcion:
-                            'Registra e informa la instalación de materiales en la obra.',
-                        iconScale: 370 / 305,
-                        ontap: () {},
-                      ),
-                    ),
-                  ],
-                ),
+                  );
+                },
               ),
             ),
           ],
