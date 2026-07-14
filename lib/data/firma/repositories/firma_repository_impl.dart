@@ -9,8 +9,12 @@ class FirmaRepositoryImpl implements FirmaRepository {
   final FirmaLocalDatasource _localDatasource;
 
   @override
-  Future<void> guardarFirma(FirmaDigital firma) =>
-      _localDatasource.guardar(firma);
+  Future<void> guardarFirma(FirmaDigital firma, TipoFirmaRemision tipo) =>
+      _localDatasource.guardar(firma, tipo);
+
+  @override
+  Future<FirmaDigital?> obtenerFirma(TipoFirmaRemision tipo) =>
+      _localDatasource.obtener(tipo);
 
   @override
   Future<void> enviarFirmaRemision({

@@ -3,6 +3,7 @@ import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:go_router/go_router.dart';
 import 'package:skala/domian/entities/obra.dart';
 import 'package:skala/domian/entities/remision.dart';
+import 'package:skala/domian/entities/tipo_firma_remision.dart';
 import 'package:skala/presentation/page/detalles_remision_page.dart';
 import 'package:skala/presentation/page/firma_page.dart';
 import 'package:skala/domian/entities/listado_estructuras.dart';
@@ -69,7 +70,16 @@ class _MainAppState extends State<MainApp> {
             return InfoEstructuraScope(remision: remision, obra: '');
           },
         ),
-        GoRoute(path: '/firma', builder: (_, _) => const FirmaScope()),
+        GoRoute(
+          path: '/firma',
+          builder: (context, state) {
+            // Fix: el caller envía el slot (transportado/recibido); fallback al primero.
+            final tipo = state.extra is TipoFirmaRemision
+                ? state.extra as TipoFirmaRemision
+                : TipoFirmaRemision.transportadoPor;
+            return FirmaScope(tipo: tipo);
+          },
+        ),
         GoRoute(
           path: '/instalar',
           builder: (context, state) {

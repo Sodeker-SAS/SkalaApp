@@ -43,13 +43,14 @@ class _InfoEstructuraScopeState extends State<InfoEstructuraScope> {
   // Fix: estado RECIBIDO y color del botón CANTIDAD en controller de la pestaña Detalles.
   late final DetallesRemisionDetallesController _detallesController =
       createDetallesRemisionDetallesController();
-
   @override
   void initState() {
     super.initState();
     _controller.cargarInfoEstructura();
     // Fix: la pestaña Detalles necesita su lista; el controller ya expone el use case.
     _controller.cargarDetallesRemisionDetalles();
+    // Fix: leer firma del cache para mostrarla en GENERAL al entrar a la remisión.
+    _controller.cargarFirmaLocal();
   }
 
   @override
@@ -250,6 +251,8 @@ class _TabInfo extends StatelessWidget {
             obra: obra,
             remision: remision,
             detalleRemisionGeneral: detalleRemisionGeneral,
+            firmaTransportado: controller.firmaTransportado,
+            firmaRecibida: controller.firmaRecibida,
           ),
           DetalleRemisionDetallesPage(
             controller: controller,
@@ -291,7 +294,8 @@ class _DismissKeyboardOnTabChange extends StatefulWidget {
       _DismissKeyboardOnTabChangeState();
 }
 
-class _DismissKeyboardOnTabChangeState extends State<_DismissKeyboardOnTabChange> {
+class _DismissKeyboardOnTabChangeState
+    extends State<_DismissKeyboardOnTabChange> {
   TabController? _tabController;
 
   @override

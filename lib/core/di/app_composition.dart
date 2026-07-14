@@ -6,6 +6,7 @@ import 'package:skala/aplication/detalle_remision/cargar_detalle_remision_genera
 import 'package:skala/aplication/detalle_remision/cargar_detalles_remision_detalles.dart';
 import 'package:skala/aplication/detalle_remision/validar_firma_remision.dart';
 import 'package:skala/aplication/firma/guardar_firma.dart';
+import 'package:skala/aplication/firma/obtener_firma.dart';
 import 'package:skala/aplication/instalacion/cargar_instalacion.dart';
 import 'package:skala/aplication/instalacion/guardar_instalacion.dart';
 import 'package:skala/aplication/lista_obras/cargar_listas_obras.dart';
@@ -27,6 +28,7 @@ import 'package:skala/data/obras/remision_mock_datasource.dart';
 import 'package:skala/data/obras/repositories/remision_repository_impl.dart';
 import 'package:skala/data/firma/datasources/firma_local_datasource.dart';
 import 'package:skala/data/firma/repositories/firma_repository_impl.dart';
+import 'package:skala/domian/entities/tipo_firma_remision.dart';
 import 'package:skala/data/instalacion/datasources/instalacion_local_datasource.dart';
 import 'package:skala/data/instalacion/repositories/instalacion_repository_impl.dart';
 import 'package:skala/presentation/controller/detalles_remision/detalles_remision_detalles_controller.dart';
@@ -42,6 +44,7 @@ import 'package:skala/presentation/controller/scaner_controller.dart';
 
 // Refactor: una instancia de remisiones para listado y escáner; antes cada factory creaba su mock.
 final _remisionDatasource = RemisionMockDatasource();
+
 
 final _sesionLocalDatasource = SesionLocalDatasource();
 final _sesionLocalRepository = SesionLocalRepositoryImpl(_sesionLocalDatasource);
@@ -106,8 +109,10 @@ InfoEstucturaController createInfoEstructuraController() {
   final detallesRepository =
       DetallesRemisionDetallesRepositoryImpl(detallesDatasource);
   final cargarDetalles = CargarDetallesRemisionDetalles(detallesRepository);
+  // Fix: lectura de firmas cacheadas (transportado + recibido).
+  final obtenerFirma = ObtenerFirmaUseCase(_firmaRepository);
 
-  return InfoEstucturaController(cargarGeneral, cargarDetalles);
+  return InfoEstucturaController(cargarGeneral, cargarDetalles, obtenerFirma);
 }
 
 DetallesRemisionDetallesController createDetallesRemisionDetallesController() {
@@ -125,7 +130,10 @@ InstalarController createInstalarController({String obra = 'Obra 1'}) {
   );
 }
 
-FirmaController createFirmaController() {
+FirmaController createFirmaController({
+  required TipoFirmaRemision tipo,
+}) {
   final guardarFirma = GuardarFirmaUseCase(_firmaRepository);
-  return FirmaController(guardarFirma);
+  return FirmaController(guardarFirma, tipo: tipo);
 }
+

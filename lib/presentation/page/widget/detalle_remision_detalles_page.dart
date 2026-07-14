@@ -32,9 +32,22 @@ class DetalleRemisionDetallesPage extends StatelessWidget {
         }
 
         final mostrarFirma = detallesController.activarFirma(detalles);
-        // Fix: botón flotante fuera del scroll; oculto con IME para no desbordar en landscape.
-        final mostrarBotonFlotante = mostrarFirma && keyboardInset == 0;
+        final siguienteTipo = controller.siguienteTipoFirma;
+        // Fix: mismo botón; se oculta cuando ya hay transportado y recibido.
+        final mostrarBotonFlotante =
+            mostrarFirma && siguienteTipo != null && keyboardInset == 0;
         const reservaBotonFlotante = 71.0;
+
+        // Fix: 1.ª vez → TRANSPORTADO POR; 2.ª → RECIBIDO POR.
+        Future<void> abrirFirma() async {
+          final tipo = controller.siguienteTipoFirma;
+          if (tipo == null) return;
+          FocusManager.instance.primaryFocus?.unfocus();
+          final guardado = await context.push<bool>('/firma', extra: tipo);
+          if (guardado == true) {
+            await controller.cargarFirmaLocal();
+          }
+        }
 
         return Stack(
           fit: StackFit.expand,
@@ -50,11 +63,11 @@ class DetalleRemisionDetallesPage extends StatelessWidget {
               ),
             ),
             if (mostrarBotonFlotante)
-              const Positioned(
+              Positioned(
                 left: 16,
                 right: 16,
                 bottom: 16,
-                child: _BotonFirma(),
+                child: _BotonFirma(onPressed: abrirFirma),
               ),
           ],
         );
@@ -404,7 +417,10 @@ class _ObservacionesState extends State<_Observaciones> {
 }
 
 class _BotonFirma extends StatelessWidget {
-  const _BotonFirma();
+  const _BotonFirma({required this.onPressed});
+
+  // Fix: el caller recarga la firma del cache cuando pop(true).
+  final Future<void> Function() onPressed;
 
   @override
   Widget build(BuildContext context) {
@@ -427,10 +443,7 @@ class _BotonFirma extends StatelessWidget {
               borderRadius: AppBorderRadius.circular,
             ),
           ),
-          onPressed: () {
-            FocusManager.instance.primaryFocus?.unfocus();
-            context.push('/firma');
-          },
+          onPressed: onPressed,
           child: Text(
             'FIRMAR',
             style: TextStyle(

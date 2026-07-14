@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 import 'package:signature/signature.dart';
 import 'package:skala/core/build_context_extension.dart';
 import 'package:skala/core/di/app_composition.dart';
+import 'package:skala/domian/entities/tipo_firma_remision.dart';
 import 'package:skala/presentation/controller/firma_controller.dart';
 import 'package:skala/presentation/theme/app_border_radius.dart';
 import 'package:skala/presentation/theme/app_color.dart';
@@ -11,14 +12,17 @@ import 'package:skala/presentation/widgets/app_alert_dialog.dart';
 
 // Refactor: scope inyecta use case vía DI; la page solo UI y navegación.
 class FirmaScope extends StatefulWidget {
-  const FirmaScope({super.key});
+  const FirmaScope({super.key, required this.tipo});
+
+  final TipoFirmaRemision tipo;
 
   @override
   State<FirmaScope> createState() => _FirmaScopeState();
 }
 
 class _FirmaScopeState extends State<FirmaScope> {
-  late final FirmaController _controller = createFirmaController();
+  late final FirmaController _controller =
+      createFirmaController(tipo: widget.tipo);
 
   @override
   void dispose() {
@@ -89,10 +93,11 @@ class _FirmaPageState extends State<FirmaPage> {
   }
 
   // Fix: restaurar portrait y esperar antes del pop; evita mitad negra al volver a remisión.
-  Future<void> _salirFirma() async {
+  // resultado true = firma guardada en cache (el caller la recarga y muestra).
+  Future<void> _salirFirma({bool guardado = false}) async {
     await _restaurarOrientacionApp();
     if (!mounted) return;
-    context.pop();
+    context.pop(guardado);
   }
 
   // Fix: si hay trazos en el canvas, confirmar antes de borrar y salir.
@@ -115,9 +120,16 @@ class _FirmaPageState extends State<FirmaPage> {
   }
 
   Future<void> _onGuardar() async {
-    final guardado = await _controller.guardarFirma();
+    final ok = await _controller.guardarFirma();
     if (!mounted) return;
-    if (guardado) await _salirFirma();
+    if (ok) await _salirFirma(guardado: true);
+  }
+
+  String _tituloPorTipo(TipoFirmaRemision tipo) {
+    return switch (tipo) {
+      TipoFirmaRemision.transportadoPor => 'FIRMA TRANSPORTADO',
+      TipoFirmaRemision.recibidoPor => 'FIRMA RECIBIDO',
+    };
   }
 
   @override
@@ -131,7 +143,8 @@ class _FirmaPageState extends State<FirmaPage> {
       child: Scaffold(
         backgroundColor: AppColors.background,
         appBar: AppBar(
-          title: Text('FIRMA'),
+          // Fix: título indica qué campo se está llenando (transportado vs recibido).
+          title: Text(_tituloPorTipo(_controller.tipo)),
           backgroundColor: AppColors.primary,
           foregroundColor: AppColors.text3,
           centerTitle: true,
