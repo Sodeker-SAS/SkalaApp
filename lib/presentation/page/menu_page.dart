@@ -268,14 +268,14 @@ List<MenuHeroItem> _menuItems(BuildContext context) => [
     icon: Icons.apartment_rounded,
     onTap: () => context.push('/listado_obras'),
   ),
-  MenuHeroItem(
+  /*MenuHeroItem(
     title: 'Instalar',
     subtitle: 'Registra e informa la instalación de materiales en la obra.',
     icon: Icons.install_desktop_rounded,
     gradientStart: AppColors.secondary,
     gradientEnd: AppColors.primary,
     onTap: () => context.push('/listado_estructura'),
-  ),
+  ),*/
 ];
 
 class _LogoutBar extends StatelessWidget {

@@ -72,7 +72,7 @@ class _SubMenuPageState extends State<SubMenuPage> {
                               },
                             ),
                           ),
-                          const SizedBox(height: 20),
+                          //const SizedBox(height: 20),
                           Padding(
                             padding: const EdgeInsets.all(5),
                             child: _SubmenuRecibe(
@@ -82,7 +82,12 @@ class _SubMenuPageState extends State<SubMenuPage> {
                               descripcion:
                                   'Registra e informa la instalación de materiales en la obra.',
                               iconScale: 370 / 305,
-                              ontap: () {},
+                              ontap: () {
+                                context.push(
+                                  '/listado_estructura',
+                                  extra: widget.obra,
+                                );
+                              },
                             ),
                           ),
                           Padding(
