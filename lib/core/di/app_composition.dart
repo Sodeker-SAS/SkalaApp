@@ -13,6 +13,10 @@ import 'package:skala/aplication/lista_obras/cargar_listas_obras.dart';
 import 'package:skala/aplication/obras/cargar_obras.dart';
 import 'package:skala/aplication/remisiones/cargar_remisiones.dart';
 import 'package:skala/aplication/remisiones/obtener_remision_por_codigo.dart';
+import 'package:skala/aplication/seguimiento/cargar_publicaciones_seguimiento.dart';
+import 'package:skala/aplication/seguimiento/guardar_publicacion_seguimiento.dart';
+import 'package:skala/data/seguimiento/datasources/seguimiento_memory_datasource.dart';
+import 'package:skala/data/seguimiento/repositories/seguimiento_repository_impl.dart';
 import 'package:skala/data/obras/detalles_remision/detalle_remision_detalles_mock_datasource.dart';
 import 'package:skala/data/obras/detalles_remision/detalle_remison_genera_datasource.dart';
 import 'package:skala/data/obras/repositories/detalle_remision_general_repository_impl.dart';
@@ -41,10 +45,14 @@ import 'package:skala/presentation/controller/lista_remision_controller.dart';
 import 'package:skala/presentation/controller/login_controller.dart';
 import 'package:skala/presentation/controller/detalles_remision_controller.dart';
 import 'package:skala/presentation/controller/scaner_controller.dart';
+import 'package:skala/presentation/controller/seguimiento_controller.dart';
 
 // Refactor: una instancia de remisiones para listado y escáner; antes cada factory creaba su mock.
 final _remisionDatasource = RemisionMockDatasource();
 
+// Fix: store compartido para que publicaciones adjuntas a remisiones se vean en el tab Detalles.
+final _seguimientoDatasource = SeguimientoMemoryDatasource();
+final _seguimientoRepository = SeguimientoRepositoryImpl(_seguimientoDatasource);
 
 final _sesionLocalDatasource = SesionLocalDatasource();
 final _sesionLocalRepository = SesionLocalRepositoryImpl(_sesionLocalDatasource);
@@ -137,3 +145,22 @@ FirmaController createFirmaController({
   return FirmaController(guardarFirma, tipo: tipo);
 }
 
+// Fix: Seguimiento carga/guarda publicaciones; codigoRemisionContexto filtra el tab Detalles.
+SeguimientoController createSeguimientoController({
+  String? codigoRemisionContexto,
+}) {
+  final remisionRepository = _createRemisionRepository();
+  final cargarRemisiones = CargarRemisionesUseCase(remisionRepository);
+  final cargarPublicaciones = CargarPublicacionesSeguimientoUseCase(
+    _seguimientoRepository,
+  );
+  final guardarPublicacion = GuardarPublicacionSeguimientoUseCase(
+    _seguimientoRepository,
+  );
+  return SeguimientoController(
+    cargarRemisiones: cargarRemisiones,
+    cargarPublicaciones: cargarPublicaciones,
+    guardarPublicacion: guardarPublicacion,
+    codigoRemisionContexto: codigoRemisionContexto,
+  );
+}

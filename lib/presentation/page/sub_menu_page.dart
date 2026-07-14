@@ -85,6 +85,19 @@ class _SubMenuPageState extends State<SubMenuPage> {
                               ontap: () {},
                             ),
                           ),
+                          Padding(
+                            padding: const EdgeInsets.all(5),
+                            child: _SubmenuRecibe(
+                              descripcion: 'Seguimiento de la obra',
+                              titulo: 'Seguimiento',
+                              imagen: 'assets/icons/seguimiento.png',
+                              iconScale: 250 / 305,
+                              ontap: () {
+                                context.push('/seguimiento');
+                              },
+                              color: AppColors.primary,
+                            ),
+                          ),
                         ],
                       ),
                     ),

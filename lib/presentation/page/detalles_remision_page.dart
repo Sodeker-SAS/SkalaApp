@@ -6,6 +6,8 @@ import 'package:skala/domian/entities/detalles_remision/detalles_remision_genera
 import 'package:skala/domian/entities/remision.dart';
 import 'package:skala/presentation/controller/detalles_remision/detalles_remision_detalles_controller.dart';
 import 'package:skala/presentation/controller/detalles_remision_controller.dart';
+import 'package:skala/presentation/controller/seguimiento_controller.dart';
+import 'package:skala/presentation/page/seguimiento_page.dart';
 import 'package:skala/presentation/page/widget/detalle_remision_detalles_page.dart';
 import 'package:skala/presentation/page/widget/detalle_remision_general_page.dart';
 import 'package:skala/presentation/theme/app_border_radius.dart';
@@ -43,6 +45,12 @@ class _InfoEstructuraScopeState extends State<InfoEstructuraScope> {
   // Fix: estado RECIBIDO y color del botón CANTIDAD en controller de la pestaña Detalles.
   late final DetallesRemisionDetallesController _detallesController =
       createDetallesRemisionDetallesController();
+  // Fix: tab Seguimiento filtra publicaciones por el código de esta remisión.
+  late final SeguimientoController _seguimientoController =
+      createSeguimientoController(
+        codigoRemisionContexto: widget.remision.codigoRemision,
+      );
+
   @override
   void initState() {
     super.initState();
@@ -51,12 +59,14 @@ class _InfoEstructuraScopeState extends State<InfoEstructuraScope> {
     _controller.cargarDetallesRemisionDetalles();
     // Fix: leer firma del cache para mostrarla en GENERAL al entrar a la remisión.
     _controller.cargarFirmaLocal();
+    _seguimientoController.cargarPublicaciones();
   }
 
   @override
   void dispose() {
     _controller.dispose();
     _detallesController.dispose();
+    _seguimientoController.dispose();
     super.dispose();
   }
 
@@ -65,6 +75,7 @@ class _InfoEstructuraScopeState extends State<InfoEstructuraScope> {
     return InfoEstructuraPage(
       controller: _controller,
       detallesController: _detallesController,
+      seguimientoController: _seguimientoController,
       remision: widget.remision,
       obra: widget.obra,
     );
@@ -76,12 +87,14 @@ class InfoEstructuraPage extends StatelessWidget {
     super.key,
     required this.controller,
     required this.detallesController,
+    required this.seguimientoController,
     required this.remision,
     required this.obra,
   });
 
   final InfoEstucturaController controller;
   final DetallesRemisionDetallesController detallesController;
+  final SeguimientoController seguimientoController;
   final Remision remision;
   final String obra;
 
@@ -101,6 +114,7 @@ class InfoEstructuraPage extends StatelessWidget {
         return _InfoEstructuraContent(
           controller: controller,
           detallesController: detallesController,
+          seguimientoController: seguimientoController,
           remision: remision,
           obra: obra,
           detalleRemisionGeneral: detalle,
@@ -114,6 +128,7 @@ class _InfoEstructuraContent extends StatelessWidget {
   const _InfoEstructuraContent({
     required this.controller,
     required this.detallesController,
+    required this.seguimientoController,
     required this.remision,
     required this.obra,
     required this.detalleRemisionGeneral,
@@ -121,6 +136,7 @@ class _InfoEstructuraContent extends StatelessWidget {
 
   final InfoEstucturaController controller;
   final DetallesRemisionDetallesController detallesController;
+  final SeguimientoController seguimientoController;
   final Remision remision;
   final String obra;
   final DetalleRemisionGeneral detalleRemisionGeneral;
@@ -138,7 +154,7 @@ class _InfoEstructuraContent extends StatelessWidget {
       ),
       // Fix: TabBar exige TabController; DefaultTabController cubre barra y futuro TabBarView.
       child: DefaultTabController(
-        length: 2,
+        length: 3,
         // Fix: al cambiar de pestaña (tap o swipe) el TextField de Detalles conservaba foco y el IME seguía visible.
         child: _DismissKeyboardOnTabChange(
           child: Scaffold(
@@ -162,6 +178,7 @@ class _InfoEstructuraContent extends StatelessWidget {
                         topPadding: _listaRemisionTopPadding,
                         controller: controller,
                         detallesController: detallesController,
+                        seguimientoController: seguimientoController,
                         obra: obra,
                         remision: remision,
                         detalleRemisionGeneral: detalleRemisionGeneral,
@@ -215,6 +232,7 @@ class _TabDetalles extends StatelessWidget {
           tabs: const [
             _TabLabel(icon: Icons.dashboard_rounded, label: 'GENERAL'),
             _TabLabel(icon: Icons.list_alt_outlined, label: 'DETALLES'),
+            _TabLabel(icon: Icons.message, label: 'SEGUIMIENTO'),
           ],
         ),
       ),
@@ -227,6 +245,7 @@ class _TabInfo extends StatelessWidget {
     required this.topPadding,
     required this.controller,
     required this.detallesController,
+    required this.seguimientoController,
     required this.obra,
     required this.remision,
     required this.detalleRemisionGeneral,
@@ -235,6 +254,7 @@ class _TabInfo extends StatelessWidget {
   final double topPadding;
   final InfoEstucturaController controller;
   final DetallesRemisionDetallesController detallesController;
+  final SeguimientoController seguimientoController;
   final String obra;
   final Remision remision;
   final DetalleRemisionGeneral detalleRemisionGeneral;
@@ -258,6 +278,8 @@ class _TabInfo extends StatelessWidget {
             controller: controller,
             detallesController: detallesController,
           ),
+          // Fix: el shell de DetallesRemision ya muestra RemisionHeader; evita header duplicado en el tab.
+          SeguimientoPage(showHeader: false, seguimientoController: seguimientoController),
         ],
       ),
     );

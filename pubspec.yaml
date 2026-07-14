@@ -58,4 +58,7 @@ flutter:
     - assets/icons/alerta.svg
     - assets/icons/confirma.svg
     - assets/icons/error.svg
+    - assets/icons/seguimiento.png
+    - assets/icons/sin_seguimiento.png
+    - assets/icons/Usuario.png
 

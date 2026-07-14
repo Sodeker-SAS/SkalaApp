@@ -15,6 +15,7 @@ import 'package:skala/presentation/page/listado_estructuras.dart'
 import 'package:skala/presentation/page/login_page.dart';
 import 'package:skala/presentation/page/menu_page.dart';
 import 'package:skala/presentation/page/scaner_page.dart';
+import 'package:skala/presentation/page/seguimiento_page.dart';
 import 'package:skala/presentation/page/sub_menu_page.dart';
 import 'package:skala/presentation/theme/app_color.dart';
 import 'package:skala/presentation/theme/fecha_qx_date_picker_theme.dart';
@@ -101,6 +102,11 @@ class _MainAppState extends State<MainApp> {
         GoRoute(
           path: '/listado_estructura',
           builder: (_, _) => const ListadoEstructurasScope(),
+        ),
+        GoRoute(
+          path: '/seguimiento',
+          // Fix: Scope inyecta SeguimientoController; la page ya exige el param required.
+          builder: (_, _) => const SeguimientoScope(),
         ),
       ],
     );
