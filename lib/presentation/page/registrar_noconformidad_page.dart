@@ -8,6 +8,7 @@ import 'package:skala/domian/entities/noconformidad/noconformidad.dart';
 import 'package:skala/presentation/theme/app_border_radius.dart';
 import 'package:skala/presentation/theme/app_color.dart';
 import 'package:skala/presentation/utils/noconformidad_media_picker.dart';
+import 'package:skala/presentation/widgets/app_alert_dialog.dart';
 import 'package:skala/presentation/widgets/remision_header.dart';
 
 // Fix: UI alineada al mock de registro NC; lógica (obs/fotos/guardar) sin cambios de capas.
@@ -61,10 +62,35 @@ class _RegistrarNoconformidadPageState
     setState(() => _imagenPaths.add(ruta));
   }
 
-  void _guardar() {
-    // Fix: devolver borrador completado; la lista NC solo se actualiza al guardar.
+  // Fix: sin observación → alerta; con datos → confirmar antes de guardar.
+  Future<void> _onGuardarPressed() async {
+    final observacion = _observacionController.text.trim();
+
+    if (observacion.isEmpty) {
+      await AppAlertDialog.showMensaje(
+        context: context,
+        titulo: 'Observación requerida',
+        mensaje:
+            'Debes escribir una observación para registrar la no conformidad.',
+        botonColor: AppColors.secondary,
+      );
+      return;
+    }
+
+    final confirmado = await AppAlertDialog.showConfirmacion(
+      context: context,
+      titulo: '¿Confirmar guardado?',
+      mensaje:
+          'Se registrará la no conformidad con la observación y evidencias ingresadas.',
+      cancelarTexto: 'Cancelar',
+      confirmarTexto: 'Guardar',
+      confirmarColor: AppColors.secondary,
+      iconAsset: 'assets/icons/confirma.svg',
+    );
+    if (!mounted || confirmado != true) return;
+
     final guardada = widget.borrador.copyWith(
-      observacion: _observacionController.text.trim(),
+      observacion: observacion,
       imagenPaths: List<String>.from(_imagenPaths),
     );
     context.pop(guardada);
@@ -123,7 +149,8 @@ class _RegistrarNoconformidadPageState
                   const SizedBox(height: 10),
                   TextField(
                     controller: _observacionController,
-                    maxLines: 5,
+                    minLines: 5,
+                    maxLines: null,
                     maxLength: _maxObservacion,
                     buildCounter:
                         (
@@ -265,33 +292,36 @@ class _RegistrarNoconformidadPageState
                     ),
                   ],
                   const SizedBox(height: 28),
-                  SizedBox(
-                    width: double.infinity,
-                    height: 52,
-                    child: FilledButton.icon(
-                      style: FilledButton.styleFrom(
-                        backgroundColor: AppColors.secondary,
-                        shape: RoundedRectangleBorder(
-                          borderRadius: _cardRadius,
+                  Padding(
+                    padding: const EdgeInsets.only(bottom: 28),
+                    child: SizedBox(
+                      width: double.infinity,
+                      height: 52,
+                      child: FilledButton.icon(
+                        style: FilledButton.styleFrom(
+                          backgroundColor: AppColors.secondary,
+                          shape: RoundedRectangleBorder(
+                            borderRadius: _cardRadius,
+                          ),
                         ),
-                      ),
-                      onPressed: _guardar,
-                      icon: Icon(
-                        Icons.save_outlined,
-                        color: AppColors.text3,
-                        size: 22,
-                      ),
-                      label: Text(
-                        'Guardar',
-                        style: TextStyle(
-                          fontSize: 16 * context.fontScale,
-                          fontWeight: FontWeight.w700,
+                        onPressed: _onGuardarPressed,
+                        icon: Icon(
+                          Icons.save_outlined,
                           color: AppColors.text3,
+                          size: 22,
+                        ),
+                        label: Text(
+                          'Guardar',
+                          style: TextStyle(
+                            fontSize: 16 * context.fontScale,
+                            fontWeight: FontWeight.w700,
+                            color: AppColors.text3,
+                          ),
                         ),
                       ),
                     ),
                   ),
-                  //const SizedBox(height: 14),
+                  //const SizedBox(height: 25),
                   /*Row(
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: [
@@ -383,7 +413,10 @@ class _AccionMediaCard extends StatelessWidget {
       color: AppColors.background,
       borderRadius: cardRadius,
       child: InkWell(
-        onTap: onTap,
+        onTap: () {
+          FocusManager.instance.primaryFocus?.unfocus();
+          onTap();
+        },
         borderRadius: cardRadius,
         child: Container(
           padding: const EdgeInsets.symmetric(vertical: 18, horizontal: 10),

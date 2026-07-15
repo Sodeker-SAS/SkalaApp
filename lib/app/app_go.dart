@@ -14,7 +14,9 @@ import 'package:skala/presentation/page/listado_estructuras.dart'
     hide ListadoEstructuras;
 import 'package:skala/presentation/page/login_page.dart';
 import 'package:skala/presentation/page/menu_page.dart';
+import 'package:skala/domian/entities/noconformidad/noconformidad.dart';
 import 'package:skala/presentation/page/noconformidades_page.dart';
+import 'package:skala/presentation/page/registrar_noconformidad_page.dart';
 import 'package:skala/presentation/page/scaner_page.dart';
 import 'package:skala/presentation/page/seguimiento_page.dart';
 import 'package:skala/presentation/page/sub_menu_page.dart';
@@ -115,9 +117,22 @@ class _MainAppState extends State<MainApp> {
         GoRoute(
           path: '/noconformidades',
           builder: (context, state) {
-            // Fix: obra opcional para título; el listado mock carga vía use case.
+            // Fix: obra opcional para título; el listado se llena al registrar.
             final obra = state.extra is Obra ? state.extra as Obra : null;
             return NoconformidadesScope(obra: obra);
+          },
+        ),
+        GoRoute(
+          path: '/noconformidad_registro',
+          builder: (context, state) {
+            // Fix: pantalla de registro NC; no usa flujo de remisiones.
+            final borrador = state.extra;
+            if (borrador is! Noconformidad) {
+              return const Scaffold(
+                body: Center(child: Text('No conformidad no encontrada')),
+              );
+            }
+            return RegistrarNoconformidadPage(borrador: borrador);
           },
         ),
       ],
