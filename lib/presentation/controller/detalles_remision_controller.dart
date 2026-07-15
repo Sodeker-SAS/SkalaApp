@@ -70,6 +70,7 @@ class InfoEstucturaController extends ChangeNotifier {
     }
   }
 
+  // Fix: lee firmas de sesión (memoria); no hay cache persistente entre arranques.
   Future<void> cargarFirmaLocal() async {
     try {
       firmaTransportado = await _obtenerFirma(
@@ -77,7 +78,7 @@ class InfoEstucturaController extends ChangeNotifier {
       );
       firmaRecibida = await _obtenerFirma(TipoFirmaRemision.recibidoPor);
       AppLogger.instance.info(
-        'Firmas locales: transportado=${firmaTransportado != null}, '
+        'Firmas sesión: transportado=${firmaTransportado != null}, '
         'recibido=${firmaRecibida != null}',
         tag: 'Firma',
       );

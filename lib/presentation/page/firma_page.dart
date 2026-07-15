@@ -93,7 +93,7 @@ class _FirmaPageState extends State<FirmaPage> {
   }
 
   // Fix: restaurar portrait y esperar antes del pop; evita mitad negra al volver a remisión.
-  // resultado true = firma guardada en cache (el caller la recarga y muestra).
+  // resultado true = firma guardada en memoria de sesión (el caller la recarga y muestra).
   Future<void> _salirFirma({bool guardado = false}) async {
     await _restaurarOrientacionApp();
     if (!mounted) return;

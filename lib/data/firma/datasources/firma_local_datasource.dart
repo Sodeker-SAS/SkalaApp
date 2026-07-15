@@ -1,68 +1,49 @@
 import 'package:shared_preferences/shared_preferences.dart';
-import 'package:skala/core/error/app_exception.dart';
+import 'package:skala/core/logging/app_logger.dart';
 import 'package:skala/domian/entities/firma_digital.dart';
 import 'package:skala/domian/entities/tipo_firma_remision.dart';
 
+// Fix: firmas solo en memoria de sesión; se muestran en UI y al salir de la app se pierden.
 class FirmaLocalDatasource {
-  // Fix: claves por tipo; permite 1.ª firma → transportado y 2.ª → recibido.
+  final Map<TipoFirmaRemision, FirmaDigital> _memoria = {};
+
+  // Claves antiguas en SharedPreferences (ya no se usan para leer/guardar).
   static String _keyBase64(TipoFirmaRemision tipo) =>
       'firma_digital_png_${tipo.name}';
   static String _keyFecha(TipoFirmaRemision tipo) =>
       'firma_digital_fecha_${tipo.name}';
-
-  // Claves legacy (una sola firma) → se leen como transportadoPor.
   static const _keyLegacyBase64 = 'firma_digital_png';
   static const _keyLegacyFecha = 'firma_digital_fecha';
 
+  bool _prefsLimpiadas = false;
+
   Future<void> guardar(FirmaDigital firma, TipoFirmaRemision tipo) async {
-    try {
-      final prefs = await SharedPreferences.getInstance();
-      await prefs.setString(_keyBase64(tipo), firma.base64Png);
-      await prefs.setString(_keyFecha(tipo), firma.fecha.toIso8601String());
-    } catch (e) {
-      throw StorageException('No se pudo guardar la firma', cause: e);
-    }
+    await _limpiarPrefsPersistidasUnaVez();
+    _memoria[tipo] = firma;
   }
 
   Future<FirmaDigital?> obtener(TipoFirmaRemision tipo) async {
-    try {
-      final prefs = await SharedPreferences.getInstance();
-      final firma = _leerDePrefs(
-        prefs,
-        keyBase64: _keyBase64(tipo),
-        keyFecha: _keyFecha(tipo),
-      );
-      if (firma != null) return firma;
-
-      // Fix: si aún hay firma única antigua, tratarla como TRANSPORTADO POR.
-      if (tipo == TipoFirmaRemision.transportadoPor) {
-        return _leerDePrefs(
-          prefs,
-          keyBase64: _keyLegacyBase64,
-          keyFecha: _keyLegacyFecha,
-        );
-      }
-      return null;
-    } catch (e) {
-      throw StorageException('No se pudo leer la firma guardada', cause: e);
-    }
+    await _limpiarPrefsPersistidasUnaVez();
+    return _memoria[tipo];
   }
 
-  FirmaDigital? _leerDePrefs(
-    SharedPreferences prefs, {
-    required String keyBase64,
-    required String keyFecha,
-  }) {
-    final base64Png = prefs.getString(keyBase64);
-    final fechaIso = prefs.getString(keyFecha);
-    if (base64Png == null ||
-        base64Png.isEmpty ||
-        fechaIso == null ||
-        fechaIso.isEmpty) {
-      return null;
+  // Fix: borra restos en disco para que no reaparezcan firmas de sesiones anteriores.
+  Future<void> _limpiarPrefsPersistidasUnaVez() async {
+    if (_prefsLimpiadas) return;
+    _prefsLimpiadas = true;
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      for (final tipo in TipoFirmaRemision.values) {
+        await prefs.remove(_keyBase64(tipo));
+        await prefs.remove(_keyFecha(tipo));
+      }
+      await prefs.remove(_keyLegacyBase64);
+      await prefs.remove(_keyLegacyFecha);
+    } catch (e) {
+      AppLogger.instance.warning(
+        'No se pudieron limpiar firmas persistidas antiguas: $e',
+        tag: 'Firma',
+      );
     }
-    final fecha = DateTime.tryParse(fechaIso);
-    if (fecha == null) return null;
-    return FirmaDigital(base64Png: base64Png, fecha: fecha);
   }
 }
