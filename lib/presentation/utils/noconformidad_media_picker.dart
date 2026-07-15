@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:skala/core/logging/app_logger.dart';
-import 'package:skala/presentation/page/seguimiento_camera_page.dart';
+import 'package:skala/presentation/page/camera_page.dart';
 import 'package:skala/presentation/page/seguimiento_imagen_viewer_page.dart';
 
 /// Fix: galería propia de NC; no depende de SeguimientoController.
