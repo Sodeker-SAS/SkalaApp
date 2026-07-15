@@ -1,3 +1,5 @@
+import 'dart:io';
+
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:go_router/go_router.dart';
@@ -5,11 +7,13 @@ import 'package:skala/core/build_context_extension.dart';
 import 'package:skala/core/di/app_composition.dart';
 import 'package:skala/domian/entities/seguimiento/publicacion_seguimiento.dart';
 import 'package:skala/presentation/controller/seguimiento_controller.dart';
+import 'package:skala/presentation/page/seguimiento_imagen_viewer_page.dart';
 import 'package:skala/presentation/theme/app_border_radius.dart';
 import 'package:skala/presentation/theme/app_color.dart';
 import 'package:skala/presentation/utils/fecha_format_utils.dart';
 import 'package:skala/presentation/widgets/adjuntar_seguimiento_sheet.dart';
 import 'package:skala/presentation/widgets/remision_header.dart';
+import 'package:skala/presentation/widgets/seguimiento_imagenes_grid.dart';
 
 // Fix: scope crea/dispose el controller; la ruta y la page no lo instanician a mano.
 class SeguimientoScope extends StatefulWidget {
@@ -165,6 +169,7 @@ class _SeguimientoPageState extends State<SeguimientoPage> {
 
   Widget _buildComposer(BuildContext context) {
     final remisionesAdjuntas = _controller.remisionesAdjuntas;
+    final imagenes = _controller.imagenesAdjuntas;
 
     return Material(
       color: AppColors.background,
@@ -174,6 +179,55 @@ class _SeguimientoPageState extends State<SeguimientoPage> {
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
+            if (imagenes.isNotEmpty)
+              Padding(
+                padding: const EdgeInsets.fromLTRB(8, 0, 8, 8),
+                child: SizedBox(
+                  height: 88,
+                  child: ListView.separated(
+                    scrollDirection: Axis.horizontal,
+                    itemCount: imagenes.length,
+                    separatorBuilder: (_, _) => const SizedBox(width: 8),
+                    itemBuilder: (context, index) {
+                      final ruta = imagenes[index];
+                      return Stack(
+                        children: [
+                          GestureDetector(
+                            onTap: () => openSeguimientoImagenViewer(
+                              context,
+                              rutas: imagenes,
+                              indiceInicial: index,
+                            ),
+                            child: ClipRRect(
+                              borderRadius: AppBorderRadius.circular,
+                              child: Image.file(
+                                File(ruta),
+                                height: 88,
+                                width: 88,
+                                fit: BoxFit.cover,
+                              ),
+                            ),
+                          ),
+                          Positioned(
+                            top: 0,
+                            right: 0,
+                            child: IconButton(
+                              visualDensity: VisualDensity.compact,
+                              onPressed: () =>
+                                  _controller.quitarImagenAdjunta(ruta),
+                              icon: const Icon(Icons.close, size: 18),
+                              style: IconButton.styleFrom(
+                                backgroundColor: Colors.black54,
+                                foregroundColor: Colors.white,
+                              ),
+                            ),
+                          ),
+                        ],
+                      );
+                    },
+                  ),
+                ),
+              ),
             if (remisionesAdjuntas.isNotEmpty)
               Padding(
                 padding: const EdgeInsets.fromLTRB(8, 0, 8, 8),
@@ -215,7 +269,8 @@ class _SeguimientoPageState extends State<SeguimientoPage> {
                     maxLines: 4,
                     textInputAction: TextInputAction.newline,
                     decoration: InputDecoration(
-                      hintText: 'Añadir un seguimiento...',
+                      // Fix: mismo copy del mock Novedades.
+                      hintText: 'Añadir una novedad...',
                       hintStyle: TextStyle(
                         color: AppColors.text2,
                         fontSize: 14 * context.fontScale,
@@ -255,6 +310,7 @@ class _SeguimientoPageState extends State<SeguimientoPage> {
 
   Widget _buildObservacionPostCard(PublicacionSeguimiento publicacion) {
     final texto = publicacion.texto.trim();
+
     return Container(
       width: double.infinity,
       decoration: BoxDecoration(
@@ -277,7 +333,6 @@ class _SeguimientoPageState extends State<SeguimientoPage> {
               children: [
                 CircleAvatar(
                   radius: 18,
-                  //backgroundColor: const Color(0xFFE4E6EB),
                   child: Image.asset('assets/icons/Usuario.png'),
                 ),
                 const SizedBox(width: 10),
@@ -293,7 +348,7 @@ class _SeguimientoPageState extends State<SeguimientoPage> {
                         ),
                       ),
                       Text(
-                        formatearFechaSinHora(publicacion.fecha),
+                        formatearFechaSeguimiento(publicacion.fecha),
                         style: TextStyle(
                           fontSize: 12 * context.fontScale,
                           color: Colors.black54,
@@ -302,12 +357,22 @@ class _SeguimientoPageState extends State<SeguimientoPage> {
                     ],
                   ),
                 ),
+                // Fix: icono basura del mock Novedades (visual; acción aún no cableada).
+                Icon(Icons.delete_outline, color: AppColors.text2, size: 22),
               ],
             ),
-            const SizedBox(height: 12),
-            if (texto.isNotEmpty)
+            if (texto.isNotEmpty) ...[
+              const SizedBox(height: 12),
               Text(texto, style: TextStyle(fontSize: 14 * context.fontScale)),
-            if (publicacion.codigosRemision.isNotEmpty) ...[
+            ],
+            if (publicacion.tieneImagenes) ...[
+              const SizedBox(height: 10),
+              // Fix: collage cover 1+2 como el mock Novedades.
+              SeguimientoImagenesGrid(rutas: publicacion.rutasImagen),
+            ],
+            // Fix: en tab de remisión el código ya está en el header; no duplicar chips.
+            if (!_controller.esContextoRemision &&
+                publicacion.codigosRemision.isNotEmpty) ...[
               const SizedBox(height: 8),
               Wrap(
                 spacing: 6,

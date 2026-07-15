@@ -52,14 +52,19 @@ final _remisionDatasource = RemisionMockDatasource();
 
 // Fix: store compartido para que publicaciones adjuntas a remisiones se vean en el tab Detalles.
 final _seguimientoDatasource = SeguimientoMemoryDatasource();
-final _seguimientoRepository = SeguimientoRepositoryImpl(_seguimientoDatasource);
+final _seguimientoRepository = SeguimientoRepositoryImpl(
+  _seguimientoDatasource,
+);
 
 final _sesionLocalDatasource = SesionLocalDatasource();
-final _sesionLocalRepository = SesionLocalRepositoryImpl(_sesionLocalDatasource);
+final _sesionLocalRepository = SesionLocalRepositoryImpl(
+  _sesionLocalDatasource,
+);
 
 final _instalacionDatasource = InstalacionLocalDatasource();
-final _instalacionRepository =
-    InstalacionRepositoryImpl(_instalacionDatasource);
+final _instalacionRepository = InstalacionRepositoryImpl(
+  _instalacionDatasource,
+);
 
 final _firmaDatasource = FirmaLocalDatasource();
 final _firmaRepository = FirmaRepositoryImpl(_firmaDatasource);
@@ -109,13 +114,15 @@ ObtenerSesionGuardadaUseCase createObtenerSesionGuardadaUseCase() =>
 
 InfoEstucturaController createInfoEstructuraController() {
   final generalDatasource = InfoEstructuraMockDatasource();
-  final generalRepository =
-      DetalleRemisionGeneralRepositoryImpl(generalDatasource);
+  final generalRepository = DetalleRemisionGeneralRepositoryImpl(
+    generalDatasource,
+  );
   final cargarGeneral = CargarDetalleRemisionGeneral(generalRepository);
 
   final detallesDatasource = DetalleRemisionDetallesMockDatasource();
-  final detallesRepository =
-      DetallesRemisionDetallesRepositoryImpl(detallesDatasource);
+  final detallesRepository = DetallesRemisionDetallesRepositoryImpl(
+    detallesDatasource,
+  );
   final cargarDetalles = CargarDetallesRemisionDetalles(detallesRepository);
   // Fix: lectura de firmas cacheadas (transportado + recibido).
   final obtenerFirma = ObtenerFirmaUseCase(_firmaRepository);
@@ -131,16 +138,10 @@ DetallesRemisionDetallesController createDetallesRemisionDetallesController() {
 InstalarController createInstalarController({String obra = 'Obra 1'}) {
   final cargarInstalacion = CargarInstalacionUseCase(_instalacionRepository);
   final guardarInstalacion = GuardarInstalacionUseCase(_instalacionRepository);
-  return InstalarController(
-    cargarInstalacion,
-    guardarInstalacion,
-    obra: obra,
-  );
+  return InstalarController(cargarInstalacion, guardarInstalacion, obra: obra);
 }
 
-FirmaController createFirmaController({
-  required TipoFirmaRemision tipo,
-}) {
+FirmaController createFirmaController({required TipoFirmaRemision tipo}) {
   final guardarFirma = GuardarFirmaUseCase(_firmaRepository);
   return FirmaController(guardarFirma, tipo: tipo);
 }

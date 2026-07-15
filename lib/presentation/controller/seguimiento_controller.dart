@@ -31,6 +31,9 @@ class SeguimientoController extends ChangeNotifier {
   List<Remision> remisionesParaAdjuntar = const [];
   final List<Remision> remisionesAdjuntas = [];
 
+  // Fix: varias fotos pendientes; la cámara in-app agrega a la lista.
+  final List<String> imagenesAdjuntas = [];
+
   bool cargandoPublicaciones = false;
   bool cargandoRemisiones = false;
   bool publicando = false;
@@ -76,7 +79,8 @@ class SeguimientoController extends ChangeNotifier {
   Future<void> publicarSeguimiento() async {
     final texto = borradorController.text.trim();
     final codigos = _resolverCodigosRemision();
-    if (texto.isEmpty && codigos.isEmpty) return;
+    final imagenes = List<String>.from(imagenesAdjuntas);
+    if (texto.isEmpty && codigos.isEmpty && imagenes.isEmpty) return;
 
     publicando = true;
     notifyListeners();
@@ -84,15 +88,17 @@ class SeguimientoController extends ChangeNotifier {
     try {
       final publicacion = PublicacionSeguimiento(
         id: DateTime.now().microsecondsSinceEpoch.toString(),
-        texto: texto.isEmpty
-            ? 'Remisiones: ${codigos.join(', ')}'
-            : texto,
+        texto: texto.isEmpty && imagenes.isNotEmpty
+            ? ''
+            : (texto.isEmpty ? 'Remisiones: ${codigos.join(', ')}' : texto),
         codigosRemision: codigos,
         fecha: DateTime.now(),
+        rutasImagen: imagenes,
       );
       await _guardarPublicacion(publicacion);
       borradorController.clear();
       remisionesAdjuntas.clear();
+      imagenesAdjuntas.clear();
       await cargarPublicaciones();
     } on AppException catch (e, st) {
       AppLogger.instance.error(
@@ -125,18 +131,20 @@ class SeguimientoController extends ChangeNotifier {
     return const [];
   }
 
-  void adjuntarDesdeGaleriaPendiente() {
-    AppLogger.instance.info(
-      'Adjuntar desde galería aún no implementado',
-      tag: 'Seguimiento',
-    );
+  // Fix: acumulá fotos para grilla 2x2; no reemplazar la anterior.
+  void asignarImagenAdjunta(String rutaLocal) {
+    imagenesAdjuntas.add(rutaLocal);
+    notifyListeners();
   }
 
-  void adjuntarDesdeCamaraPendiente() {
-    AppLogger.instance.info(
-      'Adjuntar desde cámara aún no implementado',
-      tag: 'Seguimiento',
-    );
+  void quitarImagenAdjunta(String rutaLocal) {
+    imagenesAdjuntas.remove(rutaLocal);
+    notifyListeners();
+  }
+
+  void quitarTodasImagenesAdjuntas() {
+    imagenesAdjuntas.clear();
+    notifyListeners();
   }
 
   Future<void> cargarRemisionesParaAdjuntar() async {

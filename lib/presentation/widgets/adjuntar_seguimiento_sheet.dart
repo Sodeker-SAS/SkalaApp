@@ -4,8 +4,10 @@ import 'package:flutter/material.dart';
 import 'package:skala/core/build_context_extension.dart';
 import 'package:skala/domian/entities/remision.dart';
 import 'package:skala/presentation/controller/seguimiento_controller.dart';
+import 'package:skala/presentation/page/seguimiento_camera_page.dart';
 import 'package:skala/presentation/theme/app_color.dart';
 import 'package:skala/presentation/utils/fecha_format_utils.dart';
+import 'package:skala/presentation/utils/seguimiento_galeria_picker.dart';
 
 // Fix: modal Adjuntar en widget dedicado; la page solo lo abre (sin mezclar fetch/API).
 Future<void> showAdjuntarSeguimientoSheet(
@@ -90,18 +92,28 @@ class AdjuntarSeguimientoSheet extends StatelessWidget {
                 icon: Icons.image_outlined,
                 title: 'Galería',
                 subtitle: 'Seleccionar imagen de la galería',
-                onTap: () {
+                onTap: () async {
                   Navigator.of(context).pop();
-                  controller.adjuntarDesdeGaleriaPendiente();
+                  if (!hostContext.mounted) return;
+                  // Fix: picker de galería; controller solo recibe rutas (sin ImagePicker).
+                  final rutas = await pickSeguimientoImagenesDesdeGaleria();
+                  if (rutas.isEmpty || !hostContext.mounted) return;
+                  for (final ruta in rutas) {
+                    controller.asignarImagenAdjunta(ruta);
+                  }
                 },
               ),
               _OpcionAdjuntar(
                 icon: Icons.photo_camera_outlined,
                 title: 'Cámara',
                 subtitle: 'Tomar foto con la cámara',
-                onTap: () {
+                onTap: () async {
                   Navigator.of(context).pop();
-                  controller.adjuntarDesdeCamaraPendiente();
+                  if (!hostContext.mounted) return;
+                  // Fix: cámara in-app (package camera); evita Activity del sistema que cierra la app.
+                  final ruta = await openSeguimientoCamera(hostContext);
+                  if (ruta == null || !hostContext.mounted) return;
+                  controller.asignarImagenAdjunta(ruta);
                 },
               ),
               if (mostrarOpcionRemisiones)
@@ -304,9 +316,7 @@ class _RemisionTile extends StatelessWidget {
   Widget build(BuildContext context) {
     return ListTile(
       leading: Icon(
-        seleccionada
-            ? Icons.check_circle
-            : Icons.description_outlined,
+        seleccionada ? Icons.check_circle : Icons.description_outlined,
         color: AppColors.secondary,
       ),
       title: Text(
