@@ -53,7 +53,8 @@ class Loginpage extends StatefulWidget {
 class _LoginpageState extends State<Loginpage> {
   LoginController get _controller => widget.controller;
 
-  // Fix: ingreso directo al menú sin validar credenciales ni persistir sesión.
+  // Fix: bypass intencional en desarrollo; cablear `_controller.iniciarSesion()`
+  // cuando exista API real (controller/use case ya están listos).
   Future<void> _login() async {
     if (!mounted) return;
     context.pushReplacement('/menu');
