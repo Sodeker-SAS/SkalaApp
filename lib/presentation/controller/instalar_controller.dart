@@ -12,13 +12,15 @@ class InstalarController extends ChangeNotifier {
     this._cargarInstalacion,
     this._guardarInstalacion, {
     required String obra,
-  }) : _obra = obra;
+    double porcentajeInicial = 0,
+  }) : _obra = obra,
+       porcentaje = PorcentajeInstalacionReglas.normalizar(porcentajeInicial);
 
   final CargarInstalacionUseCase _cargarInstalacion;
   final GuardarInstalacionUseCase _guardarInstalacion;
   final String _obra;
 
-  double porcentaje = 0;
+  double porcentaje;
   bool busy = false;
   bool cargandoInicial = false;
   String? errorMessage;
@@ -27,10 +29,15 @@ class InstalarController extends ChangeNotifier {
 
   Future<void> cargarProgreso() async {
     cargandoInicial = true;
+    errorMessage = null;
     notifyListeners();
 
     try {
-      porcentaje = await _cargarInstalacion(_obra);
+      // Fix: si no hay preferencia, se conserva el % inicial de la estructura (listado).
+      final guardado = await _cargarInstalacion(_obra);
+      if (guardado != null) {
+        porcentaje = PorcentajeInstalacionReglas.normalizar(guardado);
+      }
     } on AppException catch (e, st) {
       AppLogger.instance.error(
         'Error cargando progreso de instalación',

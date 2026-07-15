@@ -5,8 +5,9 @@ class CargarInstalacionUseCase {
 
   final InstalacionRepository _repository;
 
-  Future<double> call(String obra) async {
+  // Fix: null = sin guardado local; el controller puede caer al % de la estructura.
+  Future<double?> call(String obra) async {
     final instalacion = await _repository.leerInstalacion(obra.trim());
-    return instalacion?.porcentaje ?? 0;
+    return instalacion?.porcentaje;
   }
 }

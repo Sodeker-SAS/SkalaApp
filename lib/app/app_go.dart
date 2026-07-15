@@ -85,19 +85,14 @@ class _MainAppState extends State<MainApp> {
         GoRoute(
           path: '/instalar',
           builder: (context, state) {
-            // Fix: el listado envía ListadoEstructuras; fallback mock para deep links.
-            final estructura = state.extra is ListadoEstructuras
-                ? state.extra as ListadoEstructuras
-                : ListadoEstructuras(
-                    referencia: 'v-instalacion',
-                    alto: 2.31,
-                    ancho: 3.37,
-                    color: 'blanco brillante 9003 y cristal importado',
-                    vidrio: 'Vidrio 1',
-                    ubicacion: 'piso 2 a piso 9',
-                    porcentajeInstalacion: 0.6,
-                  );
-            return InstalarPage(estructura: estructura);
+            // Fix: sin fallback mock; exige ListadoEstructuras desde el listado.
+            final estructura = state.extra;
+            if (estructura is! ListadoEstructuras) {
+              return const Scaffold(
+                body: Center(child: Text('Estructura no encontrada')),
+              );
+            }
+            return InstalarScope(estructura: estructura);
           },
         ),
         GoRoute(

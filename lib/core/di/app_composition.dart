@@ -135,10 +135,10 @@ DetallesRemisionDetallesController createDetallesRemisionDetallesController() {
   return DetallesRemisionDetallesController(validarFirmaRemision);
 }
 
-InstalarController createInstalarController({String obra = 'Obra 1'}) {
-  final cargarInstalacion = CargarInstalacionUseCase(_instalacionRepository);
-  final guardarInstalacion = GuardarInstalacionUseCase(_instalacionRepository);
-  return InstalarController(cargarInstalacion, guardarInstalacion, obra: obra);
+// Fix: obra = referencia de estructura; porcentajeInicial hasta que haya guardado local.
+InstalarController createInstalarController({
+  required String obra,
+  double porcentajeInicial = 0,
 }
 
 FirmaController createFirmaController({required TipoFirmaRemision tipo}) {
