@@ -187,6 +187,8 @@ NoconformidadesController createNoconformidadesController() {
   final ncRepository = NoconformidadRepositoryImpl(detallesRepository);
   final cargar = CargarNoconformidadesUseCase(ncRepository);
   final buscar = BuscarNoconformidadPorCodigoUseCase(ncRepository);
+  // Fix: FAB + usa la misma fuente de OPs que el escaneo (via use case).
+  final cargarDetalles = CargarDetallesRemisionDetalles(detallesRepository);
 
-  return NoconformidadesController(cargar, buscar);
+  return NoconformidadesController(cargar, buscar, cargarDetalles);
 }

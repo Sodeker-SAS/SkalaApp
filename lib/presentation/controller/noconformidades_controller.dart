@@ -1,9 +1,11 @@
 import 'package:flutter/foundation.dart';
+import 'package:skala/aplication/detalle_remision/cargar_detalles_remision_detalles.dart';
 import 'package:skala/aplication/noconformidades/buscar_noconformidad_por_codigo.dart';
 import 'package:skala/aplication/noconformidades/cargar_noconformidades.dart';
 import 'package:skala/core/error/app_exception.dart';
 import 'package:skala/core/error/error_mapper.dart';
 import 'package:skala/core/logging/app_logger.dart';
+import 'package:skala/domian/entities/detalles_remision/detalles_remision_detalles.dart';
 import 'package:skala/domian/entities/noconformidad/noconformidad.dart';
 
 // Refactor: estado de listado; sin datos mock ni ImagePicker aquí.
@@ -11,10 +13,13 @@ class NoconformidadesController extends ChangeNotifier {
   NoconformidadesController(
     this._cargarNoconformidades,
     this._buscarPorCodigo,
+    this._cargarDetalles,
   );
 
   final CargarNoconformidadesUseCase _cargarNoconformidades;
   final BuscarNoconformidadPorCodigoUseCase _buscarPorCodigo;
+  // Fix: modal + lista OPs; presentation no importa el mock datasource.
+  final CargarDetallesRemisionDetalles _cargarDetalles;
 
   List<Noconformidad> items = const [];
   bool cargando = false;
@@ -104,5 +109,32 @@ class NoconformidadesController extends ChangeNotifier {
     items = [...items, item];
     errorMessage = null;
     notifyListeners();
+  }
+
+  // Fix: FAB + abre modal con OPs de remisión (mismo origen que el escaneo).
+  Future<List<DetallesRemisionDetalles>> listarOpcionesRegistro() async {
+    try {
+      return await _cargarDetalles();
+    } on AppException catch (e, st) {
+      AppLogger.instance.error(
+        'Error listando OPs para registrar NC',
+        error: e,
+        stackTrace: st,
+        tag: 'Noconformidades',
+      );
+      errorMessage = ErrorMapper.toUserMessage(e);
+      notifyListeners();
+      return const [];
+    } catch (e, st) {
+      AppLogger.instance.error(
+        'Error inesperado listando OPs para NC',
+        error: e,
+        stackTrace: st,
+        tag: 'Noconformidades',
+      );
+      errorMessage = ErrorMapper.fromObject(e);
+      notifyListeners();
+      return const [];
+    }
   }
 }

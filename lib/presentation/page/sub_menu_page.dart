@@ -107,18 +107,14 @@ class _SubMenuPageState extends State<SubMenuPage> {
                             padding: const EdgeInsets.all(5),
                             child: _SubmenuRecibe(
                               descripcion:
-                                  'Registra e informa no conformidades del listado de las estructuras',
+                                  'Registra e informa no conformidades',
                               titulo: 'Registro no conformidades',
                               imagen: 'assets/icons/no_conformidad.png',
                               iconScale: 290 / 305,
                               ontap: () {
-                                // Fix: pasar obra al Scope de no-conformidades (título/contexto).
-                                context.push(
-                                  '/noconformidades',
-                                  extra: widget.obra,
-                                );
+                                context.push('/noconformidades');
                               },
-                              color: AppColors.secondary,
+                              color: AppColors.danger,
                             ),
                           ),
                         ],
@@ -159,7 +155,7 @@ class _SubmenuRecibe extends StatelessWidget {
       // Fix: sin clip la franja lateral no respetaba las esquinas redondeadas de la tarjeta.
       clipBehavior: Clip.antiAlias,
       child: SizedBox(
-        height: 180,
+        height: 160,
         child: InkWell(
           onTap: ontap,
           child: Stack(
@@ -217,7 +213,7 @@ class _SubmenuRecibe extends StatelessWidget {
                           titulo,
                           style: TextStyle(
                             color: AppColors.text1,
-                            fontSize: 20 * context.fontScale,
+                            fontSize: 19 * context.fontScale,
                             fontWeight: FontWeight.w700,
                           ),
                         ),
@@ -243,7 +239,7 @@ class _SubmenuRecibe extends StatelessWidget {
                       ),
                       child: Icon(
                         Icons.arrow_forward_ios_rounded,
-                        color: AppColors.primary,
+                        color: color,
                         size: 20,
                       ),
                     ),

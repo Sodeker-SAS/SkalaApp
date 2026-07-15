@@ -13,6 +13,7 @@ import 'package:skala/presentation/utils/estado_color_utils.dart';
 import 'package:skala/presentation/utils/estado_noconformidad_ui.dart';
 import 'package:skala/presentation/utils/noconformidad_media_picker.dart';
 import 'package:skala/presentation/widgets/remision_header.dart';
+import 'package:skala/presentation/widgets/seleccionar_op_noconformidad_sheet.dart';
 
 // Fix: Scope cablea controller vía DI; la page no instancia repos ni mocks.
 class NoconformidadesScope extends StatefulWidget {
@@ -61,7 +62,23 @@ class NoconformidadesPage extends StatelessWidget {
   Future<void> _escanearYRegistrar(BuildContext context) async {
     final codigo = await context.push<String>('/scaner?modo=codigo');
     if (codigo == null || !context.mounted) return;
+    await _abrirRegistroConCodigo(context, codigo);
+  }
 
+  // Fix: FAB + lista OPs → mismo destino que el escaneo (registro NC).
+  Future<void> _seleccionarOpYRegistrar(BuildContext context) async {
+    final detalle = await showSeleccionarOpNoconformidadSheet(
+      context,
+      controller: controller,
+    );
+    if (detalle == null || !context.mounted) return;
+    await _abrirRegistroConCodigo(context, detalle.op.toString());
+  }
+
+  Future<void> _abrirRegistroConCodigo(
+    BuildContext context,
+    String codigo,
+  ) async {
     final borrador = await controller.buscarPorCodigo(codigo);
     if (!context.mounted) return;
     if (borrador == null) {
@@ -112,24 +129,46 @@ class NoconformidadesPage extends StatelessWidget {
             ),
           ],
         ),
-        floatingActionButton: Material(
-          elevation: 6,
-          shadowColor: AppColors.secondary.withValues(alpha: 0.35),
-          shape: const CircleBorder(),
-          color: AppColors.secondary,
-          child: InkWell(
-            onTap: () => _escanearYRegistrar(context),
-            customBorder: const CircleBorder(),
-            child: SizedBox(
-              width: 64,
-              height: 64,
-              child: Icon(
-                Icons.qr_code_scanner,
-                size: 30,
-                color: AppColors.text3,
+        // Fix: FAB + encima del escáner; abre modal de OPs sin quitar el flujo QR.
+        floatingActionButton: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Material(
+              elevation: 4,
+              shadowColor: AppColors.primary.withValues(alpha: 0.3),
+              shape: const CircleBorder(),
+              color: AppColors.primary,
+              child: InkWell(
+                onTap: () => _seleccionarOpYRegistrar(context),
+                customBorder: const CircleBorder(),
+                child: SizedBox(
+                  width: 64,
+                  height: 64,
+                  child: Icon(Icons.add, size: 28, color: AppColors.text3),
+                ),
               ),
             ),
-          ),
+            const SizedBox(height: 12),
+            Material(
+              elevation: 6,
+              shadowColor: AppColors.secondary.withValues(alpha: 0.35),
+              shape: const CircleBorder(),
+              color: AppColors.secondary,
+              child: InkWell(
+                onTap: () => _escanearYRegistrar(context),
+                customBorder: const CircleBorder(),
+                child: SizedBox(
+                  width: 70,
+                  height: 70,
+                  child: Icon(
+                    Icons.qr_code_scanner,
+                    size: 30,
+                    color: AppColors.text3,
+                  ),
+                ),
+              ),
+            ),
+          ],
         ),
       ),
     );
@@ -366,7 +405,7 @@ class _NoconformidadTileState extends State<_NoconformidadTile> {
                     ),
                     const SizedBox(height: 12),
                     _MetaFilaNc(
-                      icon: Icons.door_front_door_outlined,
+                      icon: Icons.article_outlined,
                       texto: item.descripcion.toUpperCase(),
                     ),
                     const SizedBox(height: 6),
