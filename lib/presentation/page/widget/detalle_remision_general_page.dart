@@ -9,6 +9,7 @@ import 'package:skala/domian/entities/remision.dart';
 import 'package:skala/presentation/theme/app_border_radius.dart';
 import 'package:skala/presentation/theme/app_color.dart';
 import 'package:skala/presentation/utils/fecha_format_utils.dart';
+import 'package:skala/presentation/utils/moneda_format_utils.dart';
 
 class DetalleRemisionGeneralPage extends StatefulWidget {
   const DetalleRemisionGeneralPage({
@@ -65,10 +66,13 @@ class _DetalleRemisionGeneralPageState
                 value: formatearFechaSinHora(widget.remision.fechaRemision),
                 color: AppColors.secondary,
               ),
+              // Fix: valor con puntos de mil/millón y sin decimales (antes toString crudo).
               _InfoRow(
                 icon: Icons.attach_money,
                 text: 'VALOR',
-                value: widget.detalleRemisionGeneral.valor.toString(),
+                value: formatearMonedaSinDecimales(
+                  widget.detalleRemisionGeneral.valor,
+                ),
                 color: AppColors.secondary,
               ),
             ],
@@ -108,10 +112,7 @@ class _DetalleRemisionGeneralPageState
               ),
               const SizedBox(height: 10),
               // Fix: 2.ª firma del mismo botón → RECIBIDO POR.
-              _FirmaField(
-                label: 'RECIBIDO POR',
-                firma: widget.firmaRecibida,
-              ),
+              _FirmaField(label: 'RECIBIDO POR', firma: widget.firmaRecibida),
             ],
           ),
         ],
