@@ -1,4 +1,12 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <!-- Fix: cámara in-app (package camera) para Seguimiento sin salir de Flutter. -->
+    <uses-permission android:name="android.permission.CAMERA" />
+    <!-- Fix: galería (image_picker) en Android 12 e inferiores. -->
+    <uses-permission android:name="android.permission.READ_EXTERNAL_STORAGE" android:maxSdkVersion="32" />
+    <uses-permission android:name="android.permission.READ_MEDIA_IMAGES" />
+    <uses-feature
+        android:name="android.hardware.camera"
+        android:required="false" />
     <application
         android:label="Skala"
         android:name="${applicationName}"

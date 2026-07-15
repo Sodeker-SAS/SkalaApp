@@ -45,5 +45,10 @@
 	<true/>
 	<key>UIApplicationSupportsIndirectInputEvents</key>
 	<true/>
+	<!-- Fix: cámara in-app en Seguimiento; evita cámara del sistema que reinicia la app. -->
+	<key>NSCameraUsageDescription</key>
+	<string>Skala necesita la cámara para adjuntar fotos al seguimiento.</string>
+	<key>NSPhotoLibraryUsageDescription</key>
+	<string>Skala necesita acceso a la galería para adjuntar imágenes al seguimiento.</string>
 </dict>
 </plist>
