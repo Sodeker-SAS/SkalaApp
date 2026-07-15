@@ -3,11 +3,14 @@ import 'package:flutter/services.dart';
 import 'package:go_router/go_router.dart';
 import 'package:skala/core/build_context_extension.dart';
 import 'package:skala/domian/entities/detalles_remision/detalles_remision_detalles.dart';
+import 'package:skala/domian/entities/estado_noconformidad.dart';
 import 'package:skala/presentation/controller/detalles_remision/detalles_remision_detalles_controller.dart';
 import 'package:skala/presentation/controller/detalles_remision_controller.dart';
 import 'package:skala/presentation/theme/app_border_radius.dart';
 import 'package:skala/presentation/theme/app_color.dart';
 import 'package:skala/presentation/theme/busqueda_input_decoration.dart';
+import 'package:skala/presentation/utils/estado_color_utils.dart';
+import 'package:skala/presentation/utils/estado_noconformidad_ui.dart';
 
 class DetalleRemisionDetallesPage extends StatelessWidget {
   const DetalleRemisionDetallesPage({
@@ -134,6 +137,14 @@ class _ArticulosLista extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final fontScale = context.fontScale;
+    // Fix: mock/API mandan 1/2; se traduce a etiqueta + color (danger/success).
+    final codigoEstado = detalle.estado;
+    final estadoNc = codigoEstado == null
+        ? null
+        : EstadoNoconformidad.fromCode(codigoEstado);
+    final colorEstado = estadoNc == null
+        ? null
+        : EstadoNoconformidadColorUtils.colorDe(estadoNc);
 
     return Material(
       elevation: 2,
@@ -149,7 +160,7 @@ class _ArticulosLista extends StatelessWidget {
               width: 6,
               // Fix: IntrinsicHeight+stretch estira la franja; double.infinity revienta en ListView.
               decoration: BoxDecoration(
-                color: AppColors.primary,
+                color: colorEstado ?? AppColors.primary,
                 borderRadius: const BorderRadius.only(
                   topLeft: AppBorderRadius.radius,
                   bottomLeft: AppBorderRadius.radius,
@@ -197,6 +208,30 @@ class _ArticulosLista extends StatelessWidget {
                               color: AppColors.text1,
                             ),
                           ),
+                          if (estadoNc != null && colorEstado != null) ...[
+                            const SizedBox(height: 8),
+                            Align(
+                              alignment: Alignment.centerLeft,
+                              child: Container(
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: 10,
+                                  vertical: 4,
+                                ),
+                                decoration: BoxDecoration(
+                                  color: colorEstado.withValues(alpha: 0.12),
+                                  borderRadius: AppBorderRadius.circular,
+                                ),
+                                child: Text(
+                                  estadoNoconformidadLabel(estadoNc),
+                                  style: TextStyle(
+                                    fontSize: 11 * fontScale,
+                                    fontWeight: FontWeight.w600,
+                                    color: colorEstado,
+                                  ),
+                                ),
+                              ),
+                            ),
+                          ],
                         ],
                       ),
                     ),

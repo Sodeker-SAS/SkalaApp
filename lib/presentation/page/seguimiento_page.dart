@@ -358,7 +358,6 @@ class _SeguimientoPageState extends State<SeguimientoPage> {
                   ),
                 ),
                 // Fix: icono basura del mock Novedades (visual; acción aún no cableada).
-                Icon(Icons.delete_outline, color: AppColors.text2, size: 22),
               ],
             ),
             if (texto.isNotEmpty) ...[

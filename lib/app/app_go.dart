@@ -14,6 +14,7 @@ import 'package:skala/presentation/page/listado_estructuras.dart'
     hide ListadoEstructuras;
 import 'package:skala/presentation/page/login_page.dart';
 import 'package:skala/presentation/page/menu_page.dart';
+import 'package:skala/presentation/page/noconformidades_page.dart';
 import 'package:skala/presentation/page/scaner_page.dart';
 import 'package:skala/presentation/page/seguimiento_page.dart';
 import 'package:skala/presentation/page/sub_menu_page.dart';
@@ -107,6 +108,10 @@ class _MainAppState extends State<MainApp> {
           path: '/seguimiento',
           // Fix: Scope inyecta SeguimientoController; la page ya exige el param required.
           builder: (_, _) => const SeguimientoScope(),
+        ),
+        GoRoute(
+          path: '/noconformidades',
+          builder: (_, _) => const NoconformidadesPage(),
         ),
       ],
     );

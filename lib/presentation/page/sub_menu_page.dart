@@ -94,11 +94,25 @@ class _SubMenuPageState extends State<SubMenuPage> {
                             padding: const EdgeInsets.all(5),
                             child: _SubmenuRecibe(
                               descripcion: 'Seguimiento de la obra',
-                              titulo: 'Seguimiento',
+                              titulo: 'Seguimientos',
                               imagen: 'assets/icons/seguimiento.png',
                               iconScale: 250 / 305,
                               ontap: () {
                                 context.push('/seguimiento');
+                              },
+                              color: AppColors.primary,
+                            ),
+                          ),
+                          Padding(
+                            padding: const EdgeInsets.all(5),
+                            child: _SubmenuRecibe(
+                              descripcion:
+                                  'Registra e informa noconformidades del listado de las estructuras',
+                              titulo: 'Registro de noconformidades',
+                              imagen: 'assets/icons/no_conformidad.png',
+                              iconScale: 290 / 305,
+                              ontap: () {
+                                context.push('/noconformidades');
                               },
                               color: AppColors.primary,
                             ),

@@ -6,6 +6,8 @@ class DetallesRemisionDetalles {
   final int cantidad;
   final int cantArticulos;
   final String articulos;
+  final String? noconformidad;
+  final int? estado;
 
   const DetallesRemisionDetalles._({
     required this.op,
@@ -13,6 +15,8 @@ class DetallesRemisionDetalles {
     required this.cantidad,
     required this.cantArticulos,
     required this.articulos,
+    required this.noconformidad,
+    required this.estado,
   });
 
   factory DetallesRemisionDetalles({
@@ -21,6 +25,8 @@ class DetallesRemisionDetalles {
     required int cantidad,
     required int cantArticulos,
     required String articulos,
+    required String? noconformidad,
+    required int? estado,
   }) {
     return DetallesRemisionDetalles._(
       op: op,
@@ -28,6 +34,8 @@ class DetallesRemisionDetalles {
       cantidad: cantidad,
       cantArticulos: cantArticulos,
       articulos: normalizeDisplayText(articulos),
+      noconformidad: noconformidad,
+      estado: estado,
     );
   }
 }

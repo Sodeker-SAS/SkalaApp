@@ -1,5 +1,6 @@
 import 'dart:ui';
 
+import 'package:skala/domian/entities/estado_noconformidad.dart';
 import 'package:skala/domian/entities/estado_obra.dart';
 import 'package:skala/domian/entities/estado_remision.dart';
 import 'package:skala/presentation/theme/app_color.dart';
@@ -28,6 +29,16 @@ class EstadoObraColorUtils {
       EstadoObra.todos => AppColors.primary,
       EstadoObra.enProceso => AppColors.warning,
       EstadoObra.finalizado => AppColors.success,
+    };
+  }
+}
+
+class EstadoNoconformidadColorUtils {
+  // Fix: 1 = no resuelto (danger), 2 = resuelto (success); no mostrar número crudo.
+  static Color colorDe(EstadoNoconformidad estado) {
+    return switch (estado) {
+      EstadoNoconformidad.noResuelto => AppColors.danger,
+      EstadoNoconformidad.resuelto => AppColors.success,
     };
   }
 }
