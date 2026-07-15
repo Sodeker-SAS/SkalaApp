@@ -56,7 +56,15 @@ class _MainAppState extends State<MainApp> {
             return ListadoRemisionScope(obra: obra);
           },
         ),
-        GoRoute(path: '/scaner', builder: (_, _) => const ScanerScope()),
+        GoRoute(
+          path: '/scaner',
+          builder: (context, state) {
+            // Fix: ?modo=codigo → devolver String al caller (lista NC).
+            final soloCodigo =
+                state.uri.queryParameters['modo'] == 'codigo';
+            return ScanerScope(soloDevolverCodigo: soloCodigo);
+          },
+        ),
         GoRoute(
           path: '/info_estructura',
           builder: (context, state) {
@@ -106,7 +114,11 @@ class _MainAppState extends State<MainApp> {
         ),
         GoRoute(
           path: '/noconformidades',
-          builder: (_, _) => const NoconformidadesPage(),
+          builder: (context, state) {
+            // Fix: obra opcional para título; el listado mock carga vía use case.
+            final obra = state.extra is Obra ? state.extra as Obra : null;
+            return NoconformidadesScope(obra: obra);
+          },
         ),
       ],
     );

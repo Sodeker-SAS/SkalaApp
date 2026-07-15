@@ -107,14 +107,18 @@ class _SubMenuPageState extends State<SubMenuPage> {
                             padding: const EdgeInsets.all(5),
                             child: _SubmenuRecibe(
                               descripcion:
-                                  'Registra e informa noconformidades del listado de las estructuras',
-                              titulo: 'Registro de noconformidades',
+                                  'Registra e informa no conformidades del listado de las estructuras',
+                              titulo: 'Registro no conformidades',
                               imagen: 'assets/icons/no_conformidad.png',
                               iconScale: 290 / 305,
                               ontap: () {
-                                context.push('/noconformidades');
+                                // Fix: pasar obra al Scope de no-conformidades (título/contexto).
+                                context.push(
+                                  '/noconformidades',
+                                  extra: widget.obra,
+                                );
                               },
-                              color: AppColors.primary,
+                              color: AppColors.secondary,
                             ),
                           ),
                         ],

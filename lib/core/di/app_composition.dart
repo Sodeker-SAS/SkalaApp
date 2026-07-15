@@ -10,6 +10,8 @@ import 'package:skala/aplication/firma/obtener_firma.dart';
 import 'package:skala/aplication/instalacion/cargar_instalacion.dart';
 import 'package:skala/aplication/instalacion/guardar_instalacion.dart';
 import 'package:skala/aplication/lista_obras/cargar_listas_obras.dart';
+import 'package:skala/aplication/noconformidades/buscar_noconformidad_por_codigo.dart';
+import 'package:skala/aplication/noconformidades/cargar_noconformidades.dart';
 import 'package:skala/aplication/obras/cargar_obras.dart';
 import 'package:skala/aplication/remisiones/cargar_remisiones.dart';
 import 'package:skala/aplication/remisiones/obtener_remision_por_codigo.dart';
@@ -25,6 +27,7 @@ import 'package:skala/data/auth/datasources/auth_mock_datasource.dart';
 import 'package:skala/data/auth/datasources/sesion_local_datasource.dart';
 import 'package:skala/data/auth/repositories/auth_repository_impl.dart';
 import 'package:skala/data/auth/repositories/sesion_local_repository_impl.dart';
+import 'package:skala/data/noconformidades/repositories/noconformidad_repository_impl.dart';
 import 'package:skala/data/obras/listados_estructuras_mock_datasource.dart';
 import 'package:skala/data/obras/obra_mock_datasource.dart';
 import 'package:skala/data/obras/repositories/listados_estructura_repository_impl.dart';
@@ -44,6 +47,7 @@ import 'package:skala/data/obras/repositories/obra_repository_impl.dart';
 import 'package:skala/presentation/controller/lista_remision_controller.dart';
 import 'package:skala/presentation/controller/login_controller.dart';
 import 'package:skala/presentation/controller/detalles_remision_controller.dart';
+import 'package:skala/presentation/controller/noconformidades_controller.dart';
 import 'package:skala/presentation/controller/scaner_controller.dart';
 import 'package:skala/presentation/controller/seguimiento_controller.dart';
 
@@ -139,6 +143,15 @@ DetallesRemisionDetallesController createDetallesRemisionDetallesController() {
 InstalarController createInstalarController({
   required String obra,
   double porcentajeInicial = 0,
+}) {
+  final cargarInstalacion = CargarInstalacionUseCase(_instalacionRepository);
+  final guardarInstalacion = GuardarInstalacionUseCase(_instalacionRepository);
+  return InstalarController(
+    cargarInstalacion,
+    guardarInstalacion,
+    obra: obra,
+    porcentajeInicial: porcentajeInicial,
+  );
 }
 
 FirmaController createFirmaController({required TipoFirmaRemision tipo}) {
@@ -164,4 +177,16 @@ SeguimientoController createSeguimientoController({
     guardarPublicacion: guardarPublicacion,
     codigoRemisionContexto: codigoRemisionContexto,
   );
+}
+
+// Fix: NC gira alrededor de detalles remisión; un solo repo + mapper, sin mock NC aparte.
+NoconformidadesController createNoconformidadesController() {
+  final detallesDatasource = DetalleRemisionDetallesMockDatasource();
+  final detallesRepository =
+      DetallesRemisionDetallesRepositoryImpl(detallesDatasource);
+  final ncRepository = NoconformidadRepositoryImpl(detallesRepository);
+  final cargar = CargarNoconformidadesUseCase(ncRepository);
+  final buscar = BuscarNoconformidadPorCodigoUseCase(ncRepository);
+
+  return NoconformidadesController(cargar, buscar);
 }

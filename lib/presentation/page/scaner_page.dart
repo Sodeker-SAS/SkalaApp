@@ -11,7 +11,10 @@ import 'package:flutter/services.dart';
 
 // Refactor: scope conserva el controller; la ruta no instancia use cases (mismo patrón que listados).
 class ScanerScope extends StatefulWidget {
-  const ScanerScope({super.key});
+  const ScanerScope({super.key, this.soloDevolverCodigo = false});
+
+  // Fix: NC solo necesita el código; remisiones siguen buscando Remision.
+  final bool soloDevolverCodigo;
 
   @override
   State<ScanerScope> createState() => _ScanerScopeState();
@@ -46,14 +49,22 @@ class _ScanerScopeState extends State<ScanerScope> {
 
   @override
   Widget build(BuildContext context) {
-    return ScanerPage(controller: _controller);
+    return ScanerPage(
+      controller: _controller,
+      soloDevolverCodigo: widget.soloDevolverCodigo,
+    );
   }
 }
 
 class ScanerPage extends StatefulWidget {
-  const ScanerPage({super.key, required this.controller});
+  const ScanerPage({
+    super.key,
+    required this.controller,
+    this.soloDevolverCodigo = false,
+  });
 
   final ScanerController controller;
+  final bool soloDevolverCodigo;
 
   @override
   State<ScanerPage> createState() => _ScanerPageState();
@@ -77,6 +88,9 @@ class _ScanerPageState extends State<ScanerPage> {
   void _onControllerChanged() {
     if (!mounted) return;
 
+    // Fix: en modo NC no esperamos remisión; el pop ya ocurrió al escanear.
+    if (widget.soloDevolverCodigo) return;
+
     if (_controller.errorMessage != null) {
       ScaffoldMessenger.of(
         context,
@@ -99,6 +113,13 @@ class _ScanerPageState extends State<ScanerPage> {
     _controller.tryCaptureBarcode(capture, (code) async {
       await _controller.scannerController.stop();
       if (!mounted) return;
+
+      // Fix: NC pide el raw del QR; no mezclar con búsqueda de remisión.
+      if (widget.soloDevolverCodigo) {
+        context.pop(code);
+        return;
+      }
+
       await _controller.procesarCodigo(code);
     });
   }

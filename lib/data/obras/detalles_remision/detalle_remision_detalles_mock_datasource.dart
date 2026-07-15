@@ -48,4 +48,12 @@ class DetalleRemisionDetallesMockDatasource {
       ),
     ];
   }
+
+  Future<DetallesRemisionDetalles?> obtenerPorOp(int op) async {
+    final detalles = await fetchDetalleRemisionDetalles();
+    for (final detalle in detalles) {
+      if (detalle.op == op) return detalle;
+    }
+    return null;
+  }
 }

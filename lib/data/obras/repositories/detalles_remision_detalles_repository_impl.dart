@@ -11,4 +11,9 @@ class DetallesRemisionDetallesRepositoryImpl
   @override
   Future<List<DetallesRemisionDetalles>> fetchDetalleRemisionDetalles() =>
       _datasource.fetchDetalleRemisionDetalles();
+
+  // Fix: cumple el contrato de dominio; presentation no debe tocar el mock.
+  @override
+  Future<DetallesRemisionDetalles?> obtenerPorOp(int op) =>
+      _datasource.obtenerPorOp(op);
 }
