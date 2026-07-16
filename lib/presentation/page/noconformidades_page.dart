@@ -118,7 +118,6 @@ class NoconformidadesPage extends StatelessWidget {
               height: headerTotal,
               onBack: () => context.pop(),
               title: titulo,
-              subtitle: 'Registro de no conformidades',
               compactTypography: true,
             ),
             Expanded(

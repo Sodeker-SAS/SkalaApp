@@ -46,7 +46,7 @@ class _SubMenuPageState extends State<SubMenuPage> {
                     padding: const EdgeInsets.only(
                       left: 16,
                       right: 16,
-                      top: 10,
+                      top: 0,
                       bottom: 10,
                     ),
                     child: ConstrainedBox(
@@ -63,6 +63,7 @@ class _SubMenuPageState extends State<SubMenuPage> {
                               titulo: 'Recibe',
                               imagen: 'assets/icons/icon_recibido.png',
                               descripcion: 'Registra y confirma materiales.',
+                              badgeCount: 9,
                               ontap: () {
                                 context.push(
                                   '/listado_remision',
@@ -106,7 +107,7 @@ class _SubMenuPageState extends State<SubMenuPage> {
                             padding: const EdgeInsets.all(5),
                             child: _SubmenuRecibe(
                               descripcion: 'Registra no conformidades',
-                              titulo: 'Registro no conformidades',
+                              titulo: 'No conformidades',
                               imagen: 'assets/icons/no_conformidad.png',
                               iconScale: 290 / 305,
                               ontap: () {
@@ -137,6 +138,7 @@ class _SubmenuRecibe extends StatelessWidget {
     required this.ontap,
     required this.color,
     this.iconScale = 1,
+    this.badgeCount,
   });
 
   final String titulo;
@@ -145,8 +147,11 @@ class _SubmenuRecibe extends StatelessWidget {
   final VoidCallback ontap;
   final Color color;
   final double iconScale;
+  final int? badgeCount;
   @override
   Widget build(BuildContext context) {
+    final badgeCount = this.badgeCount;
+
     return Material(
       elevation: 8,
       borderRadius: AppBorderRadius.circular,
@@ -211,7 +216,7 @@ class _SubmenuRecibe extends StatelessWidget {
                           titulo,
                           style: TextStyle(
                             color: AppColors.text1,
-                            fontSize: 19 * context.fontScale,
+                            fontSize: 16 * context.fontScale,
                             fontWeight: FontWeight.w700,
                           ),
                         ),
@@ -222,7 +227,10 @@ class _SubmenuRecibe extends StatelessWidget {
                           decoration: BoxDecoration(color: color),
                         ),
                         SizedBox(height: 5),
-                        Text(descripcion),
+                        Text(
+                          descripcion,
+                          style: TextStyle(fontSize: 12 * context.fontScale),
+                        ),
                       ],
                     ),
                   ),
@@ -244,6 +252,29 @@ class _SubmenuRecibe extends StatelessWidget {
                   ),
                 ],
               ),
+              // Fix: badge rojo opcional para destacar conteos pendientes sin mezclar consultas de datos en la UI.
+              if (badgeCount != null && badgeCount > 0)
+                Positioned(
+                  top: 8,
+                  right: 8,
+                  child: Container(
+                    width: 24,
+                    height: 24,
+                    alignment: Alignment.center,
+                    decoration: BoxDecoration(
+                      color: AppColors.danger,
+                      shape: BoxShape.circle,
+                    ),
+                    child: Text(
+                      '$badgeCount',
+                      style: TextStyle(
+                        color: Colors.white,
+                        fontSize: 11 * context.fontScale,
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
+                  ),
+                ),
             ],
           ),
         ),

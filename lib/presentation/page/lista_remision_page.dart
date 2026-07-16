@@ -19,7 +19,7 @@ import 'package:skala/presentation/widgets/fecha_qx_picker.dart';
 import 'package:skala/presentation/widgets/remision_header.dart';
 
 // Fix: padding superior del listado bajo la tarjeta de búsqueda; la tarjeta de remisiones es más alta (título + filtros).
-const _listaRemisionTopPadding = 135.0;
+const _listaRemisionTopPadding = 140.0;
 
 // Fix: al volver de info_estructura GoRouter recreaba el controller en el builder
 // y remisiones quedaba null sin recargar; el scope conserva el controller en State.
@@ -469,7 +469,7 @@ class _RemisionItem extends StatelessWidget {
                             Text(
                               'Nº ${remision.codigoRemision.toString()}',
                               style: TextStyle(
-                                fontSize: 15 * fontScale,
+                                fontSize: 14 * fontScale,
                                 fontWeight: FontWeight.w700,
                                 color: AppColors.text1,
                               ),
@@ -500,7 +500,7 @@ class _RemisionItem extends StatelessWidget {
                           horizontal: 10,
                           vertical: 4,
                         ),*/
-                        width: 120,
+                        width: 100 * fontScale,
                         height: 30,
                         alignment: Alignment.center,
                         decoration: BoxDecoration(

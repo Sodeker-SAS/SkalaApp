@@ -14,7 +14,7 @@ import 'package:skala/presentation/utils/porcentaje_format_utils.dart';
 import 'package:skala/presentation/widgets/remision_header.dart';
 
 // Fix: padding bajo la tarjeta de búsqueda; mismo patrón que lista_remision_page.
-const _listadoEstructurasTopPadding = 100.0;
+const _listadoEstructurasTopPadding = 110.0;
 
 // Refactor: scope en el mismo archivo; la ruta crea/dispose el controller, la page solo lo consume.
 class ListadoEstructurasScope extends StatefulWidget {

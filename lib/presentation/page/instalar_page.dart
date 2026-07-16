@@ -44,10 +44,7 @@ class _InstalarScopeState extends State<InstalarScope> {
 
   @override
   Widget build(BuildContext context) {
-    return InstalarPage(
-      estructura: widget.estructura,
-      controller: _controller,
-    );
+    return InstalarPage(estructura: widget.estructura, controller: _controller);
   }
 }
 
@@ -142,15 +139,16 @@ class _InformacionInstalacionCard extends StatelessWidget {
     if (!ok) {
       final error = controller.errorMessage;
       if (error != null) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text(error)),
-        );
+        ScaffoldMessenger.of(
+          context,
+        ).showSnackBar(SnackBar(content: Text(error)));
       }
       return;
     }
-    ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(content: Text('Instalación guardada')),
-    );
+    /*ScaffoldMessenger.of(
+      context,
+    ).showSnackBar(const SnackBar(content: Text('Instalación guardada')));*/
+    context.go('/listado_estructura');
   }
 
   @override
@@ -349,22 +347,29 @@ class _InformacionInstalacionCard extends StatelessWidget {
                                     size: 30,
                                   ),
                                   SizedBox(width: 10),
-                                  Column(
-                                    crossAxisAlignment:
-                                        CrossAxisAlignment.start,
-                                    mainAxisAlignment: MainAxisAlignment.center,
-                                    children: [
-                                      Text(
-                                        'Instalación completada',
-                                        style: TextStyle(
-                                          fontSize: 14 * context.fontScale,
-                                          fontWeight: FontWeight.bold,
+                                  Expanded(
+                                    child: Column(
+                                      crossAxisAlignment:
+                                          CrossAxisAlignment.start,
+                                      mainAxisAlignment:
+                                          MainAxisAlignment.center,
+                                      children: [
+                                        Text(
+                                          'Instalación completada',
+                                          style: TextStyle(
+                                            fontSize: 14 * context.fontScale,
+                                            fontWeight: FontWeight.bold,
+                                          ),
                                         ),
-                                      ),
-                                      Text(
-                                        'La instalación ha calcanzado el 100%.',
-                                      ),
-                                    ],
+                                        SizedBox(height: 8),
+                                        Text(
+                                          'La instalación ha calcanzado el 100%.',
+                                          style: TextStyle(
+                                            fontSize: 12 * context.fontScale,
+                                          ),
+                                        ),
+                                      ],
+                                    ),
                                   ),
                                 ],
                               ),

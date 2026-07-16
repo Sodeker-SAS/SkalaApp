@@ -17,7 +17,7 @@ import 'package:skala/presentation/utils/estado_color_utils.dart';
 import 'package:skala/presentation/utils/estado_obra_iu.dart';
 
 // Fix: padding superior del listado bajo la tarjeta de búsqueda; ajustar solo en esta pantalla.
-const _listaObrasTopPadding = 100.0;
+const _listaObrasTopPadding = 110.0;
 
 // Refactor: scope en el mismo archivo; la ruta crea/dispose el controller, la page solo lo consume.
 class ListaObrasScope extends StatefulWidget {

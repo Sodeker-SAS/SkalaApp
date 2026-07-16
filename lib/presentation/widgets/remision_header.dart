@@ -4,7 +4,7 @@ import 'package:skala/presentation/theme/app_color.dart';
 
 // Refactor: constantes de layout del header azul + tarjeta flotante; antes duplicadas en cada page.
 const remisionHeaderHeight = 110.0;
-const remisionSearchCardOverlap = 30.0;
+const remisionSearchCardOverlap = 15.0;
 final remisionBodyBackground = AppColors.remisionBodyBackground;
 
 /// Header azul con imagen de fondo y fila opcional atrás + título/subtítulo.
