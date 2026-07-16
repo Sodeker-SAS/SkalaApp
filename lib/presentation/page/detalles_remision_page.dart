@@ -14,7 +14,7 @@ import 'package:skala/presentation/theme/app_border_radius.dart';
 import 'package:skala/presentation/theme/app_color.dart';
 import 'package:skala/presentation/widgets/remision_header.dart';
 
-const _listaRemisionTopPadding = 30.0;
+const _listaRemisionTopPadding = 35.0;
 
 // Fix: GoRouter extra debe llevar remisión y nombre de obra; Remision no incluye obra en dominio.
 class DetalleRemisionRouteArgs {
@@ -279,7 +279,10 @@ class _TabInfo extends StatelessWidget {
             detallesController: detallesController,
           ),
           // Fix: el shell de DetallesRemision ya muestra RemisionHeader; evita header duplicado en el tab.
-          SeguimientoPage(showHeader: false, seguimientoController: seguimientoController),
+          SeguimientoPage(
+            showHeader: false,
+            seguimientoController: seguimientoController,
+          ),
         ],
       ),
     );
@@ -299,7 +302,11 @@ class _TabLabel extends StatelessWidget {
       child: Row(
         mainAxisAlignment: MainAxisAlignment.center,
         mainAxisSize: MainAxisSize.min,
-        children: [Icon(icon, size: 18), const SizedBox(width: 6), Text(label)],
+        children: [
+          Icon(icon, size: 15),
+          const SizedBox(width: 6),
+          Text(label, style: TextStyle(fontSize: 12)),
+        ],
       ),
     );
   }
