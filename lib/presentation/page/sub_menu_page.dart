@@ -62,8 +62,7 @@ class _SubMenuPageState extends State<SubMenuPage> {
                               color: AppColors.primary,
                               titulo: 'Recibe',
                               imagen: 'assets/icons/icon_recibido.png',
-                              descripcion:
-                                  'Registra y confirma los materiales que llegan a la obra.',
+                              descripcion: 'Registra y confirma materiales.',
                               ontap: () {
                                 context.push(
                                   '/listado_remision',
@@ -80,7 +79,7 @@ class _SubMenuPageState extends State<SubMenuPage> {
                               titulo: 'Instalar',
                               imagen: 'assets/icons/icon_instalar.png',
                               descripcion:
-                                  'Registra e informa la instalación de materiales en la obra.',
+                                  'Registra la instalación de materiales.',
                               iconScale: 370 / 305,
                               ontap: () {
                                 context.push(
@@ -106,8 +105,7 @@ class _SubMenuPageState extends State<SubMenuPage> {
                           Padding(
                             padding: const EdgeInsets.all(5),
                             child: _SubmenuRecibe(
-                              descripcion:
-                                  'Registra e informa no conformidades',
+                              descripcion: 'Registra no conformidades',
                               titulo: 'Registro no conformidades',
                               imagen: 'assets/icons/no_conformidad.png',
                               iconScale: 290 / 305,
@@ -155,7 +153,7 @@ class _SubmenuRecibe extends StatelessWidget {
       // Fix: sin clip la franja lateral no respetaba las esquinas redondeadas de la tarjeta.
       clipBehavior: Clip.antiAlias,
       child: SizedBox(
-        height: 160,
+        height: 140,
         child: InkWell(
           onTap: ontap,
           child: Stack(
@@ -183,8 +181,8 @@ class _SubmenuRecibe extends StatelessWidget {
                   Padding(
                     padding: const EdgeInsets.only(left: 10, right: 20),
                     child: Container(
-                      width: 100,
-                      height: 100,
+                      width: 80,
+                      height: 80,
                       clipBehavior: Clip.antiAlias,
                       // Fix: fondo suave + PNG teñido con `color`; `iconScale` compensa padding distinto entre assets.
                       decoration: BoxDecoration(
@@ -217,13 +215,13 @@ class _SubmenuRecibe extends StatelessWidget {
                             fontWeight: FontWeight.w700,
                           ),
                         ),
-                        SizedBox(height: 15),
+                        SizedBox(height: 5),
                         Container(
                           width: 20,
                           height: 2,
                           decoration: BoxDecoration(color: color),
                         ),
-                        SizedBox(height: 15),
+                        SizedBox(height: 5),
                         Text(descripcion),
                       ],
                     ),
