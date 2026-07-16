@@ -3,8 +3,8 @@ import 'package:skala/core/build_context_extension.dart';
 import 'package:skala/presentation/theme/app_color.dart';
 
 // Refactor: constantes de layout del header azul + tarjeta flotante; antes duplicadas en cada page.
-const remisionHeaderHeight = 140.0;
-const remisionSearchCardOverlap = 35.0;
+const remisionHeaderHeight = 110.0;
+const remisionSearchCardOverlap = 30.0;
 final remisionBodyBackground = AppColors.remisionBodyBackground;
 
 /// Header azul con imagen de fondo y fila opcional atrás + título/subtítulo.
@@ -13,7 +13,7 @@ class RemisionHeader extends StatelessWidget {
     super.key,
     required this.height,
     this.backgroundAsset = 'assets/icons/construccion.png',
-    this.backgroundImageHeight = 200.0,
+    this.backgroundImageHeight = 150.0,
     this.onBack,
     this.title,
     this.subtitle,
