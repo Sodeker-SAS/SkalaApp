@@ -16,9 +16,10 @@ class InstalarController extends ChangeNotifier {
     double porcentajeInicial = 0,
   }) : _obra = obra,
        porcentaje = PorcentajeInstalacionReglas.normalizar(porcentajeInicial) {
-    // Fix: % del listado (40%, 60%…) debe marcar pasos ya hechos y deshabilitar
-    // esos botones; antes pasosCompletados quedaba en 0 siempre.
-    pasosCompletados = _pasosDesdePorcentaje(porcentaje);
+    // Fix: % del listado marca cantidad de pasos; sin flujo, los índices son independientes.
+    pasosCompletados = PasosInstalacionReglas.indicesDesdeCantidad(
+      _cantidadDesdePorcentaje(porcentaje),
+    );
     _fechasPasos = List<DateTime?>.filled(
       PasosInstalacionReglas.totalPasos,
       null,
@@ -30,7 +31,8 @@ class InstalarController extends ChangeNotifier {
   final String _obra;
 
   double porcentaje;
-  int pasosCompletados = 0;
+  // Fix: Set de índices (no contador secuencial) para registrar pasos en cualquier orden.
+  Set<int> pasosCompletados = {};
   List<DateTime?> _fechasPasos = const [];
 
   bool busy = false;
@@ -56,8 +58,15 @@ class InstalarController extends ChangeNotifier {
         porcentaje = PorcentajeInstalacionReglas.normalizar(guardado.porcentaje);
         _aplicarFechasGuardadas(guardado.fechasPasos);
       }
-      // Fix: con o sin guardado local, alinear botones Completado con el % actual.
-      pasosCompletados = _pasosDesdePorcentaje(porcentaje);
+      // Fix: fechas guardadas mandan; si no hay, se infiere por % (legacy).
+      final desdeFechas = PasosInstalacionReglas.indicesDesdeFechas(
+        _fechasPasos,
+      );
+      pasosCompletados = desdeFechas.isNotEmpty
+          ? desdeFechas
+          : PasosInstalacionReglas.indicesDesdeCantidad(
+              _cantidadDesdePorcentaje(porcentaje),
+            );
     } on AppException catch (e, st) {
       AppLogger.instance.error(
         'Error cargando progreso de instalación',
@@ -91,7 +100,7 @@ class InstalarController extends ChangeNotifier {
     indicePaso: indicePaso,
   );
 
-  static int _pasosDesdePorcentaje(double porcentaje) {
+  static int _cantidadDesdePorcentaje(double porcentaje) {
     final entero = PorcentajeInstalacionReglas.porcentajeEntero(porcentaje);
     return (entero / PasosInstalacionReglas.incrementoEntero).round().clamp(
       0,
@@ -196,7 +205,11 @@ class InstalarController extends ChangeNotifier {
     if (!puedeRegistrarPaso(indicePaso)) return;
     // Fix: guardar momento del registro para mostrarlo bajo el título del paso.
     _fechasPasos[indicePaso] = DateTime.now();
-    pasosCompletados = PasosInstalacionReglas.registrarPaso(pasosCompletados);
+    // Fix: marca solo ese índice; ya no avanza un contador secuencial.
+    pasosCompletados = PasosInstalacionReglas.registrarPaso(
+      pasosCompletados: pasosCompletados,
+      indicePaso: indicePaso,
+    );
     porcentaje = PasosInstalacionReglas.porcentajeDesdePasos(pasosCompletados);
     notifyListeners();
     await _persistirPorcentaje();

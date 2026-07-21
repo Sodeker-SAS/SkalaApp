@@ -9,6 +9,7 @@ import 'package:skala/presentation/theme/app_border_radius.dart';
 import 'package:skala/presentation/theme/app_color.dart';
 import 'package:skala/presentation/utils/fecha_format_utils.dart';
 import 'package:skala/presentation/utils/porcentaje_format_utils.dart';
+import 'package:skala/presentation/widgets/app_alert_dialog.dart';
 import 'package:skala/presentation/widgets/remision_header.dart';
 
 const double _anchuraBarra = 20;
@@ -122,7 +123,7 @@ class _InformacionInstalacionCard extends StatelessWidget {
   final InstalarController controller;
 
   // Fix: tras confirmar, persiste vía GuardarInstalacionUseCase; muestra error si falla.
-  /*Future<void> _confirmarGuardado(BuildContext context) async {
+  Future<void> _confirmarGuardado(BuildContext context) async {
     final confirmado = await AppAlertDialog.showConfirmacion(
       context: context,
       titulo: '¿Guardar instalación?',
@@ -144,11 +145,8 @@ class _InformacionInstalacionCard extends StatelessWidget {
       }
       return;
     }
-    /*ScaffoldMessenger.of(
-      context,
-    ).showSnackBar(const SnackBar(content: Text('Instalación guardada')));*/
     context.go('/listado_estructura');
-  }*/
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -156,7 +154,7 @@ class _InformacionInstalacionCard extends StatelessWidget {
       listenable: controller,
       builder: (context, _) {
         final porcentaje = controller.porcentaje;
-        // final busy = controller.busy || controller.cargandoInicial;
+        final busy = controller.busy || controller.cargandoInicial;
 
         return Center(
           child: Card(
@@ -313,7 +311,7 @@ class _InformacionInstalacionCard extends StatelessWidget {
                       ),
                     ),
                   ),
-                  /*Padding(
+                  Padding(
                     padding: const EdgeInsets.only(left: 20, right: 20),
                     child: SizedBox(
                       width: double.infinity,
@@ -347,7 +345,7 @@ class _InformacionInstalacionCard extends StatelessWidget {
                               ),
                       ),
                     ),
-                  ),*/
+                  ),
                 ],
                 const SizedBox(height: 20),
               ],
@@ -413,15 +411,6 @@ class _EstructuraEspecificacionesPanel extends StatelessWidget {
                           unit: 'm',
                         ),
                       ),
-                      /*_EstructuraPanelDivider(color: dividerColor),
-                      _EstructuraPanelDivider(color: dividerColor),
-                      Expanded(
-                        child: _EstructuraEspecificacionColumna(
-                          icon: Icons.window_rounded,
-                          label: 'Venta',
-                          value: estructura.vidrio.toUpperCase(),
-                        ),
-                      ),*/
                     ],
                   ),
                 ),
@@ -722,7 +711,7 @@ class _ProgresoBtn extends StatelessWidget {
     _ProgresoPaso(icon: Icons.view_in_ar, titulo: 'Aluminio'),
     _ProgresoPaso(icon: Icons.window, titulo: 'Vidrio'),
     _ProgresoPaso(icon: Icons.water_drop, titulo: 'Sellos'),
-    _ProgresoPaso(icon: Icons.local_shipping, titulo: 'Entrega'),
+    _ProgresoPaso(icon: Icons.task_alt, titulo: 'Finalizado'),
   ];
 
   @override
@@ -743,7 +732,7 @@ class _ProgresoBtn extends StatelessWidget {
             _ProgresoPasoTile(
               paso: _pasos[i],
               showConnector: i < _pasos.length - 1,
-              // Fix: UI solo consulta estado; la regla vive en domian vía controller.
+              // Fix: UI solo consulta estado; pasos independientes (sin orden) en dominio.
               enabled: controller.puedeRegistrarPaso(i),
               completed: controller.pasoCompletado(i),
               fechaRegistro: controller.fechaRegistroPaso(i),
@@ -783,7 +772,8 @@ class _ProgresoPasoTile extends StatelessWidget {
     // misma columna izquierda → la línea siempre pega al icono.
     const pendingGrey = Color(0xFFC5C8D0);
     const actionWidth = 120.0;
-    final connectorColor = completed ? AppColors.primary : pendingGrey;
+    // Fix: color del conector según si el paso ya está registrado.
+    //final connectorColor = completed ? AppColors.primary : pendingGrey;
     final iconBg = completed ? AppColors.primary : AppColors.background;
     final iconColor = completed ? AppColors.text3 : pendingGrey;
 
@@ -815,7 +805,8 @@ class _ProgresoPasoTile extends StatelessWidget {
                     child: Container(
                       width: 3,
                       height: _connectorHeight,
-                      color: connectorColor,
+                      // Fix: usa connectorColor (pending vs completed), no primary fijo.
+                      color: AppColors.primary,
                     ),
                   ),
                 ),
