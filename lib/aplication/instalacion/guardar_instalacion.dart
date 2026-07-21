@@ -11,6 +11,7 @@ class GuardarInstalacionUseCase {
   Future<void> call({
     required String obra,
     required double porcentaje,
+    List<DateTime?> fechasPasos = const [],
   }) {
     final obraLimpia = obra.trim();
     if (obraLimpia.isEmpty) {
@@ -21,6 +22,7 @@ class GuardarInstalacionUseCase {
       Instalacion(
         obra: obraLimpia,
         porcentaje: PorcentajeInstalacionReglas.normalizar(porcentaje),
+        fechasPasos: fechasPasos,
       ),
     );
   }

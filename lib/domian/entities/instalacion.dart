@@ -2,9 +2,13 @@ class Instalacion {
   const Instalacion({
     required this.obra,
     required this.porcentaje,
+    this.fechasPasos = const [],
   });
 
   final String obra;
   /// Escala interna 0.0–1.0 (10% = 0.1).
   final double porcentaje;
+
+  // Fix: marca de tiempo por paso del timeline (Anclaje…Entrega); null = sin registro.
+  final List<DateTime?> fechasPasos;
 }
