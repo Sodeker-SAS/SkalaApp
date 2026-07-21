@@ -19,7 +19,7 @@ class ListadosEstructurasMockDatasource {
         color: 'gris antracita 7016 y cristal laminado',
         vidrio: 'Vidrio 2',
         ubicacion: 'piso 1 a piso 3',
-        porcentajeInstalacion: 0.9,
+        porcentajeInstalacion: 0.8,
       ),
       ListadoEstructuras(
         referencia: 'v-balconera',
@@ -28,7 +28,7 @@ class ListadosEstructurasMockDatasource {
         color: 'blanco brillante 9003 y cristal templado',
         vidrio: 'Vidrio 3',
         ubicacion: 'piso 4 a piso 6',
-        porcentajeInstalacion: 0.7,
+        porcentajeInstalacion: 0.6,
       ),
       ListadoEstructuras(
         referencia: 'v-puerta-cristal',
@@ -37,7 +37,7 @@ class ListadosEstructurasMockDatasource {
         color: 'negro mate 9005 y cristal importado',
         vidrio: 'Vidrio 1',
         ubicacion: 'piso 10',
-        porcentajeInstalacion: 0.3,
+        porcentajeInstalacion: 0.2,
       ),
       ListadoEstructuras(
         referencia: 'v-ventana-sur',
@@ -64,7 +64,7 @@ class ListadosEstructurasMockDatasource {
         color: 'blanco brillante 9003 y cristal importado',
         vidrio: 'Vidrio 1',
         ubicacion: 'piso 8',
-        porcentajeInstalacion: 0.9,
+        porcentajeInstalacion: 0.8,
       ),
       ListadoEstructuras(
         referencia: 'v-pasillo',

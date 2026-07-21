@@ -14,7 +14,7 @@ import 'package:skala/presentation/utils/porcentaje_format_utils.dart';
 import 'package:skala/presentation/widgets/remision_header.dart';
 
 // Fix: padding bajo la tarjeta de búsqueda; mismo patrón que lista_remision_page.
-const _listadoEstructurasTopPadding = 110.0;
+const _listadoEstructurasTopPadding = 120.0;
 
 // Refactor: scope en el mismo archivo; la ruta crea/dispose el controller, la page solo lo consume.
 class ListadoEstructurasScope extends StatefulWidget {
@@ -460,11 +460,15 @@ class _ListadoEstructuras extends StatelessWidget {
                             padding: const EdgeInsets.only(bottom: 10),
                             child: _ListadoEstructurasItem(
                               estructura: filtradas[index],
-                              onTap: () {
-                                context.push(
+                              onTap: () async {
+                                // Fix: al volver de Instalar (pop o go), refrescar
+                                // el % del anillo con el avance persistido.
+                                await context.push(
                                   '/instalar',
                                   extra: filtradas[index],
                                 );
+                                if (!context.mounted) return;
+                                await controller.cargarEstructuras();
                               },
                             ),
                           );

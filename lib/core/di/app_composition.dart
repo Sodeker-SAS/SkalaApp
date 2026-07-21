@@ -79,7 +79,8 @@ RemisionRepositoryImpl _createRemisionRepository() =>
 ListadoEstructurasController createListadoEstructurasController() {
   final datasource = ListadosEstructurasMockDatasource();
   final repository = ListadosEstructuraRepositoryImpl(datasource);
-  final cargarListado = CargarListasObras(repository);
+  // Fix: inyecta repo de instalación para mostrar el % real en el listado.
+  final cargarListado = CargarListasObras(repository, _instalacionRepository);
   return ListadoEstructurasController(cargarListado);
 }
 

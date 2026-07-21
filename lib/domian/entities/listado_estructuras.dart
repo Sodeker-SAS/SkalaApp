@@ -38,4 +38,18 @@ class ListadoEstructuras {
       porcentajeInstalacion: porcentajeInstalacion,
     );
   }
+
+  // Fix: listado muestra avance local sin re-normalizar textos ya normalizados.
+  ListadoEstructuras copyWith({double? porcentajeInstalacion}) {
+    return ListadoEstructuras._(
+      referencia: referencia,
+      alto: alto,
+      ancho: ancho,
+      color: color,
+      vidrio: vidrio,
+      ubicacion: ubicacion,
+      porcentajeInstalacion:
+          porcentajeInstalacion ?? this.porcentajeInstalacion,
+    );
+  }
 }
