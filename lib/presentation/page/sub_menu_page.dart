@@ -2,14 +2,55 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:go_router/go_router.dart';
 import 'package:skala/core/build_context_extension.dart';
+import 'package:skala/core/di/app_composition.dart';
 import 'package:skala/domian/entities/obra.dart';
+import 'package:skala/presentation/controller/sub_menu_controller.dart';
 import 'package:skala/presentation/theme/app_border_radius.dart';
 import 'package:skala/presentation/theme/app_color.dart';
 import 'package:skala/presentation/widgets/remision_header.dart';
 
-class SubMenuPage extends StatefulWidget {
-  const SubMenuPage({super.key, required this.obra});
+// Fix: Scope carga el badge y escucha el controller; sin esto badgeRecibe queda en 0 y no redibuja.
+class SubMenuScope extends StatefulWidget {
+  const SubMenuScope({super.key, required this.obra});
   final Obra obra;
+
+  @override
+  State<SubMenuScope> createState() => _SubMenuScopeState();
+}
+
+class _SubMenuScopeState extends State<SubMenuScope> {
+  late final SubMenuController _controller = createSubMenuController();
+
+  @override
+  void initState() {
+    super.initState();
+    _controller.cargarBadgeRecibe();
+  }
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return ListenableBuilder(
+      listenable: _controller,
+      builder: (context, _) {
+        return SubMenuPage(
+          obra: widget.obra,
+          controller: _controller,
+        );
+      },
+    );
+  }
+}
+
+class SubMenuPage extends StatefulWidget {
+  const SubMenuPage({super.key, required this.obra, required this.controller});
+  final Obra obra;
+  final SubMenuController controller;
   @override
   State<SubMenuPage> createState() => _SubMenuPageState();
 }
@@ -63,7 +104,8 @@ class _SubMenuPageState extends State<SubMenuPage> {
                               titulo: 'Recibe',
                               imagen: 'assets/icons/icon_recibido.png',
                               descripcion: 'Registra y confirma materiales.',
-                              badgeCount: 9,
+                              // Fix: valor viene del controller tras cargarBadgeRecibe; 0 no pinta el círculo.
+                              badgeCount: widget.controller.badgeRecibe,
                               ontap: () {
                                 context.push(
                                   '/listado_remision',

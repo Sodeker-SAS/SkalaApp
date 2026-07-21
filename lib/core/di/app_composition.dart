@@ -14,6 +14,7 @@ import 'package:skala/aplication/noconformidades/buscar_noconformidad_por_codigo
 import 'package:skala/aplication/noconformidades/cargar_noconformidades.dart';
 import 'package:skala/aplication/obras/cargar_obras.dart';
 import 'package:skala/aplication/remisiones/cargar_remisiones.dart';
+import 'package:skala/aplication/remisiones/contar_remisiones_pendientes.dart';
 import 'package:skala/aplication/remisiones/obtener_remision_por_codigo.dart';
 import 'package:skala/aplication/seguimiento/cargar_publicaciones_seguimiento.dart';
 import 'package:skala/aplication/seguimiento/guardar_publicacion_seguimiento.dart';
@@ -50,6 +51,7 @@ import 'package:skala/presentation/controller/detalles_remision_controller.dart'
 import 'package:skala/presentation/controller/noconformidades_controller.dart';
 import 'package:skala/presentation/controller/scaner_controller.dart';
 import 'package:skala/presentation/controller/seguimiento_controller.dart';
+import 'package:skala/presentation/controller/sub_menu_controller.dart';
 
 // Refactor: una instancia de remisiones para listado y escáner; antes cada factory creaba su mock.
 final _remisionDatasource = RemisionMockDatasource();
@@ -72,6 +74,11 @@ final _instalacionRepository = InstalacionRepositoryImpl(
 
 final _firmaDatasource = FirmaLocalDatasource();
 final _firmaRepository = FirmaRepositoryImpl(_firmaDatasource);
+SubMenuController createSubMenuController() {
+  final repository = _createRemisionRepository();
+  final contarPendientes = ContarRemisionesPendientesUseCase(repository);
+  return SubMenuController(contarPendientes);
+}
 
 RemisionRepositoryImpl _createRemisionRepository() =>
     RemisionRepositoryImpl(_remisionDatasource);
@@ -183,8 +190,9 @@ SeguimientoController createSeguimientoController({
 // Fix: NC gira alrededor de detalles remisión; un solo repo + mapper, sin mock NC aparte.
 NoconformidadesController createNoconformidadesController() {
   final detallesDatasource = DetalleRemisionDetallesMockDatasource();
-  final detallesRepository =
-      DetallesRemisionDetallesRepositoryImpl(detallesDatasource);
+  final detallesRepository = DetallesRemisionDetallesRepositoryImpl(
+    detallesDatasource,
+  );
   final ncRepository = NoconformidadRepositoryImpl(detallesRepository);
   final cargar = CargarNoconformidadesUseCase(ncRepository);
   final buscar = BuscarNoconformidadPorCodigoUseCase(ncRepository);

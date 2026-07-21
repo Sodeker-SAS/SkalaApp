@@ -48,7 +48,8 @@ class _MainAppState extends State<MainApp> {
           path: '/submennu_obra',
           builder: (context, state) {
             final obra = state.extra as Obra;
-            return SubMenuPage(obra: obra);
+            // Fix: Scope llama cargarBadgeRecibe y ListenableBuilder; crear solo el controller deja el badge en 0.
+            return SubMenuScope(obra: obra);
           },
         ),
         GoRoute(
@@ -62,8 +63,7 @@ class _MainAppState extends State<MainApp> {
           path: '/scaner',
           builder: (context, state) {
             // Fix: ?modo=codigo → devolver String al caller (lista NC).
-            final soloCodigo =
-                state.uri.queryParameters['modo'] == 'codigo';
+            final soloCodigo = state.uri.queryParameters['modo'] == 'codigo';
             return ScanerScope(soloDevolverCodigo: soloCodigo);
           },
         ),

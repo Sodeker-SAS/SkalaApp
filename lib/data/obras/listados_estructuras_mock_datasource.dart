@@ -19,7 +19,7 @@ class ListadosEstructurasMockDatasource {
         color: 'gris antracita 7016 y cristal laminado',
         vidrio: 'Vidrio 2',
         ubicacion: 'piso 1 a piso 3',
-        porcentajeInstalacion: 0.8,
+        porcentajeInstalacion: 0.0,
       ),
       ListadoEstructuras(
         referencia: 'v-balconera',

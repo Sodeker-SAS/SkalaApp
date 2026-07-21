@@ -6,7 +6,6 @@ import 'package:skala/core/di/app_composition.dart';
 import 'package:skala/domian/entities/listado_estructuras.dart';
 import 'package:skala/presentation/controller/instalar_controller.dart';
 import 'package:skala/presentation/theme/app_border_radius.dart';
-import 'package:skala/presentation/widgets/app_alert_dialog.dart';
 import 'package:skala/presentation/theme/app_color.dart';
 import 'package:skala/presentation/utils/fecha_format_utils.dart';
 import 'package:skala/presentation/utils/porcentaje_format_utils.dart';
@@ -123,7 +122,7 @@ class _InformacionInstalacionCard extends StatelessWidget {
   final InstalarController controller;
 
   // Fix: tras confirmar, persiste vía GuardarInstalacionUseCase; muestra error si falla.
-  Future<void> _confirmarGuardado(BuildContext context) async {
+  /*Future<void> _confirmarGuardado(BuildContext context) async {
     final confirmado = await AppAlertDialog.showConfirmacion(
       context: context,
       titulo: '¿Guardar instalación?',
@@ -149,7 +148,7 @@ class _InformacionInstalacionCard extends StatelessWidget {
       context,
     ).showSnackBar(const SnackBar(content: Text('Instalación guardada')));*/
     context.go('/listado_estructura');
-  }
+  }*/
 
   @override
   Widget build(BuildContext context) {
@@ -157,7 +156,7 @@ class _InformacionInstalacionCard extends StatelessWidget {
       listenable: controller,
       builder: (context, _) {
         final porcentaje = controller.porcentaje;
-        final busy = controller.busy || controller.cargandoInicial;
+        // final busy = controller.busy || controller.cargandoInicial;
 
         return Center(
           child: Card(
@@ -314,7 +313,7 @@ class _InformacionInstalacionCard extends StatelessWidget {
                       ),
                     ),
                   ),
-                  Padding(
+                  /*Padding(
                     padding: const EdgeInsets.only(left: 20, right: 20),
                     child: SizedBox(
                       width: double.infinity,
@@ -348,7 +347,7 @@ class _InformacionInstalacionCard extends StatelessWidget {
                               ),
                       ),
                     ),
-                  ),
+                  ),*/
                 ],
                 const SizedBox(height: 20),
               ],
