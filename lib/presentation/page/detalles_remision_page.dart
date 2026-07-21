@@ -14,7 +14,7 @@ import 'package:skala/presentation/theme/app_border_radius.dart';
 import 'package:skala/presentation/theme/app_color.dart';
 import 'package:skala/presentation/widgets/remision_header.dart';
 
-const _listaRemisionTopPadding = 50.0;
+const _listaRemisionTopPadding = 55.0;
 
 // Fix: GoRouter extra debe llevar remisión y nombre de obra; Remision no incluye obra en dominio.
 class DetalleRemisionRouteArgs {

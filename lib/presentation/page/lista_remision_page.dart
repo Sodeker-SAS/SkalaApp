@@ -19,7 +19,7 @@ import 'package:skala/presentation/widgets/fecha_qx_picker.dart';
 import 'package:skala/presentation/widgets/remision_header.dart';
 
 // Fix: padding superior del listado bajo la tarjeta de búsqueda; la tarjeta de remisiones es más alta (título + filtros).
-const _listaRemisionTopPadding = 140.0;
+const _listaRemisionTopPadding = 155.0;
 
 // Fix: al volver de info_estructura GoRouter recreaba el controller en el builder
 // y remisiones quedaba null sin recargar; el scope conserva el controller en State.
