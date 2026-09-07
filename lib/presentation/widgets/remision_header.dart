@@ -61,12 +61,14 @@ class RemisionHeader extends StatelessWidget {
                 if (onBack != null)
                   Row(
                     children: [
-                      RemisionHeaderBackRow(
-                        onBack: onBack!,
-                        title: title,
-                        subtitle: subtitle,
-                        showLocationIcon: showLocationIcon,
-                        compactTypography: compactTypography,
+                      Expanded(
+                        child: RemisionHeaderBackRow(
+                          onBack: onBack!,
+                          title: title,
+                          subtitle: subtitle,
+                          showLocationIcon: showLocationIcon,
+                          compactTypography: compactTypography,
+                        ),
                       ),
                     ],
                   ),
@@ -122,60 +124,70 @@ class RemisionHeaderBackRow extends StatelessWidget {
           ),
         ),
         if (title != null)
-          Padding(
-            padding: EdgeInsets.only(left: titleLeftPadding),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  title!,
-                  maxLines: 2,
-                  overflow: TextOverflow.ellipsis,
-                  style: TextStyle(
-                    fontSize: (compactTypography ? 18 : 20) * fontScale,
-                    fontWeight: compactTypography
-                        ? FontWeight.w700
-                        : FontWeight.w800,
-                    color: AppColors.text3,
-                    height: compactTypography ? null : 1.15,
-                  ),
-                ),
-                if (subtitle != null) ...[
-                  if (showLocationIcon)
-                    Row(
-                      children: [
-                        Icon(
-                          Icons.location_on_outlined,
-                          color: AppColors.text3,
-                          size: 18 * fontScale,
-                        ),
-                        const SizedBox(width: 4),
-                        Text(
-                          subtitle!,
-                          maxLines: 2,
-                          overflow: TextOverflow.ellipsis,
-                          style: TextStyle(
-                            fontSize: 18 * fontScale,
-                            fontWeight: FontWeight.bold,
-                            color: AppColors.text3,
-                            height: 1.25,
-                          ),
-                        ),
-                      ],
-                    )
-                  else
-                    Text(
-                      subtitle!,
-                      maxLines: 2,
-                      overflow: TextOverflow.ellipsis,
-                      style: TextStyle(
-                        fontSize: 18 * fontScale,
-                        fontWeight: FontWeight.bold,
-                        color: AppColors.text3,
-                      ),
+          Expanded(
+            child: Padding(
+              padding: EdgeInsets.only(left: titleLeftPadding),
+              // Fix: 1 línea + ellipsis (“esto es un ejempl…”) para caber en altura 110 sin overflow.
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    title!,
+                    maxLines: 1,
+                    softWrap: false,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(
+                      fontSize: (compactTypography ? 18 : 20) * fontScale,
+                      fontWeight: compactTypography
+                          ? FontWeight.w700
+                          : FontWeight.w800,
+                      color: AppColors.text3,
+                      height: compactTypography ? null : 1.15,
                     ),
+                  ),
+
+                  if (subtitle != null) ...[
+                    if (showLocationIcon)
+                      Row(
+                        children: [
+                          Icon(
+                            Icons.location_on_outlined,
+                            color: AppColors.text3,
+                            size: 18 * fontScale,
+                          ),
+                          const SizedBox(width: 4),
+                          Expanded(
+                            child: Text(
+                              subtitle!,
+                              maxLines: 1,
+                              softWrap: false,
+                              overflow: TextOverflow.ellipsis,
+                              style: TextStyle(
+                                fontSize: 18 * fontScale,
+                                fontWeight: FontWeight.bold,
+                                color: AppColors.text3,
+                                height: 1.25,
+                              ),
+                            ),
+                          ),
+                        ],
+                      )
+                    else
+                      Text(
+                        subtitle!,
+                        maxLines: 1,
+                        softWrap: false,
+                        overflow: TextOverflow.ellipsis,
+                        style: TextStyle(
+                          fontSize: 18 * fontScale,
+                          fontWeight: FontWeight.bold,
+                          color: AppColors.text3,
+                        ),
+                      ),
+                  ],
                 ],
-              ],
+              ),
             ),
           ),
       ],
