@@ -56,8 +56,11 @@ class _LoginpageState extends State<Loginpage> {
   // Fix: bypass intencional en desarrollo; cablear `_controller.iniciarSesion()`
   // cuando exista API real (controller/use case ya están listos).
   Future<void> _login() async {
+    final ok = await _controller.iniciarSesion();
     if (!mounted) return;
-    context.pushReplacement('/menu');
+    if (ok) {
+      context.pushReplacement('/menu');
+    }
   }
 
   @override

@@ -1,15 +1,22 @@
 import 'package:flutter/material.dart';
-import 'package:skala/aplication/auth/guardar_sesion.dart';
-import 'package:skala/aplication/auth/iniciar_sesion.dart';
+import 'package:skala/application/auth/iniciar_sesion.dart';
+import 'package:skala/application/auth/obtener_sesion_guardada.dart';
 import 'package:skala/core/error/app_exception.dart';
 import 'package:skala/core/error/error_mapper.dart';
 import 'package:skala/core/logging/app_logger.dart';
+// Fix: AuthSessionStore en core/; presentation no debe importar data/.
+import 'package:skala/core/auth/auth_session_store.dart';
 
 class LoginController extends ChangeNotifier {
-  LoginController(this._iniciarSesion, this._guardarSesion);
+  LoginController(
+    this._iniciarSesion,
+    this._obtenerSesionGuardada,
+    this._sessionStore,
+  );
 
   final IniciarSesionUseCase _iniciarSesion;
-  final GuardarSesionUseCase _guardarSesion;
+  final ObtenerSesionGuardadaUseCase _obtenerSesionGuardada;
+  final AuthSessionStore _sessionStore;
 
   final TextEditingController usuarioController = TextEditingController();
   final TextEditingController contrasenaController = TextEditingController();
@@ -39,12 +46,25 @@ class LoginController extends ChangeNotifier {
     notifyListeners();
 
     try {
+      // Fix: si el token sigue vigente, no pedir otro al API.
+      final guardada = await _obtenerSesionGuardada();
+      if (guardada != null && guardada.estaVigente) {
+        _sessionStore.setSesion(guardada);
+        AppLogger.instance.info(
+          'Login omitido; token vigente hasta ${guardada.expiraEn}',
+          tag: 'Auth',
+        );
+        return true;
+      }
+
       final sesion = await _iniciarSesion(
         usuario: usuarioController.text,
         contrasena: contrasenaController.text,
       );
-      // Fix: persistir sesión tras login para no pedir credenciales al reabrir la app.
-      await _guardarSesion(sesion);
+      AppLogger.instance.info(
+        'Login OK; token length=${sesion.token.length}, expira=${sesion.expiraEn}',
+        tag: 'Auth',
+      );
       return true;
     } on ValidationException catch (e) {
       errorMessage = ErrorMapper.toUserMessage(e);
