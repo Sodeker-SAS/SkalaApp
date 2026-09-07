@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:go_router/go_router.dart';
+import 'package:skala/core/di/app_composition.dart';
 import 'package:skala/domian/entities/obra.dart';
 import 'package:skala/domian/entities/remision.dart';
 import 'package:skala/domian/entities/tipo_firma_remision.dart';
@@ -15,7 +16,7 @@ import 'package:skala/presentation/page/listado_estructuras.dart'
 import 'package:skala/presentation/page/login_page.dart';
 import 'package:skala/presentation/page/menu_page.dart';
 import 'package:skala/domian/entities/noconformidad/noconformidad.dart';
-import 'package:skala/presentation/page/noconformidades_page.dart';
+import 'package:skala/presentation/page/widget/no_conformidades/noconformidades_page.dart';
 import 'package:skala/presentation/page/registrar_noconformidad_page.dart';
 import 'package:skala/presentation/page/scaner_page.dart';
 import 'package:skala/presentation/page/seguimiento_page.dart';
@@ -31,12 +32,28 @@ class MainApp extends StatefulWidget {
 }
 
 class _MainAppState extends State<MainApp> {
-  late final GoRouter _router = _createRouter();
+  GoRouter? _router;
 
-  GoRouter _createRouter() {
+  @override
+  void initState() {
+    super.initState();
+    // Fix: restaurar sesión al arrancar; menú si token vigente o renovado.
+    _bootstrapSesion();
+  }
+
+  Future<void> _bootstrapSesion() async {
+    final sesion = await createRestaurarSesionUseCase()();
+    if (!mounted) return;
+    setState(() {
+      _router = _createRouter(
+        initialLocation: sesion != null ? '/menu' : '/login',
+      );
+    });
+  }
+
+  GoRouter _createRouter({required String initialLocation}) {
     return GoRouter(
-      initialLocation: '/login',
-      // Fix: sin redirect por sesión; rutas accesibles sin login mientras se desarrolla.
+      initialLocation: initialLocation,
       routes: [
         GoRoute(path: '/login', builder: (_, _) => const LoginScope()),
         GoRoute(path: '/menu', builder: (_, _) => const MenuScope()),
@@ -77,9 +94,18 @@ class _MainAppState extends State<MainApp> {
                 obra: extra.obra,
               );
             }
-            // Fix: el escáner aún envía solo Remision; obra vacía hasta enlazar contexto.
+            // Fix: el escáner aún envía solo Remision; Obra placeholder hasta enlazar contexto.
             final remision = extra as Remision;
-            return InfoEstructuraScope(remision: remision, obra: '');
+            return InfoEstructuraScope(
+              remision: remision,
+              obra: Obra(
+                nombreobra: '',
+                fechaCreacion: DateTime.fromMillisecondsSinceEpoch(0),
+                direccion: '',
+                referencia: '',
+                estado: '',
+              ),
+            );
           },
         ),
         GoRoute(
@@ -141,8 +167,17 @@ class _MainAppState extends State<MainApp> {
 
   @override
   Widget build(BuildContext context) {
+    final router = _router;
+    // Fix: splash mientras se restaura/renueva la sesión guardada.
+    if (router == null) {
+      return const MaterialApp(
+        debugShowCheckedModeBanner: false,
+        home: Scaffold(body: Center(child: CircularProgressIndicator())),
+      );
+    }
+
     return MaterialApp.router(
-      routerConfig: _router,
+      routerConfig: router,
       debugShowCheckedModeBanner: false,
       theme: ThemeData(
         useMaterial3: true,

@@ -18,7 +18,8 @@ class InfoEstucturaController extends ChangeNotifier {
   );
   bool busy = false;
 
-  List<DetalleRemisionGeneral>? detalleRemisionGeneral;
+  // Fix: API devuelve un encabezado; ya no es lista mock.
+  DetalleRemisionGeneral? detalleRemisionGeneral;
   List<DetallesRemisionDetalles>? detallesRemisionDetalles;
   FirmaDigital? firmaTransportado;
   FirmaDigital? firmaRecibida;
@@ -34,11 +35,13 @@ class InfoEstucturaController extends ChangeNotifier {
         tieneRecibido: firmaRecibida != null,
       );
 
-  Future<void> cargarInfoEstructura() async {
+  Future<void> cargarInfoEstructura({required String consecutivo}) async {
     busy = true;
     notifyListeners();
     try {
-      detalleRemisionGeneral = await _cargarDetalleRemisionGeneral();
+      detalleRemisionGeneral = await _cargarDetalleRemisionGeneral(
+        consecutivo: consecutivo,
+      );
     } on AppException catch (e, st) {
       AppLogger.instance.error(
         'Error cargando información de la estructura',
@@ -52,11 +55,15 @@ class InfoEstucturaController extends ChangeNotifier {
     }
   }
 
-  Future<void> cargarDetallesRemisionDetalles() async {
+  Future<void> cargarDetallesRemisionDetalles({
+    required String consecutivo,
+  }) async {
     busy = true;
     notifyListeners();
     try {
-      detallesRemisionDetalles = await _cargarDetallesRemisionDetalles();
+      detallesRemisionDetalles = await _cargarDetallesRemisionDetalles(
+        consecutivo: consecutivo,
+      );
     } on AppException catch (e, st) {
       AppLogger.instance.error(
         'Error cargando detalles de la remisión',

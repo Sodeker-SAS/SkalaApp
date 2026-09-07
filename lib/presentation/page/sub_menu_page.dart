@@ -24,7 +24,8 @@ class _SubMenuScopeState extends State<SubMenuScope> {
   @override
   void initState() {
     super.initState();
-    _controller.cargarBadgeRecibe();
+    // Fix: badge por contrato (referencia = consecutivo_obra).
+    _controller.cargarBadgeRecibe(consecutivoObra: widget.obra.referencia);
   }
 
   @override
@@ -38,10 +39,7 @@ class _SubMenuScopeState extends State<SubMenuScope> {
     return ListenableBuilder(
       listenable: _controller,
       builder: (context, _) {
-        return SubMenuPage(
-          obra: widget.obra,
-          controller: _controller,
-        );
+        return SubMenuPage(obra: widget.obra, controller: _controller);
       },
     );
   }
@@ -75,11 +73,10 @@ class _SubMenuPageState extends State<SubMenuPage> {
               backgroundAsset: 'assets/icons/oficina.png',
               backgroundImageHeight: 160,
               onBack: () => context.pop(),
-              title: widget.obra.obra,
+              title: widget.obra.nombreobra,
               subtitle: widget.obra.direccion,
               compactTypography: true,
             ),
-            // Fix: LayoutBuilder + minHeight centra las tarjetas en vertical; el scroll sigue si no caben.
             Expanded(
               child: LayoutBuilder(
                 builder: (context, constraints) {

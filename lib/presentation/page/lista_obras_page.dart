@@ -213,8 +213,10 @@ class _ObrasItem extends StatelessWidget {
 
   IconData _iconEstadoObra(EstadoObra estado) => switch (estado) {
     EstadoObra.todos => Icons.apps_rounded,
-    EstadoObra.enProceso => Icons.construction,
+    EstadoObra.creado => Icons.construction,
+    EstadoObra.radicado => Icons.construction,
     EstadoObra.finalizado => Icons.check_circle,
+    EstadoObra.anulado => Icons.cancel,
   };
 
   @override
@@ -275,7 +277,7 @@ class _ObrasItem extends StatelessWidget {
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
                             Text(
-                              obra.obra,
+                              obra.nombreobra,
                               style: TextStyle(
                                 fontSize: 15 * fontScale,
                                 fontWeight: FontWeight.w700,
@@ -299,7 +301,7 @@ class _ObrasItem extends StatelessWidget {
                                 ),
                                 const SizedBox(width: 4),
                                 Text(
-                                  formatearFechaSinHora(obra.fecha),
+                                  formatearFechaSinHora(obra.fechaCreacion),
                                   style: TextStyle(
                                     fontSize: 12 * fontScale,
                                     color: AppColors.text2,
@@ -476,8 +478,10 @@ class _FiltrobotonState extends State<Filtroboton> {
   // Fix: incluye TODAS como primer chip; sin filtro activo equivale a todos.
   static const _filtroEstados = [
     EstadoObra.todos,
-    EstadoObra.enProceso,
+    EstadoObra.creado,
+    EstadoObra.radicado,
     EstadoObra.finalizado,
+    EstadoObra.anulado,
   ];
 
   bool _estaSeleccionado(EstadoObra estado) {

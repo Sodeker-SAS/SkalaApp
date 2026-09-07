@@ -27,8 +27,10 @@ class EstadoObraColorUtils {
     return switch (EstadoObra.fromString(estado)) {
       // Fix: color del chip TODAS; solo UI de filtro, no estado real de obra.
       EstadoObra.todos => AppColors.primary,
-      EstadoObra.enProceso => AppColors.warning,
+      EstadoObra.creado => AppColors.info,
+      EstadoObra.radicado => AppColors.warning,
       EstadoObra.finalizado => AppColors.success,
+      EstadoObra.anulado => AppColors.danger,
     };
   }
 }

@@ -153,7 +153,8 @@ class SeguimientoController extends ChangeNotifier {
     notifyListeners();
 
     try {
-      remisionesParaAdjuntar = await _cargarRemisiones();
+      // Fix: adjuntar usa mock global hasta API de listado general; '_' ignora filtro.
+      remisionesParaAdjuntar = await _cargarRemisiones(consecutivoObra: '_');
     } on AppException catch (e, st) {
       AppLogger.instance.error(
         'Error cargando remisiones para adjuntar',

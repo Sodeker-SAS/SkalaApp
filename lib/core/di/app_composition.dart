@@ -1,7 +1,7 @@
 import 'package:skala/aplication/auth/cerrar_sesion.dart';
-import 'package:skala/aplication/auth/guardar_sesion.dart';
 import 'package:skala/aplication/auth/iniciar_sesion.dart';
 import 'package:skala/aplication/auth/obtener_sesion_guardada.dart';
+import 'package:skala/aplication/auth/restaurar_sesion.dart';
 import 'package:skala/aplication/detalle_remision/cargar_detalle_remision_general.dart';
 import 'package:skala/aplication/detalle_remision/cargar_detalles_remision_detalles.dart';
 import 'package:skala/aplication/detalle_remision/validar_firma_remision.dart';
@@ -18,19 +18,22 @@ import 'package:skala/aplication/remisiones/contar_remisiones_pendientes.dart';
 import 'package:skala/aplication/remisiones/obtener_remision_por_codigo.dart';
 import 'package:skala/aplication/seguimiento/cargar_publicaciones_seguimiento.dart';
 import 'package:skala/aplication/seguimiento/guardar_publicacion_seguimiento.dart';
+import 'package:skala/data/obras/datasources/obras_remote_datasource.dart';
+import 'package:skala/data/obras/datasources/remisiones_remote_datasource.dart';
+import 'package:skala/data/obras/datasources/remision_detalle_remote_datasource.dart';
+import 'package:skala/data/obras/detalles_remision/remision_detalle_fetch_cache.dart';
 import 'package:skala/data/seguimiento/datasources/seguimiento_memory_datasource.dart';
 import 'package:skala/data/seguimiento/repositories/seguimiento_repository_impl.dart';
-import 'package:skala/data/obras/detalles_remision/detalle_remision_detalles_mock_datasource.dart';
-import 'package:skala/data/obras/detalles_remision/detalle_remison_genera_datasource.dart';
 import 'package:skala/data/obras/repositories/detalle_remision_general_repository_impl.dart';
 import 'package:skala/data/obras/repositories/detalles_remision_detalles_repository_impl.dart';
-import 'package:skala/data/auth/datasources/auth_mock_datasource.dart';
+import 'package:skala/data/auth/datasources/auth_remote_datasource.dart';
 import 'package:skala/data/auth/datasources/sesion_local_datasource.dart';
 import 'package:skala/data/auth/repositories/auth_repository_impl.dart';
 import 'package:skala/data/auth/repositories/sesion_local_repository_impl.dart';
+// Fix: AuthSessionStore en core/; presentation/data lo comparten sin violar capas.
+import 'package:skala/core/auth/auth_session_store.dart';
 import 'package:skala/data/noconformidades/repositories/noconformidad_repository_impl.dart';
 import 'package:skala/data/obras/listados_estructuras_mock_datasource.dart';
-import 'package:skala/data/obras/obra_mock_datasource.dart';
 import 'package:skala/data/obras/repositories/listados_estructura_repository_impl.dart';
 import 'package:skala/data/obras/remision_mock_datasource.dart';
 import 'package:skala/data/obras/repositories/remision_repository_impl.dart';
@@ -54,7 +57,6 @@ import 'package:skala/presentation/controller/seguimiento_controller.dart';
 import 'package:skala/presentation/controller/sub_menu_controller.dart';
 
 // Refactor: una instancia de remisiones para listado y escáner; antes cada factory creaba su mock.
-final _remisionDatasource = RemisionMockDatasource();
 
 // Fix: store compartido para que publicaciones adjuntas a remisiones se vean en el tab Detalles.
 final _seguimientoDatasource = SeguimientoMemoryDatasource();
@@ -67,6 +69,15 @@ final _sesionLocalRepository = SesionLocalRepositoryImpl(
   _sesionLocalDatasource,
 );
 
+// Fix: sesión/token compartidos; renovación y Bearer leen de aquí.
+final _authSessionStore = AuthSessionStore();
+final _authRemoteDatasource = AuthRemoteDatasource();
+final _authRepository = AuthRepositoryImpl(
+  _authRemoteDatasource,
+  _sesionLocalRepository,
+  _authSessionStore,
+);
+
 final _instalacionDatasource = InstalacionLocalDatasource();
 final _instalacionRepository = InstalacionRepositoryImpl(
   _instalacionDatasource,
@@ -74,15 +85,31 @@ final _instalacionRepository = InstalacionRepositoryImpl(
 
 final _firmaDatasource = FirmaLocalDatasource();
 final _firmaRepository = FirmaRepositoryImpl(_firmaDatasource);
+
+final _remisionesRemoteDatasource = RemisionesRemoteDatasource(
+  sessionStore: _authSessionStore,
+);
+
+final _remisionMockDatasource = RemisionMockDatasource();
+
+// Fix: un GET /remision/{id} compartido entre GENERAL, DETALLES y NC (cache).
+final _remisionDetalleRemoteDatasource = RemisionDetalleRemoteDatasource(
+  sessionStore: _authSessionStore,
+);
+final _remisionDetalleFetchCache = RemisionDetalleFetchCache(
+  _remisionDetalleRemoteDatasource,
+);
+
 SubMenuController createSubMenuController() {
   final repository = _createRemisionRepository();
   final contarPendientes = ContarRemisionesPendientesUseCase(repository);
   return SubMenuController(contarPendientes);
 }
 
-RemisionRepositoryImpl _createRemisionRepository() =>
-    RemisionRepositoryImpl(_remisionDatasource);
-
+RemisionRepositoryImpl _createRemisionRepository() => RemisionRepositoryImpl(
+  _remisionesRemoteDatasource,
+  _remisionMockDatasource,
+);
 ListadoEstructurasController createListadoEstructurasController() {
   final datasource = ListadosEstructurasMockDatasource();
   final repository = ListadosEstructuraRepositoryImpl(datasource);
@@ -92,7 +119,8 @@ ListadoEstructurasController createListadoEstructurasController() {
 }
 
 ListaObrasController createListaObrasController() {
-  final datasource = ObraMockDatasource();
+  // Fix: listado con Bearer de AuthSessionStore + GET /contratos.
+  final datasource = ObrasRemoteDatasource(sessionStore: _authSessionStore);
   final repository = ObrasRepositoryImpl(datasource);
   final cargarObras = CargarObrasUseCase(repository);
   return ListaObrasController(cargarObras);
@@ -111,29 +139,30 @@ ScanerController createScanerController() {
 }
 
 LoginController createLoginController() {
-  final datasource = AuthMockDatasource();
-  final repository = AuthRepositoryImpl(datasource);
-  final iniciarSesion = IniciarSesionUseCase(repository);
-  final guardarSesion = GuardarSesionUseCase(_sesionLocalRepository);
-  return LoginController(iniciarSesion, guardarSesion);
+  // Fix: datasource remoto + reutilizar token vigente vía sesión guardada.
+  final iniciarSesion = IniciarSesionUseCase(_authRepository);
+  final obtenerSesion = ObtenerSesionGuardadaUseCase(_sesionLocalRepository);
+  return LoginController(iniciarSesion, obtenerSesion, _authSessionStore);
 }
 
 CerrarSesionUseCase createCerrarSesionUseCase() =>
-    CerrarSesionUseCase(_sesionLocalRepository);
+    CerrarSesionUseCase(_authRepository);
 
-ObtenerSesionGuardadaUseCase createObtenerSesionGuardadaUseCase() =>
-    ObtenerSesionGuardadaUseCase(_sesionLocalRepository);
+RestaurarSesionUseCase createRestaurarSesionUseCase() =>
+    RestaurarSesionUseCase(_authRepository);
+
+// Fix: factories muertas (createObtenerSesionGuardada / authSessionStore getter)
+// eliminadas; login y DI usan _authSessionStore / ObtenerSesion inline.
 
 InfoEstucturaController createInfoEstructuraController() {
-  final generalDatasource = InfoEstructuraMockDatasource();
+  // Fix: detalle real vía remote + cache (ya no mocks InfoEstructura/Detalles).
   final generalRepository = DetalleRemisionGeneralRepositoryImpl(
-    generalDatasource,
+    _remisionDetalleFetchCache,
   );
   final cargarGeneral = CargarDetalleRemisionGeneral(generalRepository);
 
-  final detallesDatasource = DetalleRemisionDetallesMockDatasource();
   final detallesRepository = DetallesRemisionDetallesRepositoryImpl(
-    detallesDatasource,
+    _remisionDetalleFetchCache,
   );
   final cargarDetalles = CargarDetallesRemisionDetalles(detallesRepository);
   // Fix: lectura de firmas cacheadas (transportado + recibido).
@@ -187,16 +216,14 @@ SeguimientoController createSeguimientoController({
   );
 }
 
-// Fix: NC gira alrededor de detalles remisión; un solo repo + mapper, sin mock NC aparte.
+// Fix: NC gira alrededor de detalles remisión; mismo cache que info_estructura.
 NoconformidadesController createNoconformidadesController() {
-  final detallesDatasource = DetalleRemisionDetallesMockDatasource();
   final detallesRepository = DetallesRemisionDetallesRepositoryImpl(
-    detallesDatasource,
+    _remisionDetalleFetchCache,
   );
   final ncRepository = NoconformidadRepositoryImpl(detallesRepository);
   final cargar = CargarNoconformidadesUseCase(ncRepository);
   final buscar = BuscarNoconformidadPorCodigoUseCase(ncRepository);
-  // Fix: FAB + usa la misma fuente de OPs que el escaneo (via use case).
   final cargarDetalles = CargarDetallesRemisionDetalles(detallesRepository);
 
   return NoconformidadesController(cargar, buscar, cargarDetalles);

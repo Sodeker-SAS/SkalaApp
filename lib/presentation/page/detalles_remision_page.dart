@@ -3,6 +3,7 @@ import 'package:flutter/services.dart';
 import 'package:go_router/go_router.dart';
 import 'package:skala/core/di/app_composition.dart';
 import 'package:skala/domian/entities/detalles_remision/detalles_remision_general.dart';
+import 'package:skala/domian/entities/obra.dart';
 import 'package:skala/domian/entities/remision.dart';
 import 'package:skala/presentation/controller/detalles_remision/detalles_remision_detalles_controller.dart';
 import 'package:skala/presentation/controller/detalles_remision_controller.dart';
@@ -16,12 +17,12 @@ import 'package:skala/presentation/widgets/remision_header.dart';
 
 const _listaRemisionTopPadding = 55.0;
 
-// Fix: GoRouter extra debe llevar remisión y nombre de obra; Remision no incluye obra en dominio.
+// Fix: GoRouter extra lleva Remision + Obra; DetalleRemisionGeneralPage exige Obra (no String).
 class DetalleRemisionRouteArgs {
   const DetalleRemisionRouteArgs({required this.remision, required this.obra});
 
   final Remision remision;
-  final String obra;
+  final Obra obra;
 }
 
 // Fix: el scope crea/dispose el controller; la page solo consume datos cargados.
@@ -33,7 +34,7 @@ class InfoEstructuraScope extends StatefulWidget {
   });
 
   final Remision remision;
-  final String obra;
+  final Obra obra;
 
   @override
   State<InfoEstructuraScope> createState() => _InfoEstructuraScopeState();
@@ -54,9 +55,10 @@ class _InfoEstructuraScopeState extends State<InfoEstructuraScope> {
   @override
   void initState() {
     super.initState();
-    _controller.cargarInfoEstructura();
-    // Fix: la pestaña Detalles necesita su lista; el controller ya expone el use case.
-    _controller.cargarDetallesRemisionDetalles();
+    final consecutivo = widget.remision.codigoRemision;
+    // Fix: GET /api/v1/remision/{consecutivo} para GENERAL + DETALLES.
+    _controller.cargarInfoEstructura(consecutivo: consecutivo);
+    _controller.cargarDetallesRemisionDetalles(consecutivo: consecutivo);
     // Fix: leer firma del cache para mostrarla en GENERAL al entrar a la remisión.
     _controller.cargarFirmaLocal();
     _seguimientoController.cargarPublicaciones();
@@ -96,14 +98,14 @@ class InfoEstructuraPage extends StatelessWidget {
   final DetallesRemisionDetallesController detallesController;
   final SeguimientoController seguimientoController;
   final Remision remision;
-  final String obra;
+  final Obra obra;
 
   @override
   Widget build(BuildContext context) {
     return ListenableBuilder(
       listenable: controller,
       builder: (context, _) {
-        final detalle = controller.detalleRemisionGeneral?.firstOrNull;
+        final detalle = controller.detalleRemisionGeneral;
 
         if (detalle == null) {
           return const Scaffold(
@@ -138,7 +140,7 @@ class _InfoEstructuraContent extends StatelessWidget {
   final DetallesRemisionDetallesController detallesController;
   final SeguimientoController seguimientoController;
   final Remision remision;
-  final String obra;
+  final Obra obra;
   final DetalleRemisionGeneral detalleRemisionGeneral;
 
   @override
@@ -255,7 +257,7 @@ class _TabInfo extends StatelessWidget {
   final InfoEstucturaController controller;
   final DetallesRemisionDetallesController detallesController;
   final SeguimientoController seguimientoController;
-  final String obra;
+  final Obra obra;
   final Remision remision;
   final DetalleRemisionGeneral detalleRemisionGeneral;
 

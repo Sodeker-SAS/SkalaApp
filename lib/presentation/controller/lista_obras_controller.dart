@@ -15,11 +15,11 @@ class ListaObrasController extends ChangeNotifier {
   List<Obra>? obras;
 
   bool busy = false;
-  // Fix: guardar código int evita crash por hot reload con EstadoRemision en memoria.
-  int? _estadoObraFiltroCode;
-  EstadoObra? get estadoSeleccionado => _estadoObraFiltroCode == null
+  // Fix: filtro por estado API (CREADO/RADICADO), ya no int.
+  String? _estadoObraFiltro;
+  EstadoObra? get estadoSeleccionado => _estadoObraFiltro == null
       ? null
-      : EstadoObra.fromCode(_estadoObraFiltroCode!);
+      : EstadoObra.fromApiEstado(_estadoObraFiltro!);
   String? errorMessage;
   ListaObrasController(this._cargarObras) {
     buscarcontroller.addListener(notifyListeners);
@@ -41,19 +41,19 @@ class ListaObrasController extends ChangeNotifier {
     if (termino.isNotEmpty) {
       resultado = resultado.where(
         (obra) =>
-            obra.obra.contains(termino) ||
+            obra.nombreobra.contains(termino) ||
             obra.direccion.contains(termino) ||
             obra.referencia.contains(termino),
       );
     }
-    if (_estadoObraFiltroCode != null) {
+    if (_estadoObraFiltro != null) {
       resultado = resultado.where(
-        (obra) => obra.estado == _estadoObraFiltroCode,
+        (obra) => obra.estado.toUpperCase() == _estadoObraFiltro,
       );
     }
     if (fechaSeleccionada != null) {
       resultado = resultado.where(
-        (obra) => mismaFecha(obra.fecha, fechaSeleccionada!),
+        (obra) => mismaFecha(obra.fechaCreacion, fechaSeleccionada!),
       );
     }
     return resultado.toList();
@@ -61,7 +61,10 @@ class ListaObrasController extends ChangeNotifier {
 
   // Fix: filtro por estado en capa presentation/controller; la UI solo delega el toggle.
   void setEstadosSeleccionados(EstadoObra? estados) {
-    _estadoObraFiltroCode = estados?.code;
+    // Fix: null o TODAS = sin filtro; resto guarda apiValue string.
+    final valor = estados?.code;
+    _estadoObraFiltro =
+        (valor == null || valor.isEmpty) ? null : valor.toUpperCase();
     notifyListeners();
   }
 

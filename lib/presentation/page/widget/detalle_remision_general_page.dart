@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:skala/core/build_context_extension.dart';
 import 'package:skala/domian/entities/detalles_remision/detalles_remision_general.dart';
 import 'package:skala/domian/entities/firma_digital.dart';
+import 'package:skala/domian/entities/obra.dart';
 import 'package:skala/domian/entities/remision.dart';
 import 'package:skala/presentation/theme/app_border_radius.dart';
 import 'package:skala/presentation/theme/app_color.dart';
@@ -20,10 +21,9 @@ class DetalleRemisionGeneralPage extends StatefulWidget {
     this.firmaTransportado,
     this.firmaRecibida,
   });
-  final String obra;
+  final Obra obra;
   final Remision remision;
   final DetalleRemisionGeneral detalleRemisionGeneral;
-  // Fix: dos slots del cache local; null = placeholder SIN FIRMA.
   final FirmaDigital? firmaTransportado;
   final FirmaDigital? firmaRecibida;
   @override
@@ -45,19 +45,19 @@ class _DetalleRemisionGeneralPageState
               _InfoRow(
                 icon: Icons.numbers,
                 text: 'CÓDIGO OBRA',
-                value: widget.detalleRemisionGeneral.codigoObra.toString(),
+                value: widget.obra.referencia.toString(),
                 color: AppColors.secondary,
               ),
               _InfoRow(
                 icon: Icons.location_city,
                 text: 'OBRA',
-                value: widget.obra,
+                value: widget.obra.nombreobra,
                 color: AppColors.secondary,
               ),
               _InfoRow(
                 icon: Icons.location_on_outlined,
                 text: 'DIRECCIÓN',
-                value: widget.detalleRemisionGeneral.direccion,
+                value: widget.obra.direccion,
                 color: AppColors.secondary,
               ),
               _InfoRow(
@@ -97,6 +97,12 @@ class _DetalleRemisionGeneralPageState
                 icon: Icons.pin,
                 text: 'PLACAS VEHÍCULO',
                 value: widget.detalleRemisionGeneral.placa,
+                color: AppColors.secondary,
+              ),
+              _InfoRow(
+                icon: Icons.security,
+                text: 'SELLO DE SEGURIDAD',
+                value: widget.detalleRemisionGeneral.selloSeguridad,
                 color: AppColors.secondary,
               ),
             ],

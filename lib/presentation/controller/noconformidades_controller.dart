@@ -114,7 +114,8 @@ class NoconformidadesController extends ChangeNotifier {
   // Fix: FAB + abre modal con OPs de remisión (mismo origen que el escaneo).
   Future<List<DetallesRemisionDetalles>> listarOpcionesRegistro() async {
     try {
-      return await _cargarDetalles();
+      // Fix: sin consecutivo en NC; usa cache del último detalle de remisión abierto.
+      return await _cargarDetalles.desdeCache();
     } on AppException catch (e, st) {
       AppLogger.instance.error(
         'Error listando OPs para registrar NC',

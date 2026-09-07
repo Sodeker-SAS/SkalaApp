@@ -45,8 +45,7 @@ class _ListadoRemisionScopeState extends State<ListadoRemisionScope> {
   Widget build(BuildContext context) {
     return ListadoRemisionPage(
       controller: _controller,
-      nombreObra: widget.obra.obra,
-      direccion: widget.obra.direccion,
+      obra: widget.obra,
     );
   }
 }
@@ -55,13 +54,12 @@ class ListadoRemisionPage extends StatefulWidget {
   const ListadoRemisionPage({
     super.key,
     required this.controller,
-    required this.nombreObra,
-    required this.direccion,
+    required this.obra,
   });
 
   final ListadoRemisionController controller;
-  final String nombreObra;
-  final String direccion;
+  // Fix: Obra completa para header y DetalleRemisionRouteArgs (General exige Obra).
+  final Obra obra;
   @override
   State<ListadoRemisionPage> createState() => _ListadoRemisionPageState();
 }
@@ -72,7 +70,7 @@ class _ListadoRemisionPageState extends State<ListadoRemisionPage> {
   @override
   void initState() {
     super.initState();
-    _controller.cargarRemisiones();
+    _controller.cargarRemisiones(consecutivoObra: widget.obra.referencia);
   }
 
   // Fix: el icono de calendario no filtraba; mismo flujo que lista_obras_page.
@@ -113,15 +111,14 @@ class _ListadoRemisionPageState extends State<ListadoRemisionPage> {
                 RemisionHeader(
                   height: headerTotal,
                   onBack: () => context.pop(),
-                  title: widget.nombreObra,
-                  subtitle: widget.direccion,
+                  title: widget.obra.nombreobra,
+                  subtitle: widget.obra.direccion,
                   showLocationIcon: true,
                 ),
                 Expanded(
                   child: _RemisionLista(
                     controller: _controller,
-                    nombreObra: widget.nombreObra,
-                    direccion: widget.direccion,
+                    obra: widget.obra,
                     subtitleGrey: _subtitleGrey,
                     onAbrirCalendario: () => _abrirCalendario(context),
                     topPadding: _listaRemisionTopPadding,
@@ -289,17 +286,15 @@ class _RemisionSearchCard extends StatelessWidget {
 class _RemisionLista extends StatelessWidget {
   const _RemisionLista({
     required this.controller,
-    required this.nombreObra,
-    required this.direccion,
+    required this.obra,
     required this.subtitleGrey,
     required this.onAbrirCalendario,
     required this.topPadding,
   });
 
   final ListadoRemisionController controller;
-  // Fix: encabezado de obra vive en _RemisionLista; StatelessWidget no expone `widget`.
-  final String nombreObra;
-  final String direccion;
+  // Fix: pasar Obra a /info_estructura; String no cumple DetalleRemisionGeneralPage.
+  final Obra obra;
   final Color subtitleGrey;
   final Future<void> Function() onAbrirCalendario;
   final double topPadding;
@@ -367,7 +362,7 @@ class _RemisionLista extends StatelessWidget {
                                 '/info_estructura',
                                 extra: DetalleRemisionRouteArgs(
                                   remision: item,
-                                  obra: nombreObra,
+                                  obra: obra,
                                 ),
                               );
                               FocusManager.instance.primaryFocus?.unfocus();

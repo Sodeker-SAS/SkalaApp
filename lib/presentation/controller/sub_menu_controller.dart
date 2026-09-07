@@ -11,11 +11,11 @@ class SubMenuController extends ChangeNotifier {
   bool busy = false;
 
   // Fix: debe invocarse desde el Scope al entrar; si no, badgeRecibe permanece 0 y no se pinta.
-  Future<void> cargarBadgeRecibe() async {
+  Future<void> cargarBadgeRecibe({required String consecutivoObra}) async {
     busy = true;
     notifyListeners();
     try {
-      badgeRecibe = await _contarPendientes();
+      badgeRecibe = await _contarPendientes(consecutivoObra: consecutivoObra);
     } on AppException catch (e, st) {
       AppLogger.instance.error(
         'Error al contar las remisiones pendientes',

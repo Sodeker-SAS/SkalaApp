@@ -25,11 +25,12 @@ class ListadoRemisionController extends ChangeNotifier {
 
   final CargarRemisionesUseCase _cargarRemisiones;
 
-  Future<void> cargarRemisiones() async {
+  Future<void> cargarRemisiones({required String consecutivoObra}) async {
     busy = true;
     notifyListeners();
     try {
-      remisiones = await _cargarRemisiones();
+      // Fix: listado filtrado por contrato (referencia = consecutivo API).
+      remisiones = await _cargarRemisiones(consecutivoObra: consecutivoObra);
     } on AppException catch (e, st) {
       AppLogger.instance.error(
         'Error cargando remisiones',
