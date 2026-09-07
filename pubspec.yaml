@@ -20,6 +20,8 @@ dependencies:
   flutter_svg: ^2.0.10
   camera: ^0.11.2
   image_picker: ^1.2.3
+  flutter_dotenv: ^6.0.1
+  http: ^1.6.0
 
 dev_dependencies:
   flutter_test:
@@ -49,6 +51,7 @@ flutter_launcher_icons:
 flutter:
   uses-material-design: true
   assets:
+    - .env
     - assets/logo_blanco_skala.png
     - assets/logo_blanco_skala_transparente.png
     - assets/logo_blanco_skala_iconoapp.png
