@@ -1,20 +1,28 @@
 enum EstadoObra {
   // Fix: valor de UI para el chip "TODAS"; no filtra por código en el controller.
   todos,
-  enProceso,
-  finalizado;
+  creado,
+  radicado,
+  finalizado,
+  anulado;
 
-  int get code => switch (this) {
-    EstadoObra.todos => 0,
-    EstadoObra.enProceso => 1,
-    EstadoObra.finalizado => 2,
+  String get code => switch (this) {
+    EstadoObra.todos => '',
+    EstadoObra.creado => 'CREADO',
+    EstadoObra.radicado => 'RADICADO',
+    EstadoObra.finalizado => 'FINALIZADO',
+    EstadoObra.anulado => 'ANULADO',
   };
-  static EstadoObra fromCode(int code) => switch (code) {
-    0 => EstadoObra.todos,
-    1 => EstadoObra.enProceso,
-    2 => EstadoObra.finalizado,
-    _ => throw ArgumentError('Estado obra no válido: $code'),
-  };
+  static EstadoObra fromApiEstado(String raw) {
+    final valor = raw.trim().toUpperCase();
+    return switch (valor) {
+      'CREADO' => EstadoObra.creado,
+      'RADICADO' => EstadoObra.radicado,
+      'FINALIZADO' => EstadoObra.finalizado,
+      'ANULADO' => EstadoObra.anulado,
+      _ => EstadoObra.todos,
+    };
+  }
 
-  static EstadoObra fromString(String raw) => fromCode(int.parse(raw.trim()));
+  static EstadoObra fromString(String raw) => fromApiEstado(raw.trim());
 }

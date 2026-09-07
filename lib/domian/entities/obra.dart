@@ -1,15 +1,15 @@
 import 'package:skala/core/text/display_text_normalizer.dart';
 
 class Obra {
-  final String obra;
-  final DateTime fecha;
+  final String nombreobra;
+  final DateTime fechaCreacion;
   final String direccion;
   final String referencia;
-  final int estado;
+  final String estado;
 
   const Obra._({
-    required this.obra,
-    required this.fecha,
+    required this.nombreobra,
+    required this.fechaCreacion,
     required this.direccion,
     required this.referencia,
     required this.estado,
@@ -17,15 +17,15 @@ class Obra {
 
   // Fix: nombres y direcciones en mayúsculas al crear la entidad (mock, API o DB).
   factory Obra({
-    required String obra,
-    required DateTime fecha,
+    required String nombreobra,
+    required DateTime fechaCreacion,
     required String direccion,
     required String referencia,
-    required int estado,
+    required String estado,
   }) {
     return Obra._(
-      obra: normalizeDisplayText(obra),
-      fecha: fecha,
+      nombreobra: normalizeDisplayText(nombreobra),
+      fechaCreacion: fechaCreacion,
       direccion: normalizeDisplayText(direccion),
       referencia: normalizeDisplayText(referencia),
       estado: estado,

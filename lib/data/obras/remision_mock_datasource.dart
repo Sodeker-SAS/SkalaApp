@@ -2,7 +2,10 @@ import 'package:skala/core/text/display_text_normalizer.dart';
 import 'package:skala/domian/entities/remision.dart';
 
 class RemisionMockDatasource {
-  Future<List<Remision>> fetchRemisiones() async {
+  // Fix: firma alineada al repo; mock aún ignora consecutivo_obra.
+  Future<List<Remision>> fetchRemisiones({
+    required String consecutivoObra,
+  }) async {
     // Refactor: datos mock variados (código, fecha y estado) para probar listado y filtros.
     return [
       Remision(
@@ -101,7 +104,8 @@ class RemisionMockDatasource {
   // Fix: el QR puede no coincidir con ninguna remisión; el retorno debe ser nullable.
   Future<Remision?> fetchRemisionPorCodigo(String codigo) async {
     final codigoNormalizado = normalizeDisplayText(codigo);
-    final remisiones = await fetchRemisiones();
+    // Fix: búsqueda por código en mock global (sin filtro de obra).
+    final remisiones = await fetchRemisiones(consecutivoObra: '_');
     for (final remision in remisiones) {
       if (remision.codigoRemision == codigoNormalizado) return remision;
     }

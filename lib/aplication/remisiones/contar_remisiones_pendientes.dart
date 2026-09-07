@@ -4,8 +4,12 @@ import 'package:skala/domian/services/remision_pendiente_reglas.dart';
 class ContarRemisionesPendientesUseCase {
   ContarRemisionesPendientesUseCase(this._repository);
   final RemisionRepository _repository;
-  Future<int> call() async {
-    final remisiones = await _repository.fetchRemisiones();
+
+  // Fix: conteo por contrato (mismo consecutivo_obra del listado).
+  Future<int> call({required String consecutivoObra}) async {
+    final remisiones = await _repository.fetchRemisiones(
+      consecutivoObra: consecutivoObra,
+    );
     return RemisionPendienteReglas.contarPendientes(remisiones);
   }
 }

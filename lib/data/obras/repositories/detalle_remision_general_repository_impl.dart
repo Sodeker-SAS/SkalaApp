@@ -1,14 +1,18 @@
-import 'package:skala/data/obras/detalles_remision/detalle_remison_genera_datasource.dart';
+import 'package:skala/data/obras/detalles_remision/remision_detalle_fetch_cache.dart';
 import 'package:skala/domian/entities/detalles_remision/detalles_remision_general.dart';
 import 'package:skala/domian/repositories/detalles_remision/detalles_remision_general_repository.dart';
 
 class DetalleRemisionGeneralRepositoryImpl
     implements DetalleRemisionGeneralRepository {
-  DetalleRemisionGeneralRepositoryImpl(this._datasource);
+  DetalleRemisionGeneralRepositoryImpl(this._cache);
 
-  final InfoEstructuraMockDatasource _datasource;
+  final RemisionDetalleFetchCache _cache;
 
   @override
-  Future<List<DetalleRemisionGeneral>> fetchDetalleRemisionGeneral() =>
-      _datasource.fetchInfoEstructura();
+  Future<DetalleRemisionGeneral> fetchDetalleRemisionGeneral({
+    required String consecutivo,
+  }) async {
+    final mapped = await _cache.get(consecutivo);
+    return mapped.general;
+  }
 }
