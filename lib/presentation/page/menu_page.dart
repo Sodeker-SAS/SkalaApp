@@ -2,25 +2,18 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:go_router/go_router.dart';
 import 'package:skala/core/build_context_extension.dart';
-import 'package:skala/core/di/app_composition.dart';
 import 'package:skala/presentation/theme/app_color.dart';
 import 'package:skala/presentation/utils/menu_hero_item.dart';
 import 'package:skala/presentation/widgets/app_alert_dialog.dart';
+import 'package:skala/presentation/widgets/menu_background_decor.dart';
 import 'package:skala/presentation/widgets/menu_hero_tile.dart';
 
-// Refactor: scope inyecta cerrar sesión; la page solo UI y navegación.
-class MenuScope extends StatelessWidget {
-  const MenuScope({super.key});
-
-  @override
-  Widget build(BuildContext context) {
-    final cerrarSesion = createCerrarSesionUseCase();
-    return MenuPage(onCerrarSesion: cerrarSesion.call);
-  }
-}
-
+// Refactor: page solo UI; sync y logout viven en MenuScope.
 class MenuPage extends StatelessWidget {
-  MenuPage({super.key, required this.onCerrarSesion});
+  MenuPage({
+    super.key,
+    required this.onCerrarSesion,
+  });
 
   final Future<void> Function() onCerrarSesion;
 
@@ -59,11 +52,9 @@ class MenuPage extends StatelessWidget {
       ),
       child: Scaffold(
         backgroundColor: AppColors.background,
-        // Fix: fondo fijo fuera del scroll; contenido en SingleChildScrollView con
-        // minHeight para repartir espacio en pantallas altas y permitir scroll si desborda.
         body: Stack(
           children: [
-            const Positioned.fill(child: _MenuBackgroundDecor()),
+            const Positioned.fill(child: MenuBackgroundDecor()),
             LayoutBuilder(
               builder: (context, constraints) {
                 return SingleChildScrollView(
@@ -129,7 +120,6 @@ class MenuPage extends StatelessWidget {
                             child: Center(
                               child: ConstrainedBox(
                                 constraints: BoxConstraints(maxWidth: maxW),
-                                // Refactor: lista de MenuHeroItem; agregar opciones sin nuevos widgets.
                                 child: Builder(
                                   builder: (context) {
                                     final items = _menuItems(context);
@@ -175,69 +165,6 @@ class MenuPage extends StatelessWidget {
   }
 }
 
-class _MenuBackgroundDecor extends StatelessWidget {
-  const _MenuBackgroundDecor();
-
-  @override
-  Widget build(BuildContext context) {
-    // Fix: clipBehavior none para blobs decorativos fuera del bounds del Stack.
-    return const Stack(
-      clipBehavior: Clip.none,
-      children: [
-        Positioned(
-          top: -60,
-          left: -50,
-          child: _DecorBlob(size: 180, color: Color(0xFFE8EEF8)),
-        ),
-        Positioned(top: 24, right: 16, child: _DotGrid()),
-      ],
-    );
-  }
-}
-
-class _DecorBlob extends StatelessWidget {
-  const _DecorBlob({required this.size, required this.color});
-
-  final double size;
-  final Color color;
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      width: size,
-      height: size,
-      decoration: BoxDecoration(shape: BoxShape.circle, color: color),
-    );
-  }
-}
-
-class _DotGrid extends StatelessWidget {
-  const _DotGrid();
-
-  @override
-  Widget build(BuildContext context) {
-    return SizedBox(
-      width: 72,
-      height: 56,
-      child: GridView.builder(
-        physics: const NeverScrollableScrollPhysics(),
-        gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-          crossAxisCount: 6,
-          mainAxisSpacing: 8,
-          crossAxisSpacing: 8,
-        ),
-        itemCount: 24,
-        itemBuilder: (_, _) => Container(
-          decoration: const BoxDecoration(
-            shape: BoxShape.circle,
-            color: Color(0xFFD8DEE8),
-          ),
-        ),
-      ),
-    );
-  }
-}
-
 class _MenuLogo extends StatelessWidget {
   const _MenuLogo();
 
@@ -246,21 +173,13 @@ class _MenuLogo extends StatelessWidget {
     return Container(
       width: 200,
       height: 88,
-      decoration: BoxDecoration(
-        //color: AppColors.primary,
-        borderRadius: BorderRadius.circular(14),
-      ),
+      decoration: BoxDecoration(borderRadius: BorderRadius.circular(14)),
       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
-      child: Image.asset(
-        'assets/logo_blanco_skala.png',
-        fit: BoxFit.contain,
-        //color: AppColors.primary,
-      ),
+      child: Image.asset('assets/logo_blanco_skala.png', fit: BoxFit.contain),
     );
   }
 }
 
-// Refactor: datos del menú centralizados; cada opción solo define textos, colores y ruta.
 List<MenuHeroItem> _menuItems(BuildContext context) => [
   MenuHeroItem(
     title: 'Obras',
@@ -268,14 +187,6 @@ List<MenuHeroItem> _menuItems(BuildContext context) => [
     icon: Icons.apartment_rounded,
     onTap: () => context.push('/listado_obras'),
   ),
-  /*MenuHeroItem(
-    title: 'Instalar',
-    subtitle: 'Registra e informa la instalación de materiales en la obra.',
-    icon: Icons.install_desktop_rounded,
-    gradientStart: AppColors.secondary,
-    gradientEnd: AppColors.primary,
-    onTap: () => context.push('/listado_estructura'),
-  ),*/
 ];
 
 class _LogoutBar extends StatelessWidget {
