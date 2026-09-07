@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
-import 'package:skala/aplication/remisiones/cargar_remisiones.dart';
-import 'package:skala/aplication/seguimiento/cargar_publicaciones_seguimiento.dart';
-import 'package:skala/aplication/seguimiento/guardar_publicacion_seguimiento.dart';
+import 'package:skala/application/remisiones/cargar_remisiones.dart';
+import 'package:skala/application/seguimiento/cargar_publicaciones_seguimiento.dart';
+import 'package:skala/application/seguimiento/guardar_publicacion_seguimiento.dart';
 import 'package:skala/core/error/app_exception.dart';
 import 'package:skala/core/logging/app_logger.dart';
 import 'package:skala/domian/entities/remision.dart';

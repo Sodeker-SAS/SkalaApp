@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:skala/aplication/lista_obras/cargar_listas_obras.dart';
+import 'package:skala/application/lista_obras/cargar_listas_obras.dart';
 import 'package:skala/core/error/app_exception.dart';
 import 'package:skala/core/error/error_mapper.dart';
 import 'package:skala/core/logging/app_logger.dart';

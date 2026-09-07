@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:skala/aplication/remisiones/contar_remisiones_pendientes.dart';
+import 'package:skala/application/remisiones/contar_remisiones_pendientes.dart';
 import 'package:skala/core/error/app_exception.dart';
 import 'package:skala/core/logging/app_logger.dart';
 

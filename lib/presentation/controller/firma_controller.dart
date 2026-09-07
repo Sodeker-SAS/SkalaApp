@@ -1,6 +1,6 @@
 import 'package:flutter/foundation.dart';
 import 'package:signature/signature.dart';
-import 'package:skala/aplication/firma/guardar_firma.dart';
+import 'package:skala/application/firma/guardar_firma.dart';
 import 'package:skala/core/error/app_exception.dart';
 import 'package:skala/core/error/error_mapper.dart';
 import 'package:skala/core/logging/app_logger.dart';
@@ -40,11 +40,7 @@ class FirmaController extends ChangeNotifier {
         throw const ValidationException('No se pudo exportar la firma');
       }
 
-      await _guardarFirma(
-        pngBytes: bytes,
-        fecha: DateTime.now(),
-        tipo: tipo,
-      );
+      await _guardarFirma(pngBytes: bytes, fecha: DateTime.now(), tipo: tipo);
       AppLogger.instance.info(
         'Firma guardada en cache local (${tipo.name})',
         tag: 'Firma',

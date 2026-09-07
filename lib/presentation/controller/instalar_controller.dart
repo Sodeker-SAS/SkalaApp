@@ -1,6 +1,6 @@
 import 'package:flutter/foundation.dart';
-import 'package:skala/aplication/instalacion/cargar_instalacion.dart';
-import 'package:skala/aplication/instalacion/guardar_instalacion.dart';
+import 'package:skala/application/instalacion/cargar_instalacion.dart';
+import 'package:skala/application/instalacion/guardar_instalacion.dart';
 import 'package:skala/core/error/app_exception.dart';
 import 'package:skala/core/error/error_mapper.dart';
 import 'package:skala/core/logging/app_logger.dart';
@@ -55,7 +55,9 @@ class InstalarController extends ChangeNotifier {
       // Fix: si no hay preferencia, se conserva el % inicial de la estructura (listado).
       final guardado = await _cargarInstalacion(_obra);
       if (guardado != null) {
-        porcentaje = PorcentajeInstalacionReglas.normalizar(guardado.porcentaje);
+        porcentaje = PorcentajeInstalacionReglas.normalizar(
+          guardado.porcentaje,
+        );
         _aplicarFechasGuardadas(guardado.fechasPasos);
       }
       // Fix: fechas guardadas mandan; si no hay, se infiere por % (legacy).

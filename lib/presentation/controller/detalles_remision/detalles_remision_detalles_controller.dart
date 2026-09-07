@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:skala/aplication/detalle_remision/validar_firma_remision.dart';
+import 'package:skala/application/detalle_remision/validar_firma_remision.dart';
 import 'package:skala/domian/entities/detalles_remision/detalles_remision_detalles.dart';
 import 'package:skala/domian/entities/recibido_estado.dart';
 import 'package:skala/presentation/utils/recibido_estado_color_utils.dart';

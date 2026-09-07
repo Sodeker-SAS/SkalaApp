@@ -1,7 +1,7 @@
 import 'package:flutter/foundation.dart';
-import 'package:skala/aplication/detalle_remision/cargar_detalles_remision_detalles.dart';
-import 'package:skala/aplication/noconformidades/buscar_noconformidad_por_codigo.dart';
-import 'package:skala/aplication/noconformidades/cargar_noconformidades.dart';
+import 'package:skala/application/detalle_remision/cargar_detalles_remision_detalles.dart';
+import 'package:skala/application/noconformidades/buscar_noconformidad_por_codigo.dart';
+import 'package:skala/application/noconformidades/cargar_noconformidades.dart';
 import 'package:skala/core/error/app_exception.dart';
 import 'package:skala/core/error/error_mapper.dart';
 import 'package:skala/core/logging/app_logger.dart';
