@@ -315,7 +315,24 @@ class _RemisionLista extends StatelessWidget {
         final safeBottom = MediaQuery.paddingOf(context).bottom;
 
         if (remisiones == null) {
-          return const Center(child: CircularProgressIndicator());
+          // Fix: spinner solo mientras busy; si terminó con error, mostrar mensaje.
+          if (controller.busy) {
+            return const Center(child: CircularProgressIndicator());
+          }
+          final error = controller.errorMessage;
+          return Center(
+            child: Padding(
+              padding: const EdgeInsets.all(24),
+              child: Text(
+                error ?? 'No se pudieron cargar las remisiones',
+                textAlign: TextAlign.center,
+                style: TextStyle(
+                  fontSize: 14 * context.fontScale,
+                  color: AppColors.text2,
+                ),
+              ),
+            ),
+          );
         }
 
         return Stack(

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
-import 'package:skala/aplication/remisiones/cargar_remisiones.dart';
+import 'package:skala/application/remisiones/cargar_remisiones.dart';
 import 'package:skala/core/error/app_exception.dart';
+import 'package:skala/core/error/error_mapper.dart';
 import 'package:skala/core/logging/app_logger.dart';
 import 'package:skala/core/text/display_text_normalizer.dart';
 import 'package:skala/domian/entities/estado_remision.dart';
@@ -18,15 +19,16 @@ class ListadoRemisionController extends ChangeNotifier {
   List<Remision>? remisiones;
 
   bool busy = false;
+  // Fix: mensaje visible cuando falla carga / no hay cache offline.
+  String? errorMessage;
 
   EstadoRemision? estadoRemisionSeleccionado;
-
-  //ListadoRemisionController(this._cargarRemisiones);
 
   final CargarRemisionesUseCase _cargarRemisiones;
 
   Future<void> cargarRemisiones({required String consecutivoObra}) async {
     busy = true;
+    errorMessage = null;
     notifyListeners();
     try {
       // Fix: listado filtrado por contrato (referencia = consecutivo API).
@@ -36,13 +38,17 @@ class ListadoRemisionController extends ChangeNotifier {
         'Error cargando remisiones',
         error: e,
         stackTrace: st,
+        tag: 'Remisiones',
       );
+      errorMessage = ErrorMapper.toUserMessage(e);
     } catch (e, st) {
       AppLogger.instance.error(
         'Error inesperado cargando remisiones',
         error: e,
         stackTrace: st,
+        tag: 'Remisiones',
       );
+      errorMessage = ErrorMapper.fromObject(e);
     } finally {
       busy = false;
       notifyListeners();

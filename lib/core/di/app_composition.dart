@@ -1,24 +1,26 @@
-import 'package:skala/aplication/auth/cerrar_sesion.dart';
-import 'package:skala/aplication/auth/iniciar_sesion.dart';
-import 'package:skala/aplication/auth/obtener_sesion_guardada.dart';
-import 'package:skala/aplication/auth/restaurar_sesion.dart';
-import 'package:skala/aplication/detalle_remision/cargar_detalle_remision_general.dart';
-import 'package:skala/aplication/detalle_remision/cargar_detalles_remision_detalles.dart';
-import 'package:skala/aplication/detalle_remision/validar_firma_remision.dart';
-import 'package:skala/aplication/firma/guardar_firma.dart';
-import 'package:skala/aplication/firma/obtener_firma.dart';
-import 'package:skala/aplication/instalacion/cargar_instalacion.dart';
-import 'package:skala/aplication/instalacion/guardar_instalacion.dart';
-import 'package:skala/aplication/lista_obras/cargar_listas_obras.dart';
-import 'package:skala/aplication/noconformidades/buscar_noconformidad_por_codigo.dart';
-import 'package:skala/aplication/noconformidades/cargar_noconformidades.dart';
-import 'package:skala/aplication/obras/cargar_obras.dart';
-import 'package:skala/aplication/remisiones/cargar_remisiones.dart';
-import 'package:skala/aplication/remisiones/contar_remisiones_pendientes.dart';
-import 'package:skala/aplication/remisiones/obtener_remision_por_codigo.dart';
-import 'package:skala/aplication/seguimiento/cargar_publicaciones_seguimiento.dart';
-import 'package:skala/aplication/seguimiento/guardar_publicacion_seguimiento.dart';
+import 'package:skala/application/auth/cerrar_sesion.dart';
+import 'package:skala/application/auth/iniciar_sesion.dart';
+import 'package:skala/application/auth/obtener_sesion_guardada.dart';
+import 'package:skala/application/auth/restaurar_sesion.dart';
+import 'package:skala/application/detalle_remision/cargar_detalle_remision_general.dart';
+import 'package:skala/application/detalle_remision/cargar_detalles_remision_detalles.dart';
+import 'package:skala/application/detalle_remision/validar_firma_remision.dart';
+import 'package:skala/application/firma/guardar_firma.dart';
+import 'package:skala/application/firma/obtener_firma.dart';
+import 'package:skala/application/instalacion/cargar_instalacion.dart';
+import 'package:skala/application/instalacion/guardar_instalacion.dart';
+import 'package:skala/application/lista_obras/cargar_listas_obras.dart';
+import 'package:skala/application/noconformidades/buscar_noconformidad_por_codigo.dart';
+import 'package:skala/application/noconformidades/cargar_noconformidades.dart';
+import 'package:skala/application/obras/cargar_obras.dart';
+import 'package:skala/application/remisiones/cargar_remisiones.dart';
+import 'package:skala/application/remisiones/contar_remisiones_pendientes.dart';
+import 'package:skala/application/remisiones/obtener_remision_por_codigo.dart';
+import 'package:skala/application/seguimiento/cargar_publicaciones_seguimiento.dart';
+import 'package:skala/application/seguimiento/guardar_publicacion_seguimiento.dart';
+import 'package:skala/application/sync/sincronizar_cache_lectura.dart';
 import 'package:skala/data/obras/datasources/obras_remote_datasource.dart';
+import 'package:skala/data/obras/datasources/remision_detalle_local_datasource.dart';
 import 'package:skala/data/obras/datasources/remisiones_remote_datasource.dart';
 import 'package:skala/data/obras/datasources/remision_detalle_remote_datasource.dart';
 import 'package:skala/data/obras/detalles_remision/remision_detalle_fetch_cache.dart';
@@ -30,8 +32,9 @@ import 'package:skala/data/auth/datasources/auth_remote_datasource.dart';
 import 'package:skala/data/auth/datasources/sesion_local_datasource.dart';
 import 'package:skala/data/auth/repositories/auth_repository_impl.dart';
 import 'package:skala/data/auth/repositories/sesion_local_repository_impl.dart';
-// Fix: AuthSessionStore en core/; presentation/data lo comparten sin violar capas.
 import 'package:skala/core/auth/auth_session_store.dart';
+import 'package:skala/core/network/network_status.dart';
+import 'package:skala/core/network/offline_mode_store.dart';
 import 'package:skala/data/noconformidades/repositories/noconformidad_repository_impl.dart';
 import 'package:skala/data/obras/listados_estructuras_mock_datasource.dart';
 import 'package:skala/data/obras/repositories/listados_estructura_repository_impl.dart';
@@ -55,10 +58,22 @@ import 'package:skala/presentation/controller/noconformidades_controller.dart';
 import 'package:skala/presentation/controller/scaner_controller.dart';
 import 'package:skala/presentation/controller/seguimiento_controller.dart';
 import 'package:skala/presentation/controller/sub_menu_controller.dart';
+import 'package:skala/data/local/app_database.dart';
+import 'package:skala/data/obras/datasources/obras_local_datasource.dart';
+import 'package:skala/data/obras/datasources/remisiones_local_datasource.dart';
 
-// Refactor: una instancia de remisiones para listado y escáner; antes cada factory creaba su mock.
+final _appDatabase = AppDatabase();
 
-// Fix: store compartido para que publicaciones adjuntas a remisiones se vean en el tab Detalles.
+// Fix: señal compartida data→UI cuando se sirven datos desde SQLite.
+final _offlineModeStore = OfflineModeStore();
+
+OfflineModeStore get offlineModeStore => _offlineModeStore;
+
+// Fix: conectividad para lecturas offline (sin HTTP si no hay red).
+final _networkStatus = NetworkStatus();
+
+final _remisionesLocalDatasource = RemisionesLocalDatasource(_appDatabase);
+
 final _seguimientoDatasource = SeguimientoMemoryDatasource();
 final _seguimientoRepository = SeguimientoRepositoryImpl(
   _seguimientoDatasource,
@@ -69,7 +84,6 @@ final _sesionLocalRepository = SesionLocalRepositoryImpl(
   _sesionLocalDatasource,
 );
 
-// Fix: sesión/token compartidos; renovación y Bearer leen de aquí.
 final _authSessionStore = AuthSessionStore();
 final _authRemoteDatasource = AuthRemoteDatasource();
 final _authRepository = AuthRepositoryImpl(
@@ -96,10 +110,18 @@ final _remisionMockDatasource = RemisionMockDatasource();
 final _remisionDetalleRemoteDatasource = RemisionDetalleRemoteDatasource(
   sessionStore: _authSessionStore,
 );
-final _remisionDetalleFetchCache = RemisionDetalleFetchCache(
-  _remisionDetalleRemoteDatasource,
+
+final _remisionDetalleLocalDatasource = RemisionDetalleLocalDatasource(
+  _appDatabase,
 );
 
+final _remisionDetalleFetchCache = RemisionDetalleFetchCache(
+  _remisionDetalleRemoteDatasource,
+  _remisionDetalleLocalDatasource,
+  _offlineModeStore,
+  _authSessionStore,
+  _networkStatus,
+);
 SubMenuController createSubMenuController() {
   final repository = _createRemisionRepository();
   final contarPendientes = ContarRemisionesPendientesUseCase(repository);
@@ -108,7 +130,11 @@ SubMenuController createSubMenuController() {
 
 RemisionRepositoryImpl _createRemisionRepository() => RemisionRepositoryImpl(
   _remisionesRemoteDatasource,
+  _remisionesLocalDatasource,
   _remisionMockDatasource,
+  _offlineModeStore,
+  _authSessionStore,
+  _networkStatus,
 );
 ListadoEstructurasController createListadoEstructurasController() {
   final datasource = ListadosEstructurasMockDatasource();
@@ -119,9 +145,15 @@ ListadoEstructurasController createListadoEstructurasController() {
 }
 
 ListaObrasController createListaObrasController() {
-  // Fix: listado con Bearer de AuthSessionStore + GET /contratos.
-  final datasource = ObrasRemoteDatasource(sessionStore: _authSessionStore);
-  final repository = ObrasRepositoryImpl(datasource);
+  final remote = ObrasRemoteDatasource(sessionStore: _authSessionStore);
+  final local = ObrasLocalDatasource(_appDatabase);
+  final repository = ObrasRepositoryImpl(
+    remote,
+    local,
+    _offlineModeStore,
+    _authSessionStore,
+    _networkStatus,
+  );
   final cargarObras = CargarObrasUseCase(repository);
   return ListaObrasController(cargarObras);
 }
@@ -150,9 +182,6 @@ CerrarSesionUseCase createCerrarSesionUseCase() =>
 
 RestaurarSesionUseCase createRestaurarSesionUseCase() =>
     RestaurarSesionUseCase(_authRepository);
-
-// Fix: factories muertas (createObtenerSesionGuardada / authSessionStore getter)
-// eliminadas; login y DI usan _authSessionStore / ObtenerSesion inline.
 
 InfoEstucturaController createInfoEstructuraController() {
   // Fix: detalle real vía remote + cache (ya no mocks InfoEstructura/Detalles).
@@ -227,4 +256,27 @@ NoconformidadesController createNoconformidadesController() {
   final cargarDetalles = CargarDetallesRemisionDetalles(detallesRepository);
 
   return NoconformidadesController(cargar, buscar, cargarDetalles);
+}
+
+SincronizarCacheLectura createSincronizarCacheLectura() {
+  final obrasRemote = ObrasRemoteDatasource(sessionStore: _authSessionStore);
+  final obrasLocal = ObrasLocalDatasource(_appDatabase);
+  final obrasRepo = ObrasRepositoryImpl(
+    obrasRemote,
+    obrasLocal,
+    _offlineModeStore,
+    _authSessionStore,
+    _networkStatus,
+  );
+  final remisionRepo = _createRemisionRepository();
+  final detalleRepo = DetalleRemisionGeneralRepositoryImpl(
+    _remisionDetalleFetchCache,
+  );
+  return SincronizarCacheLectura(
+    obras: obrasRepo,
+    remisiones: remisionRepo,
+    detalleGeneral: detalleRepo,
+    network: _networkStatus,
+    sessionStore: _authSessionStore,
+  );
 }

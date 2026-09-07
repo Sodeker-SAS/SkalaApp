@@ -136,7 +136,24 @@ class _ObrasLista extends StatelessWidget {
       builder: (context, _) {
         final obras = controller.obras;
         if (obras == null) {
-          return const Center(child: CircularProgressIndicator());
+          // Fix: spinner solo mientras busy; si terminó con error, mostrar mensaje.
+          if (controller.busy) {
+            return const Center(child: CircularProgressIndicator());
+          }
+          final error = controller.errorMessage;
+          return Center(
+            child: Padding(
+              padding: const EdgeInsets.all(24),
+              child: Text(
+                error ?? 'No se pudieron cargar las obras',
+                textAlign: TextAlign.center,
+                style: TextStyle(
+                  fontSize: 14 * context.fontScale,
+                  color: _subtitleGrey,
+                ),
+              ),
+            ),
+          );
         }
 
         final filtradas = controller.obrasFiltradas;

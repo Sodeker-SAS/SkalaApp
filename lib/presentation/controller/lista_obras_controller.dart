@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:skala/aplication/obras/cargar_obras.dart';
+import 'package:skala/application/obras/cargar_obras.dart';
 import 'package:skala/core/error/app_exception.dart';
 import 'package:skala/core/error/error_mapper.dart';
 import 'package:skala/core/logging/app_logger.dart';
@@ -63,8 +63,9 @@ class ListaObrasController extends ChangeNotifier {
   void setEstadosSeleccionados(EstadoObra? estados) {
     // Fix: null o TODAS = sin filtro; resto guarda apiValue string.
     final valor = estados?.code;
-    _estadoObraFiltro =
-        (valor == null || valor.isEmpty) ? null : valor.toUpperCase();
+    _estadoObraFiltro = (valor == null || valor.isEmpty)
+        ? null
+        : valor.toUpperCase();
     notifyListeners();
   }
 
@@ -74,6 +75,8 @@ class ListaObrasController extends ChangeNotifier {
 
   Future<void> cargarObras() async {
     busy = true;
+    // Fix: limpia error previo; si falla, obras null + errorMessage (no spinner eterno).
+    errorMessage = null;
     notifyListeners();
 
     try {

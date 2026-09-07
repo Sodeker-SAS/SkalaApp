@@ -14,7 +14,7 @@ import 'package:skala/presentation/page/lista_remision_page.dart';
 import 'package:skala/presentation/page/listado_estructuras.dart'
     hide ListadoEstructuras;
 import 'package:skala/presentation/page/login_page.dart';
-import 'package:skala/presentation/page/menu_page.dart';
+import 'package:skala/presentation/page/menu_scope.dart';
 import 'package:skala/domian/entities/noconformidad/noconformidad.dart';
 import 'package:skala/presentation/page/widget/no_conformidades/noconformidades_page.dart';
 import 'package:skala/presentation/page/registrar_noconformidad_page.dart';

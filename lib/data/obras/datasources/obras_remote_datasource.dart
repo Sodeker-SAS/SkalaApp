@@ -53,6 +53,12 @@ class ObrasRemoteDatasource {
       if (data is! List) {
         throw const NetworkException('Respuesta de contratos sin data');
       }
+      if (data.isNotEmpty) {
+        AppLogger.instance.info(
+          'Primer contrato raw: ${data.first}',
+          tag: 'Obras',
+        );
+      }
 
       return ContratoObraMapper.fromJsonList(data);
     } on AppException {

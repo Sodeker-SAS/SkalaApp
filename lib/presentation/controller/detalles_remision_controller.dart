@@ -1,8 +1,9 @@
 import 'package:flutter/material.dart';
-import 'package:skala/aplication/detalle_remision/cargar_detalle_remision_general.dart';
-import 'package:skala/aplication/detalle_remision/cargar_detalles_remision_detalles.dart';
-import 'package:skala/aplication/firma/obtener_firma.dart';
+import 'package:skala/application/detalle_remision/cargar_detalle_remision_general.dart';
+import 'package:skala/application/detalle_remision/cargar_detalles_remision_detalles.dart';
+import 'package:skala/application/firma/obtener_firma.dart';
 import 'package:skala/core/error/app_exception.dart';
+import 'package:skala/core/error/error_mapper.dart';
 import 'package:skala/core/logging/app_logger.dart';
 import 'package:skala/domian/entities/detalles_remision/detalles_remision_detalles.dart';
 import 'package:skala/domian/entities/detalles_remision/detalles_remision_general.dart';
@@ -17,6 +18,8 @@ class InfoEstucturaController extends ChangeNotifier {
     this._obtenerFirma,
   );
   bool busy = false;
+  // Fix: mensaje cuando falla carga / no hay detalle en SQLite.
+  String? errorMessage;
 
   // Fix: API devuelve un encabezado; ya no es lista mock.
   DetalleRemisionGeneral? detalleRemisionGeneral;
@@ -37,6 +40,7 @@ class InfoEstucturaController extends ChangeNotifier {
 
   Future<void> cargarInfoEstructura({required String consecutivo}) async {
     busy = true;
+    errorMessage = null;
     notifyListeners();
     try {
       detalleRemisionGeneral = await _cargarDetalleRemisionGeneral(
@@ -49,6 +53,15 @@ class InfoEstucturaController extends ChangeNotifier {
         stackTrace: st,
         tag: 'DetalleRemision',
       );
+      errorMessage = ErrorMapper.toUserMessage(e);
+    } catch (e, st) {
+      AppLogger.instance.error(
+        'Error inesperado cargando información de la estructura',
+        error: e,
+        stackTrace: st,
+        tag: 'DetalleRemision',
+      );
+      errorMessage = ErrorMapper.fromObject(e);
     } finally {
       busy = false;
       notifyListeners();

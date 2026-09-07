@@ -108,8 +108,23 @@ class InfoEstructuraPage extends StatelessWidget {
         final detalle = controller.detalleRemisionGeneral;
 
         if (detalle == null) {
-          return const Scaffold(
-            body: Center(child: CircularProgressIndicator()),
+          // Fix: spinner solo mientras busy; si terminó con error, mostrar mensaje.
+          if (controller.busy) {
+            return const Scaffold(
+              body: Center(child: CircularProgressIndicator()),
+            );
+          }
+          return Scaffold(
+            body: Center(
+              child: Padding(
+                padding: const EdgeInsets.all(24),
+                child: Text(
+                  controller.errorMessage ??
+                      'No se pudo cargar el detalle de la remisión',
+                  textAlign: TextAlign.center,
+                ),
+              ),
+            ),
           );
         }
 

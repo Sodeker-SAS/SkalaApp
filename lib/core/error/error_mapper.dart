@@ -4,14 +4,18 @@ import 'package:skala/core/error/app_exception.dart';
 final class ErrorMapper {
   static String toUserMessage(AppException error) {
     return switch (error) {
-      NetworkException _ => 'No fue posible conectar con el servidor.',
+      // Fix: offline sin cache trae mensaje específico; no tapar con genérico de red.
+      NetworkException e => e.message.isEmpty
+          ? 'No fue posible conectar con el servidor.'
+          : e.message,
       // Fix: login lanzaba AuthException con "Usuario o contraseña incorrecta"
       // pero el mapper siempre mostraba sesión expirada; usar el mensaje del error.
       AuthException e => e.message.isEmpty
           ? 'Tu sesión expiró. Inicia sesión nuevamente.'
           : e.message,
-      StorageException _ =>
-        'Ocurrió un problema al acceder a los datos locales.',
+      StorageException e => e.message.isEmpty
+          ? 'Ocurrió un problema al acceder a los datos locales.'
+          : e.message,
       SyncException _ => 'No fue posible completar la sincronización.',
       ValidationException _ => error.message,
     };

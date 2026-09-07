@@ -15,11 +15,21 @@ class ContratoObraMapper {
 
   static List<Obra> fromJsonList(List<dynamic> data) {
     final result = <Obra>[];
+    var loggedSample = false;
+    var sinConsecutivo = 0;
 
     for (final item in data) {
       try {
         if (item is! Map) continue;
-        result.add(fromJson(Map<String, dynamic>.from(item)));
+        final map = Map<String, dynamic>.from(item);
+        // Fix: un sample para diagnosticar consecutivo null del API.
+        if (!loggedSample) {
+          loggedSample = true;
+          AppLogger.instance.info('Sample contrato JSON: $map', tag: 'Obras');
+        }
+        final obra = fromJson(map);
+        if (obra.referencia.trim().isEmpty) sinConsecutivo++;
+        result.add(obra);
       } catch (e, stackTrace) {
         // Fix: un contrato inválido no tumba todo el listado.
         AppLogger.instance.warning(
@@ -33,6 +43,12 @@ class ContratoObraMapper {
           tag: 'Obras',
         );
       }
+    }
+    if (sinConsecutivo > 0) {
+      AppLogger.instance.warning(
+        'Contratos sin consecutivo: $sinConsecutivo de ${result.length}',
+        tag: 'Obras',
+      );
     }
     return result;
   }
@@ -50,16 +66,16 @@ class ContratoObraMapper {
     // Fix: si el enum no reconoce el valor, conserva el string del API.
     final estadoFinal = estado.isEmpty ? estadoApi.toUpperCase() : estado;
 
-    // Fix: consecutivo vacío → "Contrato sin consecutivo"; aceptar alias del API.
-    final consecutivo = _asString(
-      json['consecutivo'] ?? json['consecutivo_obra'] ?? json['id'],
-    );
-    if (consecutivo.isEmpty) {
-      AppLogger.instance.warning(
-        'Contrato sin consecutivo en JSON keys=${json.keys.toList()}',
-        tag: 'Obras',
-      );
-    }
+    // Fix: API a veces manda consecutivo null; probar alias y valores en string.
+    final consecutivoRaw = _firstNonEmpty([
+      json['consecutivo'],
+      json['CodigoContrato'], // Fix: alias real del API (ajustar con el sample).
+      json['consecutivo_obra'],
+      json['codigo_contrato'],
+      json['codigo'],
+      json['id'],
+    ]);
+    final consecutivo = _asString(consecutivoRaw);
 
     return Obra(
       nombreobra: _asString(json['nombre_obra']),
@@ -68,6 +84,16 @@ class ContratoObraMapper {
       fechaCreacion: _parseDate(json['fecha_creacion']),
       estado: estadoFinal,
     );
+  }
+
+  static Object? _firstNonEmpty(List<Object?> values) {
+    for (final value in values) {
+      if (value == null) continue;
+      final text = value.toString().trim();
+      if (text.isEmpty || text.toLowerCase() == 'null') continue;
+      return value;
+    }
+    return null;
   }
 
   static String _asString(Object? value) {
