@@ -5,17 +5,19 @@ import 'package:skala/presentation/controller/lista_obras_controller.dart';
 import 'package:skala/presentation/page/widget/lista_obras/list_obras_item_page.dart';
 import 'package:skala/presentation/theme/app_color.dart';
 
-final _subtitleGrey = AppColors.textGrey;
-
 class ListaObrasListPage extends StatelessWidget {
+  const ListaObrasListPage({
+    super.key,
+    required this.controller,
+    required this.topPadding,
+  });
+
   final ListaObrasController controller;
   final double topPadding;
 
-  const ListaObrasListPage({
-    super.key,required this.controller, required this.topPadding});
-
   @override
   Widget build(BuildContext context) {
+    final subtitleGrey = AppColors.textGrey;
     return ListenableBuilder(
       listenable: controller,
       builder: (context, _) {
@@ -34,7 +36,7 @@ class ListaObrasListPage extends StatelessWidget {
                 textAlign: TextAlign.center,
                 style: TextStyle(
                   fontSize: 14 * context.fontScale,
-                  color: _subtitleGrey,
+                  color: subtitleGrey,
                 ),
               ),
             ),
@@ -77,7 +79,7 @@ class ListaObrasListPage extends StatelessWidget {
                                 : 'No hay obras',
                             style: TextStyle(
                               fontSize: 14 * context.fontScale,
-                              color: _subtitleGrey,
+                              color: subtitleGrey,
                             ),
                           ),
                         ),
@@ -133,4 +135,3 @@ class ListaObrasListPage extends StatelessWidget {
     );
   }
 }
-

@@ -9,10 +9,10 @@ import 'package:skala/presentation/utils/estado_obra_iu.dart';
 import 'package:skala/presentation/utils/fecha_format_utils.dart';
 
 class ListObrasItemPage extends StatelessWidget {
+  const ListObrasItemPage({super.key, required this.obra, required this.onTap});
+
   final Obra obra;
   final VoidCallback onTap;
-  const ListObrasItemPage({
-    super.key,required this.obra, required this.onTap});
 
   IconData _iconEstadoObra(EstadoObra estado) => switch (estado) {
     EstadoObra.todos => Icons.apps_rounded,

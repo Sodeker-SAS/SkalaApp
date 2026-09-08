@@ -4,8 +4,8 @@ import 'package:go_router/go_router.dart';
 import 'package:skala/core/di/app_composition.dart';
 import 'package:skala/core/logging/app_logger.dart';
 import 'package:skala/presentation/controller/lista_obras_controller.dart';
-import 'package:skala/presentation/page/widget/lista_obras/lista_remision_card_page.dart';
 import 'package:skala/presentation/page/widget/lista_obras/lista_obras_list_page.dart';
+import 'package:skala/presentation/page/widget/lista_obras/lista_remision_card_page.dart';
 import 'package:skala/presentation/widgets/fecha_qx_picker.dart';
 import 'package:skala/presentation/widgets/remision_header.dart';
 
@@ -36,6 +36,7 @@ class _ListaObrasScopeState extends State<ListaObrasScope> {
 }
 
 // Fix: gris de subtítulos alineado con lista_remision_page.
+
 class ListaObrasPage extends StatefulWidget {
   const ListaObrasPage({super.key, required this.controller});
 
