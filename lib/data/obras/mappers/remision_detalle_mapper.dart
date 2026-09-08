@@ -4,10 +4,7 @@ import 'package:skala/domian/entities/detalles_remision/detalles_remision_genera
 
 /// Resultado de GET /api/v1/remision/{consecutivo} (data.encabezado + data.detalles).
 class RemisionDetalleMapped {
-  const RemisionDetalleMapped({
-    required this.general,
-    required this.detalles,
-  });
+  const RemisionDetalleMapped({required this.general, required this.detalles});
 
   final DetalleRemisionGeneral general;
   final List<DetallesRemisionDetalles> detalles;
@@ -43,7 +40,9 @@ class RemisionDetalleMapper {
     );
   }
 
-  static List<DetallesRemisionDetalles> detallesFromJsonList(List<dynamic> data) {
+  static List<DetallesRemisionDetalles> detallesFromJsonList(
+    List<dynamic> data,
+  ) {
     final result = <DetallesRemisionDetalles>[];
 
     for (final item in data) {
@@ -69,7 +68,7 @@ class RemisionDetalleMapper {
 
   static DetallesRemisionDetalles detalleFromJson(Map<String, dynamic> json) {
     // Fix: puente API → entidad UI (orden_produccion→op, tipo_etiqueta→descripcion).
-    final op = _asInt(json['orden_produccion'] ?? json['op']);
+    final op = _asString(json['codigo_producto'] ?? json['op']);
     final pieza = _asInt(json['pieza'], fallback: 1);
     final cantidad = _asInt(json['cantidad'], fallback: 1);
 

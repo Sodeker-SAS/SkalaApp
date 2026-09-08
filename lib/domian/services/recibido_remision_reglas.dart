@@ -19,7 +19,7 @@ class RecibidoRemisionReglas {
 
   static bool hayDiscrepancia(
     List<DetallesRemisionDetalles> detalles,
-    Map<int, String> recibidoPorOp,
+    Map<String, String> recibidoPorOp,
   ) {
     return detalles.any((d) {
       final estado = evaluarRecibido(
@@ -33,14 +33,14 @@ class RecibidoRemisionReglas {
 
   static bool requiereObservacion(
     List<DetallesRemisionDetalles> detalles,
-    Map<int, String> recibidoPorOp,
+    Map<String, String> recibidoPorOp,
   ) {
     return hayDiscrepancia(detalles, recibidoPorOp);
   }
 
   static bool puedeActivarFirma({
     required List<DetallesRemisionDetalles> detalles,
-    required Map<int, String> recibidoPorOp,
+    required Map<String, String> recibidoPorOp,
     required String observaciones,
   }) {
     if (detalles.isEmpty) return false;

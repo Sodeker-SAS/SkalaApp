@@ -9,14 +9,15 @@ class DetallesRemisionDetallesController extends ChangeNotifier {
   DetallesRemisionDetallesController(this._validarFirmaRemision);
 
   final ValidarFirmaRemisionUseCase _validarFirmaRemision;
-  final Map<int, String> _recibidoPorOp = {};
+  // Fix: clave OP String (orden_produccion).
+  final Map<String, String> _recibidoPorOp = {};
   String _observaciones = '';
 
   String get observaciones => _observaciones;
 
-  String recibidoDe(int op) => _recibidoPorOp[op] ?? '';
+  String recibidoDe(String op) => _recibidoPorOp[op] ?? '';
 
-  void actualizarRecibido(int op, String value) {
+  void actualizarRecibido(String op, String value) {
     _recibidoPorOp[op] = value;
     notifyListeners();
   }
@@ -33,14 +34,14 @@ class DetallesRemisionDetallesController extends ChangeNotifier {
     );
   }
 
-  RecibidoEstado estadoRecibido(int op, int cantidadEsperada) {
+  RecibidoEstado estadoRecibido(String op, int cantidadEsperada) {
     return _validarFirmaRemision.evaluarRecibido(
       recibidoDe(op),
       cantidadEsperada,
     );
   }
 
-  Color colorCantidadButton(int op, int cantidadEsperada) {
+  Color colorCantidadButton(String op, int cantidadEsperada) {
     return RecibidoEstadoColorUtils.colorDe(
       estadoRecibido(op, cantidadEsperada),
     );
@@ -50,7 +51,7 @@ class DetallesRemisionDetallesController extends ChangeNotifier {
     return _validarFirmaRemision.puedeActivarFirma(
       detalles: detalles,
       recibidoPorOp: _recibidoPorOp,
-      observaciones: _observaciones,
+      observaciones: observaciones,
     );
   }
 }

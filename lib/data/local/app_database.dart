@@ -53,7 +53,8 @@ class AppDatabase {
   Future<void> onUpgrade(Database db, int oldVersion, int newVersion) async {
     // Fix: v2 en dispositivo pudo crearse sin migrar columnas (onUpgrade era no-op).
     // v3 fuerza recrear tablas de detalle con schema actual (codigo_obra, etc.).
-    if (oldVersion < 3) {
+    // Fix: v4 op INTEGER → TEXT (orden_produccion String).
+    if (oldVersion < 4) {
       await db.execute(
         'DROP TABLE IF EXISTS ${AppDatabaseSchema.tableRemisionLineas}',
       );

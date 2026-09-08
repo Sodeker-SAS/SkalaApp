@@ -15,7 +15,7 @@ class NoconformidadRepositoryImpl implements NoconformidadRepository {
   Future<List<Noconformidad>> fetchAll() async => const [];
 
   @override
-  Future<Noconformidad?> obtenerPorOp(int op) async {
+  Future<Noconformidad?> obtenerPorOp(String op) async {
     final detalle = await _detallesRepository.obtenerPorOp(op);
     if (detalle == null) return null;
     return _mapear(detalle);

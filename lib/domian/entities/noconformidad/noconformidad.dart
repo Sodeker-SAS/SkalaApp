@@ -19,7 +19,8 @@ class Noconformidad {
   final String descripcion;
   final String detalle;
   final EstadoNoconformidad estado;
-  final int op;
+  // Fix: OP alineado a String (orden_produccion / código escaneado).
+  final String op;
   final String articulos;
   final String observacion;
   final List<String> imagenPaths;

@@ -9,10 +9,10 @@ class BuscarNoconformidadPorCodigoUseCase {
   final NoconformidadRepository _repository;
 
   Future<Noconformidad?> call(String codigoEscaneado) async {
-    final normalizado = normalizeDisplayText(codigoEscaneado);
-    final op = int.tryParse(normalizado);
-    if (op == null) return null;
+    // Fix: OP es String; no parsear a int (orden_produccion alfanumérico/largo).
+    final code = normalizeDisplayText(codigoEscaneado);
+    if (code.isEmpty) return null;
 
-    return _repository.obtenerPorOp(op);
+    return _repository.obtenerPorOp(code);
   }
 }

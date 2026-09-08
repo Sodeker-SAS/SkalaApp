@@ -11,14 +11,14 @@ class ValidarFirmaRemisionUseCase {
 
   bool requiereObservacion({
     required List<DetallesRemisionDetalles> detalles,
-    required Map<int, String> recibidoPorOp,
+    required Map<String, String> recibidoPorOp,
   }) {
     return RecibidoRemisionReglas.requiereObservacion(detalles, recibidoPorOp);
   }
 
   bool puedeActivarFirma({
     required List<DetallesRemisionDetalles> detalles,
-    required Map<int, String> recibidoPorOp,
+    required Map<String, String> recibidoPorOp,
     required String observaciones,
   }) {
     return RecibidoRemisionReglas.puedeActivarFirma(

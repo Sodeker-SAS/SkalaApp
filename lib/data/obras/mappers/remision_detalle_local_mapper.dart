@@ -61,7 +61,8 @@ abstract final class RemisionDetalleLocalMapper {
 
   static DetallesRemisionDetalles lineaFromRow(Map<String, Object?> row) {
     return DetallesRemisionDetalles(
-      op: (row['op'] as int?) ?? 0,
+      // Fix: OP TEXT en SQLite (orden_produccion String).
+      op: (row['op'] as String?) ?? row['op']?.toString() ?? '',
       descripcion: (row['descripcion'] as String?) ?? '',
       cantidad: (row['cantidad'] as int?) ?? 0,
       cantArticulos: (row['cant_articulos'] as int?) ?? 0,

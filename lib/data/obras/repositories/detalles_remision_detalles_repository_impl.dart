@@ -22,7 +22,7 @@ class DetallesRemisionDetallesRepositoryImpl
   }
 
   @override
-  Future<DetallesRemisionDetalles?> obtenerPorOp(int op) async {
+  Future<DetallesRemisionDetalles?> obtenerPorOp(String op) async {
     // Fix: NC busca OP en el último detalle cargado; sin cache no hay API por OP aún.
     final detalles = _cache.lastOrNull?.detalles;
     if (detalles == null) return null;

@@ -5,5 +5,5 @@ abstract class NoconformidadRepository {
   Future<List<Noconformidad>> fetchAll();
 
   // Fix: resolve OP escaneada → Noconformidad para agregarla a la lista.
-  Future<Noconformidad?> obtenerPorOp(int op);
+  Future<Noconformidad?> obtenerPorOp(String op);
 }

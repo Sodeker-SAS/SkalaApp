@@ -70,7 +70,7 @@ class NoconformidadesPage extends StatelessWidget {
       controller: controller,
     );
     if (detalle == null || !context.mounted) return;
-    await _abrirRegistroConCodigo(context, detalle.op.toString());
+    await _abrirRegistroConCodigo(context, detalle.op);
   }
 
   Future<void> _abrirRegistroConCodigo(

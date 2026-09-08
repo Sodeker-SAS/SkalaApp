@@ -232,7 +232,8 @@ class _CantidadRecibidoPanel extends StatefulWidget {
     required this.detallesController,
   });
 
-  final int op;
+  // Fix: OP String (orden_produccion).
+  final String op;
   final int cantidad;
   final double columnaAncho;
   final double controlAlto;

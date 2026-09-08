@@ -1,7 +1,8 @@
 import 'package:skala/core/text/display_text_normalizer.dart';
 
 class DetallesRemisionDetalles {
-  final int op;
+  // Fix: OP es String (orden_produccion del API), no int.
+  final String op;
   final String descripcion;
   final int cantidad;
   final int cantArticulos;
@@ -20,7 +21,7 @@ class DetallesRemisionDetalles {
   });
 
   factory DetallesRemisionDetalles({
-    required int op,
+    required String op,
     required String descripcion,
     required int cantidad,
     required int cantArticulos,
@@ -29,7 +30,7 @@ class DetallesRemisionDetalles {
     required int? estado,
   }) {
     return DetallesRemisionDetalles._(
-      op: op,
+      op: normalizeDisplayText(op),
       descripcion: normalizeDisplayText(descripcion),
       cantidad: cantidad,
       cantArticulos: cantArticulos,

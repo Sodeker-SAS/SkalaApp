@@ -1,6 +1,6 @@
 // Fix: schema SQLite separado del open; un archivo = una responsabilidad (≤300 líneas).
 abstract final class AppDatabaseSchema {
-  static const int version = 3;
+  static const int version = 4;
 
   static const String tableObras = 'obras';
   static const String tableRemisiones = 'remisiones';
@@ -54,7 +54,7 @@ CREATE TABLE IF NOT EXISTS $tableRemisionEncabezado (
 CREATE TABLE IF NOT EXISTS $tableRemisionLineas (
   id INTEGER PRIMARY KEY AUTOINCREMENT,
   consecutivo_remision TEXT NOT NULL,
-  op INTEGER NOT NULL DEFAULT 0,
+  op TEXT NOT NULL DEFAULT '',
   descripcion TEXT NOT NULL DEFAULT '',
   cantidad INTEGER NOT NULL DEFAULT 0,
   cant_articulos INTEGER NOT NULL DEFAULT 0,
