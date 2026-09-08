@@ -246,6 +246,7 @@ FirmaController createFirmaController({required TipoFirmaRemision tipo}) {
 // Fix: Seguimiento carga/guarda publicaciones; codigoRemisionContexto filtra el tab Detalles.
 SeguimientoController createSeguimientoController({
   String? codigoRemisionContexto,
+  String? consecutivoObra,
 }) {
   final remisionRepository = _createRemisionRepository();
   final cargarRemisiones = CargarRemisionesUseCase(remisionRepository);
@@ -260,6 +261,8 @@ SeguimientoController createSeguimientoController({
     cargarPublicaciones: cargarPublicaciones,
     guardarPublicacion: guardarPublicacion,
     codigoRemisionContexto: codigoRemisionContexto,
+    // Fix: adjuntar remisiones usa GET /remisiones?consecutivo_obra= de esta obra.
+    consecutivoObra: consecutivoObra,
   );
 }
 

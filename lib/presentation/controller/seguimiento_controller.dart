@@ -14,6 +14,8 @@ class SeguimientoController extends ChangeNotifier {
     required GuardarPublicacionSeguimientoUseCase guardarPublicacion,
     // Fix: en tab Detalles filtra por esta remisión; null = feed standalone (todas).
     this.codigoRemisionContexto,
+    // Fix: listado para adjuntar requiere consecutivo de la obra (referencia API).
+    this.consecutivoObra,
   }) : _cargarRemisiones = cargarRemisiones,
        _cargarPublicaciones = cargarPublicaciones,
        _guardarPublicacion = guardarPublicacion;
@@ -23,6 +25,7 @@ class SeguimientoController extends ChangeNotifier {
   final GuardarPublicacionSeguimientoUseCase _guardarPublicacion;
 
   final String? codigoRemisionContexto;
+  final String? consecutivoObra;
 
   final TextEditingController borradorController = TextEditingController();
   final ScrollController listScrollController = ScrollController();
@@ -153,8 +156,16 @@ class SeguimientoController extends ChangeNotifier {
     notifyListeners();
 
     try {
-      // Fix: adjuntar usa mock global hasta API de listado general; '_' ignora filtro.
-      remisionesParaAdjuntar = await _cargarRemisiones(consecutivoObra: '_');
+      // Fix: '_' no es consecutivo válido; API filtra por obra.referencia.
+      final obraCodigo = consecutivoObra?.trim() ?? '';
+      if (obraCodigo.isEmpty) {
+        errorRemisiones = 'No hay obra seleccionada';
+        remisionesParaAdjuntar = const [];
+        return;
+      }
+      remisionesParaAdjuntar = await _cargarRemisiones(
+        consecutivoObra: obraCodigo,
+      );
     } on AppException catch (e, st) {
       AppLogger.instance.error(
         'Error cargando remisiones para adjuntar',

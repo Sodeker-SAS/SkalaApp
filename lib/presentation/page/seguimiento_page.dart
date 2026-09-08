@@ -21,10 +21,13 @@ class SeguimientoScope extends StatefulWidget {
     super.key,
     this.showHeader = true,
     this.codigoRemisionContexto,
+    this.consecutivoObra,
   });
 
   final bool showHeader;
   final String? codigoRemisionContexto;
+  // Fix: sin consecutivoObra el sheet de remisiones quedaba vacío (antes usaba '_').
+  final String? consecutivoObra;
 
   @override
   State<SeguimientoScope> createState() => _SeguimientoScopeState();
@@ -34,6 +37,7 @@ class _SeguimientoScopeState extends State<SeguimientoScope> {
   // Fix: DI inyecta use cases; store compartido filtra por remisión cuando aplica.
   late final SeguimientoController _controller = createSeguimientoController(
     codigoRemisionContexto: widget.codigoRemisionContexto,
+    consecutivoObra: widget.consecutivoObra,
   );
 
   @override

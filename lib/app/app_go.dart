@@ -137,8 +137,13 @@ class _MainAppState extends State<MainApp> {
         ),
         GoRoute(
           path: '/seguimiento',
-          // Fix: Scope inyecta SeguimientoController; la page ya exige el param required.
-          builder: (_, _) => const SeguimientoScope(),
+          // Fix: Scope inyecta SeguimientoController; extra = Obra para listar remisiones del contrato.
+          builder: (context, state) {
+            final obra = state.extra is Obra ? state.extra as Obra : null;
+            return SeguimientoScope(
+              consecutivoObra: obra?.referencia,
+            );
+          },
         ),
         GoRoute(
           path: '/noconformidades',

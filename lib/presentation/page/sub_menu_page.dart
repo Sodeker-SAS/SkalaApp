@@ -137,7 +137,8 @@ class _SubMenuPageState extends State<SubMenuPage> {
                               imagen: 'assets/icons/seguimiento.png',
                               iconScale: 250 / 305,
                               ontap: () {
-                                context.push('/seguimiento');
+                                // Fix: pasar obra para cargar remisiones del contrato al adjuntar.
+                                context.push('/seguimiento', extra: widget.obra);
                               },
                               color: AppColors.primary,
                             ),

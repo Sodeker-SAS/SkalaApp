@@ -47,6 +47,8 @@ class _InfoEstructuraScopeState extends State<InfoEstructuraScope> {
   late final SeguimientoController _seguimientoController =
       createSeguimientoController(
         codigoRemisionContexto: widget.remision.codigoRemision,
+        // Fix: si se habilita adjuntar remisiones en el tab, usa la misma obra.
+        consecutivoObra: widget.obra.referencia,
       );
 
   @override
