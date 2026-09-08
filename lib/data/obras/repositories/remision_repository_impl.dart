@@ -1,4 +1,4 @@
-import 'package:skala/core/auth/auth_session_store.dart';
+import 'package:skala/core/auth/ensure_remote_session.dart';
 import 'package:skala/core/error/app_exception.dart';
 import 'package:skala/core/logging/app_logger.dart';
 import 'package:skala/core/network/network_status.dart';
@@ -16,8 +16,8 @@ class RemisionRepositoryImpl implements RemisionRepository {
     this._local,
     this._mockForCodigo,
     this._offline,
-    this._sessionStore,
-    this._network, {
+    this._network,
+    this._ensureSession, {
     AppLogger? logger,
   }) : _logger = logger ?? AppLogger.instance;
 
@@ -25,23 +25,30 @@ class RemisionRepositoryImpl implements RemisionRepository {
   final RemisionesLocalDatasource _local;
   final RemisionMockDatasource _mockForCodigo;
   final OfflineModeStore _offline;
-  final AuthSessionStore _sessionStore;
   final NetworkStatus _network;
+  final EnsureRemoteSession _ensureSession;
   final AppLogger _logger;
 
   @override
   Future<List<Remision>> fetchRemisiones({
     required String consecutivoObra,
   }) async {
-    // Fix: sin red / sin token vigente → SQLite (lecturas offline SicotApp).
-    if (!await _network.isOnline || !_sessionStore.sesionVigente) {
+    // Fix: solo sin red → local; con red renovar token y usar API.
+    if (!await _network.isOnline) {
       _logger.info(
-        'Offline/sesión no vigente; remisiones desde SQLite',
+        'Sin red; remisiones desde SQLite',
         tag: 'RemisionesRepo',
       );
       return _fromCacheOrThrow(
         consecutivoObra,
         const NetworkException('Sin conexión; usando datos locales'),
+      );
+    }
+
+    if (!await _ensureSession.ensureVigenteIfNeeded()) {
+      return _fromCacheOrThrow(
+        consecutivoObra,
+        const AuthException('Sesión no vigente; usando datos locales'),
       );
     }
 

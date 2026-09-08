@@ -1,4 +1,4 @@
-import 'package:skala/core/auth/auth_session_store.dart';
+import 'package:skala/core/auth/ensure_remote_session.dart';
 import 'package:skala/core/error/app_exception.dart';
 import 'package:skala/core/logging/app_logger.dart';
 import 'package:skala/core/network/network_status.dart';
@@ -13,28 +13,34 @@ class ObrasRepositoryImpl implements ObraRepository {
     this._remote,
     this._local,
     this._offline,
-    this._sessionStore,
-    this._network, {
+    this._network,
+    this._ensureSession, {
     AppLogger? logger,
   }) : _logger = logger ?? AppLogger.instance;
 
   final ObrasRemoteDatasource _remote;
   final ObrasLocalDatasource _local;
   final OfflineModeStore _offline;
-  final AuthSessionStore _sessionStore;
   final NetworkStatus _network;
+  final EnsureRemoteSession _ensureSession;
   final AppLogger _logger;
 
   @override
   Future<List<Obra>> fetchObras() async {
-    // Fix: lectura offline estilo SicotApp — sin red o sin token vigente → SQLite.
-    if (!await _network.isOnline || !_sessionStore.sesionVigente) {
+    // Fix: solo sin red → local; con red renovar token y usar API.
+    if (!await _network.isOnline) {
       _logger.info(
-        'Offline/sesión no vigente; obras desde SQLite',
+        'Sin red; obras desde SQLite',
         tag: 'ObrasRepo',
       );
       return _fromCacheOrThrow(
         const NetworkException('Sin conexión; usando datos locales'),
+      );
+    }
+
+    if (!await _ensureSession.ensureVigenteIfNeeded()) {
+      return _fromCacheOrThrow(
+        const AuthException('Sesión no vigente; usando datos locales'),
       );
     }
 

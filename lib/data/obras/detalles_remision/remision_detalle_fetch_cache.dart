@@ -1,4 +1,4 @@
-import 'package:skala/core/auth/auth_session_store.dart';
+import 'package:skala/core/auth/ensure_remote_session.dart';
 import 'package:skala/core/error/app_exception.dart';
 import 'package:skala/core/logging/app_logger.dart';
 import 'package:skala/core/network/network_status.dart';
@@ -13,16 +13,16 @@ class RemisionDetalleFetchCache {
     this._remote,
     this._local,
     this._offline,
-    this._sessionStore,
-    this._network, {
+    this._network,
+    this._ensureSession, {
     AppLogger? logger,
   }) : _logger = logger ?? AppLogger.instance;
 
   final RemisionDetalleRemoteDatasource _remote;
   final RemisionDetalleLocalDatasource _local;
   final OfflineModeStore _offline;
-  final AuthSessionStore _sessionStore;
   final NetworkStatus _network;
+  final EnsureRemoteSession _ensureSession;
   final AppLogger _logger;
 
   String? _consecutivo;
@@ -30,19 +30,29 @@ class RemisionDetalleFetchCache {
 
   Future<RemisionDetalleMapped> get(String consecutivo) async {
     final codigo = consecutivo.trim();
-    if (_mapped != null && _consecutivo == codigo) {
-      return _mapped!;
-    }
 
-    // Fix: sin red / sin token vigente → SQLite sin HTTP.
-    if (!await _network.isOnline || !_sessionStore.sesionVigente) {
+    // Fix: solo sin red → local; con red renovar token y usar API.
+    if (!await _network.isOnline) {
+      if (_mapped != null && _consecutivo == codigo) {
+        return _mapped!;
+      }
       _logger.info(
-        'Offline/sesión no vigente; detalle desde SQLite',
+        'Sin red; detalle desde SQLite',
         tag: 'RemisionDetalleCache',
       );
       return _fromCacheOrThrow(
         codigo,
         const NetworkException('Sin conexión; usando datos locales'),
+      );
+    }
+
+    if (!await _ensureSession.ensureVigenteIfNeeded()) {
+      if (_mapped != null && _consecutivo == codigo) {
+        return _mapped!;
+      }
+      return _fromCacheOrThrow(
+        codigo,
+        const AuthException('Sesión no vigente; usando datos locales'),
       );
     }
 
@@ -84,7 +94,7 @@ class RemisionDetalleFetchCache {
     final cached = await _local.fetchByConsecutivo(codigo);
     if (cached == null) {
       throw NetworkException(
-        'Sin conexión y no hay detalle guardado para esta remisión. '
+        'No hay detalle guardado para esta remisión. '
         'Conéctate y ábrela una vez para sincronizar.',
         cause: cause,
       );
@@ -96,6 +106,14 @@ class RemisionDetalleFetchCache {
   }
 
   RemisionDetalleMapped? get lastOrNull => _mapped;
+
+  /// Fix: consulta SQLite sin HTTP — precarga no debe golpear API si ya hay cache.
+  Future<bool> hasLocal(String consecutivo) async {
+    final codigo = consecutivo.trim();
+    if (codigo.isEmpty) return false;
+    final cached = await _local.fetchByConsecutivo(codigo);
+    return cached != null;
+  }
 
   void clear() {
     _consecutivo = null;
