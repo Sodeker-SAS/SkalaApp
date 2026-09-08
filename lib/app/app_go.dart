@@ -9,7 +9,7 @@ import 'package:skala/presentation/page/detalles_remision_page.dart';
 import 'package:skala/presentation/page/firma_page.dart';
 import 'package:skala/domian/entities/listado_estructuras.dart';
 import 'package:skala/presentation/page/widget/instalar/instalar_page.dart';
-import 'package:skala/presentation/page/lista_obras_page.dart';
+import 'package:skala/presentation/page/widget/lista_obras/lista_obras_page.dart';
 import 'package:skala/presentation/page/lista_remision_page.dart';
 import 'package:skala/presentation/page/listado_estructuras.dart'
     hide ListadoEstructuras;
