@@ -5,17 +5,14 @@ import 'package:skala/core/di/app_composition.dart';
 import 'package:skala/domian/entities/detalles_remision/detalles_remision_general.dart';
 import 'package:skala/domian/entities/obra.dart';
 import 'package:skala/domian/entities/remision.dart';
-import 'package:skala/presentation/controller/detalles_remision/detalles_remision_detalles_controller.dart';
+import 'package:skala/presentation/controller/detalles_remision_detalles_controller.dart';
 import 'package:skala/presentation/controller/detalles_remision_controller.dart';
 import 'package:skala/presentation/controller/seguimiento_controller.dart';
 import 'package:skala/presentation/page/seguimiento_page.dart';
 import 'package:skala/presentation/page/widget/detalles_remision/detalles/detalle_remision_detalles_page.dart';
+import 'package:skala/presentation/page/widget/detalles_remision/detalles_tab_bar_card_page.dart';
 import 'package:skala/presentation/page/widget/detalles_remision/general/detalle_remision_general_page.dart';
-import 'package:skala/presentation/theme/app_border_radius.dart';
-import 'package:skala/presentation/theme/app_color.dart';
 import 'package:skala/presentation/widgets/remision_header.dart';
-
-const _listaRemisionTopPadding = 55.0;
 
 // Fix: GoRouter extra lleva Remision + Obra; DetalleRemisionGeneralPage exige Obra (no String).
 class DetalleRemisionRouteArgs {
@@ -169,88 +166,71 @@ class _InfoEstructuraContent extends StatelessWidget {
         statusBarIconBrightness: Brightness.light,
         statusBarBrightness: Brightness.light,
       ),
-      // Fix: TabBar exige TabController; DefaultTabController cubre barra y futuro TabBarView.
       child: DefaultTabController(
         length: 3,
-        // Fix: al cambiar de pestaña (tap o swipe) el TextField de Detalles conservaba foco y el IME seguía visible.
-        child: _DismissKeyboardOnTabChange(
+        child: DismissKeyboardOnTabChange(
           child: Scaffold(
             backgroundColor: remisionBodyBackground,
-            body: Stack(
-              clipBehavior: Clip.none,
-              children: [
-                Column(
-                  children: [
-                    RemisionHeader(
-                      height: headerTotal,
-                      backgroundAsset: 'assets/icons/oficina.png',
-                      backgroundImageHeight: 160,
-                      onBack: () => context.pop(),
-                      title: 'REMISIÓN DE DESPACHO',
-                      subtitle: 'Nº ${remision.codigoRemision}',
-                      compactTypography: true,
-                    ),
-                    Expanded(
-                      child: _TabInfo(
-                        topPadding: _listaRemisionTopPadding,
-                        controller: controller,
-                        detallesController: detallesController,
-                        seguimientoController: seguimientoController,
-                        obra: obra,
-                        remision: remision,
-                        detalleRemisionGeneral: detalleRemisionGeneral,
-                      ),
-                    ),
-                  ],
-                ),
-                Positioned(
-                  top: headerTotal - remisionSearchCardOverlap,
-                  left: 10,
-                  right: 10,
-                  child: const _TabDetalles(),
-                ),
-              ],
+            body: Builder(
+              builder: (context) {
+                final tabController = DefaultTabController.of(context);
+                return ListenableBuilder(
+                  listenable: Listenable.merge([
+                    tabController,
+                    controller,
+                    detallesController,
+                  ]),
+                  builder: (context, _) {
+                    final topPadding =
+                        tabController.index == detallesTabDetallesIndex
+                        ? detallesTabBarWithSearchTopPadding
+                        : detallesTabBarOnlyTopPadding;
+
+                    return Stack(
+                      clipBehavior: Clip.none,
+                      children: [
+                        Column(
+                          children: [
+                            RemisionHeader(
+                              height: headerTotal,
+                              backgroundAsset: 'assets/icons/oficina.png',
+                              backgroundImageHeight: 160,
+                              onBack: () => context.pop(),
+                              title: 'REMISIÓN DE DESPACHO',
+                              subtitle: 'Nº ${remision.codigoRemision}',
+                              compactTypography: true,
+                            ),
+                            Expanded(
+                              child: _TabInfo(
+                                topPadding: topPadding,
+                                controller: controller,
+                                detallesController: detallesController,
+                                seguimientoController: seguimientoController,
+                                obra: obra,
+                                remision: remision,
+                                detalleRemisionGeneral: detalleRemisionGeneral,
+                              ),
+                            ),
+                          ],
+                        ),
+                        Positioned(
+                          top: headerTotal - remisionSearchCardOverlap,
+                          left: 10,
+                          right: 10,
+                          child: DetallesTabBarCardPage(
+                            detallesController: detallesController,
+                            articleCount: detallesController.countBlankRecibido(
+                              controller.detallesRemisionDetalles ?? const [],
+                            ),
+                          ),
+                        ),
+                      ],
+                    );
+                  },
+                );
+              },
             ),
           ),
-        ),
-      ),
-    );
-  }
-}
-
-class _TabDetalles extends StatelessWidget {
-  const _TabDetalles();
-
-  @override
-  Widget build(BuildContext context) {
-    return Material(
-      elevation: 6,
-      shadowColor: AppColors.secondary.withValues(alpha: 0.15),
-      borderRadius: AppBorderRadius.circular,
-      color: Colors.white,
-      child: Padding(
-        padding: const EdgeInsets.fromLTRB(10, 5, 10, 5),
-        child: TabBar(
-          // Fix: quitar foco al tocar pestaña; el listener del TabController cubre el swipe.
-          onTap: (_) => FocusManager.instance.primaryFocus?.unfocus(),
-          // Fix: fondo del botón activo con indicator; icono/texto heredan labelColor del TabBar.
-          dividerColor: Colors.transparent,
-          indicatorSize: TabBarIndicatorSize.tab,
-          indicator: BoxDecoration(
-            color: AppColors.primary,
-            borderRadius: BorderRadius.circular(8),
-          ),
-          labelColor: AppColors.textWhite,
-          unselectedLabelColor: AppColors.textGrey,
-          labelPadding: EdgeInsets.zero,
-          padding: const EdgeInsets.all(4),
-          overlayColor: const WidgetStatePropertyAll(Colors.transparent),
-          splashFactory: NoSplash.splashFactory,
-          tabs: const [
-            _TabLabel(icon: Icons.dashboard_rounded, label: 'GENERAL'),
-            _TabLabel(icon: Icons.list_alt_outlined, label: 'DETALLES'),
-            _TabLabel(icon: Icons.message, label: 'SEGUIMIENTO'),
-          ],
         ),
       ),
     );
@@ -301,68 +281,4 @@ class _TabInfo extends StatelessWidget {
       ),
     );
   }
-}
-
-class _TabLabel extends StatelessWidget {
-  const _TabLabel({required this.icon, required this.label});
-
-  final IconData icon;
-  final String label;
-
-  @override
-  Widget build(BuildContext context) {
-    return Tab(
-      height: 40,
-      child: Row(
-        mainAxisAlignment: MainAxisAlignment.center,
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Icon(icon, size: 15),
-          const SizedBox(width: 6),
-          Text(label, style: TextStyle(fontSize: 12)),
-        ],
-      ),
-    );
-  }
-}
-
-class _DismissKeyboardOnTabChange extends StatefulWidget {
-  const _DismissKeyboardOnTabChange({required this.child});
-
-  final Widget child;
-
-  @override
-  State<_DismissKeyboardOnTabChange> createState() =>
-      _DismissKeyboardOnTabChangeState();
-}
-
-class _DismissKeyboardOnTabChangeState
-    extends State<_DismissKeyboardOnTabChange> {
-  TabController? _tabController;
-
-  @override
-  void didChangeDependencies() {
-    super.didChangeDependencies();
-    final controller = DefaultTabController.of(context);
-    if (_tabController != controller) {
-      _tabController?.removeListener(_onTabChanged);
-      _tabController = controller;
-      _tabController?.addListener(_onTabChanged);
-    }
-  }
-
-  void _onTabChanged() {
-    if (_tabController?.indexIsChanging ?? false) {
-      FocusManager.instance.primaryFocus?.unfocus();
-    }
-  }
-
-  @override
-  void dispose() {
-    _tabController?.removeListener(_onTabChanged);
-    super.dispose();
-  }
-
-  @override
-  Widget build(BuildContext context) => widget.child;
 }

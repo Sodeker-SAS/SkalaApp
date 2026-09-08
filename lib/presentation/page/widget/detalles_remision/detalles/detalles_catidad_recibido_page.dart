@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:skala/presentation/controller/detalles_remision/detalles_remision_detalles_controller.dart';
+import 'package:skala/presentation/controller/detalles_remision_detalles_controller.dart';
 import 'package:skala/presentation/theme/app_border_radius.dart';
 import 'package:skala/presentation/theme/app_color.dart';
 
@@ -37,12 +37,23 @@ class _DetallesCatidadRecibidoPageState
     _recibidoController = TextEditingController(
       text: widget.detallesController.recibidoDe(widget.op),
     );
+    // Fix: fillAll/clearAll actualizan el mapa; sin listener el TextField no refleja el cambio.
+    widget.detallesController.addListener(_syncRecibidoFromController);
   }
 
   @override
   void dispose() {
+    widget.detallesController.removeListener(_syncRecibidoFromController);
     _recibidoController.dispose();
     super.dispose();
+  }
+
+  void _syncRecibidoFromController() {
+    final nextValue = widget.detallesController.recibidoDe(widget.op);
+    // Fix: solo si difiere; si no, el cursor saltaría al escribir a mano.
+    if (_recibidoController.text != nextValue) {
+      _recibidoController.text = nextValue;
+    }
   }
 
   TextStyle get _labelStyle => TextStyle(

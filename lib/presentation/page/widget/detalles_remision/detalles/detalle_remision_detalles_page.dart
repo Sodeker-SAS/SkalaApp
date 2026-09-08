@@ -2,9 +2,10 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:skala/core/build_context_extension.dart';
 import 'package:skala/domian/entities/detalles_remision/detalles_remision_detalles.dart';
-import 'package:skala/presentation/controller/detalles_remision/detalles_remision_detalles_controller.dart';
+import 'package:skala/presentation/controller/detalles_remision_detalles_controller.dart';
 import 'package:skala/presentation/controller/detalles_remision_controller.dart';
 import 'package:skala/presentation/page/widget/detalles_remision/detalles/detalles_boton_firma_page.dart';
+import 'package:skala/presentation/page/widget/detalles_remision/detalles/detalles_botones_recibido_masivo_page.dart';
 import 'package:skala/presentation/page/widget/detalles_remision/detalles/detalles_catidad_recibido_page.dart';
 import 'package:skala/presentation/page/widget/detalles_remision/detalles/detalles_observaciones_page.dart';
 import 'package:skala/presentation/theme/app_border_radius.dart';
@@ -32,6 +33,8 @@ class DetalleRemisionDetallesPage extends StatelessWidget {
           return const Center(child: CircularProgressIndicator());
         }
 
+        // Fix: firma/observaciones con lista completa; la UI solo muestra filtrados.
+        final filtered = detallesController.articulosFiltrados(detalles);
         final mostrarFirma = detallesController.activarFirma(detalles);
         final siguienteTipo = controller.siguienteTipoFirma;
         // Fix: mismo botón; se oculta cuando ya hay transportado y recibido.
@@ -59,7 +62,13 @@ class DetalleRemisionDetallesPage extends StatelessWidget {
                     keyboardInset +
                     (mostrarBotonFlotante ? reservaBotonFlotante : 0),
               ),
-              child: CustomScrollView(slivers: _contenidoSlivers(detalles)),
+              // Fix: buscador vive en DetallesTabBarCardPage; aquí solo scrollea la lista.
+              child: CustomScrollView(
+                slivers: _contenidoSlivers(
+                  allDetalles: detalles,
+                  filteredDetalles: filtered,
+                ),
+              ),
             ),
             if (mostrarBotonFlotante)
               Positioned(
@@ -74,8 +83,18 @@ class DetalleRemisionDetallesPage extends StatelessWidget {
     );
   }
 
-  List<Widget> _contenidoSlivers(List<DetallesRemisionDetalles> detalles) {
-    if (detalles.isEmpty) {
+  Widget _botonesRecibidoMasivo(List<DetallesRemisionDetalles> allDetalles) {
+    return DetallesBotonesRecibidoMasivoPage(
+      onFillAll: () => detallesController.fillAllRecibido(allDetalles),
+      onClearAll: () => detallesController.clearAllRecibido(allDetalles),
+    );
+  }
+
+  List<Widget> _contenidoSlivers({
+    required List<DetallesRemisionDetalles> allDetalles,
+    required List<DetallesRemisionDetalles> filteredDetalles,
+  }) {
+    if (allDetalles.isEmpty) {
       return [
         SliverFillRemaining(
           hasScrollBody: false,
@@ -95,14 +114,38 @@ class DetalleRemisionDetallesPage extends StatelessWidget {
       ];
     }
 
+    if (filteredDetalles.isEmpty) {
+      return [
+        // Fix: botones visibles también con filtro vacío; actúan sobre allDetalles.
+        SliverToBoxAdapter(child: _botonesRecibidoMasivo(allDetalles)),
+        SliverFillRemaining(
+          hasScrollBody: false,
+          child: Center(
+            child: Text(
+              'No se encontraron artículos',
+              style: TextStyle(color: AppColors.textGrey),
+            ),
+          ),
+        ),
+        SliverToBoxAdapter(
+          child: DetallesObservacionesPage(
+            detallesController: detallesController,
+            detalles: allDetalles,
+          ),
+        ),
+      ];
+    }
+
     return [
+      // Fix: botones al inicio de la lista con artículos (antes solo en rama isEmpty).
+      SliverToBoxAdapter(child: _botonesRecibidoMasivo(allDetalles)),
       SliverPadding(
         padding: const EdgeInsets.only(left: 12, right: 12, top: 3),
         sliver: SliverList.separated(
-          itemCount: detalles.length,
+          itemCount: filteredDetalles.length,
           separatorBuilder: (_, _) => const SizedBox(height: 10),
           itemBuilder: (context, index) => _ArticulosLista(
-            detalle: detalles[index],
+            detalle: filteredDetalles[index],
             detallesController: detallesController,
           ),
         ),
@@ -110,7 +153,7 @@ class DetalleRemisionDetallesPage extends StatelessWidget {
       SliverToBoxAdapter(
         child: DetallesObservacionesPage(
           detallesController: detallesController,
-          detalles: detalles,
+          detalles: allDetalles,
         ),
       ),
     ];
@@ -126,7 +169,6 @@ class _ArticulosLista extends StatelessWidget {
   final DetallesRemisionDetalles detalle;
   final DetallesRemisionDetallesController detallesController;
 
-  // Fix: mismo ancho/alto en ambas columnas para alinear títulos y controles.
   static const _columnaAncho = 70.0;
   static const _controlAlto = 42.0;
 
