@@ -21,8 +21,9 @@ class FirmaScope extends StatefulWidget {
 }
 
 class _FirmaScopeState extends State<FirmaScope> {
-  late final FirmaController _controller =
-      createFirmaController(tipo: widget.tipo);
+  late final FirmaController _controller = createFirmaController(
+    tipo: widget.tipo,
+  );
 
   @override
   void dispose() {
@@ -77,9 +78,9 @@ class _FirmaPageState extends State<FirmaPage> {
     if (!mounted) return;
     final error = _controller.errorMessage;
     if (error != null && !_controller.busy) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(error)),
-      );
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text(error)));
     }
     setState(() {});
   }
@@ -146,7 +147,7 @@ class _FirmaPageState extends State<FirmaPage> {
           // Fix: título indica qué campo se está llenando (transportado vs recibido).
           title: Text(_tituloPorTipo(_controller.tipo)),
           backgroundColor: AppColors.primary,
-          foregroundColor: AppColors.text3,
+          foregroundColor: AppColors.textWhite,
           centerTitle: true,
           leading: IconButton(
             onPressed: _controller.busy ? null : _onSalir,
@@ -189,7 +190,7 @@ class _FirmaPageState extends State<FirmaPage> {
                     child: ElevatedButton(
                       style: ElevatedButton.styleFrom(
                         backgroundColor: AppColors.danger,
-                        foregroundColor: AppColors.text3,
+                        foregroundColor: AppColors.textWhite,
                         shape: RoundedRectangleBorder(
                           borderRadius: AppBorderRadius.circular,
                         ),
@@ -212,7 +213,7 @@ class _FirmaPageState extends State<FirmaPage> {
                     child: ElevatedButton(
                       style: ElevatedButton.styleFrom(
                         backgroundColor: AppColors.primary,
-                        foregroundColor: AppColors.text3,
+                        foregroundColor: AppColors.textWhite,
                         shape: RoundedRectangleBorder(
                           borderRadius: AppBorderRadius.circular,
                         ),

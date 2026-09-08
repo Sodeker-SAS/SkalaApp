@@ -163,14 +163,14 @@ class _RegistrarNoconformidadPageState
                           child: Text(
                             '$obsLen/$_maxObservacion',
                             style: TextStyle(
-                              color: AppColors.text2,
+                              color: AppColors.textGrey,
                               fontSize: 12 * context.fontScale,
                             ),
                           ),
                         ),
                     decoration: InputDecoration(
                       hintText: 'Describe la no conformidad...',
-                      hintStyle: TextStyle(color: AppColors.text2),
+                      hintStyle: TextStyle(color: AppColors.textGrey),
                       filled: true,
                       fillColor: AppColors.background,
                       contentPadding: const EdgeInsets.all(14),
@@ -197,7 +197,7 @@ class _RegistrarNoconformidadPageState
                   Text(
                     'Agrega fotos que soporten la no conformidad',
                     style: TextStyle(
-                      color: AppColors.text2,
+                      color: AppColors.textGrey,
                       fontSize: 13 * context.fontScale,
                     ),
                   ),
@@ -261,7 +261,7 @@ class _RegistrarNoconformidadPageState
                                       color: AppColors.remisionBodyBackground,
                                       child: Icon(
                                         Icons.broken_image_outlined,
-                                        color: AppColors.text2,
+                                        color: AppColors.textGrey,
                                       ),
                                     ),
                                   ),
@@ -307,7 +307,7 @@ class _RegistrarNoconformidadPageState
                         onPressed: _onGuardarPressed,
                         icon: Icon(
                           Icons.save_outlined,
-                          color: AppColors.text3,
+                          color: AppColors.textWhite,
                           size: 22,
                         ),
                         label: Text(
@@ -315,34 +315,12 @@ class _RegistrarNoconformidadPageState
                           style: TextStyle(
                             fontSize: 16 * context.fontScale,
                             fontWeight: FontWeight.w700,
-                            color: AppColors.text3,
+                            color: AppColors.textWhite,
                           ),
                         ),
                       ),
                     ),
                   ),
-                  //const SizedBox(height: 25),
-                  /*Row(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: [
-                      Icon(
-                        Icons.verified_user_outlined,
-                        size: 16,
-                        color: AppColors.text2,
-                      ),
-                      const SizedBox(width: 6),
-                      Flexible(
-                        child: Text(
-                          'La información se guardará para su revisión',
-                          textAlign: TextAlign.center,
-                          style: TextStyle(
-                            color: AppColors.text2,
-                            fontSize: 12 * context.fontScale,
-                          ),
-                        ),
-                      ),
-                    ],
-                  ),*/
                 ],
               ),
             ),
@@ -451,7 +429,7 @@ class _AccionMediaCard extends StatelessWidget {
                 textAlign: TextAlign.center,
                 style: TextStyle(
                   fontSize: 12 * context.fontScale,
-                  color: AppColors.text2,
+                  color: AppColors.textGrey,
                 ),
               ),
             ],
@@ -581,7 +559,7 @@ class _InfoArticuloCard extends StatelessWidget {
             Text(
               item.articulos.toUpperCase(),
               style: TextStyle(
-                color: AppColors.text2,
+                color: AppColors.textGrey,
                 fontSize: 12 * context.fontScale,
                 height: 1.35,
               ),

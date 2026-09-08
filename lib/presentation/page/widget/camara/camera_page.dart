@@ -2,6 +2,8 @@ import 'package:camera/camera.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:skala/core/logging/app_logger.dart';
+import 'package:skala/presentation/page/widget/camara/camara_cinculo_conrtol.dart';
+import 'package:skala/presentation/page/widget/camara/camara_shutter_button.dart';
 
 /// Fix: cámara embebida en Flutter; no usa la cámara del sistema (evita salir/reiniciar la app).
 Future<String?> openSeguimientoCamera(BuildContext context) {
@@ -56,7 +58,8 @@ class _SeguimientoCameraPageState extends State<SeguimientoCameraPage> {
         return;
       }
 
-      final i = indice ??
+      final i =
+          indice ??
           _cameras.indexWhere(
             (c) => c.lensDirection == CameraLensDirection.back,
           );
@@ -146,9 +149,9 @@ class _SeguimientoCameraPageState extends State<SeguimientoCameraPage> {
         tag: 'SeguimientoCamera',
       );
       if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('No se pudo tomar la foto')),
-      );
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(const SnackBar(content: Text('No se pudo tomar la foto')));
     } finally {
       if (mounted) setState(() => _capturando = false);
     }
@@ -217,7 +220,7 @@ class _SeguimientoCameraPageState extends State<SeguimientoCameraPage> {
             Positioned(
               top: topPad + 12,
               left: 16,
-              child: _CirculoControl(
+              child: CamaraCinculoConrtol(
                 onTap: () => Navigator.of(context).pop(),
                 child: const Icon(Icons.close, color: Colors.black87, size: 22),
               ),
@@ -230,7 +233,7 @@ class _SeguimientoCameraPageState extends State<SeguimientoCameraPage> {
               child: Row(
                 mainAxisAlignment: MainAxisAlignment.spaceEvenly,
                 children: [
-                  _CirculoControl(
+                  CamaraCinculoConrtol(
                     size: 52,
                     onTap: _alternarFlash,
                     child: Icon(
@@ -241,11 +244,11 @@ class _SeguimientoCameraPageState extends State<SeguimientoCameraPage> {
                       size: 24,
                     ),
                   ),
-                  _ShutterButton(
+                  CamaraShutterButton(
                     cargando: _capturando,
                     onTap: _capturando ? null : _capturar,
                   ),
-                  _CirculoControl(
+                  CamaraCinculoConrtol(
                     size: 52,
                     onTap: _cambiandoCamara ? null : _cambiarCamara,
                     child: _cambiandoCamara
@@ -264,75 +267,6 @@ class _SeguimientoCameraPageState extends State<SeguimientoCameraPage> {
               ),
             ),
           ],
-        ),
-      ),
-    );
-  }
-}
-
-class _CirculoControl extends StatelessWidget {
-  const _CirculoControl({
-    required this.child,
-    required this.onTap,
-    this.size = 44,
-  });
-
-  final Widget child;
-  final VoidCallback? onTap;
-  final double size;
-
-  @override
-  Widget build(BuildContext context) {
-    return Material(
-      color: Colors.white.withValues(alpha: 0.55),
-      shape: const CircleBorder(),
-      clipBehavior: Clip.antiAlias,
-      child: InkWell(
-        customBorder: const CircleBorder(),
-        onTap: onTap,
-        child: SizedBox(
-          width: size,
-          height: size,
-          child: Center(child: child),
-        ),
-      ),
-    );
-  }
-}
-
-class _ShutterButton extends StatelessWidget {
-  const _ShutterButton({required this.onTap, required this.cargando});
-
-  final VoidCallback? onTap;
-  final bool cargando;
-
-  @override
-  Widget build(BuildContext context) {
-    return GestureDetector(
-      onTap: onTap,
-      child: Container(
-        width: 78,
-        height: 78,
-        decoration: BoxDecoration(
-          shape: BoxShape.circle,
-          border: Border.all(color: Colors.white, width: 4),
-          color: Colors.transparent,
-        ),
-        padding: const EdgeInsets.all(4),
-        child: DecoratedBox(
-          decoration: BoxDecoration(
-            shape: BoxShape.circle,
-            color: cargando ? Colors.white54 : Colors.white,
-          ),
-          child: cargando
-              ? const Padding(
-                  padding: EdgeInsets.all(18),
-                  child: CircularProgressIndicator(
-                    strokeWidth: 2,
-                    color: Colors.black54,
-                  ),
-                )
-              : null,
         ),
       ),
     );
