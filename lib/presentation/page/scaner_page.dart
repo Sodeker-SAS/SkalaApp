@@ -101,11 +101,12 @@ class _ScanerPageState extends State<ScanerPage> {
       return;
     }
 
-    final remision = _controller.remisionEncontrada;
-    if (remision != null) {
+    final detalle = _controller.detalleEncontrado;
+    if (detalle != null) {
       _controller.clearResultado();
       _controller.resetProcessing();
-      context.pushReplacement('/info_estructura', extra: remision);
+      // Fix: navegación con remisión + obra desde GET /etiqueta.
+      context.pushReplacement('/info_estructura', extra: detalle);
     }
   }
 

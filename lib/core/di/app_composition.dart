@@ -15,7 +15,6 @@ import 'package:skala/application/noconformidades/cargar_noconformidades.dart';
 import 'package:skala/application/obras/cargar_obras.dart';
 import 'package:skala/application/remisiones/cargar_remisiones.dart';
 import 'package:skala/application/remisiones/contar_remisiones_pendientes.dart';
-import 'package:skala/application/remisiones/obtener_remision_por_codigo.dart';
 import 'package:skala/application/remisiones/precargar_detalles_remisiones.dart';
 import 'package:skala/application/seguimiento/cargar_publicaciones_seguimiento.dart';
 import 'package:skala/application/seguimiento/guardar_publicacion_seguimiento.dart';
@@ -35,6 +34,7 @@ import 'package:skala/data/auth/repositories/auth_repository_impl.dart';
 import 'package:skala/data/auth/repositories/sesion_local_repository_impl.dart';
 import 'package:skala/core/auth/auth_session_store.dart';
 import 'package:skala/core/auth/ensure_remote_session.dart';
+import 'package:skala/core/di/scaner_composition.dart';
 import 'package:skala/core/network/network_status.dart';
 import 'package:skala/core/network/offline_mode_store.dart';
 import 'package:skala/data/noconformidades/repositories/noconformidad_repository_impl.dart';
@@ -181,9 +181,11 @@ ListadoRemisionController createListadoRemisionController() {
 }
 
 ScanerController createScanerController() {
-  final repository = _createRemisionRepository();
-  final obtenerRemision = ObtenerRemisionPorCodigoUseCase(repository);
-  return ScanerController(obtenerRemision);
+  // Fix: escáner busca etiqueta API (ya no remisión mock por código).
+  return createScanerControllerWired(
+    sessionStore: _authSessionStore,
+    ensureSession: _ensureRemoteSession,
+  );
 }
 
 LoginController createLoginController() {

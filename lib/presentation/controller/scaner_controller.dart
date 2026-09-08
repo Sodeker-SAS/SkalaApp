@@ -1,29 +1,29 @@
 import 'package:flutter/foundation.dart';
 import 'package:mobile_scanner/mobile_scanner.dart';
-import 'package:skala/application/remisiones/obtener_remision_por_codigo.dart';
+import 'package:skala/application/etiquetas/buscar_etiqueta_por_codigo.dart';
 import 'package:skala/core/error/app_exception.dart';
 import 'package:skala/core/error/error_mapper.dart';
 import 'package:skala/core/logging/app_logger.dart';
+import 'package:skala/domian/entities/etiqueta.dart';
+import 'package:skala/domian/entities/obra.dart';
 import 'package:skala/domian/entities/remision.dart';
+import 'package:skala/presentation/page/detalles_remision_page.dart';
 
 class ScanerController extends ChangeNotifier {
-  ScanerController(this._obtenerRemisionPorCodigo)
+  ScanerController(this._buscarEtiqueta)
     : scannerController = MobileScannerController() {
     scannerController.addListener(_syncTorchState);
   }
 
-  final ObtenerRemisionPorCodigoUseCase _obtenerRemisionPorCodigo;
+  final BuscarEtiquetaPorCodigoUseCase _buscarEtiqueta;
   final MobileScannerController scannerController;
-
-  ScanerController? _controller;
-
-  ScanerController? get controller => _controller;
 
   bool get isReady => scannerController.value.isInitialized;
 
   bool busy = false;
   String? errorMessage;
-  Remision? remisionEncontrada;
+  // Fix: escáner consulta etiqueta API; navegación usa remisión + obra derivadas.
+  DetalleRemisionRouteArgs? detalleEncontrado;
   bool _isProcessing = false;
 
   bool tryCaptureBarcode(
@@ -39,21 +39,23 @@ class ScanerController extends ChangeNotifier {
     return true;
   }
 
-  // Refactor: la page no debe llamar al use case; el controller orquesta búsqueda y estado.
   Future<void> procesarCodigo(String code) async {
     busy = true;
     errorMessage = null;
-    remisionEncontrada = null;
+    detalleEncontrado = null;
     notifyListeners();
 
     try {
-      remisionEncontrada = await _obtenerRemisionPorCodigo(code);
-      if (remisionEncontrada == null) {
-        errorMessage = 'No se encontró una remisión con ese código';
-      }
+      final etiqueta = await _buscarEtiqueta(code);
+      detalleEncontrado = _toRouteArgs(etiqueta);
+      AppLogger.instance.info(
+        'Etiqueta OK; remision=${etiqueta.consecutivoRemision} '
+        'obra=${etiqueta.nombreObra}',
+        tag: 'Scaner',
+      );
     } on AppException catch (e, st) {
       AppLogger.instance.error(
-        'Error buscando remisión por código',
+        'Error buscando etiqueta por código',
         error: e,
         stackTrace: st,
         tag: 'Scaner',
@@ -61,7 +63,7 @@ class ScanerController extends ChangeNotifier {
       errorMessage = ErrorMapper.toUserMessage(e);
     } catch (e, st) {
       AppLogger.instance.error(
-        'Error inesperado buscando remisión',
+        'Error inesperado buscando etiqueta',
         error: e,
         stackTrace: st,
         tag: 'Scaner',
@@ -73,8 +75,26 @@ class ScanerController extends ChangeNotifier {
     }
   }
 
+  // Fix: puente etiqueta → args de /info_estructura (mismo destino que antes).
+  DetalleRemisionRouteArgs _toRouteArgs(Etiqueta etiqueta) {
+    return DetalleRemisionRouteArgs(
+      remision: Remision(
+        codigoRemision: etiqueta.consecutivoRemision,
+        fechaRemision: DateTime.now(),
+        estadoRemision: etiqueta.estado,
+      ),
+      obra: Obra(
+        nombreobra: etiqueta.nombreObra,
+        fechaCreacion: DateTime.fromMillisecondsSinceEpoch(0),
+        direccion: '',
+        referencia: etiqueta.consecutivoRadicado,
+        estado: '',
+      ),
+    );
+  }
+
   void clearResultado() {
-    remisionEncontrada = null;
+    detalleEncontrado = null;
     errorMessage = null;
     notifyListeners();
   }
@@ -94,7 +114,6 @@ class ScanerController extends ChangeNotifier {
 
     try {
       await scannerController.toggleTorch();
-      // flashActivado se actualiza en _syncTorchState cuando llegue el evento del plugin.
     } on MobileScannerException catch (e, st) {
       AppLogger.instance.error(
         'No se pudo alternar linterna',
@@ -107,7 +126,6 @@ class ScanerController extends ChangeNotifier {
 
   void _syncTorchState() {
     final encendido = scannerController.value.torchState == TorchState.on;
-
     if (flashActivado == encendido) return;
     flashActivado = encendido;
     notifyListeners();
