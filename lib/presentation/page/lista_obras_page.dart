@@ -163,52 +163,78 @@ class _ObrasLista extends StatelessWidget {
             controller.fechaSeleccionada != null ||
             controller.estadoSeleccionado != null;
 
+        // Fix: scroll infinito de a 20; al acercarse al final pide otra página al controller.
         return Stack(
           children: [
             Opacity(
               opacity: controller.busy ? 0.5 : 1,
-              child: CustomScrollView(
-                keyboardDismissBehavior:
-                    ScrollViewKeyboardDismissBehavior.onDrag,
-                slivers: [
-                  SliverPadding(padding: EdgeInsets.only(top: topPadding)),
+              child: NotificationListener<ScrollNotification>(
+                onNotification: (notification) {
+                  if (notification.metrics.pixels >=
+                      notification.metrics.maxScrollExtent - 240) {
+                    controller.loadMore();
+                  }
+                  return false;
+                },
+                child: CustomScrollView(
+                  keyboardDismissBehavior:
+                      ScrollViewKeyboardDismissBehavior.onDrag,
+                  slivers: [
+                    SliverPadding(padding: EdgeInsets.only(top: topPadding)),
 
-                  if (filtradas.isEmpty)
-                    SliverFillRemaining(
-                      hasScrollBody: false,
-                      child: Center(
-                        child: Text(
-                          hayFiltroActivo
-                              ? 'No hay resultados'
-                              : 'No hay obras',
-                          style: TextStyle(
-                            fontSize: 14 * context.fontScale,
-                            color: _subtitleGrey,
+                    if (filtradas.isEmpty)
+                      SliverFillRemaining(
+                        hasScrollBody: false,
+                        child: Center(
+                          child: Text(
+                            hayFiltroActivo
+                                ? 'No hay resultados'
+                                : 'No hay obras',
+                            style: TextStyle(
+                              fontSize: 14 * context.fontScale,
+                              color: _subtitleGrey,
+                            ),
                           ),
                         ),
+                      )
+                    else ...[
+                      SliverList(
+                        delegate: SliverChildBuilderDelegate((context, index) {
+                          final item = filtradas[index];
+                          return Padding(
+                            padding: const EdgeInsets.only(
+                              bottom: 10,
+                              left: 10,
+                              right: 10,
+                            ),
+                            child: _ObrasItem(
+                              obra: item,
+                              onTap: () {
+                                context.push('/submennu_obra', extra: item);
+                                FocusManager.instance.primaryFocus?.unfocus();
+                              },
+                            ),
+                          );
+                        }, childCount: filtradas.length),
                       ),
-                    )
-                  else
-                    SliverList(
-                      delegate: SliverChildBuilderDelegate((context, index) {
-                        final item = filtradas[index];
-                        return Padding(
-                          padding: const EdgeInsets.only(
-                            bottom: 10,
-                            left: 10,
-                            right: 10,
+                      if (controller.tieneMasObras)
+                        const SliverToBoxAdapter(
+                          child: Padding(
+                            padding: EdgeInsets.symmetric(vertical: 16),
+                            child: Center(
+                              child: SizedBox(
+                                width: 24,
+                                height: 24,
+                                child: CircularProgressIndicator(
+                                  strokeWidth: 2,
+                                ),
+                              ),
+                            ),
                           ),
-                          child: _ObrasItem(
-                            obra: item,
-                            onTap: () {
-                              context.push('/submennu_obra', extra: item);
-                              FocusManager.instance.primaryFocus?.unfocus();
-                            },
-                          ),
-                        );
-                      }, childCount: filtradas.length),
-                    ),
-                ],
+                        ),
+                    ],
+                  ],
+                ),
               ),
             ),
             if (controller.busy)

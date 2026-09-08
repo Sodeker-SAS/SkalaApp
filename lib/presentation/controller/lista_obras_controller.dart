@@ -21,14 +21,19 @@ class ListaObrasController extends ChangeNotifier {
       ? null
       : EstadoObra.fromApiEstado(_estadoObraFiltro!);
   String? errorMessage;
+
+  // Fix: scroll infinito de a pageSize; filtra sobre todas y solo expone la ventana visible.
+  int _visibleCount = CargarObrasUseCase.pageSize;
+  bool _loadMoreLocked = false;
+
   ListaObrasController(this._cargarObras) {
-    buscarcontroller.addListener(notifyListeners);
+    buscarcontroller.addListener(_onBusquedaChanged);
   }
   final CargarObrasUseCase _cargarObras;
 
   int get totalObras => obras?.length ?? 0;
 
-  List<Obra> get obrasFiltradas {
+  List<Obra> get _filtradasCompletas {
     final todas = obras ?? [];
     // Fix: el hint dice "Buscar obra" pero solo filtraba dirección/referencia, no el nombre.
     final termino = normalizeDisplayText(buscarcontroller.text);
@@ -59,6 +64,46 @@ class ListaObrasController extends ChangeNotifier {
     return resultado.toList();
   }
 
+  List<Obra> get obrasFiltradas {
+    final completas = _filtradasCompletas;
+    if (completas.length <= _visibleCount) return completas;
+    return completas.take(_visibleCount).toList();
+  }
+
+  bool get tieneMasObras => _visibleCount < _filtradasCompletas.length;
+
+  void _resetPagina() {
+    _visibleCount = CargarObrasUseCase.pageSize;
+  }
+
+  void _onBusquedaChanged() {
+    _resetPagina();
+    notifyListeners();
+  }
+
+  // Fix: añade otra página de 20 al llegar al final del scroll.
+  void loadMore() {
+    if (!tieneMasObras || busy || _loadMoreLocked) return;
+    final antes = _visibleCount;
+    final totalFiltradas = _filtradasCompletas.length;
+    _visibleCount = (_visibleCount + CargarObrasUseCase.pageSize).clamp(
+      0,
+      totalFiltradas,
+    );
+    if (_visibleCount == antes) return;
+
+    // Fix: un burst de ScrollNotification no debe volcar todas las páginas de una.
+    _loadMoreLocked = true;
+    AppLogger.instance.info(
+      'Obras loadMore: visible=$_visibleCount / $totalFiltradas',
+      tag: 'Obras',
+    );
+    notifyListeners();
+    Future<void>.delayed(const Duration(milliseconds: 350), () {
+      _loadMoreLocked = false;
+    });
+  }
+
   // Fix: filtro por estado en capa presentation/controller; la UI solo delega el toggle.
   void setEstadosSeleccionados(EstadoObra? estados) {
     // Fix: null o TODAS = sin filtro; resto guarda apiValue string.
@@ -66,6 +111,7 @@ class ListaObrasController extends ChangeNotifier {
     _estadoObraFiltro = (valor == null || valor.isEmpty)
         ? null
         : valor.toUpperCase();
+    _resetPagina();
     notifyListeners();
   }
 
@@ -77,6 +123,7 @@ class ListaObrasController extends ChangeNotifier {
     busy = true;
     // Fix: limpia error previo; si falla, obras null + errorMessage (no spinner eterno).
     errorMessage = null;
+    _resetPagina();
     notifyListeners();
 
     try {
@@ -105,6 +152,7 @@ class ListaObrasController extends ChangeNotifier {
 
   @override
   void dispose() {
+    buscarcontroller.removeListener(_onBusquedaChanged);
     buscarcontroller.dispose();
     fechaController.dispose();
     super.dispose();
@@ -124,12 +172,14 @@ class ListaObrasController extends ChangeNotifier {
     if (fecha != null) {
       fechaController.text = _formatearFecha(fecha);
     }
+    _resetPagina();
     notifyListeners();
   }
 
   void clearFechaSeleccionada() {
     fechaSeleccionada = null;
     fechaController.clear();
+    _resetPagina();
     notifyListeners();
   }
 }
