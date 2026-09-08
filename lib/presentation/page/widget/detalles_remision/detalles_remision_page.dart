@@ -9,8 +9,8 @@ import 'package:skala/presentation/controller/detalles_remision/detalles_remisio
 import 'package:skala/presentation/controller/detalles_remision_controller.dart';
 import 'package:skala/presentation/controller/seguimiento_controller.dart';
 import 'package:skala/presentation/page/seguimiento_page.dart';
-import 'package:skala/presentation/page/widget/detalle_remision_detalles_page.dart';
-import 'package:skala/presentation/page/widget/detalle_remision_general_page.dart';
+import 'package:skala/presentation/page/widget/detalles_remision/detalles/detalle_remision_detalles_page.dart';
+import 'package:skala/presentation/page/widget/detalles_remision/general/detalle_remision_general_page.dart';
 import 'package:skala/presentation/theme/app_border_radius.dart';
 import 'package:skala/presentation/theme/app_color.dart';
 import 'package:skala/presentation/widgets/remision_header.dart';
@@ -278,8 +278,6 @@ class _TabInfo extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    // Fix: TabBarView dentro de SliverToBoxAdapter recibe altura infinita y revienta el layout.
-    // Padding + Expanded arriba acotan la altura; el scroll vive en cada pestaña si hace falta.
     return Padding(
       padding: EdgeInsets.only(top: topPadding),
       child: TabBarView(
@@ -295,7 +293,6 @@ class _TabInfo extends StatelessWidget {
             controller: controller,
             detallesController: detallesController,
           ),
-          // Fix: el shell de DetallesRemision ya muestra RemisionHeader; evita header duplicado en el tab.
           SeguimientoPage(
             showHeader: false,
             seguimientoController: seguimientoController,
@@ -329,7 +326,6 @@ class _TabLabel extends StatelessWidget {
   }
 }
 
-// Fix: DefaultTabController no oculta el teclado al cambiar de pestaña; listener + onTap en TabBar.
 class _DismissKeyboardOnTabChange extends StatefulWidget {
   const _DismissKeyboardOnTabChange({required this.child});
 

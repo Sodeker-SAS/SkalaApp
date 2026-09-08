@@ -1,0 +1,142 @@
+import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'package:skala/presentation/controller/detalles_remision/detalles_remision_detalles_controller.dart';
+import 'package:skala/presentation/theme/app_border_radius.dart';
+import 'package:skala/presentation/theme/app_color.dart';
+
+class DetallesCatidadRecibidoPage extends StatefulWidget {
+  const DetallesCatidadRecibidoPage({
+    super.key,
+    required this.op,
+    required this.cantidad,
+    required this.columnaAncho,
+    required this.controlAlto,
+    required this.fontScale,
+    required this.detallesController,
+  });
+
+  final String op;
+  final int cantidad;
+  final double columnaAncho;
+  final double controlAlto;
+  final double fontScale;
+  final DetallesRemisionDetallesController detallesController;
+
+  @override
+  State<DetallesCatidadRecibidoPage> createState() =>
+      _DetallesCatidadRecibidoPageState();
+}
+
+class _DetallesCatidadRecibidoPageState
+    extends State<DetallesCatidadRecibidoPage> {
+  late final TextEditingController _recibidoController;
+
+  @override
+  void initState() {
+    super.initState();
+    _recibidoController = TextEditingController(
+      text: widget.detallesController.recibidoDe(widget.op),
+    );
+  }
+
+  @override
+  void dispose() {
+    _recibidoController.dispose();
+    super.dispose();
+  }
+
+  TextStyle get _labelStyle => TextStyle(
+    fontSize: 11 * widget.fontScale,
+    fontWeight: FontWeight.bold,
+    color: AppColors.textGrey,
+  );
+
+  @override
+  Widget build(BuildContext context) {
+    // Fix: fila de títulos + fila de controles alinea CANTIDAD/RECIBIDO en la misma rejilla.
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Row(
+          children: [
+            SizedBox(
+              width: widget.columnaAncho,
+              child: Text(
+                'CANTIDAD',
+                textAlign: TextAlign.center,
+                style: _labelStyle,
+              ),
+            ),
+            const SizedBox(width: 8),
+            SizedBox(
+              width: widget.columnaAncho,
+              child: Text(
+                'RECIBIDO',
+                textAlign: TextAlign.center,
+                style: _labelStyle,
+              ),
+            ),
+          ],
+        ),
+        const SizedBox(height: 10),
+        Row(
+          children: [
+            ListenableBuilder(
+              listenable: widget.detallesController,
+              builder: (context, _) {
+                return SizedBox(
+                  width: widget.columnaAncho,
+                  height: widget.controlAlto,
+                  child: ElevatedButton(
+                    style: ElevatedButton.styleFrom(
+                      backgroundColor: widget.detallesController
+                          .colorCantidadButton(widget.op, widget.cantidad),
+                      foregroundColor: AppColors.textWhite,
+                      minimumSize: Size(
+                        widget.columnaAncho,
+                        widget.controlAlto,
+                      ),
+                      shape: RoundedRectangleBorder(
+                        borderRadius: AppBorderRadius.circular,
+                      ),
+                    ),
+                    onPressed: () {
+                      final value = widget.cantidad.toString();
+                      _recibidoController.text = value;
+                      widget.detallesController.actualizarRecibido(
+                        widget.op,
+                        value,
+                      );
+                    },
+                    child: Text(widget.cantidad.toString()),
+                  ),
+                );
+              },
+            ),
+            const SizedBox(width: 8),
+            SizedBox(
+              width: widget.columnaAncho,
+              height: widget.controlAlto,
+              child: TextField(
+                keyboardType: TextInputType.number,
+                inputFormatters: [FilteringTextInputFormatter.digitsOnly],
+                textAlign: TextAlign.center,
+                controller: _recibidoController,
+                onChanged: (value) => widget.detallesController
+                    .actualizarRecibido(widget.op, value),
+                decoration: const InputDecoration(
+                  isDense: true,
+                  contentPadding: EdgeInsets.symmetric(
+                    horizontal: 8,
+                    vertical: 10,
+                  ),
+                  border: OutlineInputBorder(),
+                ),
+              ),
+            ),
+          ],
+        ),
+      ],
+    );
+  }
+}

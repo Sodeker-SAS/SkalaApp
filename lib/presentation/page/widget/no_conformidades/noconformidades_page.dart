@@ -6,7 +6,7 @@ import 'package:skala/core/di/app_composition.dart';
 import 'package:skala/domian/entities/noconformidad/noconformidad.dart';
 import 'package:skala/domian/entities/obra.dart';
 import 'package:skala/presentation/controller/noconformidades_controller.dart';
-import 'package:skala/presentation/page/widget/no_conformidades/detalle_expandido.dart';
+import 'package:skala/presentation/page/widget/detalles_remision/detalle_expandido.dart';
 import 'package:skala/presentation/theme/app_color.dart';
 import 'package:skala/presentation/utils/estado_color_utils.dart';
 import 'package:skala/presentation/utils/estado_noconformidad_ui.dart';
@@ -406,10 +406,7 @@ class _NoconformidadTileState extends State<_NoconformidadTile> {
                       texto: item.descripcion.toUpperCase(),
                     ),
                     const SizedBox(height: 6),
-                    /*_MetaFilaNc(
-                      icon: Icons.inventory_2_outlined,
-                      texto: 'Articulos: ${item.articulos}',
-                    ),*/
+
                     if (_tieneDetalle) ...[
                       const SizedBox(height: 10),
                       Row(
@@ -519,5 +516,3 @@ class _MetaFilaNc extends StatelessWidget {
     );
   }
 }
-
-// Fix: card inferior (obs/fotos) solo al expandir el ítem; alineado al mock de detalle NC.

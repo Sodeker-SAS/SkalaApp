@@ -7,7 +7,7 @@ import 'package:skala/core/logging/app_logger.dart';
 import 'package:skala/domian/entities/etiqueta.dart';
 import 'package:skala/domian/entities/obra.dart';
 import 'package:skala/domian/entities/remision.dart';
-import 'package:skala/presentation/page/detalles_remision_page.dart';
+import 'package:skala/presentation/page/widget/detalles_remision/detalles_remision_page.dart';
 
 class ScanerController extends ChangeNotifier {
   ScanerController(this._buscarEtiqueta)
