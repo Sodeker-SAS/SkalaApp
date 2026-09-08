@@ -47,7 +47,7 @@ import 'package:skala/data/firma/repositories/firma_repository_impl.dart';
 import 'package:skala/domian/entities/tipo_firma_remision.dart';
 import 'package:skala/data/instalacion/datasources/instalacion_local_datasource.dart';
 import 'package:skala/data/instalacion/repositories/instalacion_repository_impl.dart';
-import 'package:skala/presentation/controller/detalles_remision/detalles_remision_detalles_controller.dart';
+import 'package:skala/presentation/controller/detalles_remision_detalles_controller.dart';
 import 'package:skala/presentation/controller/firma_controller.dart';
 import 'package:skala/presentation/controller/instalar_controller.dart';
 import 'package:skala/presentation/controller/listado_estructura_controller.dart';
