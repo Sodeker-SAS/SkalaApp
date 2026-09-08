@@ -24,8 +24,8 @@ class _MenuScopeState extends State<MenuScope> {
       final result = await createSincronizarCacheLectura()();
       if (result.skipped) return;
       AppLogger.instance.info(
-        'Sync menú: obras=${result.obras} remisiones=${result.remisiones} '
-        'detalles=${result.detalles} sinConsecutivo=${result.omitidasSinConsecutivo}',
+        'Sync menú: obras=${result.obras} '
+        'sinConsecutivo=${result.omitidasSinConsecutivo}',
         tag: 'SyncCache',
       );
     } catch (e, st) {

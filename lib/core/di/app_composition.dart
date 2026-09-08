@@ -16,6 +16,7 @@ import 'package:skala/application/obras/cargar_obras.dart';
 import 'package:skala/application/remisiones/cargar_remisiones.dart';
 import 'package:skala/application/remisiones/contar_remisiones_pendientes.dart';
 import 'package:skala/application/remisiones/obtener_remision_por_codigo.dart';
+import 'package:skala/application/remisiones/precargar_detalles_remisiones.dart';
 import 'package:skala/application/seguimiento/cargar_publicaciones_seguimiento.dart';
 import 'package:skala/application/seguimiento/guardar_publicacion_seguimiento.dart';
 import 'package:skala/application/sync/sincronizar_cache_lectura.dart';
@@ -33,6 +34,7 @@ import 'package:skala/data/auth/datasources/sesion_local_datasource.dart';
 import 'package:skala/data/auth/repositories/auth_repository_impl.dart';
 import 'package:skala/data/auth/repositories/sesion_local_repository_impl.dart';
 import 'package:skala/core/auth/auth_session_store.dart';
+import 'package:skala/core/auth/ensure_remote_session.dart';
 import 'package:skala/core/network/network_status.dart';
 import 'package:skala/core/network/offline_mode_store.dart';
 import 'package:skala/data/noconformidades/repositories/noconformidad_repository_impl.dart';
@@ -92,6 +94,12 @@ final _authRepository = AuthRepositoryImpl(
   _authSessionStore,
 );
 
+// Fix: renovar token vencido con red antes de GET (no tratar sesión como offline).
+final _ensureRemoteSession = EnsureRemoteSession(
+  _authRepository,
+  _authSessionStore,
+);
+
 final _instalacionDatasource = InstalacionLocalDatasource();
 final _instalacionRepository = InstalacionRepositoryImpl(
   _instalacionDatasource,
@@ -119,8 +127,8 @@ final _remisionDetalleFetchCache = RemisionDetalleFetchCache(
   _remisionDetalleRemoteDatasource,
   _remisionDetalleLocalDatasource,
   _offlineModeStore,
-  _authSessionStore,
   _networkStatus,
+  _ensureRemoteSession,
 );
 SubMenuController createSubMenuController() {
   final repository = _createRemisionRepository();
@@ -133,8 +141,8 @@ RemisionRepositoryImpl _createRemisionRepository() => RemisionRepositoryImpl(
   _remisionesLocalDatasource,
   _remisionMockDatasource,
   _offlineModeStore,
-  _authSessionStore,
   _networkStatus,
+  _ensureRemoteSession,
 );
 ListadoEstructurasController createListadoEstructurasController() {
   final datasource = ListadosEstructurasMockDatasource();
@@ -151,8 +159,8 @@ ListaObrasController createListaObrasController() {
     remote,
     local,
     _offlineModeStore,
-    _authSessionStore,
     _networkStatus,
+    _ensureRemoteSession,
   );
   final cargarObras = CargarObrasUseCase(repository);
   return ListaObrasController(cargarObras);
@@ -161,7 +169,15 @@ ListaObrasController createListaObrasController() {
 ListadoRemisionController createListadoRemisionController() {
   final repository = _createRemisionRepository();
   final cargarRemisiones = CargarRemisionesUseCase(repository);
-  return ListadoRemisionController(cargarRemisiones);
+  final detalleRepo = DetalleRemisionGeneralRepositoryImpl(
+    _remisionDetalleFetchCache,
+  );
+  // Fix: precarga suave al listar; skip si ya hay SQLite + delay 2s (protege API).
+  final precargarDetalles = PrecargarDetallesRemisionesUseCase(
+    detalleRepo,
+    _networkStatus,
+  );
+  return ListadoRemisionController(cargarRemisiones, precargarDetalles);
 }
 
 ScanerController createScanerController() {
@@ -265,18 +281,13 @@ SincronizarCacheLectura createSincronizarCacheLectura() {
     obrasRemote,
     obrasLocal,
     _offlineModeStore,
-    _authSessionStore,
     _networkStatus,
+    _ensureRemoteSession,
   );
-  final remisionRepo = _createRemisionRepository();
-  final detalleRepo = DetalleRemisionGeneralRepositoryImpl(
-    _remisionDetalleFetchCache,
-  );
+  // Fix: menú solo sync obras; remisiones/detalle al abrir listado (protege API).
   return SincronizarCacheLectura(
     obras: obrasRepo,
-    remisiones: remisionRepo,
-    detalleGeneral: detalleRepo,
     network: _networkStatus,
-    sessionStore: _authSessionStore,
+    ensureSession: _ensureRemoteSession,
   );
 }

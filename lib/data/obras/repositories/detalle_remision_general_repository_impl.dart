@@ -15,4 +15,9 @@ class DetalleRemisionGeneralRepositoryImpl
     final mapped = await _cache.get(consecutivo);
     return mapped.general;
   }
+
+  @override
+  Future<bool> tieneDetalleLocal({required String consecutivo}) {
+    return _cache.hasLocal(consecutivo);
+  }
 }

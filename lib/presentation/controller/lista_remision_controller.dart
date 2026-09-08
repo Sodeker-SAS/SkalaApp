@@ -1,5 +1,8 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:skala/application/remisiones/cargar_remisiones.dart';
+import 'package:skala/application/remisiones/precargar_detalles_remisiones.dart';
 import 'package:skala/core/error/app_exception.dart';
 import 'package:skala/core/error/error_mapper.dart';
 import 'package:skala/core/logging/app_logger.dart';
@@ -25,6 +28,10 @@ class ListadoRemisionController extends ChangeNotifier {
   EstadoRemision? estadoRemisionSeleccionado;
 
   final CargarRemisionesUseCase _cargarRemisiones;
+  final PrecargarDetallesRemisionesUseCase _precargarDetalles;
+
+  // Fix: cancela precarga previa al recargar o dispose (no deja cola HTTP).
+  int _precargaGeneration = 0;
 
   Future<void> cargarRemisiones({required String consecutivoObra}) async {
     busy = true;
@@ -33,6 +40,11 @@ class ListadoRemisionController extends ChangeNotifier {
     try {
       // Fix: listado filtrado por contrato (referencia = consecutivo API).
       remisiones = await _cargarRemisiones(consecutivoObra: consecutivoObra);
+      final lista = remisiones;
+      if (lista != null && lista.isNotEmpty) {
+        // Fix: UI no espera; solo GET si falta en SQLite + throttle (protege API).
+        unawaited(_iniciarPrecargaDetalles(lista));
+      }
     } on AppException catch (e, st) {
       AppLogger.instance.error(
         'Error cargando remisiones',
@@ -53,6 +65,15 @@ class ListadoRemisionController extends ChangeNotifier {
       busy = false;
       notifyListeners();
     }
+  }
+
+  Future<void> _iniciarPrecargaDetalles(List<Remision> lista) async {
+    final gen = ++_precargaGeneration;
+    await _precargarDetalles(
+      lista,
+      generation: gen,
+      isCancelled: () => gen != _precargaGeneration,
+    );
   }
 
   List<Remision> get remisionesFiltradas {
@@ -112,12 +133,16 @@ class ListadoRemisionController extends ChangeNotifier {
 
   @override
   void dispose() {
+    _precargaGeneration++;
     buscarremisioncontroller.dispose();
     fechaControllerRemision.dispose();
     super.dispose();
   }
 
-  ListadoRemisionController(this._cargarRemisiones) {
+  ListadoRemisionController(
+    this._cargarRemisiones,
+    this._precargarDetalles,
+  ) {
     buscarremisioncontroller.addListener(notifyListeners);
   }
 
