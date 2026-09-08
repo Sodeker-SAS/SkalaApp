@@ -5,13 +5,13 @@ import 'package:skala/core/di/app_composition.dart';
 import 'package:skala/domian/entities/obra.dart';
 import 'package:skala/domian/entities/remision.dart';
 import 'package:skala/domian/entities/tipo_firma_remision.dart';
-import 'package:skala/presentation/page/detalles_remision_page.dart';
+import 'package:skala/presentation/page/widget/detalles_remision/detalles_remision_page.dart';
 import 'package:skala/presentation/page/firma_page.dart';
 import 'package:skala/domian/entities/listado_estructuras.dart';
 import 'package:skala/presentation/page/widget/instalar/instalar_page.dart';
 import 'package:skala/presentation/page/widget/lista_obras/lista_obras_page.dart';
-import 'package:skala/presentation/page/lista_remision_page.dart';
-import 'package:skala/presentation/page/listado_estructuras.dart'
+import 'package:skala/presentation/page/widget/lista_remision/lista_remision_page.dart';
+import 'package:skala/presentation/page/widget/listado_estructura/listado_estructuras.dart'
     hide ListadoEstructuras;
 import 'package:skala/presentation/page/login_page.dart';
 import 'package:skala/presentation/page/menu_scope.dart';

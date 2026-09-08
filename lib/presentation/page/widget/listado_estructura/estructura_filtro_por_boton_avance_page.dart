@@ -1,0 +1,53 @@
+import 'package:flutter/material.dart';
+import 'package:skala/core/build_context_extension.dart';
+import 'package:skala/presentation/theme/app_border_radius.dart';
+
+class EstructuraFiltroPorBotonAvancePage extends StatelessWidget {
+  const EstructuraFiltroPorBotonAvancePage({
+    super.key,
+    required this.text,
+    required this.color,
+    required this.seleccionado,
+    required this.ontap,
+  });
+
+  final String text;
+  final Color color;
+  final bool seleccionado;
+  final VoidCallback ontap;
+
+  @override
+  Widget build(BuildContext context) {
+    final scale = context.scale;
+    final fontScale = context.fontScale;
+    return InkWell(
+      onTap: ontap,
+      borderRadius: AppBorderRadius.circular,
+      splashColor: color.withValues(alpha: 0.2),
+      child: Container(
+        width: 100 * scale,
+        height: 50 * scale,
+        decoration: BoxDecoration(
+          color: seleccionado
+              ? color.withValues(alpha: 0.12)
+              : const Color.fromARGB(255, 250, 250, 250),
+          borderRadius: AppBorderRadius.circular,
+          border: Border.all(
+            color: seleccionado ? color : Colors.black.withValues(alpha: 0.1),
+            width: seleccionado ? 1.5 : 1,
+          ),
+        ),
+        child: Center(
+          child: Text(
+            text,
+            style: TextStyle(
+              fontWeight: FontWeight.bold,
+              color: seleccionado ? color : Colors.black,
+              fontSize: 12 * fontScale,
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
