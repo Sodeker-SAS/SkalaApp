@@ -185,9 +185,9 @@ class _LoginCard extends StatelessWidget {
   final VoidCallback onTogglePassword;
   final Future<void> Function()? onlogin;
 
-  final _fieldBorder = AppColors.text2;
-  final _labelColor = AppColors.text2;
-  final _hintColor = AppColors.text2;
+  final _fieldBorder = AppColors.textGrey;
+  final _labelColor = AppColors.textGrey;
+  final _hintColor = AppColors.textGrey;
 
   @override
   Widget build(BuildContext context) {

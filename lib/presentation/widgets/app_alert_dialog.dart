@@ -62,7 +62,7 @@ class AppAlertDialog {
   }) => TextStyle(
     fontSize: _tituloEscalado(fontScale, override: override, escalar: escalar),
     fontWeight: FontWeight.bold,
-    color: AppColors.text1,
+    color: AppColors.textBlack,
   );
 
   static TextStyle _estiloContenido(
@@ -75,7 +75,7 @@ class AppAlertDialog {
       override: override,
       escalar: escalar,
     ),
-    color: AppColors.text1,
+    color: AppColors.textBlack,
   );
 
   // Refactor: esquinas de botones alineadas con AppBorderRadius (5).
@@ -151,7 +151,7 @@ class AppAlertDialog {
                 style: _estiloBotonElevado(
                   backgroundColor: colorBoton,
                   foregroundColor: escalar
-                      ? AppColors.text3
+                      ? AppColors.textWhite
                       : AppColors.colortextofondo,
                 ),
                 onPressed: () => Navigator.of(dialogContext).pop(),
@@ -163,10 +163,6 @@ class AppAlertDialog {
       ),
     );
   }
-
-  // ---------------------------------------------------------------------------
-  // Confirmación con botones elevados (Cancelar / acción)
-  // ---------------------------------------------------------------------------
 
   static Future<bool?> showConfirmacion({
     required BuildContext context,
@@ -287,10 +283,6 @@ class AppAlertDialog {
     );
   }
 
-  // ---------------------------------------------------------------------------
-  // Confirmación simple con TextButton (acción destructiva)
-  // ---------------------------------------------------------------------------
-
   static Future<bool?> showConfirmacionTexto({
     required BuildContext context,
     required String titulo,
@@ -329,10 +321,6 @@ class AppAlertDialog {
       ),
     );
   }
-
-  // ---------------------------------------------------------------------------
-  // Diálogos de carga / procesamiento / éxito
-  // ---------------------------------------------------------------------------
 
   static Widget cargaConAnillo({
     required double fontScale,

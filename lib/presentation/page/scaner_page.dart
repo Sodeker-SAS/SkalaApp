@@ -164,7 +164,7 @@ class _ScanerPageState extends State<ScanerPage> {
                       children: [
                         Icon(
                           Icons.close,
-                          color: AppColors.text3,
+                          color: AppColors.textWhite,
                           size: 22 * context.fontScale,
                         ),
                         const SizedBox(width: 6),
@@ -173,7 +173,7 @@ class _ScanerPageState extends State<ScanerPage> {
                           style: TextStyle(
                             fontSize: 16 * context.fontScale,
                             fontWeight: FontWeight.w600,
-                            color: AppColors.text3,
+                            color: AppColors.textWhite,
                           ),
                         ),
                       ],
@@ -191,7 +191,7 @@ class _ScanerPageState extends State<ScanerPage> {
                   style: TextStyle(
                     fontSize: 26 * context.fontScale,
                     fontWeight: FontWeight.bold,
-                    color: AppColors.text3,
+                    color: AppColors.textWhite,
                     letterSpacing: 0.2,
                   ),
                 ),
@@ -219,14 +219,14 @@ class _ScanerPageState extends State<ScanerPage> {
                             color: _controller.flashActivado
                                 ? AppColors
                                       .warning // encendida → destacada
-                                : AppColors.text3, // apagada → neutra
+                                : AppColors.textWhite, // apagada → neutra
                           ),
                           Text(
                             'Linterna',
                             style: TextStyle(
                               fontSize: 18 * context.fontScale,
                               fontWeight: FontWeight.w600,
-                              color: AppColors.text3,
+                              color: AppColors.textWhite,
                               letterSpacing: 0.2,
                             ),
                           ),

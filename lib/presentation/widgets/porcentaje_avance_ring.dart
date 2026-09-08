@@ -74,7 +74,7 @@ class PorcentajeAvanceRing extends StatelessWidget {
                     style: TextStyle(
                       fontSize: 8.5 * fontScale,
                       fontWeight: FontWeight.w600,
-                      color: AppColors.text2,
+                      color: AppColors.textGrey,
                       letterSpacing: 0.2,
                       height: 1.1,
                     ),

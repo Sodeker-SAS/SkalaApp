@@ -4,7 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:skala/core/build_context_extension.dart';
 import 'package:skala/domian/entities/remision.dart';
 import 'package:skala/presentation/controller/seguimiento_controller.dart';
-import 'package:skala/presentation/page/camera_page.dart';
+import 'package:skala/presentation/page/widget/camara/camera_page.dart';
 import 'package:skala/presentation/theme/app_color.dart';
 import 'package:skala/presentation/utils/fecha_format_utils.dart';
 import 'package:skala/presentation/utils/seguimiento_galeria_picker.dart';
@@ -74,7 +74,7 @@ class AdjuntarSeguimientoSheet extends StatelessWidget {
                 style: TextStyle(
                   fontSize: 20 * context.fontScale,
                   fontWeight: FontWeight.w700,
-                  color: AppColors.text1,
+                  color: AppColors.textBlack,
                 ),
               ),
               const SizedBox(height: 6),
@@ -84,7 +84,7 @@ class AdjuntarSeguimientoSheet extends StatelessWidget {
                     : 'Selecciona una imagen desde galería o cámara.',
                 style: TextStyle(
                   fontSize: 14 * context.fontScale,
-                  color: AppColors.text2,
+                  color: AppColors.textGrey,
                 ),
               ),
               const SizedBox(height: 12),
@@ -156,20 +156,20 @@ class _OpcionAdjuntar extends StatelessWidget {
   Widget build(BuildContext context) {
     return ListTile(
       contentPadding: EdgeInsets.zero,
-      leading: Icon(icon, color: AppColors.text1, size: 28),
+      leading: Icon(icon, color: AppColors.textBlack, size: 28),
       title: Text(
         title,
         style: TextStyle(
           fontSize: 16 * context.fontScale,
           fontWeight: FontWeight.w600,
-          color: AppColors.text1,
+          color: AppColors.textBlack,
         ),
       ),
       subtitle: Text(
         subtitle,
         style: TextStyle(
           fontSize: 13 * context.fontScale,
-          color: AppColors.text2,
+          color: AppColors.textGrey,
         ),
       ),
       onTap: onTap,
@@ -329,7 +329,7 @@ class _RemisionTile extends StatelessWidget {
       subtitle: Text(
         formatearFechaSinHora(remision.fechaRemision),
         style: TextStyle(
-          color: AppColors.text2,
+          color: AppColors.textGrey,
           fontSize: 13 * context.fontScale,
         ),
       ),

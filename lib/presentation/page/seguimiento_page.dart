@@ -159,7 +159,7 @@ class _SeguimientoPageState extends State<SeguimientoPage> {
             style: TextStyle(
               fontSize: 16 * context.fontScale,
               fontWeight: FontWeight.w500,
-              color: AppColors.text1,
+              color: AppColors.textBlack,
             ),
           ),
         ],
@@ -259,7 +259,7 @@ class _SeguimientoPageState extends State<SeguimientoPage> {
                     controller: _controller,
                     mostrarOpcionRemisiones: widget.showHeader,
                   ),
-                  icon: Icon(Icons.attach_file, color: AppColors.text2),
+                  icon: Icon(Icons.attach_file, color: AppColors.textGrey),
                   tooltip: 'Adjuntar',
                 ),
                 Expanded(
@@ -272,7 +272,7 @@ class _SeguimientoPageState extends State<SeguimientoPage> {
                       // Fix: mismo copy del mock Novedades.
                       hintText: 'Añadir una novedad...',
                       hintStyle: TextStyle(
-                        color: AppColors.text2,
+                        color: AppColors.textGrey,
                         fontSize: 14 * context.fontScale,
                       ),
                       filled: true,

@@ -43,7 +43,7 @@ class _ListaObrasScopeState extends State<ListaObrasScope> {
 }
 
 // Fix: gris de subtítulos alineado con lista_remision_page.
-final _subtitleGrey = AppColors.text2;
+final _subtitleGrey = AppColors.textGrey;
 
 class ListaObrasPage extends StatefulWidget {
   const ListaObrasPage({super.key, required this.controller});
@@ -324,14 +324,14 @@ class _ObrasItem extends StatelessWidget {
                               style: TextStyle(
                                 fontSize: 15 * fontScale,
                                 fontWeight: FontWeight.w700,
-                                color: AppColors.text1,
+                                color: AppColors.textBlack,
                               ),
                             ),
                             Text(
                               obra.direccion,
                               style: TextStyle(
                                 fontSize: 12 * fontScale,
-                                color: AppColors.text2,
+                                color: AppColors.textGrey,
                               ),
                             ),
                             const SizedBox(height: 4),
@@ -340,14 +340,14 @@ class _ObrasItem extends StatelessWidget {
                                 Icon(
                                   Icons.calendar_today_outlined,
                                   size: 14,
-                                  color: AppColors.text2,
+                                  color: AppColors.textGrey,
                                 ),
                                 const SizedBox(width: 4),
                                 Text(
                                   formatearFechaSinHora(obra.fechaCreacion),
                                   style: TextStyle(
                                     fontSize: 12 * fontScale,
-                                    color: AppColors.text2,
+                                    color: AppColors.textGrey,
                                   ),
                                 ),
                               ],
@@ -440,7 +440,7 @@ class _RemisionSearchCard extends StatelessWidget {
                           onPressed: controller.clearFechaSeleccionada,
                           icon: Icon(
                             Icons.close_rounded,
-                            color: AppColors.text2,
+                            color: AppColors.textGrey,
                           ),
                         ),
                       ),
@@ -461,7 +461,7 @@ class _RemisionSearchCard extends StatelessWidget {
                       hintText: 'Buscar obra',
                       prefixIcon: Icon(
                         Icons.search_rounded,
-                        color: AppColors.text2,
+                        color: AppColors.textGrey,
                         size: 22,
                       ),
                       suffixIcon: Row(

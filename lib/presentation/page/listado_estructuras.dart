@@ -139,7 +139,7 @@ class _EstructurasSearchCard extends StatelessWidget {
                       hintText: 'Buscar estructura...',
                       prefixIcon: Icon(
                         Icons.search_rounded,
-                        color: AppColors.text2,
+                        color: AppColors.textGrey,
                         size: 22,
                       ),
                       suffixIcon: queryTrim.isNotEmpty
@@ -412,7 +412,7 @@ class _ListadoEstructuras extends StatelessWidget {
                 textAlign: TextAlign.center,
                 style: TextStyle(
                   fontSize: 14 * context.fontScale,
-                  color: AppColors.text2,
+                  color: AppColors.textGrey,
                 ),
               ),
             ),
@@ -441,7 +441,7 @@ class _ListadoEstructuras extends StatelessWidget {
                               : 'No hay estructuras',
                           style: TextStyle(
                             fontSize: 14 * context.fontScale,
-                            color: AppColors.text2,
+                            color: AppColors.textGrey,
                           ),
                         ),
                       ),
@@ -556,7 +556,7 @@ class _ListadoEstructurasItem extends StatelessWidget {
                               style: TextStyle(
                                 fontSize: 15 * fontScale,
                                 fontWeight: FontWeight.w700,
-                                color: AppColors.text1,
+                                color: AppColors.textBlack,
                               ),
                             ),
                             const SizedBox(height: 6),
@@ -615,7 +615,7 @@ class _EstructurasInfoRow extends StatelessWidget {
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.center,
         children: [
-          Icon(icon, size: 14, color: AppColors.text2),
+          Icon(icon, size: 14, color: AppColors.textGrey),
           const SizedBox(width: 6),
           Expanded(
             child: Text(
@@ -624,7 +624,7 @@ class _EstructurasInfoRow extends StatelessWidget {
               overflow: TextOverflow.ellipsis,
               style: TextStyle(
                 fontSize: 12 * context.fontScale,
-                color: AppColors.text2,
+                color: AppColors.textGrey,
                 height: 1.25,
               ),
             ),
@@ -684,7 +684,11 @@ class _EstructurasAvanceRing extends StatelessWidget {
           ),
         ),
         const SizedBox(width: 10),
-        Icon(Icons.arrow_forward_ios_rounded, size: 25, color: AppColors.text2),
+        Icon(
+          Icons.arrow_forward_ios_rounded,
+          size: 25,
+          color: AppColors.textGrey,
+        ),
       ],
     );
   }

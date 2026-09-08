@@ -142,7 +142,7 @@ class _InfoRow extends StatelessWidget {
   Widget build(BuildContext context) {
     final fontScale = context.fontScale;
     final valueText = value.isEmpty ? '' : value;
-    final textColor = AppColors.text1;
+    final textColor = AppColors.textBlack;
     return Row(
       crossAxisAlignment: CrossAxisAlignment.center,
       children: [
@@ -257,7 +257,7 @@ class _InfoCard extends StatelessWidget {
                       style: TextStyle(
                         fontSize: 16,
                         fontWeight: FontWeight.bold,
-                        color: AppColors.text1,
+                        color: AppColors.textBlack,
                       ),
                     ),
                   ],
@@ -292,7 +292,7 @@ class _FirmaField extends StatelessWidget {
   static BoxDecoration _decoration() => BoxDecoration(
     color: AppColors.background,
     borderRadius: _borderRadius,
-    border: Border.all(color: AppColors.text2.withValues(alpha: 0.25)),
+    border: Border.all(color: AppColors.textGrey.withValues(alpha: 0.25)),
   );
 
   @override
@@ -320,7 +320,7 @@ class _FirmaField extends StatelessWidget {
                         Icon(
                           Icons.gesture_outlined,
                           size: 36 * fontScale,
-                          color: AppColors.text2,
+                          color: AppColors.textGrey,
                         ),
                         const SizedBox(height: 8),
                         Text(
@@ -328,7 +328,7 @@ class _FirmaField extends StatelessWidget {
                           style: TextStyle(
                             fontSize: 14 * fontScale,
                             fontWeight: FontWeight.bold,
-                            color: AppColors.text2,
+                            color: AppColors.textGrey,
                           ),
                         ),
                       ],
@@ -339,7 +339,7 @@ class _FirmaField extends StatelessWidget {
               textAlign: TextAlign.center,
               style: TextStyle(
                 fontSize: 14 * fontScale,
-                color: AppColors.text1,
+                color: AppColors.textBlack,
               ),
             ),
           ],

@@ -141,7 +141,7 @@ class NoconformidadesPage extends StatelessWidget {
                 child: SizedBox(
                   width: 64,
                   height: 64,
-                  child: Icon(Icons.add, size: 28, color: AppColors.text3),
+                  child: Icon(Icons.add, size: 28, color: AppColors.textWhite),
                 ),
               ),
             ),
@@ -160,7 +160,7 @@ class NoconformidadesPage extends StatelessWidget {
                   child: Icon(
                     Icons.qr_code_scanner,
                     size: 30,
-                    color: AppColors.text3,
+                    color: AppColors.textWhite,
                   ),
                 ),
               ),
@@ -289,7 +289,7 @@ class _EstadoVacio extends StatelessWidget {
               mensaje,
               textAlign: TextAlign.center,
               style: TextStyle(
-                color: AppColors.text2,
+                color: AppColors.textGrey,
                 fontSize: 14 * context.fontScale,
                 height: 1.4,
               ),
@@ -420,7 +420,7 @@ class _NoconformidadTileState extends State<_NoconformidadTile> {
                                 ? Icons.keyboard_arrow_up
                                 : Icons.keyboard_arrow_down,
                             size: 20,
-                            color: AppColors.text2,
+                            color: AppColors.textGrey,
                           ),
                         ],
                       ),
@@ -509,7 +509,7 @@ class _MetaFilaNc extends StatelessWidget {
           child: Text(
             texto,
             style: TextStyle(
-              color: AppColors.text2,
+              color: AppColors.textGrey,
               fontSize: 12 * context.fontScale,
               height: 1.35,
             ),

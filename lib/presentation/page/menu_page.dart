@@ -10,15 +10,12 @@ import 'package:skala/presentation/widgets/menu_hero_tile.dart';
 
 // Refactor: page solo UI; sync y logout viven en MenuScope.
 class MenuPage extends StatelessWidget {
-  MenuPage({
-    super.key,
-    required this.onCerrarSesion,
-  });
+  MenuPage({super.key, required this.onCerrarSesion});
 
   final Future<void> Function() onCerrarSesion;
 
-  final _titleColor = AppColors.text1;
-  final _subtitleColor = AppColors.text2;
+  final _titleColor = AppColors.textBlack;
+  final _subtitleColor = AppColors.textGrey;
 
   // Fix: BuildContext como parámetro; StatelessWidget no tiene context ni mounted.
   Future<void> _confirmarCerrarSesion(BuildContext context) async {

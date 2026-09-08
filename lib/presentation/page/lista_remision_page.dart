@@ -43,10 +43,7 @@ class _ListadoRemisionScopeState extends State<ListadoRemisionScope> {
 
   @override
   Widget build(BuildContext context) {
-    return ListadoRemisionPage(
-      controller: _controller,
-      obra: widget.obra,
-    );
+    return ListadoRemisionPage(controller: _controller, obra: widget.obra);
   }
 }
 
@@ -66,7 +63,7 @@ class ListadoRemisionPage extends StatefulWidget {
 
 class _ListadoRemisionPageState extends State<ListadoRemisionPage> {
   ListadoRemisionController get _controller => widget.controller;
-  final _subtitleGrey = AppColors.text2;
+  final _subtitleGrey = AppColors.textGrey;
   @override
   void initState() {
     super.initState();
@@ -148,7 +145,11 @@ class _ListadoRemisionPageState extends State<ListadoRemisionPage> {
             onPressed: () async {
               context.push('/scaner');
             },
-            icon: Icon(Icons.qr_code_scanner, size: 30, color: AppColors.text3),
+            icon: Icon(
+              Icons.qr_code_scanner,
+              size: 30,
+              color: AppColors.textWhite,
+            ),
           ),
         ),
       ),
@@ -186,7 +187,7 @@ class _RemisionSearchCard extends StatelessWidget {
                 style: TextStyle(
                   fontSize: 18 * context.fontScale,
                   fontWeight: FontWeight.bold,
-                  color: AppColors.text1,
+                  color: AppColors.textBlack,
                 ),
               ),
             ),
@@ -220,7 +221,7 @@ class _RemisionSearchCard extends StatelessWidget {
                           onPressed: controller.clearFechaSeleccionada,
                           icon: Icon(
                             Icons.close_rounded,
-                            color: AppColors.text2,
+                            color: AppColors.textGrey,
                           ),
                         ),
                       ),
@@ -241,7 +242,7 @@ class _RemisionSearchCard extends StatelessWidget {
                       hintText: 'Buscar remisión',
                       prefixIcon: Icon(
                         Icons.search_rounded,
-                        color: AppColors.text2,
+                        color: AppColors.textGrey,
                         size: 22,
                       ),
                       suffixIcon: Row(
@@ -328,7 +329,7 @@ class _RemisionLista extends StatelessWidget {
                 textAlign: TextAlign.center,
                 style: TextStyle(
                   fontSize: 14 * context.fontScale,
-                  color: AppColors.text2,
+                  color: AppColors.textGrey,
                 ),
               ),
             ),
@@ -357,7 +358,7 @@ class _RemisionLista extends StatelessWidget {
                               : 'No hay remisiones',
                           style: TextStyle(
                             fontSize: 14 * context.fontScale,
-                            color: AppColors.text2,
+                            color: AppColors.textGrey,
                           ),
                         ),
                       ),
@@ -483,7 +484,7 @@ class _RemisionItem extends StatelessWidget {
                               style: TextStyle(
                                 fontSize: 14 * fontScale,
                                 fontWeight: FontWeight.w700,
-                                color: AppColors.text1,
+                                color: AppColors.textBlack,
                               ),
                             ),
                             const SizedBox(height: 4),
@@ -492,14 +493,14 @@ class _RemisionItem extends StatelessWidget {
                                 Icon(
                                   Icons.calendar_today_outlined,
                                   size: 14,
-                                  color: AppColors.text2,
+                                  color: AppColors.textGrey,
                                 ),
                                 const SizedBox(width: 4),
                                 Text(
                                   formatearFechaSinHora(remision.fechaRemision),
                                   style: TextStyle(
                                     fontSize: 12 * fontScale,
-                                    color: AppColors.text2,
+                                    color: AppColors.textGrey,
                                   ),
                                 ),
                               ],
@@ -508,10 +509,6 @@ class _RemisionItem extends StatelessWidget {
                         ),
                       ),
                       Container(
-                        /*padding: const EdgeInsets.symmetric(
-                          horizontal: 10,
-                          vertical: 4,
-                        ),*/
                         width: 100 * fontScale,
                         height: 30,
                         alignment: Alignment.center,

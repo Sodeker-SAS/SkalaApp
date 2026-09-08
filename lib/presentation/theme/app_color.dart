@@ -13,9 +13,9 @@ final class AppColors {
   ///////////////////////////////////////////////////////
 
   static Color background = Colors.white;
-  static Color text1 = Colors.black;
-  static Color text2 = Colors.grey[600]!;
-  static Color text3 = Colors.white;
+  static Color textBlack = Colors.black;
+  static Color textGrey = Colors.grey[600]!;
+  static Color textWhite = Colors.white;
 
   // Refactor: colores Fecha Qx — texto sobre primary y fondo del día "hoy".
   /// Texto sobre fondos primary (cabecera Fecha Qx, botones).

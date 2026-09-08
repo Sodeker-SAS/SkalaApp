@@ -58,9 +58,7 @@ class DetalleRemisionDetallesPage extends StatelessWidget {
                     keyboardInset +
                     (mostrarBotonFlotante ? reservaBotonFlotante : 0),
               ),
-              child: CustomScrollView(
-                slivers: _contenidoSlivers(detalles),
-              ),
+              child: CustomScrollView(slivers: _contenidoSlivers(detalles)),
             ),
             if (mostrarBotonFlotante)
               Positioned(
@@ -83,7 +81,7 @@ class DetalleRemisionDetallesPage extends StatelessWidget {
           child: Center(
             child: Text(
               'No hay artículos en esta remisión',
-              style: TextStyle(color: AppColors.text2),
+              style: TextStyle(color: AppColors.textGrey),
             ),
           ),
         ),
@@ -147,8 +145,6 @@ class _ArticulosLista extends StatelessWidget {
           children: [
             Container(
               width: 6,
-              // Fix: IntrinsicHeight+stretch estira la franja; double.infinity revienta en ListView.
-              // Fix: NC es módulo aparte; aquí no se pinta estado/etiqueta de no conformidad.
               decoration: BoxDecoration(
                 color: AppColors.primary,
                 borderRadius: const BorderRadius.only(
@@ -169,14 +165,15 @@ class _ArticulosLista extends StatelessWidget {
                         crossAxisAlignment: CrossAxisAlignment.start,
                         mainAxisAlignment: MainAxisAlignment.center,
                         children: [
-                          Row(
+                          Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
                               Text(
                                 'OP: ',
                                 style: TextStyle(
                                   fontSize: 14 * fontScale,
                                   fontWeight: FontWeight.w700,
-                                  color: AppColors.text1,
+                                  color: AppColors.textBlack,
                                 ),
                               ),
                               Text(
@@ -184,7 +181,7 @@ class _ArticulosLista extends StatelessWidget {
                                 style: TextStyle(
                                   fontSize: 14 * fontScale,
                                   fontWeight: FontWeight.w700,
-                                  color: AppColors.text1,
+                                  color: AppColors.textBlack,
                                 ),
                               ),
                             ],
@@ -195,7 +192,7 @@ class _ArticulosLista extends StatelessWidget {
                             style: TextStyle(
                               fontSize: 13 * fontScale,
                               fontWeight: FontWeight.w600,
-                              color: AppColors.text1,
+                              color: AppColors.textBlack,
                             ),
                           ),
                         ],
@@ -264,7 +261,7 @@ class _CantidadRecibidoPanelState extends State<_CantidadRecibidoPanel> {
   TextStyle get _labelStyle => TextStyle(
     fontSize: 11 * widget.fontScale,
     fontWeight: FontWeight.bold,
-    color: AppColors.text2,
+    color: AppColors.textGrey,
   );
 
   @override
@@ -307,7 +304,7 @@ class _CantidadRecibidoPanelState extends State<_CantidadRecibidoPanel> {
                     style: ElevatedButton.styleFrom(
                       backgroundColor: widget.detallesController
                           .colorCantidadButton(widget.op, widget.cantidad),
-                      foregroundColor: AppColors.text3,
+                      foregroundColor: AppColors.textWhite,
                       minimumSize: Size(
                         widget.columnaAncho,
                         widget.controlAlto,
@@ -438,7 +435,7 @@ class _BotonFirma extends StatelessWidget {
         child: ElevatedButton(
           style: ElevatedButton.styleFrom(
             backgroundColor: AppColors.primary,
-            foregroundColor: AppColors.text3,
+            foregroundColor: AppColors.textWhite,
             elevation: 0,
             shadowColor: Colors.transparent,
             shape: RoundedRectangleBorder(

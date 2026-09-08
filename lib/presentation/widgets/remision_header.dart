@@ -47,7 +47,7 @@ class RemisionHeader extends StatelessWidget {
               opacity: 0.2,
               child: Image.asset(
                 backgroundAsset,
-                color: AppColors.text3,
+                color: AppColors.textWhite,
                 height: backgroundImageHeight,
                 fit: BoxFit.contain,
               ),
@@ -117,7 +117,7 @@ class RemisionHeaderBackRow extends StatelessWidget {
               decoration: BoxDecoration(borderRadius: BorderRadius.circular(8)),
               child: Icon(
                 Icons.arrow_back_rounded,
-                color: AppColors.text3,
+                color: AppColors.textWhite,
                 size: 30,
               ),
             ),
@@ -142,7 +142,7 @@ class RemisionHeaderBackRow extends StatelessWidget {
                       fontWeight: compactTypography
                           ? FontWeight.w700
                           : FontWeight.w800,
-                      color: AppColors.text3,
+                      color: AppColors.textWhite,
                       height: compactTypography ? null : 1.15,
                     ),
                   ),
@@ -153,7 +153,7 @@ class RemisionHeaderBackRow extends StatelessWidget {
                         children: [
                           Icon(
                             Icons.location_on_outlined,
-                            color: AppColors.text3,
+                            color: AppColors.textWhite,
                             size: 18 * fontScale,
                           ),
                           const SizedBox(width: 4),
@@ -166,7 +166,7 @@ class RemisionHeaderBackRow extends StatelessWidget {
                               style: TextStyle(
                                 fontSize: 18 * fontScale,
                                 fontWeight: FontWeight.bold,
-                                color: AppColors.text3,
+                                color: AppColors.textWhite,
                                 height: 1.25,
                               ),
                             ),
@@ -182,7 +182,7 @@ class RemisionHeaderBackRow extends StatelessWidget {
                         style: TextStyle(
                           fontSize: 18 * fontScale,
                           fontWeight: FontWeight.bold,
-                          color: AppColors.text3,
+                          color: AppColors.textWhite,
                         ),
                       ),
                   ],

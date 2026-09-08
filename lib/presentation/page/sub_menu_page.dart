@@ -254,7 +254,7 @@ class _SubmenuRecibe extends StatelessWidget {
                         Text(
                           titulo,
                           style: TextStyle(
-                            color: AppColors.text1,
+                            color: AppColors.textBlack,
                             fontSize: 16 * context.fontScale,
                             fontWeight: FontWeight.w700,
                           ),

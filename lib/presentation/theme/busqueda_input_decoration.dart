@@ -16,7 +16,7 @@ InputDecoration busquedaInputDecoration(
   return InputDecoration(
     hintText: hintText,
     hintStyle: TextStyle(
-      color: AppColors.text2,
+      color: AppColors.textGrey,
       fontSize: 14 * context.fontScale,
     ),
     prefixIcon: prefixIcon,
@@ -47,7 +47,7 @@ InputDecoration observacionesInputDecoration(
     hintText: hintText,
     fillColor: fillColor,
     hintStyle: TextStyle(
-      color: AppColors.text2,
+      color: AppColors.textGrey,
       fontSize: 14 * context.fontScale,
     ),
     filled: true, // ← activa el fondo

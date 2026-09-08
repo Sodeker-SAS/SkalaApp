@@ -29,8 +29,8 @@ class SeleccionarOpNoconformidadSheet extends StatefulWidget {
 
 class _SeleccionarOpNoconformidadSheetState
     extends State<SeleccionarOpNoconformidadSheet> {
-  late final Future<List<DetallesRemisionDetalles>> _future =
-      widget.controller.listarOpcionesRegistro();
+  late final Future<List<DetallesRemisionDetalles>> _future = widget.controller
+      .listarOpcionesRegistro();
 
   @override
   Widget build(BuildContext context) {
@@ -69,7 +69,7 @@ class _SeleccionarOpNoconformidadSheetState
                     style: TextStyle(
                       fontSize: 20 * context.fontScale,
                       fontWeight: FontWeight.w700,
-                      color: AppColors.text1,
+                      color: AppColors.textBlack,
                     ),
                   ),
                   const SizedBox(height: 4),
@@ -77,7 +77,7 @@ class _SeleccionarOpNoconformidadSheetState
                     'Elige un artículo para registrar la no conformidad.',
                     style: TextStyle(
                       fontSize: 13 * context.fontScale,
-                      color: AppColors.text2,
+                      color: AppColors.textGrey,
                     ),
                   ),
                 ],
@@ -103,7 +103,7 @@ class _SeleccionarOpNoconformidadSheetState
                             'No hay OPs disponibles.',
                         textAlign: TextAlign.center,
                         style: TextStyle(
-                          color: AppColors.text2,
+                          color: AppColors.textGrey,
                           fontSize: 14 * context.fontScale,
                         ),
                       ),
@@ -145,12 +145,12 @@ class _SeleccionarOpNoconformidadSheetState
                           overflow: TextOverflow.ellipsis,
                           style: TextStyle(
                             fontSize: 12 * context.fontScale,
-                            color: AppColors.text2,
+                            color: AppColors.textGrey,
                           ),
                         ),
                         trailing: Icon(
                           Icons.chevron_right,
-                          color: AppColors.text2,
+                          color: AppColors.textGrey,
                         ),
                         onTap: () => Navigator.of(context).pop(item),
                       );

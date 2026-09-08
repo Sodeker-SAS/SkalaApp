@@ -52,7 +52,7 @@ class DetalleExpandidoNc extends StatelessWidget {
                 child: Text(
                   observacion,
                   style: TextStyle(
-                    color: AppColors.text2,
+                    color: AppColors.textGrey,
                     fontSize: 13 * context.fontScale,
                     height: 1.4,
                   ),
@@ -94,7 +94,7 @@ class DetalleExpandidoNc extends StatelessWidget {
                                   color: AppColors.remisionBodyBackground,
                                   child: Icon(
                                     Icons.broken_image_outlined,
-                                    color: AppColors.text2,
+                                    color: AppColors.textGrey,
                                   ),
                                 ),
                               ),
