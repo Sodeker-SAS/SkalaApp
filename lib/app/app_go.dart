@@ -8,7 +8,7 @@ import 'package:skala/domian/entities/tipo_firma_remision.dart';
 import 'package:skala/presentation/page/detalles_remision_page.dart';
 import 'package:skala/presentation/page/firma_page.dart';
 import 'package:skala/domian/entities/listado_estructuras.dart';
-import 'package:skala/presentation/page/instalar_page.dart';
+import 'package:skala/presentation/page/widget/instalar/instalar_page.dart';
 import 'package:skala/presentation/page/lista_obras_page.dart';
 import 'package:skala/presentation/page/lista_remision_page.dart';
 import 'package:skala/presentation/page/listado_estructuras.dart'

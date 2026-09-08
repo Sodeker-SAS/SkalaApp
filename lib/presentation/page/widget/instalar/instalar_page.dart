@@ -1,0 +1,102 @@
+import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'package:go_router/go_router.dart';
+import 'package:skala/core/di/app_composition.dart';
+import 'package:skala/domian/entities/listado_estructuras.dart';
+import 'package:skala/presentation/controller/instalar_controller.dart';
+import 'package:skala/presentation/page/widget/instalar/instalar_informacion_instalacion_card_page.dart';
+import 'package:skala/presentation/theme/app_color.dart';
+import 'package:skala/presentation/widgets/remision_header.dart';
+
+class InstalarScope extends StatefulWidget {
+  const InstalarScope({super.key, required this.estructura});
+
+  final ListadoEstructuras estructura;
+
+  @override
+  State<InstalarScope> createState() => _InstalarScopeState();
+}
+
+class _InstalarScopeState extends State<InstalarScope> {
+  late final InstalarController _controller = createInstalarController(
+    obra: widget.estructura.referencia,
+    porcentajeInicial: widget.estructura.porcentajeInstalacion,
+  );
+
+  @override
+  void initState() {
+    super.initState();
+    _controller.cargarProgreso();
+  }
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return InstalarPage(estructura: widget.estructura, controller: _controller);
+  }
+}
+
+class InstalarPage extends StatelessWidget {
+  // Fix: la ruta /instalar recibe la estructura seleccionada vía state.extra.
+  const InstalarPage({
+    super.key,
+    required this.estructura,
+    required this.controller,
+  });
+
+  final ListadoEstructuras estructura;
+  final InstalarController controller;
+
+  @override
+  Widget build(BuildContext context) {
+    final topInset = MediaQuery.paddingOf(context).top;
+    final headerTotal = topInset + remisionHeaderHeight;
+    return AnnotatedRegion<SystemUiOverlayStyle>(
+      value: const SystemUiOverlayStyle(
+        statusBarColor: Colors.transparent,
+        statusBarIconBrightness: Brightness.light,
+        statusBarBrightness: Brightness.light,
+      ),
+      child: Scaffold(
+        backgroundColor: AppColors.remisionBodyBackground,
+        body: Stack(
+          clipBehavior: Clip.none,
+          children: [
+            Column(
+              children: [
+                RemisionHeader(
+                  height: headerTotal,
+                  onBack: () => context.pop(),
+                  backgroundAsset: 'assets/icons/oficina.png',
+                  backgroundImageHeight: 160,
+                  title: estructura.referencia.toUpperCase(),
+                  subtitle: estructura.ubicacion,
+                  compactTypography: true,
+                ),
+                const Spacer(),
+              ],
+            ),
+            Positioned(
+              top: headerTotal - remisionSearchCardOverlap,
+              left: 10,
+              right: 10,
+              bottom: 0,
+              child: SingleChildScrollView(
+                padding: const EdgeInsets.only(bottom: 20),
+                child: InstalarInformacionInstalacionCardPage(
+                  estructura: estructura,
+                  controller: controller,
+                ),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
