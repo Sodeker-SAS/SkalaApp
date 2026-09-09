@@ -138,7 +138,10 @@ class _SubMenuPageState extends State<SubMenuPage> {
                               iconScale: 250 / 305,
                               ontap: () {
                                 // Fix: pasar obra para cargar remisiones del contrato al adjuntar.
-                                context.push('/seguimiento', extra: widget.obra);
+                                context.push(
+                                  '/seguimiento',
+                                  extra: widget.obra,
+                                );
                               },
                               color: AppColors.primary,
                             ),
@@ -151,7 +154,10 @@ class _SubMenuPageState extends State<SubMenuPage> {
                               imagen: 'assets/icons/no_conformidad.png',
                               iconScale: 290 / 305,
                               ontap: () {
-                                context.push('/noconformidades');
+                                context.push(
+                                  '/noconformidades',
+                                  extra: widget.obra,
+                                );
                               },
                               color: AppColors.danger,
                             ),

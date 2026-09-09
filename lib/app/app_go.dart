@@ -140,17 +140,28 @@ class _MainAppState extends State<MainApp> {
           // Fix: Scope inyecta SeguimientoController; extra = Obra para listar remisiones del contrato.
           builder: (context, state) {
             final obra = state.extra is Obra ? state.extra as Obra : null;
-            return SeguimientoScope(
-              consecutivoObra: obra?.referencia,
-            );
+            return SeguimientoScope(consecutivoObra: obra?.referencia);
           },
         ),
         GoRoute(
           path: '/noconformidades',
           builder: (context, state) {
-            // Fix: obra opcional para título; el listado se llena al registrar.
-            final obra = state.extra is Obra ? state.extra as Obra : null;
-            return NoconformidadesScope(obra: obra);
+            // Fix: extra puede ser Obra (submenú) o mapa con obra + codigoRemision (desde Detalles).
+            final extra = state.extra;
+            Obra? obra;
+            String? codigoRemision;
+            if (extra is Obra) {
+              obra = extra;
+            } else if (extra is Map) {
+              final rawObra = extra['obra'];
+              if (rawObra is Obra) obra = rawObra;
+              final rawCodigo = extra['codigoRemision'];
+              if (rawCodigo is String) codigoRemision = rawCodigo;
+            }
+            return NoconformidadesScope(
+              obra: obra,
+              codigoRemision: codigoRemision,
+            );
           },
         ),
         GoRoute(

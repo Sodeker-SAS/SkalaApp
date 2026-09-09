@@ -2,11 +2,13 @@ import 'package:flutter/foundation.dart';
 import 'package:skala/application/detalle_remision/cargar_detalles_remision_detalles.dart';
 import 'package:skala/application/noconformidades/buscar_noconformidad_por_codigo.dart';
 import 'package:skala/application/noconformidades/cargar_noconformidades.dart';
+import 'package:skala/application/remisiones/cargar_remisiones.dart';
 import 'package:skala/core/error/app_exception.dart';
 import 'package:skala/core/error/error_mapper.dart';
 import 'package:skala/core/logging/app_logger.dart';
 import 'package:skala/domian/entities/detalles_remision/detalles_remision_detalles.dart';
 import 'package:skala/domian/entities/noconformidad/noconformidad.dart';
+import 'package:skala/domian/entities/remision.dart';
 
 // Refactor: estado de listado; sin datos mock ni ImagePicker aquí.
 class NoconformidadesController extends ChangeNotifier {
@@ -14,13 +16,17 @@ class NoconformidadesController extends ChangeNotifier {
     this._cargarNoconformidades,
     this._buscarPorCodigo,
     this._cargarDetalles,
-  );
+    this._cargarRemisiones, {
+    this.codigoRemision,
+    this.consecutivoObra,
+  });
 
   final CargarNoconformidadesUseCase _cargarNoconformidades;
   final BuscarNoconformidadPorCodigoUseCase _buscarPorCodigo;
-  // Fix: modal + lista OPs; presentation no importa el mock datasource.
   final CargarDetallesRemisionDetalles _cargarDetalles;
-
+  final CargarRemisionesUseCase _cargarRemisiones;
+  final String? codigoRemision;
+  final String? consecutivoObra;
   List<Noconformidad> items = const [];
   bool cargando = false;
   String? errorMessage;
@@ -111,14 +117,24 @@ class NoconformidadesController extends ChangeNotifier {
     notifyListeners();
   }
 
-  // Fix: FAB + abre modal con OPs de remisión (mismo origen que el escaneo).
-  Future<List<DetallesRemisionDetalles>> listarOpcionesRegistro() async {
+  Future<List<Remision>> listarRemisionesParaRegistro() async {
     try {
-      // Fix: sin consecutivo en NC; usa cache del último detalle de remisión abierto.
-      return await _cargarDetalles.desdeCache();
+      final obraCodigo = consecutivoObra?.trim() ?? '';
+      if (obraCodigo.isEmpty) {
+        errorMessage = 'No hay obra seleccionada.';
+        notifyListeners();
+        return const [];
+      }
+
+      final remisiones = await _cargarRemisiones(consecutivoObra: obraCodigo);
+      errorMessage = remisiones.isEmpty
+          ? 'No hay remisiones en esta obra.'
+          : null;
+      notifyListeners();
+      return remisiones;
     } on AppException catch (e, st) {
       AppLogger.instance.error(
-        'Error listando OPs para registrar NC',
+        'Error listando remisiones para NC',
         error: e,
         stackTrace: st,
         tag: 'Noconformidades',
@@ -128,7 +144,45 @@ class NoconformidadesController extends ChangeNotifier {
       return const [];
     } catch (e, st) {
       AppLogger.instance.error(
-        'Error inesperado listando OPs para NC',
+        'Error inesperado listando remisiones para NC',
+        error: e,
+        stackTrace: st,
+        tag: 'Noconformidades',
+      );
+      errorMessage = ErrorMapper.fromObject(e);
+      notifyListeners();
+      return const [];
+    }
+  }
+
+  Future<List<DetallesRemisionDetalles>> listarOpsDeRemision(
+    String codigoRemisionSeleccionada,
+  ) async {
+    try {
+      final codigo = codigoRemisionSeleccionada.trim();
+      if (codigo.isEmpty) {
+        errorMessage = 'Remisión sin consecutivo.';
+        notifyListeners();
+        return const [];
+      }
+
+      final opciones = await _cargarDetalles(consecutivo: codigo);
+      errorMessage = opciones.isEmpty ? 'No hay OPs en esta remisión.' : null;
+      notifyListeners();
+      return opciones;
+    } on AppException catch (e, st) {
+      AppLogger.instance.error(
+        'Error listando OPs de remisión para NC',
+        error: e,
+        stackTrace: st,
+        tag: 'Noconformidades',
+      );
+      errorMessage = ErrorMapper.toUserMessage(e);
+      notifyListeners();
+      return const [];
+    } catch (e, st) {
+      AppLogger.instance.error(
+        'Error inesperado listando OPs de remisión para NC',
         error: e,
         stackTrace: st,
         tag: 'Noconformidades',

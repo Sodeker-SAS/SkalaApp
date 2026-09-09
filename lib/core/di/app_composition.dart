@@ -267,7 +267,10 @@ SeguimientoController createSeguimientoController({
 }
 
 // Fix: NC gira alrededor de detalles remisión; mismo cache que info_estructura.
-NoconformidadesController createNoconformidadesController() {
+NoconformidadesController createNoconformidadesController({
+  String? codigoRemision,
+  String? consecutivoObra,
+}) {
   final detallesRepository = DetallesRemisionDetallesRepositoryImpl(
     _remisionDetalleFetchCache,
   );
@@ -275,8 +278,17 @@ NoconformidadesController createNoconformidadesController() {
   final cargar = CargarNoconformidadesUseCase(ncRepository);
   final buscar = BuscarNoconformidadPorCodigoUseCase(ncRepository);
   final cargarDetalles = CargarDetallesRemisionDetalles(detallesRepository);
+  // Fix: 4.º positional = CargarRemisionesUseCase (OPs por obra sin abrir remisión).
+  final cargarRemisiones = CargarRemisionesUseCase(_createRemisionRepository());
 
-  return NoconformidadesController(cargar, buscar, cargarDetalles);
+  return NoconformidadesController(
+    cargar,
+    buscar,
+    cargarDetalles,
+    cargarRemisiones,
+    codigoRemision: codigoRemision,
+    consecutivoObra: consecutivoObra,
+  );
 }
 
 SincronizarCacheLectura createSincronizarCacheLectura() {
