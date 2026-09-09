@@ -30,6 +30,8 @@ import 'package:skala/data/obras/repositories/detalle_remision_general_repositor
 import 'package:skala/data/obras/repositories/detalles_remision_detalles_repository_impl.dart';
 import 'package:skala/data/auth/datasources/auth_remote_datasource.dart';
 import 'package:skala/data/auth/datasources/sesion_local_datasource.dart';
+import 'package:skala/data/auth/etiqueta/datasources/etiqueta_remote_datasource.dart';
+import 'package:skala/data/auth/etiqueta/repositories/etiqueta_repository_impl.dart';
 import 'package:skala/data/auth/repositories/auth_repository_impl.dart';
 import 'package:skala/data/auth/repositories/sesion_local_repository_impl.dart';
 import 'package:skala/core/auth/auth_session_store.dart';
@@ -281,7 +283,9 @@ SeguimientoController createSeguimientoController({
   );
 }
 
-// Fix: NC gira alrededor de detalles remisión; mismo cache que info_estructura.
+// Fix: NC busca el escaneo vía GET /etiqueta/{codigo} (mismo repo del escáner
+// normal), no del cache de la última remisión abierta; "Seleccionar OP" sigue
+// usando detalles remisión (mismo cache que info_estructura).
 NoconformidadesController createNoconformidadesController({
   String? codigoRemision,
   String? consecutivoObra,
@@ -289,7 +293,14 @@ NoconformidadesController createNoconformidadesController({
   final detallesRepository = DetallesRemisionDetallesRepositoryImpl(
     _remisionDetalleFetchCache,
   );
-  final ncRepository = NoconformidadRepositoryImpl(detallesRepository);
+  final etiquetaRemote = EtiquetaRemoteDatasource(
+    sessionStore: _authSessionStore,
+  );
+  final etiquetaRepository = EtiquetaRepositoryImpl(
+    etiquetaRemote,
+    _ensureRemoteSession,
+  );
+  final ncRepository = NoconformidadRepositoryImpl(etiquetaRepository);
   final cargar = CargarNoconformidadesUseCase(ncRepository);
   final buscar = BuscarNoconformidadPorCodigoUseCase(ncRepository);
   final cargarDetalles = CargarDetallesRemisionDetalles(detallesRepository);

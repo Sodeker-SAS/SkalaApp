@@ -20,15 +20,4 @@ class DetallesRemisionDetallesRepositoryImpl
   Future<List<DetallesRemisionDetalles>> fetchDetalleRemisionDetallesCacheados() async {
     return _cache.lastOrNull?.detalles ?? const [];
   }
-
-  @override
-  Future<DetallesRemisionDetalles?> obtenerPorOp(String op) async {
-    // Fix: NC busca OP en el último detalle cargado; sin cache no hay API por OP aún.
-    final detalles = _cache.lastOrNull?.detalles;
-    if (detalles == null) return null;
-    for (final d in detalles) {
-      if (d.op == op) return d;
-    }
-    return null;
-  }
 }

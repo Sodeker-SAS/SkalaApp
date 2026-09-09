@@ -9,6 +9,7 @@ import 'package:skala/presentation/controller/noconformidades_controller.dart';
 import 'package:skala/presentation/page/widget/no_conformidades/noconfomidad_estado_vacio_page.dart';
 import 'package:skala/presentation/page/widget/no_conformidades/noconformidad_tile_page.dart';
 import 'package:skala/presentation/theme/app_color.dart';
+import 'package:skala/presentation/widgets/app_alert_dialog.dart';
 import 'package:skala/presentation/widgets/remision_header.dart';
 import 'package:skala/presentation/widgets/seleccionar_op_noconformidad_sheet.dart';
 
@@ -79,7 +80,18 @@ class NoconformidadesPage extends StatelessWidget {
     BuildContext context,
     String codigo,
   ) async {
+    // Fix: buscarPorCodigo ahora consulta GET /etiqueta (antes era cache en
+    // memoria, casi instantáneo); sin feedback, el hueco tras cerrar el
+    // escáner/sheet parecía que la app se había colgado.
+    final navigator = Navigator.of(context);
+    AppAlertDialog.showCargaBloqueante(
+      context: context,
+      fontScale: context.fontScale,
+      titulo: 'Buscando...',
+      subtitulo: 'Consultando el artículo escaneado',
+    );
     final borrador = await controller.buscarPorCodigo(codigo);
+    if (navigator.canPop()) navigator.pop();
     if (!context.mounted) return;
     if (borrador == null) {
       if (controller.errorMessage != null) {

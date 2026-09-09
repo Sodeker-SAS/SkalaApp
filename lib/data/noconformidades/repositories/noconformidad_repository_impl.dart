@@ -1,14 +1,17 @@
-import 'package:skala/domian/entities/detalles_remision/detalles_remision_detalles.dart';
+import 'package:skala/core/error/app_exception.dart';
 import 'package:skala/domian/entities/estado_noconformidad.dart';
+import 'package:skala/domian/entities/etiqueta.dart';
 import 'package:skala/domian/entities/noconformidad/noconformidad.dart';
-import 'package:skala/domian/repositories/detalles_remision/detalles_remision_detalles_repository.dart';
+import 'package:skala/domian/repositories/etiqueta_repository.dart';
 import 'package:skala/domian/repositories/noconformidad_repository.dart';
 
-// Refactor: NC se registra escaneando OP de detalles remisión (fuente única).
+// Refactor: NC se registra escaneando el código de etiqueta (GET /api/v1/etiqueta/{codigo});
+// antes buscaba en el cache de la última remisión abierta, lo cual fallaba si
+// esa remisión no era la del código escaneado (o si el cache estaba vacío).
 class NoconformidadRepositoryImpl implements NoconformidadRepository {
-  NoconformidadRepositoryImpl(this._detallesRepository);
+  NoconformidadRepositoryImpl(this._etiquetaRepository);
 
-  final DetallesRemisionDetallesRepository _detallesRepository;
+  final EtiquetaRepository _etiquetaRepository;
 
   @override
   // Fix: lista vacía al abrir; las NC se agregan tras registrar (escanear + guardar).
@@ -16,24 +19,26 @@ class NoconformidadRepositoryImpl implements NoconformidadRepository {
 
   @override
   Future<Noconformidad?> obtenerPorOp(String op) async {
-    final detalle = await _detallesRepository.obtenerPorOp(op);
-    if (detalle == null) return null;
-    return _mapear(detalle);
+    try {
+      final etiqueta = await _etiquetaRepository.obtenerPorCodigo(op);
+      return _mapear(etiqueta);
+    } on ValidationException {
+      // Fix: 404 del API = etiqueta no encontrada; mismo contrato de antes (null),
+      // el controller ya muestra 'No se encontró un detalle con ese código'.
+      return null;
+    }
   }
 
-  // Fix: mapea detalle → borrador de NC (obs/fotos se llenan en la pantalla de registro).
-  Noconformidad _mapear(DetallesRemisionDetalles detalle) {
-    final estadoCodigo = detalle.estado ?? EstadoNoconformidad.noResuelto.code;
-    final marca = detalle.noconformidad?.trim();
-
+  // Fix: mapea etiqueta → borrador de NC (obs/fotos se llenan en la pantalla de registro).
+  Noconformidad _mapear(Etiqueta etiqueta) {
     return Noconformidad(
-      id: 'nc-${detalle.op}',
+      id: 'nc-${etiqueta.codigoProducto}',
       referencia: 'v-instalacion',
-      descripcion: detalle.descripcion,
-      detalle: (marca != null && marca.isNotEmpty) ? marca : 'No conformidad',
-      estado: EstadoNoconformidad.fromCode(estadoCodigo),
-      op: detalle.op,
-      articulos: detalle.articulos,
+      descripcion: etiqueta.tipoEtiqueta,
+      detalle: 'No conformidad',
+      estado: EstadoNoconformidad.noResuelto,
+      op: etiqueta.codigoProducto,
+      articulos: etiqueta.codigoProducto,
     );
   }
 }
