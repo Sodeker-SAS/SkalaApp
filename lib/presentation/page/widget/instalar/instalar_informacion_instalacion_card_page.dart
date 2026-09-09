@@ -42,7 +42,10 @@ class InstalarInformacionInstalacionCardPage extends StatelessWidget {
       }
       return;
     }
-    context.go('/listado_estructura');
+    // Fix: /instalar ahora también se abre desde un artículo dentro de una
+    // remisión expandida (no solo desde /listado_estructura); go() fijo a esa
+    // ruta rompía porque exige Obra por extra. pop() vuelve a quien empujó.
+    context.pop();
   }
 
   @override

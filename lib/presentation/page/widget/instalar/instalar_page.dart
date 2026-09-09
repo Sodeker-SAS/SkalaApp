@@ -75,7 +75,8 @@ class InstalarPage extends StatelessWidget {
                   backgroundAsset: 'assets/icons/oficina.png',
                   backgroundImageHeight: 160,
                   title: estructura.referencia.toUpperCase(),
-                  subtitle: estructura.ubicacion,
+                  // Fix: subtítulo del header con dato API (tipo_etiqueta); mismo estilo 2 líneas.
+                  subtitle: estructura.ubicacion?.toUpperCase(),
                   compactTypography: true,
                 ),
                 const Spacer(),
