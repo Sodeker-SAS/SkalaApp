@@ -19,7 +19,7 @@ import 'package:skala/domian/entities/noconformidad/noconformidad.dart';
 import 'package:skala/presentation/page/widget/no_conformidades/noconformidades_page.dart';
 import 'package:skala/presentation/page/registrar_noconformidad_page.dart';
 import 'package:skala/presentation/page/scaner_page.dart';
-import 'package:skala/presentation/page/seguimiento_page.dart';
+import 'package:skala/presentation/page/widget/seguimiento/seguimiento_page.dart';
 import 'package:skala/presentation/page/sub_menu_page.dart';
 import 'package:skala/presentation/theme/app_color.dart';
 import 'package:skala/presentation/theme/fecha_qx_date_picker_theme.dart';

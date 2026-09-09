@@ -8,7 +8,7 @@ import 'package:skala/domian/entities/remision.dart';
 import 'package:skala/presentation/controller/detalles_remision_detalles_controller.dart';
 import 'package:skala/presentation/controller/detalles_remision_controller.dart';
 import 'package:skala/presentation/controller/seguimiento_controller.dart';
-import 'package:skala/presentation/page/seguimiento_page.dart';
+import 'package:skala/presentation/page/widget/seguimiento/seguimiento_page.dart';
 import 'package:skala/presentation/page/widget/detalles_remision/detalles/detalle_remision_detalles_page.dart';
 import 'package:skala/presentation/page/widget/detalles_remision/detalles_tab_bar_card_page.dart';
 import 'package:skala/presentation/page/widget/detalles_remision/general/detalle_remision_general_page.dart';

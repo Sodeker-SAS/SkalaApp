@@ -285,10 +285,17 @@ class _SeleccionarRemisionAdjuntoSheet extends StatelessWidget {
                 Padding(
                   padding: const EdgeInsets.fromLTRB(16, 8, 16, 12),
                   child: SizedBox(
+                    height: 55,
                     width: double.infinity,
                     child: FilledButton(
                       onPressed: () => Navigator.of(context).pop(),
-                      child: const Text('Listo'),
+                      child: Text(
+                        'Listo',
+                        style: TextStyle(
+                          fontSize: 18 * context.fontScale,
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
                     ),
                   ),
                 ),
