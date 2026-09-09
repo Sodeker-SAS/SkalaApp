@@ -12,7 +12,6 @@ import 'package:skala/presentation/page/seguimiento_page.dart';
 import 'package:skala/presentation/page/widget/detalles_remision/detalles/detalle_remision_detalles_page.dart';
 import 'package:skala/presentation/page/widget/detalles_remision/detalles_tab_bar_card_page.dart';
 import 'package:skala/presentation/page/widget/detalles_remision/general/detalle_remision_general_page.dart';
-import 'package:skala/presentation/theme/app_color.dart';
 import 'package:skala/presentation/widgets/remision_header.dart';
 
 // Fix: GoRouter extra lleva Remision + Obra; DetalleRemisionGeneralPage exige Obra (no String).
@@ -216,26 +215,17 @@ class _InfoEstructuraContent extends StatelessWidget {
                             ),
                           ],
                         ),
-                        /**Positioned(
-                          top: MediaQuery.paddingOf(context).top + 16,
-                          right: 12,
-                          child: IconButton(
-                            tooltip: 'No conformidades',
-                            onPressed: () {
-                              context.push(
-                                '/noconformidades',
-                                extra: {
-                                  'obra': obra,
-                                  'codigoRemision': remision.codigoRemision,
-                                },
-                              );
-                            },
-                            icon: Icon(
-                              Icons.report_problem_outlined,
-                              color: AppColors.textWhite,
+                        Positioned(
+                          top: headerTotal - remisionSearchCardOverlap,
+                          left: 10,
+                          right: 10,
+                          child: DetallesTabBarCardPage(
+                            detallesController: detallesController,
+                            articleCount: detallesController.countBlankRecibido(
+                              controller.detallesRemisionDetalles ?? const [],
                             ),
                           ),
-                        ),*/
+                        ),
                       ],
                     );
                   },
