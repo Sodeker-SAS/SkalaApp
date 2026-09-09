@@ -34,12 +34,13 @@ class ListadoEstructurasController extends ChangeNotifier {
 
     Iterable<ListadoEstructuras> resultado = todas;
     if (query.isNotEmpty) {
+      // Fix: ubicacion/vidrio/color ahora son opcionales (ver ListadoEstructuras).
       resultado = resultado.where(
         (item) =>
             item.referencia.toLowerCase().contains(query) ||
-            item.ubicacion.toLowerCase().contains(query) ||
-            item.vidrio.toLowerCase().contains(query) ||
-            item.color.toLowerCase().contains(query),
+            (item.ubicacion ?? '').toLowerCase().contains(query) ||
+            (item.vidrio ?? '').toLowerCase().contains(query) ||
+            (item.color ?? '').toLowerCase().contains(query),
       );
     }
 

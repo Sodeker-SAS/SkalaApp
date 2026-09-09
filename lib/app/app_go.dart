@@ -133,7 +133,17 @@ class _MainAppState extends State<MainApp> {
         ),
         GoRoute(
           path: '/listado_estructura',
-          builder: (_, _) => const ListadoEstructurasScope(),
+          builder: (context, state) {
+            // Fix: sub_menu_page ya enviaba Obra por extra; la ruta la descartaba
+            // y el listado quedaba sin poder cargar remisiones reales de la obra.
+            final obra = state.extra;
+            if (obra is! Obra) {
+              return const Scaffold(
+                body: Center(child: Text('Obra no encontrada')),
+              );
+            }
+            return ListadoEstructurasScope(obra: obra);
+          },
         ),
         GoRoute(
           path: '/seguimiento',

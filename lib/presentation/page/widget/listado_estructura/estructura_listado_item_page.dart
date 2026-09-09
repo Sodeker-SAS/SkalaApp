@@ -21,7 +21,11 @@ class EstructuraListadoItemPage extends StatelessWidget {
     // Fix: colorBadgePorcentaje evita colisión con el widget ListadoEstructuras del mismo archivo.
     final color = colorBadgePorcentaje(estructura.porcentajeInstalacion);
     final fontScale = context.fontScale;
-    final medidas = '${estructura.alto} x ${estructura.ancho} m';
+    // Fix: alto/ancho/vidrio/color/ubicacion son opcionales; se omite la fila
+    // cuando el dato no está disponible (ver ListadoEstructuras).
+    final alto = estructura.alto;
+    final ancho = estructura.ancho;
+    final medidas = alto != null && ancho != null ? '$alto x $ancho m' : null;
 
     return Material(
       elevation: 2,
@@ -78,23 +82,27 @@ class EstructuraListadoItemPage extends StatelessWidget {
                               ),
                             ),
                             const SizedBox(height: 6),
-                            _EstructurasInfoRow(
-                              icon: Icons.location_on_outlined,
-                              text: estructura.ubicacion,
-                            ),
-                            _EstructurasInfoRow(
-                              icon: Icons.straighten_rounded,
-                              text: medidas,
-                            ),
-                            _EstructurasInfoRow(
-                              icon: Icons.window_outlined,
-                              text: estructura.vidrio,
-                            ),
-                            _EstructurasInfoRow(
-                              icon: Icons.palette_outlined,
-                              text: estructura.color,
-                              maxLines: 2,
-                            ),
+                            if (estructura.ubicacion != null)
+                              _EstructurasInfoRow(
+                                icon: Icons.location_on_outlined,
+                                text: estructura.ubicacion!,
+                              ),
+                            if (medidas != null)
+                              _EstructurasInfoRow(
+                                icon: Icons.straighten_rounded,
+                                text: medidas,
+                              ),
+                            if (estructura.vidrio != null)
+                              _EstructurasInfoRow(
+                                icon: Icons.window_outlined,
+                                text: estructura.vidrio!,
+                              ),
+                            if (estructura.color != null)
+                              _EstructurasInfoRow(
+                                icon: Icons.palette_outlined,
+                                text: estructura.color!,
+                                maxLines: 2,
+                              ),
                           ],
                         ),
                       ),

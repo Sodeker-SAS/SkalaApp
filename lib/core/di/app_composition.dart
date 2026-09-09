@@ -34,6 +34,7 @@ import 'package:skala/data/auth/repositories/auth_repository_impl.dart';
 import 'package:skala/data/auth/repositories/sesion_local_repository_impl.dart';
 import 'package:skala/core/auth/auth_session_store.dart';
 import 'package:skala/core/auth/ensure_remote_session.dart';
+import 'package:skala/core/di/listado_remisiones_obra_composition.dart';
 import 'package:skala/core/di/scaner_composition.dart';
 import 'package:skala/core/network/network_status.dart';
 import 'package:skala/core/network/offline_mode_store.dart';
@@ -51,6 +52,7 @@ import 'package:skala/presentation/controller/detalles_remision_detalles_control
 import 'package:skala/presentation/controller/firma_controller.dart';
 import 'package:skala/presentation/controller/instalar_controller.dart';
 import 'package:skala/presentation/controller/listado_estructura_controller.dart';
+import 'package:skala/presentation/controller/listado_remisiones_obra_controller.dart';
 import 'package:skala/presentation/controller/lista_obras_controller.dart';
 import 'package:skala/data/obras/repositories/obra_repository_impl.dart';
 import 'package:skala/presentation/controller/lista_remision_controller.dart';
@@ -144,12 +146,25 @@ RemisionRepositoryImpl _createRemisionRepository() => RemisionRepositoryImpl(
   _networkStatus,
   _ensureRemoteSession,
 );
+// Fix: listado_estructura usa remisiones reales de la obra; el factory de
+// estructuras mock queda disponible por si se retoma el flujo de % instalación.
 ListadoEstructurasController createListadoEstructurasController() {
   final datasource = ListadosEstructurasMockDatasource();
   final repository = ListadosEstructuraRepositoryImpl(datasource);
   // Fix: inyecta repo de instalación para mostrar el % real en el listado.
   final cargarListado = CargarListasObras(repository, _instalacionRepository);
   return ListadoEstructurasController(cargarListado);
+}
+
+// Fix: "Listado de estructuras" pedía mock sin relación con la obra; ahora carga
+// las remisiones reales (mismo repo que ListadoRemisionController) y sus detalles
+// bajo demanda (mismo cache que info_estructura/NC) para expandir inline. Wiring
+// real en listado_remisiones_obra_composition.dart (este archivo ya supera 300 líneas).
+ListadoRemisionesObraController createListadoRemisionesObraController() {
+  return createListadoRemisionesObraControllerWired(
+    repository: _createRemisionRepository(),
+    detalleFetchCache: _remisionDetalleFetchCache,
+  );
 }
 
 ListaObrasController createListaObrasController() {

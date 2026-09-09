@@ -1,26 +1,24 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:go_router/go_router.dart';
-import 'package:skala/core/build_context_extension.dart';
 import 'package:skala/core/di/app_composition.dart';
-import 'package:skala/domian/entities/nivel_progreso_instalacion.dart';
-import 'package:skala/presentation/controller/listado_estructura_controller.dart';
-import 'package:skala/presentation/page/widget/listado_estructura/estructura_filtro_avance_page.dart';
-import 'package:skala/presentation/page/widget/listado_estructura/estructura_filtro_por_boton_avance_page.dart';
-import 'package:skala/presentation/page/widget/listado_estructura/estructura_listados_page.dart';
+import 'package:skala/domian/entities/obra.dart';
+import 'package:skala/presentation/controller/listado_remisiones_obra_controller.dart';
+import 'package:skala/presentation/page/widget/listado_estructura/estructura_filtro_avance_boton_page.dart';
+import 'package:skala/presentation/page/widget/listado_estructura/remisiones_obra_listado_page.dart';
 import 'package:skala/presentation/theme/app_border_radius.dart';
 import 'package:skala/presentation/theme/app_color.dart';
 import 'package:skala/presentation/theme/busqueda_input_decoration.dart';
-import 'package:skala/presentation/utils/nivel_progreso_instalacion_ui.dart';
-import 'package:skala/presentation/utils/porcentaje_format_utils.dart';
 import 'package:skala/presentation/widgets/remision_header.dart';
 
-// Fix: padding bajo la tarjeta de búsqueda; mismo patrón que lista_remision_page.
+// Fix: padding bajo búsqueda + chips de avance (TODOS/Bajo/Medio).
 const _listadoEstructurasTopPadding = 120.0;
 
-// Refactor: scope en el mismo archivo; la ruta crea/dispose el controller, la page solo lo consume.
+// Fix: Instalar lista remisiones de la obra; filtro por avance, no por estado.
 class ListadoEstructurasScope extends StatefulWidget {
-  const ListadoEstructurasScope({super.key});
+  const ListadoEstructurasScope({super.key, required this.obra});
+
+  final Obra obra;
 
   @override
   State<ListadoEstructurasScope> createState() =>
@@ -28,8 +26,14 @@ class ListadoEstructurasScope extends StatefulWidget {
 }
 
 class _ListadoEstructurasScopeState extends State<ListadoEstructurasScope> {
-  late final ListadoEstructurasController _controller =
-      createListadoEstructurasController();
+  late final ListadoRemisionesObraController _controller =
+      createListadoRemisionesObraController();
+
+  @override
+  void initState() {
+    super.initState();
+    _controller.cargarRemisiones(consecutivoObra: widget.obra.referencia);
+  }
 
   @override
   void dispose() {
@@ -45,20 +49,14 @@ class _ListadoEstructurasScopeState extends State<ListadoEstructurasScope> {
 
 class ListadoEstructuras extends StatefulWidget {
   const ListadoEstructuras({super.key, required this.controller});
-  final ListadoEstructurasController controller;
+  final ListadoRemisionesObraController controller;
 
   @override
   State<ListadoEstructuras> createState() => _ListadoEstructurasState();
 }
 
 class _ListadoEstructurasState extends State<ListadoEstructuras> {
-  ListadoEstructurasController get _controller => widget.controller;
-
-  @override
-  void initState() {
-    super.initState();
-    _controller.cargarEstructuras();
-  }
+  ListadoRemisionesObraController get _controller => widget.controller;
 
   @override
   Widget build(BuildContext context) {
@@ -72,7 +70,6 @@ class _ListadoEstructurasState extends State<ListadoEstructuras> {
       ),
       child: Scaffold(
         backgroundColor: AppColors.remisionBodyBackground,
-
         body: Stack(
           clipBehavior: Clip.none,
           children: [
@@ -81,11 +78,11 @@ class _ListadoEstructurasState extends State<ListadoEstructuras> {
                 RemisionHeader(
                   height: headerTotal,
                   onBack: () => context.pop(),
-                  title: 'LISTADO DE\nESTRUCTURAS',
+                  title: 'LISTADO DE\nREMISIONES',
                   compactTypography: true,
                 ),
                 Expanded(
-                  child: EstructuraListadosPage(
+                  child: RemisionesObraListadoPage(
                     controller: _controller,
                     topPadding: _listadoEstructurasTopPadding,
                   ),
@@ -105,11 +102,11 @@ class _ListadoEstructurasState extends State<ListadoEstructuras> {
   }
 }
 
-// Fix: tarjeta de búsqueda alineada con lista_remision_page (título + campo + chips).
+// Fix: búsqueda + FiltroAvanceBoton (TODOS/Bajo/Medio); sin chips de estado.
 class _EstructurasSearchCard extends StatelessWidget {
   const _EstructurasSearchCard({required this.controller});
 
-  final ListadoEstructurasController controller;
+  final ListadoRemisionesObraController controller;
 
   @override
   Widget build(BuildContext context) {
@@ -138,7 +135,7 @@ class _EstructurasSearchCard extends StatelessWidget {
                     controller: controller.buscarController,
                     decoration: busquedaInputDecoration(
                       context,
-                      hintText: 'Buscar estructura...',
+                      hintText: 'Buscar remisión...',
                       prefixIcon: Icon(
                         Icons.search_rounded,
                         color: AppColors.textGrey,
@@ -169,117 +166,5 @@ class _EstructurasSearchCard extends StatelessWidget {
         ),
       ),
     );
-  }
-}
-
-// Refactor: chips de avance con el mismo patrón visual que Filtroboton en remisiones.
-class FiltroAvanceBoton extends StatefulWidget {
-  const FiltroAvanceBoton({
-    super.key,
-    required this.avanceSeleccionado,
-    required this.onAvanceSeleccionado,
-  });
-
-  final NivelProgresoInstalacion? avanceSeleccionado;
-  final ValueChanged<NivelProgresoInstalacion?> onAvanceSeleccionado;
-
-  @override
-  State<FiltroAvanceBoton> createState() => _FiltroAvanceBotonState();
-}
-
-class _FiltroAvanceBotonState extends State<FiltroAvanceBoton> {
-  static const _filtroAvances = [
-    NivelProgresoInstalacion.todos,
-    NivelProgresoInstalacion.bajo,
-    NivelProgresoInstalacion.medio,
-    NivelProgresoInstalacion.completo,
-  ];
-
-  bool _estaSeleccionado(NivelProgresoInstalacion nivel) {
-    if (nivel == NivelProgresoInstalacion.todos) {
-      return widget.avanceSeleccionado == null ||
-          widget.avanceSeleccionado == NivelProgresoInstalacion.todos;
-    }
-    return widget.avanceSeleccionado == nivel;
-  }
-
-  void _onTapAvance(NivelProgresoInstalacion nivel) {
-    // Fix: TODOS limpia el filtro; PorcentajeInstalacionReglas.nivel nunca devuelve todos.
-    if (nivel == NivelProgresoInstalacion.todos) {
-      widget.onAvanceSeleccionado(null);
-      return;
-    }
-    final seleccionado = widget.avanceSeleccionado == nivel;
-    widget.onAvanceSeleccionado(seleccionado ? null : nivel);
-  }
-
-  // Fix: en vertical un Row fijo no desplaza los chips en pantallas estrechas;
-  // ListView horizontal como Filtroboton en lista_remision_page.
-  Widget _buildPortraitFilters(BuildContext context) {
-    final scale = context.scale;
-    // Fix: la altura del contenedor debe coincidir con la del chip (50*scale)
-    // para evitar recorte y permitir scroll horizontal fluido.
-    final buttonHeight = 35 * scale;
-
-    return Padding(
-      padding: const EdgeInsets.only(bottom: 10),
-      child: SizedBox(
-        height: buttonHeight,
-        child: ListView.separated(
-          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 0),
-          scrollDirection: Axis.horizontal,
-          itemCount: _filtroAvances.length,
-          separatorBuilder: (_, _) => const SizedBox(width: 8),
-          itemBuilder: (context, index) {
-            final nivel = _filtroAvances[index];
-            return EstructuraFiltroPorBotonAvancePage(
-              text: nivelProgresoInstalacionLabel(nivel),
-              color: colorNivelProgresoInstalacion(nivel),
-              seleccionado: _estaSeleccionado(nivel),
-              ontap: () => _onTapAvance(nivel),
-            );
-          },
-        ),
-      ),
-    );
-  }
-
-  Widget _buildLandscapeFilters(BuildContext context) {
-    final buttonHeight = 40.0 * context.fontScale;
-    final buttonFontSize = 12.0 * context.fontScale;
-
-    return Padding(
-      padding: const EdgeInsets.fromLTRB(8, 0, 8, 6),
-      child: SizedBox(
-        height: buttonHeight,
-        child: Row(
-          children: [
-            for (var i = 0; i < _filtroAvances.length; i++) ...[
-              if (i > 0) const SizedBox(width: 6),
-              Expanded(
-                child: EstructuraFiltroAvancePage(
-                  text: nivelProgresoInstalacionLabel(_filtroAvances[i]),
-                  color: colorNivelProgresoInstalacion(_filtroAvances[i]),
-                  seleccionado: _estaSeleccionado(_filtroAvances[i]),
-                  height: buttonHeight,
-                  fontSize: buttonFontSize,
-                  ontap: () => _onTapAvance(_filtroAvances[i]),
-                ),
-              ),
-            ],
-          ],
-        ),
-      ),
-    );
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final isLandscape =
-        MediaQuery.orientationOf(context) == Orientation.landscape;
-
-    return isLandscape
-        ? _buildLandscapeFilters(context)
-        : _buildPortraitFilters(context);
   }
 }
