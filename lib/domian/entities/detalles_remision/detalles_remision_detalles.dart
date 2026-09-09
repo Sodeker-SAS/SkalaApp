@@ -1,7 +1,7 @@
 import 'package:skala/core/text/display_text_normalizer.dart';
 
 class DetallesRemisionDetalles {
-  // Fix: OP es String (orden_produccion del API), no int.
+  // Fix: en Instalar el título usa codigo_producto (mapeado a op).
   final String op;
   final String descripcion;
   final int cantidad;
@@ -9,6 +9,14 @@ class DetallesRemisionDetalles {
   final String articulos;
   final String? noconformidad;
   final int? estado;
+  // Fix: % de instalación real de la pieza (API: porcentaje_instalacion, 0-100);
+  // permite mostrar el anillo de avance y sembrar InstalarController al navegar.
+  final double porcentajeInstalacion;
+  // Fix: specs de Instalar desde API (alto/ancho/vidrio/acabado).
+  final double? alto;
+  final double? ancho;
+  final String? vidrio;
+  final String? color;
 
   const DetallesRemisionDetalles._({
     required this.op,
@@ -18,6 +26,11 @@ class DetallesRemisionDetalles {
     required this.articulos,
     required this.noconformidad,
     required this.estado,
+    required this.porcentajeInstalacion,
+    required this.alto,
+    required this.ancho,
+    required this.vidrio,
+    required this.color,
   });
 
   factory DetallesRemisionDetalles({
@@ -28,6 +41,11 @@ class DetallesRemisionDetalles {
     required String articulos,
     required String? noconformidad,
     required int? estado,
+    double porcentajeInstalacion = 0,
+    double? alto,
+    double? ancho,
+    String? vidrio,
+    String? color,
   }) {
     return DetallesRemisionDetalles._(
       op: normalizeDisplayText(op),
@@ -37,6 +55,11 @@ class DetallesRemisionDetalles {
       articulos: normalizeDisplayText(articulos),
       noconformidad: noconformidad,
       estado: estado,
+      porcentajeInstalacion: porcentajeInstalacion,
+      alto: alto,
+      ancho: ancho,
+      vidrio: vidrio == null ? null : normalizeDisplayText(vidrio),
+      color: color == null ? null : normalizeDisplayText(color),
     );
   }
 }

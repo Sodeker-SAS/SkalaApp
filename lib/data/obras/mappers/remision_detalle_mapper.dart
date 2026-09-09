@@ -67,19 +67,34 @@ class RemisionDetalleMapper {
   }
 
   static DetallesRemisionDetalles detalleFromJson(Map<String, dynamic> json) {
-    // Fix: puente API → entidad UI (orden_produccion→op, tipo_etiqueta→descripcion).
-    final op = _asString(json['codigo_producto'] ?? json['op']);
+    // Fix: Instalar/listado muestran codigo_producto (no orden_produccion).
+    final codigoProducto = _asString(
+      json['codigo_producto'] ?? json['op'] ?? json['orden_produccion'],
+    );
     final pieza = _asInt(json['pieza'], fallback: 1);
     final cantidad = _asInt(json['cantidad'], fallback: 1);
+    // Fix: API expone porcentaje_instalacion 0-100 por pieza; UI (anillo/reglas
+    // de PorcentajeInstalacionReglas) espera fracción 0-1.
+    final porcentajeInstalacion =
+        _asDouble(json['porcentaje_instalacion']) / 100;
 
     return DetallesRemisionDetalles(
-      op: op,
+      op: codigoProducto,
+      // Fix: subtítulo del header Instalar (tipo_etiqueta / descripción API).
       descripcion: _asString(json['tipo_etiqueta'] ?? json['descripcion']),
       cantidad: cantidad,
       cantArticulos: pieza,
-      articulos: _asString(json['codigo_producto'] ?? json['articulos']),
+      articulos: codigoProducto,
       noconformidad: null,
       estado: null,
+      porcentajeInstalacion: porcentajeInstalacion,
+      // Fix: panel Instalar (alto/ancho/vidrio/acabado) desde campos API.
+      alto: _asOptionalDouble(json['alto'] ?? json['altura']),
+      ancho: _asOptionalDouble(json['ancho'] ?? json['anchura']),
+      vidrio: _asOptionalString(json['vidrio'] ?? json['tipo_vidrio']),
+      color: _asOptionalString(
+        json['acabado'] ?? json['color'] ?? json['color_acabado'],
+      ),
     );
   }
 
@@ -88,11 +103,26 @@ class RemisionDetalleMapper {
     return value.toString().trim();
   }
 
+  static String? _asOptionalString(Object? value) {
+    final text = _asString(value);
+    return text.isEmpty ? null : text;
+  }
+
   static double _asDouble(Object? value) {
     if (value is double) return value;
     if (value is int) return value.toDouble();
     if (value is num) return value.toDouble();
     return double.tryParse(value?.toString().trim() ?? '') ?? 0;
+  }
+
+  static double? _asOptionalDouble(Object? value) {
+    if (value == null) return null;
+    if (value is double) return value;
+    if (value is int) return value.toDouble();
+    if (value is num) return value.toDouble();
+    final text = value.toString().trim();
+    if (text.isEmpty) return null;
+    return double.tryParse(text);
   }
 
   static int _asInt(Object? value, {int fallback = 0}) {

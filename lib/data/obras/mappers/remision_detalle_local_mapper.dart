@@ -61,7 +61,7 @@ abstract final class RemisionDetalleLocalMapper {
 
   static DetallesRemisionDetalles lineaFromRow(Map<String, Object?> row) {
     return DetallesRemisionDetalles(
-      // Fix: OP TEXT en SQLite (orden_produccion String).
+      // Fix: OP TEXT en SQLite (codigo_producto / orden_produccion String).
       op: (row['op'] as String?) ?? row['op']?.toString() ?? '',
       descripcion: (row['descripcion'] as String?) ?? '',
       cantidad: (row['cantidad'] as int?) ?? 0,
@@ -70,6 +70,12 @@ abstract final class RemisionDetalleLocalMapper {
       // Fix: NC/estado no vienen del API de detalle; offline igual que online.
       noconformidad: null,
       estado: null,
+      // Fix: cache SQLite aún no persiste % ni specs; offline cae a vacío.
+      porcentajeInstalacion: 0,
+      alto: null,
+      ancho: null,
+      vidrio: null,
+      color: null,
     );
   }
 
