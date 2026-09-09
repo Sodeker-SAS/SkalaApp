@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:skala/presentation/controller/instalar_controller.dart';
 import 'package:skala/presentation/page/widget/instalar/instalar_progreso_paso_tile_page.dart';
 import 'package:skala/presentation/theme/app_color.dart';
+import 'package:skala/presentation/widgets/app_alert_dialog.dart';
 import 'package:skala/presentation/widgets/progresopaso.dart';
 
 class IntalarProgresosBtnPage extends StatelessWidget {
@@ -16,6 +17,24 @@ class IntalarProgresosBtnPage extends StatelessWidget {
     ProgresoPaso(icon: Icons.water_drop, titulo: 'Sellos'),
     ProgresoPaso(icon: Icons.task_alt, titulo: 'Finalizado'),
   ];
+
+  Future<void> _confirmarRegistro(
+    BuildContext context, {
+    required int stepIndex,
+    required String stepTitle,
+  }) async {
+    // Fix: confirma antes de marcar el paso; cancela no cambia el progreso.
+    final confirmed = await AppAlertDialog.showConfirmacion(
+      context: context,
+      titulo: '¿Registrar $stepTitle?',
+      mensaje: '¿Desea registrar este paso de la instalación?',
+      cancelarTexto: 'Cancelar',
+      confirmarTexto: 'Registrar',
+      iconAsset: 'assets/icons/alerta.svg',
+    );
+    if (!context.mounted || confirmed != true) return;
+    controller.registrarPaso(stepIndex);
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -39,7 +58,11 @@ class IntalarProgresosBtnPage extends StatelessWidget {
               enabled: controller.puedeRegistrarPaso(i),
               completed: controller.pasoCompletado(i),
               fechaRegistro: controller.fechaRegistroPaso(i),
-              onRegistrar: () => controller.registrarPaso(i),
+              onRegistrar: () => _confirmarRegistro(
+                context,
+                stepIndex: i,
+                stepTitle: _pasos[i].titulo,
+              ),
             ),
         ],
       ),
