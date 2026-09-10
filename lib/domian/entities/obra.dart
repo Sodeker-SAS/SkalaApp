@@ -6,6 +6,9 @@ class Obra {
   final String direccion;
   final String referencia;
   final String estado;
+  // Fix: el API la manda aparte de direccion; se conserva sola para no
+  // depender de volver a separarla del string ya fusionado para mostrar.
+  final String ciudad;
 
   const Obra._({
     required this.nombreobra,
@@ -13,6 +16,7 @@ class Obra {
     required this.direccion,
     required this.referencia,
     required this.estado,
+    required this.ciudad,
   });
 
   // Fix: nombres y direcciones en mayúsculas al crear la entidad (mock, API o DB).
@@ -22,6 +26,7 @@ class Obra {
     required String direccion,
     required String referencia,
     required String estado,
+    String ciudad = '',
   }) {
     return Obra._(
       nombreobra: normalizeDisplayText(nombreobra),
@@ -29,6 +34,7 @@ class Obra {
       direccion: normalizeDisplayText(direccion),
       referencia: normalizeDisplayText(referencia),
       estado: estado,
+      ciudad: normalizeDisplayText(ciudad),
     );
   }
 }

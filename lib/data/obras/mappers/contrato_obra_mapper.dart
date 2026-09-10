@@ -83,6 +83,9 @@ class ContratoObraMapper {
       referencia: consecutivo,
       fechaCreacion: _parseDate(json['fecha_creacion']),
       estado: estadoFinal,
+      // Fix: antes solo quedaba embebida en direccionCompleta; ahora también
+      // se conserva sola para persistirla en su propia columna SQLite.
+      ciudad: ciudad,
     );
   }
 

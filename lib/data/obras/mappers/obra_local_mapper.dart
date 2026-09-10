@@ -24,8 +24,9 @@ abstract final class ObraLocalMapper {
       'consecutivo': cacheKey,
       'nombre': obra.nombreobra,
       'direccion': obra.direccion,
-      // Fix: ciudad va embebida en direccion desde el API; columna reserved.
-      'ciudad': '',
+      // Fix: antes se dejaba vacía (ciudad solo vivía embebida en direccion);
+      // ahora Obra.ciudad la trae aparte y sí se persiste.
+      'ciudad': obra.ciudad,
       'fecha': obra.fechaCreacion.toIso8601String(),
       'estado': obra.estado,
       'synced_at': syncedAt,
@@ -47,6 +48,7 @@ abstract final class ObraLocalMapper {
       referencia: referencia,
       fechaCreacion: fecha,
       estado: (row['estado'] as String?) ?? '',
+      ciudad: (row['ciudad'] as String?) ?? '',
     );
   }
 }
