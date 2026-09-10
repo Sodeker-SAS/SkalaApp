@@ -80,4 +80,78 @@ class EtiquetaRemoteDatasource {
       );
     }
   }
+
+  // Fix: doc API — POST /etiqueta/{codigo}/porcentaje-instalacion con 0–100.
+  Future<void> actualizarPorcentajeInstalacion({
+    required String codigo,
+    required double porcentaje,
+  }) async {
+    final token = _sessionStore.token;
+    if (token == null || token.isEmpty) {
+      throw const AuthException('Sesión expirada. Inicia sesión de nuevo.');
+    }
+
+    final code = codigo.trim();
+    if (code.isEmpty) {
+      throw const ValidationException('Código de etiqueta vacío');
+    }
+
+    final encoded = Uri.encodeComponent(code);
+    final uri = Uri.parse(
+      '${AppEnv.hostApp}/api/v1/etiqueta/$encoded/porcentaje-instalacion',
+    );
+
+    try {
+      final response = await _client.post(
+        uri,
+        headers: {
+          'Content-Type': 'application/json',
+          'Accept': 'application/json',
+          'Authorization': 'Bearer $token',
+        },
+        body: jsonEncode({'porcentaje_instalacion': porcentaje}),
+      );
+
+      if (response.statusCode == 401) {
+        throw const AuthException('Sesión expirada. Inicia sesión de nuevo.');
+      }
+      if (response.statusCode == 404) {
+        throw const ValidationException('Etiqueta no encontrada');
+      }
+      if (response.statusCode == 422) {
+        throw ValidationException(_mensajeValidacion(response.body));
+      }
+      if (response.statusCode < 200 || response.statusCode >= 300) {
+        throw NetworkException(
+          'No se pudo enviar el porcentaje (${response.statusCode})',
+        );
+      }
+    } on AppException {
+      rethrow;
+    } catch (e, st) {
+      AppLogger.instance.error(
+        'Error de red enviando porcentaje de instalación',
+        error: e,
+        stackTrace: st,
+        tag: 'Etiqueta',
+      );
+      throw NetworkException(
+        'No fue posible conectar con el servidor',
+        cause: e,
+      );
+    }
+  }
+
+  static String _mensajeValidacion(String body) {
+    try {
+      final decoded = jsonDecode(body);
+      if (decoded is Map<String, dynamic>) {
+        final message = decoded['message'];
+        if (message is String && message.isNotEmpty) return message;
+      }
+    } catch (_) {
+      // Cuerpo no era JSON válido; mensaje genérico abajo.
+    }
+    return 'Error de validación al enviar el porcentaje';
+  }
 }

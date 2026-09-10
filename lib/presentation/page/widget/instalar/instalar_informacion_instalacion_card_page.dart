@@ -19,7 +19,7 @@ class InstalarInformacionInstalacionCardPage extends StatelessWidget {
   final ListadoEstructuras estructura;
   final InstalarController controller;
 
-  // Fix: tras confirmar, persiste vía GuardarInstalacionUseCase; muestra error si falla.
+  // Fix: tras confirmar, GuardarInstalacionUseCase persiste local y POST % a API.
   Future<void> _confirmarGuardado(BuildContext context) async {
     final confirmado = await AppAlertDialog.showConfirmacion(
       context: context,

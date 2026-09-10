@@ -54,7 +54,6 @@ class IntalarProgresosBtnPage extends StatelessWidget {
             InstalarProgresoPasoTilePage(
               paso: _pasos[i],
               showConnector: i < _pasos.length - 1,
-              // Fix: UI solo consulta estado; pasos independientes (sin orden) en dominio.
               enabled: controller.puedeRegistrarPaso(i),
               completed: controller.pasoCompletado(i),
               fechaRegistro: controller.fechaRegistroPaso(i),

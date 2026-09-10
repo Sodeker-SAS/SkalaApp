@@ -1,0 +1,38 @@
+import 'package:skala/application/instalacion/cargar_instalacion.dart';
+import 'package:skala/application/instalacion/enviar_porcentaje_instalacion.dart';
+import 'package:skala/application/instalacion/guardar_instalacion.dart';
+import 'package:skala/core/auth/auth_session_store.dart';
+import 'package:skala/core/auth/ensure_remote_session.dart';
+import 'package:skala/data/auth/etiqueta/datasources/etiqueta_remote_datasource.dart';
+import 'package:skala/data/auth/etiqueta/repositories/etiqueta_repository_impl.dart';
+import 'package:skala/domian/repositories/instalacion_repository.dart';
+import 'package:skala/presentation/controller/instalar_controller.dart';
+
+/// Fix: DI de Instalar fuera de app_composition (≤300 líneas) + envío de % API.
+InstalarController createInstalarControllerWired({
+  required InstalacionRepository instalacionRepository,
+  required AuthSessionStore sessionStore,
+  required EnsureRemoteSession ensureSession,
+  required String obra,
+  double porcentajeInicial = 0,
+}) {
+  final etiquetaRemote = EtiquetaRemoteDatasource(sessionStore: sessionStore);
+  final etiquetaRepository = EtiquetaRepositoryImpl(
+    etiquetaRemote,
+    ensureSession,
+  );
+  final enviarPorcentaje = EnviarPorcentajeInstalacionUseCase(
+    etiquetaRepository,
+  );
+  final cargarInstalacion = CargarInstalacionUseCase(instalacionRepository);
+  final guardarInstalacion = GuardarInstalacionUseCase(
+    instalacionRepository,
+    enviarPorcentaje,
+  );
+  return InstalarController(
+    cargarInstalacion,
+    guardarInstalacion,
+    obra: obra,
+    porcentajeInicial: porcentajeInicial,
+  );
+}

@@ -20,4 +20,21 @@ class EtiquetaRepositoryImpl implements EtiquetaRepository {
     }
     return _remote.fetchByCode(codigo);
   }
+
+  @override
+  Future<void> actualizarPorcentajeInstalacion({
+    required String codigo,
+    required double porcentaje,
+  }) async {
+    // Fix: misma renovación de token que el GET antes del POST de % instalación.
+    if (!await _ensureSession.ensureVigenteIfNeeded()) {
+      throw const AuthException(
+        'Sesión no vigente. Conéctate para enviar el porcentaje.',
+      );
+    }
+    return _remote.actualizarPorcentajeInstalacion(
+      codigo: codigo,
+      porcentaje: porcentaje,
+    );
+  }
 }
