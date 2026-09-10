@@ -4,7 +4,6 @@ import 'package:go_router/go_router.dart';
 import 'package:skala/core/di/app_composition.dart';
 import 'package:skala/domian/entities/obra.dart';
 import 'package:skala/domian/entities/remision.dart';
-import 'package:skala/domian/entities/tipo_firma_remision.dart';
 import 'package:skala/presentation/page/widget/detalles_remision/detalles_remision_page.dart';
 import 'package:skala/presentation/page/firma_page.dart';
 import 'package:skala/domian/entities/listado_estructuras.dart';
@@ -13,7 +12,7 @@ import 'package:skala/presentation/page/widget/lista_obras/lista_obras_page.dart
 import 'package:skala/presentation/page/widget/lista_remision/lista_remision_page.dart';
 import 'package:skala/presentation/page/widget/listado_estructura/listado_estructuras.dart'
     hide ListadoEstructuras;
-import 'package:skala/presentation/page/login_page.dart';
+import 'package:skala/presentation/page/widget/login/login_page.dart';
 import 'package:skala/presentation/page/menu_scope.dart';
 import 'package:skala/domian/entities/noconformidad/noconformidad.dart';
 import 'package:skala/presentation/page/widget/no_conformidades/noconformidades_page.dart';
@@ -111,11 +110,15 @@ class _MainAppState extends State<MainApp> {
         GoRoute(
           path: '/firma',
           builder: (context, state) {
-            // Fix: el caller envía el slot (transportado/recibido); fallback al primero.
-            final tipo = state.extra is TipoFirmaRemision
-                ? state.extra as TipoFirmaRemision
-                : TipoFirmaRemision.transportadoPor;
-            return FirmaScope(tipo: tipo);
+            // Fix: el caller envía FirmaRouteArgs (tipo + código de remisión).
+            final args = state.extra;
+            if (args is! FirmaRouteArgs) {
+              throw StateError('Ruta /firma requiere FirmaRouteArgs en extra');
+            }
+            return FirmaScope(
+              tipo: args.tipo,
+              codigoRemision: args.codigoRemision,
+            );
           },
         ),
         GoRoute(

@@ -1,10 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:go_router/go_router.dart';
-import 'package:skala/core/build_context_extension.dart';
 import 'package:skala/core/di/app_composition.dart';
 import 'package:skala/presentation/controller/login_controller.dart';
-import 'package:skala/presentation/theme/app_border_radius.dart';
+import 'package:skala/presentation/page/widget/login/login_card.dart';
 import 'package:skala/presentation/theme/app_color.dart';
 
 final _loginHeaderBlue = AppColors.primary;
@@ -153,7 +152,7 @@ class _LoginpageState extends State<Loginpage> {
                           child: ListenableBuilder(
                             listenable: _controller,
                             builder: (context, _) {
-                              return _LoginCard(
+                              return LoginCard(
                                 controller: _controller,
                                 onlogin: _controller.busy ? null : _login,
                                 onTogglePassword: _controller.toggleContrasena,
@@ -170,183 +169,6 @@ class _LoginpageState extends State<Loginpage> {
           ),
         ),
       ],
-    );
-  }
-}
-
-class _LoginCard extends StatelessWidget {
-  _LoginCard({
-    required this.controller,
-    required this.onTogglePassword,
-    required this.onlogin,
-  });
-
-  final LoginController controller;
-  final VoidCallback onTogglePassword;
-  final Future<void> Function()? onlogin;
-
-  final _fieldBorder = AppColors.textGrey;
-  final _labelColor = AppColors.textGrey;
-  final _hintColor = AppColors.textGrey;
-
-  @override
-  Widget build(BuildContext context) {
-    final fontScale = context.fontScale;
-    final hasError =
-        controller.hasErrorUsuario || controller.hasErrorContrasena;
-
-    return Container(
-      width: double.infinity,
-      padding: const EdgeInsets.fromLTRB(28, 32, 28, 32),
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: AppBorderRadius.circular,
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withValues(alpha: 0.12),
-            blurRadius: 28,
-            offset: const Offset(0, 10),
-          ),
-        ],
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Text(
-            'Iniciar sesión',
-            style: TextStyle(
-              fontSize: 22 * fontScale,
-              fontWeight: FontWeight.w700,
-              color: const Color(0xFF2D3340),
-            ),
-          ),
-          const SizedBox(height: 28),
-          _buildLabel('Usuario', fontScale),
-          const SizedBox(height: 8),
-          _buildField(
-            controller: controller.usuarioController,
-            hint: 'Ingresa tu usuario',
-            hasError: controller.hasErrorUsuario,
-            textInputAction: TextInputAction.next,
-          ),
-          const SizedBox(height: 20),
-          _buildLabel('Contraseña', fontScale),
-          const SizedBox(height: 8),
-          _buildField(
-            controller: controller.contrasenaController,
-            hint: 'Ingresa tu contraseña',
-            hasError: controller.hasErrorContrasena,
-            obscureText: controller.ocultarContrasena,
-            textInputAction: TextInputAction.done,
-            suffix: IconButton(
-              onPressed: onTogglePassword,
-              icon: Icon(
-                controller.ocultarContrasena
-                    ? Icons.visibility_off_outlined
-                    : Icons.visibility_outlined,
-                size: 20,
-                color: _labelColor,
-              ),
-            ),
-          ),
-          if (hasError && controller.errorMessage != null) ...[
-            const SizedBox(height: 12),
-            Text(
-              controller.errorMessage!,
-              style: TextStyle(
-                fontSize: 12 * fontScale,
-                color: AppColors.danger,
-                fontWeight: FontWeight.w500,
-              ),
-            ),
-          ],
-          const SizedBox(height: 24),
-          SizedBox(
-            height: 52 * fontScale,
-            child: ElevatedButton(
-              onPressed: onlogin,
-              style: ElevatedButton.styleFrom(
-                backgroundColor: _loginHeaderBlue,
-                foregroundColor: Colors.white,
-                elevation: 2,
-                shadowColor: _loginHeaderBlue.withValues(alpha: 0.35),
-                shape: RoundedRectangleBorder(
-                  borderRadius: AppBorderRadius.circular,
-                ),
-              ),
-              child: controller.busy
-                  ? const SizedBox(
-                      height: 22,
-                      width: 22,
-                      child: CircularProgressIndicator(
-                        strokeWidth: 2,
-                        color: Colors.white,
-                      ),
-                    )
-                  : Text(
-                      'INGRESAR',
-                      style: TextStyle(
-                        fontSize: 15 * fontScale,
-                        fontWeight: FontWeight.w700,
-                        letterSpacing: 1,
-                      ),
-                    ),
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildLabel(String text, double fontScale) {
-    return Text(
-      text,
-      style: TextStyle(
-        fontSize: 13 * fontScale,
-        color: _labelColor,
-        fontWeight: FontWeight.w500,
-      ),
-    );
-  }
-
-  Widget _buildField({
-    required TextEditingController controller,
-    required String hint,
-    required bool hasError,
-    bool obscureText = false,
-    TextInputAction? textInputAction,
-    Widget? suffix,
-  }) {
-    final errorColor = AppColors.danger;
-    final focusColor = hasError ? errorColor : _loginHeaderBlue;
-
-    return TextField(
-      controller: controller,
-      obscureText: obscureText,
-      textInputAction: textInputAction,
-      decoration: InputDecoration(
-        hintText: hint,
-        hintStyle: TextStyle(color: _hintColor, fontSize: 14),
-        filled: true,
-        fillColor: Colors.white,
-        contentPadding: const EdgeInsets.symmetric(
-          horizontal: 16,
-          vertical: 14,
-        ),
-        suffixIcon: suffix,
-        border: OutlineInputBorder(
-          borderRadius: AppBorderRadius.circular,
-          borderSide: BorderSide(color: hasError ? errorColor : _fieldBorder),
-        ),
-        enabledBorder: OutlineInputBorder(
-          borderRadius: AppBorderRadius.circular,
-          borderSide: BorderSide(color: hasError ? errorColor : _fieldBorder),
-        ),
-        focusedBorder: OutlineInputBorder(
-          borderRadius: AppBorderRadius.circular,
-          borderSide: BorderSide(color: focusColor, width: 1.5),
-        ),
-      ),
     );
   }
 }
