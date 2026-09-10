@@ -115,6 +115,16 @@ class RemisionDetalleFetchCache {
     return cached != null;
   }
 
+  // Fix: al volver de Instalar hay que forzar GET; clear total afectaría otras pantallas.
+  void invalidate(String consecutivo) {
+    final codigo = consecutivo.trim();
+    if (codigo.isEmpty) return;
+    if (_consecutivo == codigo) {
+      _consecutivo = null;
+      _mapped = null;
+    }
+  }
+
   void clear() {
     _consecutivo = null;
     _mapped = null;

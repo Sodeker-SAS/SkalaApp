@@ -274,6 +274,7 @@ class _TabInfo extends StatelessWidget {
           DetalleRemisionDetallesPage(
             controller: controller,
             detallesController: detallesController,
+            codigoRemision: remision.codigoRemision,
           ),
           SeguimientoPage(
             showHeader: false,

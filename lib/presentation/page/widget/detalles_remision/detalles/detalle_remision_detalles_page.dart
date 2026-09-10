@@ -2,8 +2,10 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:skala/core/build_context_extension.dart';
 import 'package:skala/domian/entities/detalles_remision/detalles_remision_detalles.dart';
+import 'package:skala/domian/entities/tipo_firma_remision.dart';
 import 'package:skala/presentation/controller/detalles_remision_detalles_controller.dart';
 import 'package:skala/presentation/controller/detalles_remision_controller.dart';
+import 'package:skala/presentation/page/firma_page.dart';
 import 'package:skala/presentation/page/widget/detalles_remision/detalles/detalles_boton_firma_page.dart';
 import 'package:skala/presentation/page/widget/detalles_remision/detalles/detalles_botones_recibido_masivo_page.dart';
 import 'package:skala/presentation/page/widget/detalles_remision/detalles/detalles_catidad_recibido_page.dart';
@@ -16,10 +18,13 @@ class DetalleRemisionDetallesPage extends StatelessWidget {
     super.key,
     required this.controller,
     required this.detallesController,
+    required this.codigoRemision,
   });
 
   final InfoEstucturaController controller;
   final DetallesRemisionDetallesController detallesController;
+  // Fix: id de remisión para el POST /remision/{codigoRemision}/firmas.
+  final String codigoRemision;
 
   @override
   Widget build(BuildContext context) {
@@ -43,13 +48,39 @@ class DetalleRemisionDetallesPage extends StatelessWidget {
         const reservaBotonFlotante = 71.0;
 
         // Fix: 1.ª vez → TRANSPORTADO POR; 2.ª → RECIBIDO POR.
+        // Fix: FIRMAR solo navega; recepción (cantidades) tras guardar la 1.ª firma.
         Future<void> abrirFirma() async {
           final tipo = controller.siguienteTipoFirma;
-          if (tipo == null) return;
+          if (tipo == null || detallesController.busy) return;
           FocusManager.instance.primaryFocus?.unfocus();
-          final guardado = await context.push<bool>('/firma', extra: tipo);
-          if (guardado == true) {
-            await controller.cargarFirmaLocal();
+
+          final guardado = await context.push<bool>(
+            '/firma',
+            extra: FirmaRouteArgs(tipo: tipo, codigoRemision: codigoRemision),
+          );
+          if (!context.mounted) return;
+          if (guardado != true) return;
+
+          await controller.cargarFirmaLocal();
+
+          // Fix: cantidades RECIBIDO con la 1.ª firma (transportado), no con la 2.ª.
+          if (tipo != TipoFirmaRemision.transportadoPor) return;
+
+          final detallesActuales = controller.detallesRemisionDetalles;
+          if (detallesActuales == null) return;
+
+          final enviado = await detallesController.enviarRecepcion(
+            codigoRemision: codigoRemision,
+            detalles: detallesActuales,
+          );
+          if (!context.mounted) return;
+          if (!enviado) {
+            final error = detallesController.errorMessage;
+            if (error != null) {
+              ScaffoldMessenger.of(
+                context,
+              ).showSnackBar(SnackBar(content: Text(error)));
+            }
           }
         }
 
