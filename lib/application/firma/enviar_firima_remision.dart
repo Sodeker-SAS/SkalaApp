@@ -24,7 +24,7 @@ class EnviarFirimaRemision {
     }
 
     final firma = FirmaDigital(
-      base64Png: base64Encode(pngBytes),
+      firmaB64: base64Encode(pngBytes),
       fecha: DateTime.now(),
     );
 

@@ -20,7 +20,7 @@ class GuardarFirmaUseCase {
     }
 
     // Fix: un solo punto de conversión; local y API consumen el mismo base64.
-    final firma = FirmaDigital(base64Png: base64Encode(pngBytes), fecha: fecha);
+    final firma = FirmaDigital(firmaB64: base64Encode(pngBytes), fecha: fecha);
 
     return _repository.guardarFirma(firma, tipo);
   }

@@ -1,19 +1,25 @@
 import 'package:flutter/foundation.dart';
 import 'package:signature/signature.dart';
+import 'package:skala/application/firma/enviar_firima_remision.dart';
 import 'package:skala/application/firma/guardar_firma.dart';
 import 'package:skala/core/error/app_exception.dart';
 import 'package:skala/core/error/error_mapper.dart';
 import 'package:skala/core/logging/app_logger.dart';
+import 'package:skala/core/media/firma_image_compressor.dart';
 import 'package:skala/domian/entities/tipo_firma_remision.dart';
 
-// Refactor: orquesta canvas (UI) y persistencia vía GuardarFirmaUseCase.
 class FirmaController extends ChangeNotifier {
-  FirmaController(this._guardarFirma, {required this.tipo})
-    : signatureController = SignatureController();
+  FirmaController(
+    this._guardarFirma,
+    this._enviarFirmaRemision, {
+    required this.tipo,
+    required this.codigoRemision,
+  }) : signatureController = SignatureController();
 
   final GuardarFirmaUseCase _guardarFirma;
-  // Fix: destina el PNG al slot transportado o recibido según el botón FIRMAR.
+  final EnviarFirimaRemision _enviarFirmaRemision;
   final TipoFirmaRemision tipo;
+  final String codigoRemision;
   final SignatureController signatureController;
 
   bool busy = false;
@@ -39,10 +45,26 @@ class FirmaController extends ChangeNotifier {
       if (bytes == null || bytes.isEmpty) {
         throw const ValidationException('No se pudo exportar la firma');
       }
+      final comprimida = FirmaImageCompressor.comprimir(bytes);
 
-      await _guardarFirma(pngBytes: bytes, fecha: DateTime.now(), tipo: tipo);
+      await _guardarFirma(
+        pngBytes: comprimida,
+        fecha: DateTime.now(),
+        tipo: tipo,
+      );
       AppLogger.instance.info(
         'Firma guardada en cache local (${tipo.name})',
+        tag: 'Firma',
+      );
+
+      await _enviarFirmaRemision.call(
+        codigoRemision: codigoRemision,
+        pngBytes: comprimida,
+        tipo: tipo,
+      );
+
+      AppLogger.instance.info(
+        'Firma enviada al backend (${tipo.name})',
         tag: 'Firma',
       );
       return true;

@@ -12,9 +12,14 @@ import 'package:skala/presentation/widgets/app_alert_dialog.dart';
 
 // Refactor: scope inyecta use case vía DI; la page solo UI y navegación.
 class FirmaScope extends StatefulWidget {
-  const FirmaScope({super.key, required this.tipo});
+  const FirmaScope({
+    super.key,
+    required this.tipo,
+    required this.codigoRemision,
+  });
 
   final TipoFirmaRemision tipo;
+  final String codigoRemision;
 
   @override
   State<FirmaScope> createState() => _FirmaScopeState();
@@ -23,6 +28,7 @@ class FirmaScope extends StatefulWidget {
 class _FirmaScopeState extends State<FirmaScope> {
   late final FirmaController _controller = createFirmaController(
     tipo: widget.tipo,
+    codigoRemision: widget.codigoRemision,
   );
 
   @override
@@ -236,4 +242,11 @@ class _FirmaPageState extends State<FirmaPage> {
       ),
     );
   }
+}
+
+class FirmaRouteArgs {
+  const FirmaRouteArgs({required this.tipo, required this.codigoRemision});
+
+  final TipoFirmaRemision tipo;
+  final String codigoRemision;
 }

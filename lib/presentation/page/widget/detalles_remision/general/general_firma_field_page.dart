@@ -79,7 +79,7 @@ class GeneralFirmaFieldPage extends StatelessWidget {
 
   // Fix: decodificar base64 solo en presentation; data solo persiste el string.
   static Uint8List? _imagenDesdeFirma(FirmaDigital? firma) {
-    final base64Png = firma?.base64Png;
+    final base64Png = firma?.firmaB64;
     if (base64Png == null || base64Png.isEmpty) return null;
     try {
       return base64Decode(base64Png);
