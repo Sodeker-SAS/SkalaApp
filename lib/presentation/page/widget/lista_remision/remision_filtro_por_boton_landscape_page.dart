@@ -20,11 +20,14 @@ class Filtroboton extends StatefulWidget {
 }
 
 class _FiltrobotonState extends State<Filtroboton> {
+  // Fix: chips alineados al enum ampliado; finalizado → recibidoobra + borrador/despachado.
   static const _filtroEstados = [
     EstadoRemision.todos,
+    EstadoRemision.borrador,
     EstadoRemision.creado,
+    EstadoRemision.despachado,
     EstadoRemision.enTransito,
-    EstadoRemision.finalizado,
+    EstadoRemision.recibidoobra,
     EstadoRemision.anulado,
   ];
 

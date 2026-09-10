@@ -10,13 +10,15 @@ class EstadoColorUtils {
     return colorEstadoRemision(EstadoRemision.fromString(estado));
   }
 
-  // Fix: chips de filtro usan el enum directo; TODOS no pasa por fromCode de API.
+  // Fix: colores para enum ampliado; recibidoobra hereda success de ex-finalizado.
   static Color colorEstadoRemision(EstadoRemision estado) {
     return switch (estado) {
       EstadoRemision.todos => AppColors.primary,
+      EstadoRemision.borrador => AppColors.textGrey,
       EstadoRemision.creado => AppColors.info,
+      EstadoRemision.despachado => AppColors.secondary,
       EstadoRemision.enTransito => AppColors.warning,
-      EstadoRemision.finalizado => AppColors.success,
+      EstadoRemision.recibidoobra => AppColors.success,
       EstadoRemision.anulado => AppColors.danger,
     };
   }

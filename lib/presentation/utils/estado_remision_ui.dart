@@ -1,10 +1,12 @@
 import 'package:skala/domian/entities/estado_remision.dart';
 
-// Fix: textos de pantalla fuera del dominio; etiquetas en mayúsculas como el resto del listado.
+// Fix: labels alineados al enum ampliado (borrador/despachado/recibidoobra); finalizado ya no existe.
 String estadoRemisionLabel(EstadoRemision estado) => switch (estado) {
   EstadoRemision.todos => 'TODOS',
+  EstadoRemision.borrador => 'BORRADOR',
   EstadoRemision.creado => 'CREADO',
+  EstadoRemision.despachado => 'DESPACHADO',
   EstadoRemision.enTransito => 'EN TRANSITO',
-  EstadoRemision.finalizado => 'FINALIZADO',
+  EstadoRemision.recibidoobra => 'RECIBIDO OBRA',
   EstadoRemision.anulado => 'ANULADO',
 };

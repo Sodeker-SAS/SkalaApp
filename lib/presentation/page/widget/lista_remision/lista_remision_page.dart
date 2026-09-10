@@ -414,11 +414,14 @@ class _RemisionItem extends StatelessWidget {
   final Remision remision;
   final VoidCallback onTap;
 
+  // Fix: iconos exhaustivos del enum ampliado; recibidoobra sustituye finalizado.
   IconData _iconoEstado(EstadoRemision estado) => switch (estado) {
     EstadoRemision.todos => Icons.construction,
+    EstadoRemision.borrador => Icons.edit_note_outlined,
     EstadoRemision.creado => Icons.description_outlined,
+    EstadoRemision.despachado => Icons.local_shipping_outlined,
     EstadoRemision.enTransito => Icons.schedule_rounded,
-    EstadoRemision.finalizado => Icons.check_circle_outline,
+    EstadoRemision.recibidoobra => Icons.check_circle_outline,
     EstadoRemision.anulado => Icons.cancel_outlined,
   };
 

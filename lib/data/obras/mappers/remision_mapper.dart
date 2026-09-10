@@ -51,7 +51,7 @@ class RemisionMapper {
     return value.toString().trim();
   }
 
-  // Fix: API envía estado como int (1..4); 0 se trata como anulado.
+  // Fix: API/mock envían estado int 0..5 (borrador..recibidoobra); parseo sin remapear.
   static int _asEstadoCode(Object? value) {
     if (value is int) return value;
     if (value is num) return value.toInt();

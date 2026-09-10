@@ -4,7 +4,7 @@ import 'package:skala/domian/entities/nivel_progreso_instalacion.dart';
 String nivelProgresoInstalacionLabel(NivelProgresoInstalacion nivel) =>
     switch (nivel) {
       NivelProgresoInstalacion.todos => 'TODOS',
-      NivelProgresoInstalacion.bajo => 'Bajo',
-      NivelProgresoInstalacion.medio => 'Medio',
-      NivelProgresoInstalacion.completo => 'Completo',
+      NivelProgresoInstalacion.bajo => 'BAJO',
+      NivelProgresoInstalacion.medio => 'MEDIO',
+      NivelProgresoInstalacion.completo => 'COMPLETO',
     };
