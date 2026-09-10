@@ -33,6 +33,7 @@ import 'package:skala/data/obras/repositories/detalle_remision_general_repositor
 import 'package:skala/data/obras/repositories/detalles_remision_detalles_repository_impl.dart';
 import 'package:skala/data/auth/datasources/auth_remote_datasource.dart';
 import 'package:skala/data/auth/datasources/sesion_local_datasource.dart';
+import 'package:skala/data/auth/etiqueta/datasources/etiqueta_local_datasource.dart';
 import 'package:skala/data/auth/etiqueta/datasources/etiqueta_remote_datasource.dart';
 import 'package:skala/data/auth/etiqueta/repositories/etiqueta_repository_impl.dart';
 import 'package:skala/data/auth/repositories/auth_repository_impl.dart';
@@ -207,6 +208,7 @@ ScanerController createScanerController() {
   return createScanerControllerWired(
     sessionStore: _authSessionStore,
     ensureSession: _ensureRemoteSession,
+    database: _appDatabase,
   );
 }
 
@@ -316,9 +318,13 @@ NoconformidadesController createNoconformidadesController({
   final etiquetaRemote = EtiquetaRemoteDatasource(
     sessionStore: _authSessionStore,
   );
+  // Fix: NC reutiliza el mismo cache SQLite de etiqueta que el escáner.
   final etiquetaRepository = EtiquetaRepositoryImpl(
     etiquetaRemote,
     _ensureRemoteSession,
+    local: EtiquetaLocalDatasource(_appDatabase),
+    offline: _offlineModeStore,
+    network: _networkStatus,
   );
   final ncRepository = NoconformidadRepositoryImpl(etiquetaRepository);
   final cargar = CargarNoconformidadesUseCase(ncRepository);
