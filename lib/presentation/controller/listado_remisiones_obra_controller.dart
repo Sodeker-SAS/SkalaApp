@@ -15,12 +15,18 @@ import 'package:skala/presentation/utils/porcentaje_format_utils.dart';
 // Fix: "Listado de estructuras" mostraba mock sin relación con la obra; ahora
 // lista las remisiones reales y expande sus detalles (OPs) en la misma pantalla.
 class ListadoRemisionesObraController extends ChangeNotifier {
-  ListadoRemisionesObraController(this._cargarRemisiones, this._cargarDetalles) {
+  ListadoRemisionesObraController(
+    this._cargarRemisiones,
+    this._cargarDetalles, {
+    void Function(String codigo)? invalidateDetalleFetchCache,
+  }) : _invalidateDetalleFetchCache = invalidateDetalleFetchCache {
     buscarController.addListener(notifyListeners);
   }
 
   final CargarRemisionesUseCase _cargarRemisiones;
   final CargarDetallesRemisionDetalles _cargarDetalles;
+  // Fix: limpia memoria del fetch cache para que refrescarDetalles vuelva a la API.
+  final void Function(String codigo)? _invalidateDetalleFetchCache;
 
   final TextEditingController buscarController = TextEditingController();
   List<Remision>? remisiones;
@@ -140,6 +146,28 @@ class ListadoRemisionesObraController extends ChangeNotifier {
 
   Future<List<DetallesRemisionDetalles>>? detallesFuture(String codigoRemision) {
     return _detallesCache[codigoRemision];
+  }
+
+  // Fix: anillo OP quedaba viejo al volver de Instalar; se invalidaba putIfAbsent.
+  Future<void> refrescarDetalles(String codigoRemision) async {
+    final codigo = codigoRemision.trim();
+    if (codigo.isEmpty) return;
+
+    _detallesCache.remove(codigo);
+    _detallesResueltos.remove(codigo);
+    _invalidateDetalleFetchCache?.call(codigo);
+    notifyListeners();
+
+    try {
+      await _obtenerDetalles(codigo);
+    } catch (e, st) {
+      AppLogger.instance.error(
+        'Error refrescando detalles tras Instalar',
+        error: e,
+        stackTrace: st,
+        tag: 'ListadoRemisionesObra',
+      );
+    }
   }
 
   // Fix: único punto que dispara el GET de detalles; lo reutilizan toggleExpandir

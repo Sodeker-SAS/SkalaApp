@@ -16,5 +16,9 @@ ListadoRemisionesObraController createListadoRemisionesObraControllerWired({
     detalleFetchCache,
   );
   final cargarDetalles = CargarDetallesRemisionDetalles(detallesRepository);
-  return ListadoRemisionesObraController(cargarRemisiones, cargarDetalles);
+  return ListadoRemisionesObraController(
+    cargarRemisiones,
+    cargarDetalles,
+    invalidateDetalleFetchCache: detalleFetchCache.invalidate,
+  );
 }

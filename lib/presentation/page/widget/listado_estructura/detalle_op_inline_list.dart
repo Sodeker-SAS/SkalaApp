@@ -16,13 +16,15 @@ class DetalleOpInlineList extends StatelessWidget {
     super.key,
     required this.future,
     this.filterDetalles,
+    this.onAfterInstalar,
   });
 
   final Future<List<DetallesRemisionDetalles>>? future;
   // Fix: Bajo/Medio/Completo filtra OPs por % instalación (controller).
-  final List<DetallesRemisionDetalles> Function(
-    List<DetallesRemisionDetalles>,
-  )? filterDetalles;
+  final List<DetallesRemisionDetalles> Function(List<DetallesRemisionDetalles>)?
+  filterDetalles;
+  // Fix: al volver de /instalar se recargan detalles para actualizar el anillo.
+  final Future<void> Function()? onAfterInstalar;
 
   @override
   Widget build(BuildContext context) {
@@ -59,8 +61,11 @@ class DetalleOpInlineList extends StatelessWidget {
             children: [
               for (final detalle in detalles)
                 Padding(
-                  padding: const EdgeInsets.only(bottom: 8),
-                  child: _DetalleOpCard(detalle: detalle),
+                  padding: const EdgeInsets.only(top: 10),
+                  child: _DetalleOpCard(
+                    detalle: detalle,
+                    onAfterInstalar: onAfterInstalar,
+                  ),
                 ),
             ],
           );
@@ -72,14 +77,18 @@ class DetalleOpInlineList extends StatelessWidget {
 
 // Fix: navega a /instalar con codigo_producto + specs API (alto/ancho/vidrio/acabado).
 class _DetalleOpCard extends StatelessWidget {
-  const _DetalleOpCard({required this.detalle});
+  const _DetalleOpCard({
+    required this.detalle,
+    this.onAfterInstalar,
+  });
 
   final DetallesRemisionDetalles detalle;
+  final Future<void> Function()? onAfterInstalar;
 
-  void _abrirInstalacion(BuildContext context) {
+  Future<void> _abrirInstalacion(BuildContext context) async {
     // Fix: header 2 líneas + panel de specs con datos reales del detalle.
     final subtitle = detalle.descripcion.trim();
-    context.push(
+    await context.push(
       '/instalar',
       extra: ListadoEstructuras(
         referencia: detalle.op,
@@ -91,6 +100,9 @@ class _DetalleOpCard extends StatelessWidget {
         porcentajeInstalacion: detalle.porcentajeInstalacion,
       ),
     );
+    // Fix: sin refresh el FutureBuilder seguía con el % cacheado al expandir.
+    if (!context.mounted) return;
+    await onAfterInstalar?.call();
   }
 
   @override

@@ -96,6 +96,8 @@ class RemisionesObraListadoPage extends StatelessWidget {
                               ),
                               filterDetalles:
                                   controller.filtrarDetallesPorAvance,
+                              onAfterInstalar: () => controller
+                                  .refrescarDetalles(item.codigoRemision),
                             ),
                           );
                         }, childCount: filtradas.length),
@@ -124,6 +126,7 @@ class _RemisionObraCard extends StatelessWidget {
     required this.onTap,
     required this.detallesFuture,
     required this.filterDetalles,
+    required this.onAfterInstalar,
   });
 
   final Remision remision;
@@ -133,6 +136,7 @@ class _RemisionObraCard extends StatelessWidget {
   final List<DetallesRemisionDetalles> Function(
     List<DetallesRemisionDetalles>,
   ) filterDetalles;
+  final Future<void> Function() onAfterInstalar;
 
   @override
   Widget build(BuildContext context) {
@@ -243,6 +247,7 @@ class _RemisionObraCard extends StatelessWidget {
             DetalleOpInlineList(
               future: detallesFuture,
               filterDetalles: filterDetalles,
+              onAfterInstalar: onAfterInstalar,
             ),
         ],
       ),

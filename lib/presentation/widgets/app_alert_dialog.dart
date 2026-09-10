@@ -88,10 +88,6 @@ class AppAlertDialog {
     shape: RoundedRectangleBorder(borderRadius: AppBorderRadius.circular),
   );
 
-  // ---------------------------------------------------------------------------
-  // Mensaje informativo (icono alerta + Aceptar)
-  // ---------------------------------------------------------------------------
-
   static Future<void> showMensaje({
     required BuildContext context,
     required String titulo,

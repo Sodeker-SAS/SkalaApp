@@ -4,11 +4,11 @@ import 'package:skala/application/auth/obtener_sesion_guardada.dart';
 import 'package:skala/application/auth/restaurar_sesion.dart';
 import 'package:skala/application/detalle_remision/cargar_detalle_remision_general.dart';
 import 'package:skala/application/detalle_remision/cargar_detalles_remision_detalles.dart';
+import 'package:skala/application/detalle_remision/enviar_recepcion_remision.dart';
 import 'package:skala/application/detalle_remision/validar_firma_remision.dart';
+import 'package:skala/application/firma/enviar_firima_remision.dart';
 import 'package:skala/application/firma/guardar_firma.dart';
 import 'package:skala/application/firma/obtener_firma.dart';
-import 'package:skala/application/instalacion/cargar_instalacion.dart';
-import 'package:skala/application/instalacion/guardar_instalacion.dart';
 import 'package:skala/application/lista_obras/cargar_listas_obras.dart';
 import 'package:skala/application/noconformidades/buscar_noconformidad_por_codigo.dart';
 import 'package:skala/application/noconformidades/cargar_noconformidades.dart';
@@ -19,11 +19,14 @@ import 'package:skala/application/remisiones/precargar_detalles_remisiones.dart'
 import 'package:skala/application/seguimiento/cargar_publicaciones_seguimiento.dart';
 import 'package:skala/application/seguimiento/guardar_publicacion_seguimiento.dart';
 import 'package:skala/application/sync/sincronizar_cache_lectura.dart';
+import 'package:skala/data/firma/datasources/firma_remote_datasource.dart';
 import 'package:skala/data/obras/datasources/obras_remote_datasource.dart';
+import 'package:skala/data/obras/datasources/recepcion_remote_datasource.dart';
 import 'package:skala/data/obras/datasources/remision_detalle_local_datasource.dart';
 import 'package:skala/data/obras/datasources/remisiones_remote_datasource.dart';
 import 'package:skala/data/obras/datasources/remision_detalle_remote_datasource.dart';
 import 'package:skala/data/obras/detalles_remision/remision_detalle_fetch_cache.dart';
+import 'package:skala/data/obras/repositories/recepcion_remision_repository_impl.dart';
 import 'package:skala/data/seguimiento/datasources/seguimiento_memory_datasource.dart';
 import 'package:skala/data/seguimiento/repositories/seguimiento_repository_impl.dart';
 import 'package:skala/data/obras/repositories/detalle_remision_general_repository_impl.dart';
@@ -37,6 +40,7 @@ import 'package:skala/data/auth/repositories/sesion_local_repository_impl.dart';
 import 'package:skala/core/auth/auth_session_store.dart';
 import 'package:skala/core/auth/ensure_remote_session.dart';
 import 'package:skala/core/di/listado_remisiones_obra_composition.dart';
+import 'package:skala/core/di/instalar_composition.dart';
 import 'package:skala/core/di/scaner_composition.dart';
 import 'package:skala/core/network/network_status.dart';
 import 'package:skala/core/network/offline_mode_store.dart';
@@ -110,17 +114,31 @@ final _instalacionRepository = InstalacionRepositoryImpl(
 );
 
 final _firmaDatasource = FirmaLocalDatasource();
-final _firmaRepository = FirmaRepositoryImpl(_firmaDatasource);
 
 final _remisionesRemoteDatasource = RemisionesRemoteDatasource(
   sessionStore: _authSessionStore,
 );
 
+final _firmaRemoteDatasource = FirmaRemoteDatasource(
+  sessionStore: _authSessionStore,
+);
+
+final _firmaRepository = FirmaRepositoryImpl(
+  _firmaDatasource,
+  _firmaRemoteDatasource,
+);
+
 final _remisionMockDatasource = RemisionMockDatasource();
 
-// Fix: un GET /remision/{id} compartido entre GENERAL, DETALLES y NC (cache).
 final _remisionDetalleRemoteDatasource = RemisionDetalleRemoteDatasource(
   sessionStore: _authSessionStore,
+);
+
+final _recepcionRemoteDatasource = RecepcionRemoteDatasource(
+  sessionStore: _authSessionStore,
+);
+final _recepcionRemisionRepository = RecepcionRemisionRepositoryImpl(
+  _recepcionRemoteDatasource,
 );
 
 final _remisionDetalleLocalDatasource = RemisionDetalleLocalDatasource(
@@ -148,20 +166,13 @@ RemisionRepositoryImpl _createRemisionRepository() => RemisionRepositoryImpl(
   _networkStatus,
   _ensureRemoteSession,
 );
-// Fix: listado_estructura usa remisiones reales de la obra; el factory de
-// estructuras mock queda disponible por si se retoma el flujo de % instalación.
 ListadoEstructurasController createListadoEstructurasController() {
   final datasource = ListadosEstructurasMockDatasource();
   final repository = ListadosEstructuraRepositoryImpl(datasource);
-  // Fix: inyecta repo de instalación para mostrar el % real en el listado.
   final cargarListado = CargarListasObras(repository, _instalacionRepository);
   return ListadoEstructurasController(cargarListado);
 }
 
-// Fix: "Listado de estructuras" pedía mock sin relación con la obra; ahora carga
-// las remisiones reales (mismo repo que ListadoRemisionController) y sus detalles
-// bajo demanda (mismo cache que info_estructura/NC) para expandir inline. Wiring
-// real en listado_remisiones_obra_composition.dart (este archivo ya supera 300 líneas).
 ListadoRemisionesObraController createListadoRemisionesObraController() {
   return createListadoRemisionesObraControllerWired(
     repository: _createRemisionRepository(),
@@ -237,27 +248,42 @@ InfoEstucturaController createInfoEstructuraController() {
 
 DetallesRemisionDetallesController createDetallesRemisionDetallesController() {
   const validarFirmaRemision = ValidarFirmaRemisionUseCase();
-  return DetallesRemisionDetallesController(validarFirmaRemision);
+  // Fix: el controller exige validar firma + enviar recepción (2 args).
+  final enviarRecepcion = EnviarRecepcionRemisionUseCase(
+    _recepcionRemisionRepository,
+  );
+  return DetallesRemisionDetallesController(
+    validarFirmaRemision,
+    enviarRecepcion,
+  );
 }
 
-// Fix: obra = referencia de estructura; porcentajeInicial hasta que haya guardado local.
+// Fix: obra = referencia (codigo_producto); envío % vía instalar_composition + API.
 InstalarController createInstalarController({
   required String obra,
   double porcentajeInicial = 0,
 }) {
-  final cargarInstalacion = CargarInstalacionUseCase(_instalacionRepository);
-  final guardarInstalacion = GuardarInstalacionUseCase(_instalacionRepository);
-  return InstalarController(
-    cargarInstalacion,
-    guardarInstalacion,
+  return createInstalarControllerWired(
+    instalacionRepository: _instalacionRepository,
+    sessionStore: _authSessionStore,
+    ensureSession: _ensureRemoteSession,
     obra: obra,
     porcentajeInicial: porcentajeInicial,
   );
 }
 
-FirmaController createFirmaController({required TipoFirmaRemision tipo}) {
+FirmaController createFirmaController({
+  required TipoFirmaRemision tipo,
+  required String codigoRemision,
+}) {
   final guardarFirma = GuardarFirmaUseCase(_firmaRepository);
-  return FirmaController(guardarFirma, tipo: tipo);
+  final enviarFirmaRemision = EnviarFirimaRemision(_firmaRepository);
+  return FirmaController(
+    guardarFirma,
+    enviarFirmaRemision,
+    tipo: tipo,
+    codigoRemision: codigoRemision,
+  );
 }
 
 // Fix: Seguimiento carga/guarda publicaciones; codigoRemisionContexto filtra el tab Detalles.
@@ -278,14 +304,10 @@ SeguimientoController createSeguimientoController({
     cargarPublicaciones: cargarPublicaciones,
     guardarPublicacion: guardarPublicacion,
     codigoRemisionContexto: codigoRemisionContexto,
-    // Fix: adjuntar remisiones usa GET /remisiones?consecutivo_obra= de esta obra.
     consecutivoObra: consecutivoObra,
   );
 }
 
-// Fix: NC busca el escaneo vía GET /etiqueta/{codigo} (mismo repo del escáner
-// normal), no del cache de la última remisión abierta; "Seleccionar OP" sigue
-// usando detalles remisión (mismo cache que info_estructura).
 NoconformidadesController createNoconformidadesController({
   String? codigoRemision,
   String? consecutivoObra,
