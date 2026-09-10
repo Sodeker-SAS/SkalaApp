@@ -55,6 +55,13 @@ abstract final class RemisionDetalleLocalMapper {
       'cantidad': d.cantidad,
       'cant_articulos': d.cantArticulos,
       'articulos': d.articulos,
+      // Fix: antes se descartaban aquí (solo vivían en la entidad en memoria);
+      // ahora se cachean para que offline muestre lo mismo que online.
+      'porcentaje_instalacion': d.porcentajeInstalacion,
+      'alto': d.alto,
+      'ancho': d.ancho,
+      'vidrio': d.vidrio,
+      'color': d.color,
       'synced_at': syncedAt,
     };
   }
@@ -70,12 +77,14 @@ abstract final class RemisionDetalleLocalMapper {
       // Fix: NC/estado no vienen del API de detalle; offline igual que online.
       noconformidad: null,
       estado: null,
-      // Fix: cache SQLite aún no persiste % ni specs; offline cae a vacío.
-      porcentajeInstalacion: 0,
-      alto: null,
-      ancho: null,
-      vidrio: null,
-      color: null,
+      // Fix: ahora sí persistidos (ver lineaToRow); offline igual que online.
+      porcentajeInstalacion: (row['porcentaje_instalacion'] as num?)
+              ?.toDouble() ??
+          0,
+      alto: (row['alto'] as num?)?.toDouble(),
+      ancho: (row['ancho'] as num?)?.toDouble(),
+      vidrio: row['vidrio'] as String?,
+      color: row['color'] as String?,
     );
   }
 

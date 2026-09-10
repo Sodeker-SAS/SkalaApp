@@ -1,11 +1,14 @@
 // Fix: schema SQLite separado del open; un archivo = una responsabilidad (≤300 líneas).
 abstract final class AppDatabaseSchema {
-  static const int version = 4;
+  // Fix: v5 agrega columnas de specs a remision_lineas y tabla etiquetas
+  // (antes se descartaban/no se cacheaban campos que sí llegan del API).
+  static const int version = 5;
 
   static const String tableObras = 'obras';
   static const String tableRemisiones = 'remisiones';
   static const String tableRemisionEncabezado = 'remision_encabezado';
   static const String tableRemisionLineas = 'remision_lineas';
+  static const String tableEtiquetas = 'etiquetas';
 
   /// Fix: CREATE en v1; migraciones futuras van en onUpgrade, no aquí mezclado con UI.
   static const String createObras =
@@ -59,6 +62,34 @@ CREATE TABLE IF NOT EXISTS $tableRemisionLineas (
   cantidad INTEGER NOT NULL DEFAULT 0,
   cant_articulos INTEGER NOT NULL DEFAULT 0,
   articulos TEXT NOT NULL DEFAULT '',
+  porcentaje_instalacion REAL NOT NULL DEFAULT 0,
+  alto REAL,
+  ancho REAL,
+  vidrio TEXT,
+  color TEXT,
+  synced_at TEXT NOT NULL
+)
+''';
+
+  /// Fix: cache de GET /etiqueta/{codigo}; hoy ese endpoint no tenía tabla propia.
+  static const String createEtiquetas =
+      '''
+CREATE TABLE IF NOT EXISTS $tableEtiquetas (
+  codigo_producto TEXT PRIMARY KEY NOT NULL,
+  pieza INTEGER NOT NULL DEFAULT 1,
+  orden_produccion TEXT NOT NULL DEFAULT '',
+  tipo_etiqueta TEXT NOT NULL DEFAULT '',
+  cantidad INTEGER NOT NULL DEFAULT 1,
+  porcentaje_instalacion REAL NOT NULL DEFAULT 0,
+  consecutivo_etiqueta INTEGER NOT NULL DEFAULT 1,
+  consecutivo_etiqueta_total INTEGER NOT NULL DEFAULT 1,
+  estado INTEGER NOT NULL DEFAULT 0,
+  consecutivo_radicado TEXT NOT NULL DEFAULT '',
+  nombre_obra TEXT NOT NULL DEFAULT '',
+  consecutivo_remision TEXT NOT NULL DEFAULT '',
+  cantidad_recibida INTEGER,
+  faltante INTEGER,
+  fecha_recepcion TEXT,
   synced_at TEXT NOT NULL
 )
 ''';
@@ -68,5 +99,6 @@ CREATE TABLE IF NOT EXISTS $tableRemisionLineas (
     await db.execute(createRemisiones);
     await db.execute(createRemisionEncabezado);
     await db.execute(createRemisionLineas);
+    await db.execute(createEtiquetas);
   }
 }

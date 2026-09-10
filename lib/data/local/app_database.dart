@@ -68,6 +68,20 @@ class AppDatabase {
         tag: 'AppDatabase',
       );
     }
+    // Fix: v5 agrega columnas de specs (porcentaje/alto/ancho/vidrio/color) a
+    // remision_lineas —antes se leían del API y se descartaban al cachear— y
+    // crea la tabla etiquetas (el GET de escaneo no tenía cache local).
+    if (oldVersion < 5) {
+      await db.execute(
+        'DROP TABLE IF EXISTS ${AppDatabaseSchema.tableRemisionLineas}',
+      );
+      await db.execute(AppDatabaseSchema.createRemisionLineas);
+      await db.execute(AppDatabaseSchema.createEtiquetas);
+      _logger.info(
+        'remision_lineas recreada + tabla etiquetas creada (v$oldVersion → v$newVersion)',
+        tag: 'AppDatabase',
+      );
+    }
     _logger.info(
       'Upgrade SQLite $oldVersion → $newVersion',
       tag: 'AppDatabase',
