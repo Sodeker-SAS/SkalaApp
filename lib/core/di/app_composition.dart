@@ -41,9 +41,8 @@ import 'package:skala/core/auth/auth_session_store.dart';
 import 'package:skala/core/auth/ensure_remote_session.dart';
 import 'package:skala/core/di/listado_remisiones_obra_composition.dart';
 import 'package:skala/core/di/instalar_composition.dart';
+import 'package:skala/core/di/network_composition.dart';
 import 'package:skala/core/di/scaner_composition.dart';
-import 'package:skala/core/network/network_status.dart';
-import 'package:skala/core/network/offline_mode_store.dart';
 import 'package:skala/data/noconformidades/repositories/noconformidad_repository_impl.dart';
 import 'package:skala/data/obras/listados_estructuras_mock_datasource.dart';
 import 'package:skala/data/obras/repositories/listados_estructura_repository_impl.dart';
@@ -74,13 +73,9 @@ import 'package:skala/data/obras/datasources/remisiones_local_datasource.dart';
 
 final _appDatabase = AppDatabase();
 
-// Fix: señal compartida data→UI cuando se sirven datos desde SQLite.
-final _offlineModeStore = OfflineModeStore();
-
-OfflineModeStore get offlineModeStore => _offlineModeStore;
-
-// Fix: conectividad para lecturas offline (sin HTTP si no hay red).
-final _networkStatus = NetworkStatus();
+// Fix: red/cola viven en network_composition; aquí solo se reutilizan.
+final _offlineModeStore = offlineModeStore;
+final _networkStatus = networkStatus;
 
 final _remisionesLocalDatasource = RemisionesLocalDatasource(_appDatabase);
 
@@ -134,11 +129,10 @@ final _remisionDetalleRemoteDatasource = RemisionDetalleRemoteDatasource(
   sessionStore: _authSessionStore,
 );
 
-final _recepcionRemoteDatasource = RecepcionRemoteDatasource(
-  sessionStore: _authSessionStore,
-);
 final _recepcionRemisionRepository = RecepcionRemisionRepositoryImpl(
-  _recepcionRemoteDatasource,
+  RecepcionRemoteDatasource(sessionStore: _authSessionStore),
+  network: _networkStatus,
+  pending: pendingSyncRepository,
 );
 
 final _remisionDetalleLocalDatasource = RemisionDetalleLocalDatasource(
@@ -277,7 +271,11 @@ FirmaController createFirmaController({
   required String codigoRemision,
 }) {
   final guardarFirma = GuardarFirmaUseCase(_firmaRepository);
-  final enviarFirmaRemision = EnviarFirimaRemision(_firmaRepository);
+  // Fix: P1-2 auditoría — sin red, la firma queda en la cola local (igual que instalación).
+  final enviarFirmaRemision = EnviarFirimaRemision(
+    _firmaRepository,
+    pending: pendingSyncRepository,
+  );
   return FirmaController(
     guardarFirma,
     enviarFirmaRemision,
@@ -353,6 +351,14 @@ SincronizarCacheLectura createSincronizarCacheLectura() {
   return SincronizarCacheLectura(
     obras: obrasRepo,
     network: _networkStatus,
+    ensureSession: _ensureRemoteSession,
+  );
+}
+
+// Fix: arranque del monitor + flush; app_go no toca AuthSessionStore directo.
+Future<void> startAppConnectivity() {
+  return startConnectivityMonitoring(
+    sessionStore: _authSessionStore,
     ensureSession: _ensureRemoteSession,
   );
 }

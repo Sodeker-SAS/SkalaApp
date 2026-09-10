@@ -41,6 +41,8 @@ class _MainAppState extends State<MainApp> {
   }
 
   Future<void> _bootstrapSesion() async {
+    // Fix: monitor de red + flush de cola local al recuperar internet.
+    await startAppConnectivity();
     final sesion = await createRestaurarSesionUseCase()();
     if (!mounted) return;
     setState(() {

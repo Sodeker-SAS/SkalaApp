@@ -15,7 +15,7 @@ class _MenuScopeState extends State<MenuScope> {
   @override
   void initState() {
     super.initState();
-    // Fix: precarga offline al entrar al menú; sin banner UI.
+    // Fix: precarga offline al entrar al menú; banner global en MaterialApp.
     _iniciarSyncCache();
   }
 

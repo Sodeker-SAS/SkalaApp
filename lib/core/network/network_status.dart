@@ -16,12 +16,7 @@ class NetworkStatus {
   Future<bool> get isOnline async {
     try {
       final results = await _connectivity.checkConnectivity();
-      final online = results.any((r) => r != ConnectivityResult.none);
-      _logger.info(
-        'Conectividad: $results → online=$online',
-        tag: 'NetworkStatus',
-      );
-      return online;
+      return _isOnlineResults(results);
     } catch (e, st) {
       // Fix: si falla el plugin, asumir online y dejar que HTTP falle al cache.
       _logger.warning(
@@ -36,5 +31,18 @@ class NetworkStatus {
       );
       return true;
     }
+  }
+
+  /// Fix: stream para icono en vivo; no hace HTTP ni toca SQLite.
+  Stream<bool> get onOnlineChanged =>
+      _connectivity.onConnectivityChanged.map(_isOnlineResults);
+
+  bool _isOnlineResults(List<ConnectivityResult> results) {
+    final online = results.any((r) => r != ConnectivityResult.none);
+    _logger.info(
+      'Conectividad: $results → online=$online',
+      tag: 'NetworkStatus',
+    );
+    return online;
   }
 }
