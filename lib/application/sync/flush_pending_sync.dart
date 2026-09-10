@@ -1,0 +1,130 @@
+import 'package:skala/core/logging/app_logger.dart';
+import 'package:skala/domian/entities/etiqueta_recepcion.dart';
+import 'package:skala/domian/entities/firma_digital.dart';
+import 'package:skala/domian/entities/tipo_firma_remision.dart';
+import 'package:skala/domian/repositories/etiqueta_repository.dart';
+import 'package:skala/domian/repositories/firma_repository.dart';
+import 'package:skala/domian/repositories/pending_sync_repository.dart';
+import 'package:skala/domian/repositories/recepcion_remision_repository.dart';
+
+/// Fix: al recuperar red, envía recepción/%/firma pendientes guardados en local.
+class FlushPendingSync {
+  FlushPendingSync({
+    required PendingSyncRepository pending,
+    required RecepcionRemisionRepository recepcion,
+    required EtiquetaRepository etiqueta,
+    required FirmaRepository firma,
+    AppLogger? logger,
+  })  : _pending = pending,
+        _recepcion = recepcion,
+        _etiqueta = etiqueta,
+        _firma = firma,
+        _logger = logger ?? AppLogger.instance;
+
+  final PendingSyncRepository _pending;
+  final RecepcionRemisionRepository _recepcion;
+  final EtiquetaRepository _etiqueta;
+  final FirmaRepository _firma;
+  final AppLogger _logger;
+
+  Future<int> call() async {
+    final items = await _pending.listPending();
+    if (items.isEmpty) return 0;
+
+    var flushed = 0;
+    for (final item in items) {
+      try {
+        await _flushOne(item);
+        await _pending.remove(item.id);
+        flushed++;
+      } catch (e, st) {
+        _logger.warning(
+          'Pendiente ${item.type}/${item.id} no enviado: $e',
+          tag: 'PendingSync',
+        );
+        _logger.error(
+          'Flush item',
+          error: e,
+          stackTrace: st,
+          tag: 'PendingSync',
+        );
+        // Fix: dejar el resto en cola; no borrar si falló el envío.
+      }
+    }
+    _logger.info('Flush pendientes: $flushed/${items.length}', tag: 'PendingSync');
+    return flushed;
+  }
+
+  Future<void> _flushOne(PendingSyncEntry item) async {
+    switch (item.type) {
+      case PendingSyncEntry.typeRecepcion:
+        await _flushRecepcion(item.payload);
+      case PendingSyncEntry.typePorcentaje:
+        await _flushPorcentaje(item.payload);
+      case PendingSyncEntry.typeFirma:
+        await _flushFirma(item.payload);
+      default:
+        _logger.warning('Tipo pending desconocido: ${item.type}', tag: 'PendingSync');
+        await _pending.remove(item.id);
+    }
+  }
+
+  Future<void> _flushRecepcion(Map<String, dynamic> payload) async {
+    final codigo = (payload['codigoRemision'] as String? ?? '').trim();
+    final raw = payload['etiquetas'];
+    if (codigo.isEmpty || raw is! List) return;
+    final etiquetas = raw
+        .whereType<Map>()
+        .map(
+          (e) => EtiquetaRecepcion(
+            codigoProducto: (e['codigo_producto'] as String? ?? '').trim(),
+            cantidadRecibida: (e['cantidad_recibida'] as num?)?.toInt() ?? 0,
+          ),
+        )
+        .where((e) => e.codigoProducto.isNotEmpty)
+        .toList();
+    if (etiquetas.isEmpty) return;
+    await _recepcion.enviarRecepcion(
+      codigoRemision: codigo,
+      etiquetas: etiquetas,
+    );
+  }
+
+  Future<void> _flushPorcentaje(Map<String, dynamic> payload) async {
+    final codigo = (payload['codigo'] as String? ?? '').trim();
+    final porcentaje = (payload['porcentaje'] as num?)?.toDouble();
+    if (codigo.isEmpty || porcentaje == null) return;
+    await _etiqueta.actualizarPorcentajeInstalacion(
+      codigo: codigo,
+      porcentaje: porcentaje,
+    );
+  }
+
+  Future<void> _flushFirma(Map<String, dynamic> payload) async {
+    final codigo = (payload['codigoRemision'] as String? ?? '').trim();
+    final firmaB64 = payload['firmaB64'] as String?;
+    if (codigo.isEmpty || firmaB64 == null || firmaB64.isEmpty) return;
+
+    final tipo = _tipoFromName(payload['tipo'] as String?);
+    if (tipo == null) return;
+
+    final fechaIso = payload['fechaIso'] as String?;
+    final fecha =
+        (fechaIso != null ? DateTime.tryParse(fechaIso) : null) ??
+        DateTime.now();
+
+    await _firma.enviarFirmaRemision(
+      codigoRemision: codigo,
+      firma: FirmaDigital(firmaB64: firmaB64, fecha: fecha),
+      tipo: tipo,
+    );
+  }
+
+  // Fix: sin extensión byName para no depender de que el nombre exista.
+  TipoFirmaRemision? _tipoFromName(String? name) {
+    for (final tipo in TipoFirmaRemision.values) {
+      if (tipo.name == name) return tipo;
+    }
+    return null;
+  }
+}
