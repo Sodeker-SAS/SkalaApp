@@ -1,14 +1,24 @@
 import 'package:skala/application/instalacion/enviar_porcentaje_instalacion.dart';
 import 'package:skala/core/error/app_exception.dart';
+import 'package:skala/core/logging/app_logger.dart';
 import 'package:skala/domian/entities/instalacion.dart';
 import 'package:skala/domian/repositories/instalacion_repository.dart';
+import 'package:skala/domian/repositories/pending_sync_repository.dart';
 import 'package:skala/domian/services/porcentaje_instalacion_reglas.dart';
 
 class GuardarInstalacionUseCase {
-  GuardarInstalacionUseCase(this._repository, this._enviarPorcentaje);
+  GuardarInstalacionUseCase(
+    this._repository,
+    this._enviarPorcentaje, {
+    PendingSyncRepository? pending,
+    AppLogger? logger,
+  })  : _pending = pending,
+        _logger = logger ?? AppLogger.instance;
 
   final InstalacionRepository _repository;
   final EnviarPorcentajeInstalacionUseCase _enviarPorcentaje;
+  final PendingSyncRepository? _pending;
+  final AppLogger _logger;
 
   // Fix: local + POST API (doc porcentaje-instalacion); referencia = código etiqueta.
   Future<void> call({
@@ -31,9 +41,34 @@ class GuardarInstalacionUseCase {
       ),
     );
 
-    await _enviarPorcentaje(
-      codigoEtiqueta: obraLimpia,
-      porcentaje: normalizado,
-    );
+    final porcentajeApi =
+        PorcentajeInstalacionReglas.porcentajeEntero(normalizado).toDouble();
+
+    try {
+      await _enviarPorcentaje(
+        codigoEtiqueta: obraLimpia,
+        porcentaje: normalizado,
+      );
+    } on AppException catch (e) {
+      final pending = _pending;
+      // Fix: local ya guardado; si falla red/auth, encola % para flush.
+      if (pending == null) rethrow;
+      if (e is! NetworkException && e is! AuthException) rethrow;
+      _logger.warning(
+        'Porcentaje no enviado; cola local: $e',
+        tag: 'Instalacion',
+      );
+      await pending.enqueue(
+        PendingSyncEntry(
+          id: 'porcentaje_$obraLimpia',
+          type: PendingSyncEntry.typePorcentaje,
+          payload: {
+            'codigo': obraLimpia,
+            'porcentaje': porcentajeApi,
+          },
+          createdAtIso: DateTime.now().toIso8601String(),
+        ),
+      );
+    }
   }
 }
