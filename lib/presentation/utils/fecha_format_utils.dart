@@ -6,6 +6,8 @@ final _fechaSinHora = DateFormat('dd/MM/yyyy');
 final _fechaSeguimiento = DateFormat("d MMM yyyy • h:mm a", 'es');
 // Fix: fecha+hora bajo el título de cada paso de instalación (tras Registrar).
 final _fechaHoraInstalacion = DateFormat('dd/MM/yyyy HH:mm:ss');
+// Fix: fecha_firma_transportador / fecha_firma_recibe_obra bajo el label de firma.
+final _fechaHoraFirma = DateFormat('dd/MM/yyyy HH:mm');
 
 String formatearFechaSinHora(DateTime fecha) => _fechaSinHora.format(fecha);
 
@@ -14,3 +16,5 @@ String formatearFechaSeguimiento(DateTime fecha) =>
 
 String formatearFechaHoraInstalacion(DateTime fecha) =>
     _fechaHoraInstalacion.format(fecha);
+
+String formatearFechaHoraFirma(DateTime fecha) => _fechaHoraFirma.format(fecha);

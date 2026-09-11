@@ -1,6 +1,8 @@
+import 'package:intl/intl.dart';
 import 'package:skala/core/logging/app_logger.dart';
 import 'package:skala/domian/entities/detalles_remision/detalles_remision_detalles.dart';
 import 'package:skala/domian/entities/detalles_remision/detalles_remision_general.dart';
+import 'package:skala/domian/entities/firma_digital.dart';
 
 /// Resultado de GET /api/v1/remision/{consecutivo} (data.encabezado + data.detalles).
 class RemisionDetalleMapped {
@@ -37,6 +39,14 @@ class RemisionDetalleMapper {
       selloSeguridad: _asString(json['sello_seguridad']),
       valor: _asDouble(json['valor']),
       observacion: _asString(json['observacion']),
+      firmaTransportado: _firmaFromJson(
+        json['firma_transportador'],
+        json['fecha_firma_transportador'],
+      ),
+      firmaRecibida: _firmaFromJson(
+        json['firma_recibe_obra'],
+        json['fecha_firma_recibe_obra'],
+      ),
     );
   }
 
@@ -95,6 +105,8 @@ class RemisionDetalleMapper {
       color: _asOptionalString(
         json['acabado'] ?? json['color'] ?? json['color_acabado'],
       ),
+      // Fix: sembrar RECIBIDO en UI desde GET (antes se ignoraba cantidad_recibida).
+      cantidadRecibida: _asOptionalInt(json['cantidad_recibida']),
     );
   }
 
@@ -129,5 +141,31 @@ class RemisionDetalleMapper {
     if (value is int) return value;
     if (value is num) return value.toInt();
     return int.tryParse(value?.toString().trim() ?? '') ?? fallback;
+  }
+
+  // Fix: cantidad_recibida puede venir null si aún no hubo POST /recepcion.
+  static int? _asOptionalInt(Object? value) {
+    if (value == null) return null;
+    if (value is int) return value;
+    if (value is num) return value.toInt();
+    final text = value.toString().trim();
+    if (text.isEmpty) return null;
+    return int.tryParse(text);
+  }
+
+  static final _fechaFirmaFormat = DateFormat('yyyy-MM-dd HH:mm:ss');
+  static FirmaDigital? _firmaFromJson(Object? b64Raw, Object? fechaRaw) {
+    final b64 = _asString(b64Raw);
+    if (b64.isEmpty) return null;
+    final fechaText = _asString(fechaRaw);
+    DateTime fecha;
+    try {
+      fecha = fechaText.isEmpty
+          ? DateTime.now()
+          : _fechaFirmaFormat.parse(fechaText);
+    } catch (_) {
+      fecha = DateTime.tryParse(fechaText) ?? DateTime.now();
+    }
+    return FirmaDigital(firmaB64: b64, fecha: fecha);
   }
 }

@@ -17,6 +17,8 @@ class DetallesRemisionDetalles {
   final double? ancho;
   final String? vidrio;
   final String? color;
+  // Fix: cantidad_recibida del GET; si null, el campo RECIBIDO empieza vacío.
+  final int? cantidadRecibida;
 
   const DetallesRemisionDetalles._({
     required this.op,
@@ -31,6 +33,7 @@ class DetallesRemisionDetalles {
     required this.ancho,
     required this.vidrio,
     required this.color,
+    required this.cantidadRecibida,
   });
 
   factory DetallesRemisionDetalles({
@@ -46,6 +49,7 @@ class DetallesRemisionDetalles {
     double? ancho,
     String? vidrio,
     String? color,
+    int? cantidadRecibida,
   }) {
     return DetallesRemisionDetalles._(
       op: normalizeDisplayText(op),
@@ -60,6 +64,7 @@ class DetallesRemisionDetalles {
       ancho: ancho,
       vidrio: vidrio == null ? null : normalizeDisplayText(vidrio),
       color: color == null ? null : normalizeDisplayText(color),
+      cantidadRecibida: cantidadRecibida,
     );
   }
 }

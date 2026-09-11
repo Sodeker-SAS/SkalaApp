@@ -1,4 +1,5 @@
 import 'package:skala/core/text/display_text_normalizer.dart';
+import 'package:skala/domian/entities/firma_digital.dart';
 
 class DetalleRemisionGeneral {
   final int codigoObra;
@@ -12,6 +13,9 @@ class DetalleRemisionGeneral {
   final double valor;
   final String observacion;
 
+  final FirmaDigital? firmaTransportado;
+  final FirmaDigital? firmaRecibida;
+
   const DetalleRemisionGeneral._({
     required this.codigoObra,
     required this.ciudad,
@@ -22,6 +26,8 @@ class DetalleRemisionGeneral {
     required this.selloSeguridad,
     required this.valor,
     required this.observacion,
+    required this.firmaTransportado,
+    required this.firmaRecibida,
   });
 
   factory DetalleRemisionGeneral({
@@ -35,6 +41,8 @@ class DetalleRemisionGeneral {
     required String selloSeguridad,
     required double valor,
     String observacion = '',
+    FirmaDigital? firmaTransportado,
+    FirmaDigital? firmaRecibida,
   }) {
     return DetalleRemisionGeneral._(
       codigoObra: codigoObra,
@@ -46,6 +54,8 @@ class DetalleRemisionGeneral {
       selloSeguridad: normalizeDisplayText(selloSeguridad),
       valor: valor,
       observacion: normalizeDisplayText(observacion),
+      firmaTransportado: firmaTransportado,
+      firmaRecibida: firmaRecibida,
     );
   }
 }
