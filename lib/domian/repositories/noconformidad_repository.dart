@@ -6,4 +6,7 @@ abstract class NoconformidadRepository {
 
   // Fix: resolve OP escaneada → Noconformidad para agregarla a la lista.
   Future<Noconformidad?> obtenerPorOp(String op);
+
+  // Fix: persistir NC registrada (local); requerido por GuardarNoconformidadUseCase.
+  Future<void> guardar(Noconformidad item);
 }

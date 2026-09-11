@@ -1,21 +1,19 @@
 import 'package:skala/core/error/app_exception.dart';
+import 'package:skala/data/noconformidades/datasources/noconformidad_local_datasource.dart';
 import 'package:skala/domian/entities/estado_noconformidad.dart';
 import 'package:skala/domian/entities/etiqueta.dart';
 import 'package:skala/domian/entities/noconformidad/noconformidad.dart';
 import 'package:skala/domian/repositories/etiqueta_repository.dart';
 import 'package:skala/domian/repositories/noconformidad_repository.dart';
 
-// Refactor: NC se registra escaneando el código de etiqueta (GET /api/v1/etiqueta/{codigo});
-// antes buscaba en el cache de la última remisión abierta, lo cual fallaba si
-// esa remisión no era la del código escaneado (o si el cache estaba vacío).
 class NoconformidadRepositoryImpl implements NoconformidadRepository {
-  NoconformidadRepositoryImpl(this._etiquetaRepository);
+  NoconformidadRepositoryImpl(this._etiquetaRepository, this._local);
 
   final EtiquetaRepository _etiquetaRepository;
+  final NoconformidadLocalDatasource _local;
 
   @override
-  // Fix: lista vacía al abrir; las NC se agregan tras registrar (escanear + guardar).
-  Future<List<Noconformidad>> fetchAll() async => const [];
+  Future<List<Noconformidad>> fetchAll() => _local.fetchAll();
 
   @override
   Future<Noconformidad?> obtenerPorOp(String op) async {
@@ -23,13 +21,13 @@ class NoconformidadRepositoryImpl implements NoconformidadRepository {
       final etiqueta = await _etiquetaRepository.obtenerPorCodigo(op);
       return _mapear(etiqueta);
     } on ValidationException {
-      // Fix: 404 del API = etiqueta no encontrada; mismo contrato de antes (null),
-      // el controller ya muestra 'No se encontró un detalle con ese código'.
       return null;
     }
   }
 
-  // Fix: mapea etiqueta → borrador de NC (obs/fotos se llenan en la pantalla de registro).
+  @override
+  Future<void> guardar(Noconformidad item) => _local.guardar(item);
+
   Noconformidad _mapear(Etiqueta etiqueta) {
     return Noconformidad(
       id: 'nc-${etiqueta.codigoProducto}',
