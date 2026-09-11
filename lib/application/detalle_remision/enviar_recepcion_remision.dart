@@ -12,6 +12,8 @@ class EnviarRecepcionRemisionUseCase {
     required String codigoRemision,
     required List<DetallesRemisionDetalles> detalles,
     required Map<String, String> recibidoPorOp,
+    // Fix: antes solo iba en memoria; ahora viaja en POST /recepcion.
+    String observacion = '',
   }) {
     final codigo = codigoRemision.trim();
     if (codigo.isEmpty) {
@@ -28,12 +30,13 @@ class EnviarRecepcionRemisionUseCase {
         .toList();
 
     if (etiquetas.isEmpty) {
-      throw const ValidationException('No hayn');
+      throw const ValidationException('No hay artículos para enviar');
     }
 
     return _repository.enviarRecepcion(
       codigoRemision: codigo,
       etiquetas: etiquetas,
+      observacion: observacion.trim(),
     );
   }
 }

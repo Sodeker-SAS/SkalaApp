@@ -111,14 +111,16 @@ class _DetallesCatidadRecibidoPageState
                         borderRadius: AppBorderRadius.circular,
                       ),
                     ),
-                    onPressed: () {
-                      final value = widget.cantidad.toString();
-                      _recibidoController.text = value;
-                      widget.detallesController.actualizarRecibido(
-                        widget.op,
-                        value,
-                      );
-                    },
+                    onPressed: widget.detallesController.recepcionLocked
+                        ? null
+                        : () {
+                            final value = widget.cantidad.toString();
+                            _recibidoController.text = value;
+                            widget.detallesController.actualizarRecibido(
+                              widget.op,
+                              value,
+                            );
+                          },
                     child: Text(widget.cantidad.toString()),
                   ),
                 );
@@ -133,8 +135,13 @@ class _DetallesCatidadRecibidoPageState
                 inputFormatters: [FilteringTextInputFormatter.digitsOnly],
                 textAlign: TextAlign.center,
                 controller: _recibidoController,
-                onChanged: (value) => widget.detallesController
-                    .actualizarRecibido(widget.op, value),
+                // Fix: recepción locked → no editar RECIBIDO.
+                readOnly: widget.detallesController.recepcionLocked,
+                enabled: true,
+                onChanged: widget.detallesController.recepcionLocked
+                    ? null
+                    : (value) => widget.detallesController
+                        .actualizarRecibido(widget.op, value),
                 decoration: const InputDecoration(
                   isDense: true,
                   contentPadding: EdgeInsets.symmetric(

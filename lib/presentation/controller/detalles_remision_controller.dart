@@ -46,6 +46,7 @@ class InfoEstucturaController extends ChangeNotifier {
       detalleRemisionGeneral = await _cargarDetalleRemisionGeneral(
         consecutivo: consecutivo,
       );
+      _applyFirmasFromGeneral(detalleRemisionGeneral);
     } on AppException catch (e, st) {
       AppLogger.instance.error(
         'Error cargando información de la estructura',
@@ -93,12 +94,16 @@ class InfoEstucturaController extends ChangeNotifier {
   // Fix: lee firmas de sesión (memoria); no hay cache persistente entre arranques.
   Future<void> cargarFirmaLocal() async {
     try {
-      firmaTransportado = await _obtenerFirma(
+      final localTransportado = await _obtenerFirma(
         TipoFirmaRemision.transportadoPor,
       );
-      firmaRecibida = await _obtenerFirma(TipoFirmaRemision.recibidoPor);
+      final localRecibida = await _obtenerFirma(TipoFirmaRemision.recibidoPor);
+      // Fix: sesión gana; si no hay, conservar/usar las del GET.
+      firmaTransportado = localTransportado ?? firmaTransportado;
+      firmaRecibida = localRecibida ?? firmaRecibida;
+      _applyFirmasFromGeneral(detalleRemisionGeneral);
       AppLogger.instance.info(
-        'Firmas sesión: transportado=${firmaTransportado != null}, '
+        'Firmas: transportado=${firmaTransportado != null}, '
         'recibido=${firmaRecibida != null}',
         tag: 'Firma',
       );
@@ -112,5 +117,11 @@ class InfoEstucturaController extends ChangeNotifier {
     } finally {
       notifyListeners();
     }
+  }
+
+  void _applyFirmasFromGeneral(DetalleRemisionGeneral? general) {
+    if (general == null) return;
+    firmaTransportado ??= general.firmaTransportado;
+    firmaRecibida ??= general.firmaRecibida;
   }
 }

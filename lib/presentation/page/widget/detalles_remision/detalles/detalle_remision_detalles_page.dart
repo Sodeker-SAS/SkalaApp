@@ -38,6 +38,19 @@ class DetalleRemisionDetallesPage extends StatelessWidget {
           return const Center(child: CircularProgressIndicator());
         }
 
+        // Fix: hidratar local primero (lock); si no, GET. Tras el frame.
+        if (!detallesController.isHydrated) {
+          WidgetsBinding.instance.addPostFrameCallback((_) {
+            detallesController.hydrate(
+              codigoRemision: codigoRemision,
+              detalles: detalles,
+              observacionEncabezado:
+                  controller.detalleRemisionGeneral?.observacion,
+              hasTransportadorFirma: controller.firmaTransportado != null,
+            );
+          });
+        }
+
         // Fix: firma/observaciones con lista completa; la UI solo muestra filtrados.
         final filtered = detallesController.articulosFiltrados(detalles);
         final mostrarFirma = detallesController.activarFirma(detalles);
@@ -116,6 +129,8 @@ class DetalleRemisionDetallesPage extends StatelessWidget {
 
   Widget _botonesRecibidoMasivo(List<DetallesRemisionDetalles> allDetalles) {
     return DetallesBotonesRecibidoMasivoPage(
+      // Fix: con recepción locked no permitir limpia/rellena.
+      enabled: !detallesController.recepcionLocked,
       onFillAll: () => detallesController.fillAllRecibido(allDetalles),
       onClearAll: () => detallesController.clearAllRecibido(allDetalles),
     );

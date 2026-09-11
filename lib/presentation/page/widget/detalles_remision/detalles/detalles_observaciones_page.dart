@@ -28,12 +28,22 @@ class DetallesObservacionesPageState extends State<DetallesObservacionesPage> {
     _controller = TextEditingController(
       text: widget.detallesController.observaciones,
     );
+    // Fix: hydrate local puede llegar después del initState.
+    widget.detallesController.addListener(_syncObservacionesFromController);
   }
 
   @override
   void dispose() {
+    widget.detallesController.removeListener(_syncObservacionesFromController);
     _controller.dispose();
     super.dispose();
+  }
+
+  void _syncObservacionesFromController() {
+    final nextValue = widget.detallesController.observaciones;
+    if (_controller.text != nextValue) {
+      _controller.text = nextValue;
+    }
   }
 
   @override
@@ -51,7 +61,11 @@ class DetallesObservacionesPageState extends State<DetallesObservacionesPage> {
                 controller: _controller,
                 minLines: 2,
                 maxLines: null,
-                onChanged: widget.detallesController.actualizarObservaciones,
+                // Fix: recepción locked → no editar observaciones.
+                readOnly: widget.detallesController.recepcionLocked,
+                onChanged: widget.detallesController.recepcionLocked
+                    ? null
+                    : widget.detallesController.actualizarObservaciones,
                 decoration: observacionesInputDecoration(
                   context,
                   labelText: 'OBSERVACIONES',

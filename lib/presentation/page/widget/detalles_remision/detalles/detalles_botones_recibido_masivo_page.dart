@@ -8,10 +8,13 @@ class DetallesBotonesRecibidoMasivoPage extends StatelessWidget {
     super.key,
     required this.onFillAll,
     required this.onClearAll,
+    this.enabled = true,
   });
 
   final VoidCallback onFillAll;
   final VoidCallback onClearAll;
+  // Fix: false cuando recepción ya está guardada en local.
+  final bool enabled;
 
   @override
   Widget build(BuildContext context) {
@@ -25,10 +28,14 @@ class DetallesBotonesRecibidoMasivoPage extends StatelessWidget {
             child: SizedBox(
               height: 42,
               child: OutlinedButton.icon(
-                onPressed: onClearAll,
+                onPressed: enabled ? onClearAll : null,
                 style: OutlinedButton.styleFrom(
                   foregroundColor: AppColors.textWhite,
                   backgroundColor: AppColors.danger,
+                  disabledForegroundColor:
+                      AppColors.textWhite.withValues(alpha: 0.6),
+                  disabledBackgroundColor:
+                      AppColors.danger.withValues(alpha: 0.45),
                   side: BorderSide(color: AppColors.danger),
                   shape: RoundedRectangleBorder(
                     borderRadius: AppBorderRadius.circular,
@@ -45,16 +52,19 @@ class DetallesBotonesRecibidoMasivoPage extends StatelessWidget {
               ),
             ),
           ),
-
           const SizedBox(width: 10),
           Expanded(
             child: SizedBox(
               height: 42,
               child: ElevatedButton.icon(
-                onPressed: onFillAll,
+                onPressed: enabled ? onFillAll : null,
                 style: ElevatedButton.styleFrom(
                   backgroundColor: AppColors.success,
                   foregroundColor: AppColors.textWhite,
+                  disabledBackgroundColor:
+                      AppColors.success.withValues(alpha: 0.45),
+                  disabledForegroundColor:
+                      AppColors.textWhite.withValues(alpha: 0.6),
                   elevation: 0,
                   shape: RoundedRectangleBorder(
                     borderRadius: AppBorderRadius.circular,
