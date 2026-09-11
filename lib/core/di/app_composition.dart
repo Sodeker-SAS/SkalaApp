@@ -14,6 +14,7 @@ import 'package:skala/application/firma/obtener_firma.dart';
 import 'package:skala/application/lista_obras/cargar_listas_obras.dart';
 import 'package:skala/application/noconformidades/buscar_noconformidad_por_codigo.dart';
 import 'package:skala/application/noconformidades/cargar_noconformidades.dart';
+import 'package:skala/application/noconformidades/guardar_noconformidad.dart';
 import 'package:skala/application/obras/cargar_obras.dart';
 import 'package:skala/application/remisiones/cargar_remisiones.dart';
 import 'package:skala/application/remisiones/contar_remisiones_pendientes.dart';
@@ -29,7 +30,7 @@ import 'package:skala/data/obras/datasources/remisiones_remote_datasource.dart';
 import 'package:skala/data/obras/datasources/remision_detalle_remote_datasource.dart';
 import 'package:skala/data/obras/detalles_remision/remision_detalle_fetch_cache.dart';
 import 'package:skala/data/obras/repositories/recepcion_remision_repository_impl.dart';
-import 'package:skala/data/seguimiento/datasources/seguimiento_memory_datasource.dart';
+import 'package:skala/data/seguimiento/datasources/seguimiento_local_datasource.dart';
 import 'package:skala/data/seguimiento/repositories/seguimiento_repository_impl.dart';
 import 'package:skala/data/obras/repositories/detalle_remision_general_repository_impl.dart';
 import 'package:skala/data/obras/repositories/detalles_remision_detalles_repository_impl.dart';
@@ -46,6 +47,7 @@ import 'package:skala/core/di/listado_remisiones_obra_composition.dart';
 import 'package:skala/core/di/instalar_composition.dart';
 import 'package:skala/core/di/network_composition.dart';
 import 'package:skala/core/di/scaner_composition.dart';
+import 'package:skala/data/noconformidades/datasources/noconformidad_local_datasource.dart';
 import 'package:skala/data/noconformidades/repositories/noconformidad_repository_impl.dart';
 import 'package:skala/data/obras/listados_estructuras_mock_datasource.dart';
 import 'package:skala/data/obras/repositories/listados_estructura_repository_impl.dart';
@@ -82,7 +84,7 @@ final _networkStatus = networkStatus;
 
 final _remisionesLocalDatasource = RemisionesLocalDatasource(_appDatabase);
 
-final _seguimientoDatasource = SeguimientoMemoryDatasource();
+final _seguimientoDatasource = SeguimientoLocalDatasource();
 final _seguimientoRepository = SeguimientoRepositoryImpl(
   _seguimientoDatasource,
 );
@@ -339,18 +341,20 @@ NoconformidadesController createNoconformidadesController({
     offline: _offlineModeStore,
     network: _networkStatus,
   );
-  final ncRepository = NoconformidadRepositoryImpl(etiquetaRepository);
+  final ncLocal = NoconformidadLocalDatasource();
+  final ncRepository = NoconformidadRepositoryImpl(etiquetaRepository, ncLocal);
   final cargar = CargarNoconformidadesUseCase(ncRepository);
   final buscar = BuscarNoconformidadPorCodigoUseCase(ncRepository);
   final cargarDetalles = CargarDetallesRemisionDetalles(detallesRepository);
-  // Fix: 4.º positional = CargarRemisionesUseCase (OPs por obra sin abrir remisión).
   final cargarRemisiones = CargarRemisionesUseCase(_createRemisionRepository());
+  final guardar = GuardarNoconformidadUseCase(ncRepository);
 
   return NoconformidadesController(
     cargar,
     buscar,
     cargarDetalles,
     cargarRemisiones,
+    guardar,
     codigoRemision: codigoRemision,
     consecutivoObra: consecutivoObra,
   );
