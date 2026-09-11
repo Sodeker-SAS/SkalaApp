@@ -48,3 +48,4 @@ app.*.map.json
 .cursor
 .claude
 tool
+docs
