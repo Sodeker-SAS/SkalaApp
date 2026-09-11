@@ -3,8 +3,10 @@ import 'package:skala/application/auth/iniciar_sesion.dart';
 import 'package:skala/application/auth/obtener_sesion_guardada.dart';
 import 'package:skala/application/auth/restaurar_sesion.dart';
 import 'package:skala/application/detalle_remision/cargar_detalle_remision_general.dart';
+import 'package:skala/application/instalacion/purgar_instalaciones_completadas.dart';
 import 'package:skala/application/detalle_remision/cargar_detalles_remision_detalles.dart';
 import 'package:skala/application/detalle_remision/enviar_recepcion_remision.dart';
+import 'package:skala/application/detalle_remision/obtener_recepcion_local.dart';
 import 'package:skala/application/detalle_remision/validar_firma_remision.dart';
 import 'package:skala/application/firma/enviar_firima_remision.dart';
 import 'package:skala/application/firma/guardar_firma.dart';
@@ -130,8 +132,10 @@ final _remisionDetalleRemoteDatasource = RemisionDetalleRemoteDatasource(
   sessionStore: _authSessionStore,
 );
 
+// Fix: local durable para recepción offline (antes el repo no tenía datasource).
 final _recepcionRemisionRepository = RecepcionRemisionRepositoryImpl(
   RecepcionRemoteDatasource(sessionStore: _authSessionStore),
+  local: recepcionLocalDatasource,
   network: _networkStatus,
   pending: pendingSyncRepository,
 );
@@ -244,13 +248,17 @@ InfoEstucturaController createInfoEstructuraController() {
 
 DetallesRemisionDetallesController createDetallesRemisionDetallesController() {
   const validarFirmaRemision = ValidarFirmaRemisionUseCase();
-  // Fix: el controller exige validar firma + enviar recepción (2 args).
+  // Fix: enviar + leer local para lock offline de RECIBIDO.
   final enviarRecepcion = EnviarRecepcionRemisionUseCase(
+    _recepcionRemisionRepository,
+  );
+  final obtenerRecepcionLocal = ObtenerRecepcionLocalUseCase(
     _recepcionRemisionRepository,
   );
   return DetallesRemisionDetallesController(
     validarFirmaRemision,
     enviarRecepcion,
+    obtenerRecepcionLocal,
   );
 }
 
@@ -267,6 +275,11 @@ InstalarController createInstalarController({
     porcentajeInicial: porcentajeInicial,
   );
 }
+
+// Fix: purga instalaciones cerradas hace 7+ días; wrapper para mantener a
+// presentation importando solo app_composition (patrón del resto del DI).
+PurgarInstalacionesCompletadasUseCase createPurgarInstalacionesCompletadas() =>
+    createPurgarInstalacionesCompletadasWired();
 
 FirmaController createFirmaController({
   required TipoFirmaRemision tipo,

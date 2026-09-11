@@ -17,6 +17,8 @@ class _MenuScopeState extends State<MenuScope> {
     super.initState();
     // Fix: precarga offline al entrar al menú; banner global en MaterialApp.
     _iniciarSyncCache();
+    // Fix: purga instalaciones completadas hace 7+ días; no depende de red.
+    _purgarInstalacionesCompletadas();
   }
 
   Future<void> _iniciarSyncCache() async {
@@ -31,6 +33,25 @@ class _MenuScopeState extends State<MenuScope> {
     } catch (e, st) {
       AppLogger.instance.error(
         'Sync lectura falló',
+        error: e,
+        stackTrace: st,
+        tag: 'SyncCache',
+      );
+    }
+  }
+
+  Future<void> _purgarInstalacionesCompletadas() async {
+    try {
+      final eliminadas = await createPurgarInstalacionesCompletadas()();
+      if (eliminadas > 0) {
+        AppLogger.instance.info(
+          'Purga instalación: $eliminadas eliminadas',
+          tag: 'SyncCache',
+        );
+      }
+    } catch (e, st) {
+      AppLogger.instance.error(
+        'Purga instalación falló',
         error: e,
         stackTrace: st,
         tag: 'SyncCache',

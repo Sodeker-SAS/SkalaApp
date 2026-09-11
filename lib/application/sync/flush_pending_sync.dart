@@ -1,9 +1,11 @@
+import 'package:skala/core/error/app_exception.dart';
 import 'package:skala/core/logging/app_logger.dart';
 import 'package:skala/domian/entities/etiqueta_recepcion.dart';
 import 'package:skala/domian/entities/firma_digital.dart';
 import 'package:skala/domian/entities/tipo_firma_remision.dart';
 import 'package:skala/domian/repositories/etiqueta_repository.dart';
 import 'package:skala/domian/repositories/firma_repository.dart';
+import 'package:skala/domian/repositories/instalacion_repository.dart';
 import 'package:skala/domian/repositories/pending_sync_repository.dart';
 import 'package:skala/domian/repositories/recepcion_remision_repository.dart';
 
@@ -14,17 +16,20 @@ class FlushPendingSync {
     required RecepcionRemisionRepository recepcion,
     required EtiquetaRepository etiqueta,
     required FirmaRepository firma,
+    required InstalacionRepository instalacion,
     AppLogger? logger,
   })  : _pending = pending,
         _recepcion = recepcion,
         _etiqueta = etiqueta,
         _firma = firma,
+        _instalacion = instalacion,
         _logger = logger ?? AppLogger.instance;
 
   final PendingSyncRepository _pending;
   final RecepcionRemisionRepository _recepcion;
   final EtiquetaRepository _etiqueta;
   final FirmaRepository _firma;
+  final InstalacionRepository _instalacion;
   final AppLogger _logger;
 
   Future<int> call() async {
@@ -84,9 +89,12 @@ class FlushPendingSync {
         .where((e) => e.codigoProducto.isNotEmpty)
         .toList();
     if (etiquetas.isEmpty) return;
+    // Fix: reenviar observación encolada junto a las cantidades RECIBIDO.
+    final observacion = (payload['observacion'] as String? ?? '').trim();
     await _recepcion.enviarRecepcion(
       codigoRemision: codigo,
       etiquetas: etiquetas,
+      observacion: observacion,
     );
   }
 
@@ -98,6 +106,22 @@ class FlushPendingSync {
       codigo: codigo,
       porcentaje: porcentaje,
     );
+    // Fix: marca sincronizado (soporte purga 7 días). Si falla, solo se loguea
+    // aquí (no se deja propagar) para no reencolar y reenviar duplicado.
+    try {
+      await _instalacion.marcarSincronizado(codigo);
+    } on StorageException catch (e, st) {
+      _logger.warning(
+        'Porcentaje flusheado; no se pudo marcar sincronizado: $e',
+        tag: 'PendingSync',
+      );
+      _logger.error(
+        'Marcar sincronizado tras flush',
+        error: e,
+        stackTrace: st,
+        tag: 'PendingSync',
+      );
+    }
   }
 
   Future<void> _flushFirma(Map<String, dynamic> payload) async {
