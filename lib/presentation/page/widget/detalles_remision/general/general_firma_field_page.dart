@@ -6,6 +6,7 @@ import 'package:skala/core/build_context_extension.dart';
 import 'package:skala/domian/entities/firma_digital.dart';
 import 'package:skala/presentation/theme/app_border_radius.dart';
 import 'package:skala/presentation/theme/app_color.dart';
+import 'package:skala/presentation/utils/fecha_format_utils.dart';
 
 class GeneralFirmaFieldPage extends StatelessWidget {
   const GeneralFirmaFieldPage({super.key, required this.label, this.firma});
@@ -13,8 +14,8 @@ class GeneralFirmaFieldPage extends StatelessWidget {
   final String label;
   final FirmaDigital? firma;
 
-  // Fix: medidas y decoración compartidas para que los campos sean idénticos.
-  static const double _fieldHeight = 220;
+  // Fix: altura con espacio para fecha bajo el label (fecha_firma_* del API).
+  static const double _fieldHeight = 236;
   static const EdgeInsets _padding = EdgeInsets.fromLTRB(16, 16, 16, 12);
   static const BorderRadius _borderRadius = AppBorderRadius.circular;
 
@@ -28,6 +29,8 @@ class GeneralFirmaFieldPage extends StatelessWidget {
   Widget build(BuildContext context) {
     final fontScale = context.fontScale;
     final imagenFirma = _imagenDesdeFirma(firma);
+    // Fix: fecha_firma_transportador / fecha_firma_recibe_obra vía FirmaDigital.fecha.
+    final fechaFirma = firma?.fecha;
     return Center(
       child: Container(
         width: 500,
@@ -71,6 +74,17 @@ class GeneralFirmaFieldPage extends StatelessWidget {
                 color: AppColors.textBlack,
               ),
             ),
+            if (fechaFirma != null) ...[
+              const SizedBox(height: 4),
+              Text(
+                formatearFechaHoraFirma(fechaFirma),
+                textAlign: TextAlign.center,
+                style: TextStyle(
+                  fontSize: 12 * fontScale,
+                  color: AppColors.textGrey,
+                ),
+              ),
+            ],
           ],
         ),
       ),
