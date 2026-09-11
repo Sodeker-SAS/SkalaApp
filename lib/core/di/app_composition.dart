@@ -7,7 +7,9 @@ import 'package:skala/application/instalacion/purgar_instalaciones_completadas.d
 import 'package:skala/application/detalle_remision/cargar_detalles_remision_detalles.dart';
 import 'package:skala/application/detalle_remision/enviar_recepcion_remision.dart';
 import 'package:skala/application/detalle_remision/obtener_recepcion_local.dart';
+import 'package:skala/application/detalle_remision/purgar_recepciones_completadas.dart';
 import 'package:skala/application/detalle_remision/validar_firma_remision.dart';
+import 'package:skala/application/firma/purgar_firmas_completadas.dart';
 import 'package:skala/application/firma/enviar_firima_remision.dart';
 import 'package:skala/application/firma/guardar_firma.dart';
 import 'package:skala/application/firma/obtener_firma.dart';
@@ -47,6 +49,7 @@ import 'package:skala/core/di/listado_remisiones_obra_composition.dart';
 import 'package:skala/core/di/instalar_composition.dart';
 import 'package:skala/core/di/network_composition.dart';
 import 'package:skala/core/di/scaner_composition.dart';
+import 'package:skala/core/di/sync_purge_composition.dart';
 import 'package:skala/data/noconformidades/datasources/noconformidad_local_datasource.dart';
 import 'package:skala/data/noconformidades/repositories/noconformidad_repository_impl.dart';
 import 'package:skala/data/obras/listados_estructuras_mock_datasource.dart';
@@ -54,6 +57,7 @@ import 'package:skala/data/obras/repositories/listados_estructura_repository_imp
 import 'package:skala/data/obras/remision_mock_datasource.dart';
 import 'package:skala/data/obras/repositories/remision_repository_impl.dart';
 import 'package:skala/data/firma/datasources/firma_local_datasource.dart';
+import 'package:skala/data/firma/datasources/firma_sync_local_datasource.dart';
 import 'package:skala/data/firma/repositories/firma_repository_impl.dart';
 import 'package:skala/domian/entities/tipo_firma_remision.dart';
 import 'package:skala/data/instalacion/datasources/instalacion_local_datasource.dart';
@@ -123,9 +127,14 @@ final _firmaRemoteDatasource = FirmaRemoteDatasource(
   sessionStore: _authSessionStore,
 );
 
+// Fix: auditoría 2026-09-11 (P1) — faltaba syncLocal; enviarFirmaRemision
+// nunca registraba "firma enviada" y listarFirmasGuardadas() siempre
+// devolvía [], así que PurgarFirmasCompletadasUseCase no tenía qué purgar.
+final _firmaSyncLocalDatasource = FirmaSyncLocalDatasource();
 final _firmaRepository = FirmaRepositoryImpl(
   _firmaDatasource,
   _firmaRemoteDatasource,
+  syncLocal: _firmaSyncLocalDatasource,
 );
 
 final _remisionMockDatasource = RemisionMockDatasource();
@@ -282,6 +291,14 @@ InstalarController createInstalarController({
 // presentation importando solo app_composition (patrón del resto del DI).
 PurgarInstalacionesCompletadasUseCase createPurgarInstalacionesCompletadas() =>
     createPurgarInstalacionesCompletadasWired();
+
+// Fix: auditoría 2026-09-11 (P1) — mismos wrappers que instalación pero para
+// firma/recepción, antes inexistentes (ver sync_purge_composition.dart).
+PurgarFirmasCompletadasUseCase createPurgarFirmasCompletadas() =>
+    createPurgarFirmasCompletadasWired(sessionStore: _authSessionStore);
+
+PurgarRecepcionesCompletadasUseCase createPurgarRecepcionesCompletadas() =>
+    createPurgarRecepcionesCompletadasWired(sessionStore: _authSessionStore);
 
 FirmaController createFirmaController({
   required TipoFirmaRemision tipo,

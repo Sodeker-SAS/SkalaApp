@@ -19,6 +19,10 @@ class _MenuScopeState extends State<MenuScope> {
     _iniciarSyncCache();
     // Fix: purga instalaciones completadas hace 7+ días; no depende de red.
     _purgarInstalacionesCompletadas();
+    // Fix: auditoría 2026-09-11 (P1) — firma/recepción tenían el use case de
+    // purga listo pero nunca se llamaba; se agregan junto a instalación.
+    _purgarFirmasCompletadas();
+    _purgarRecepcionesCompletadas();
   }
 
   Future<void> _iniciarSyncCache() async {
@@ -52,6 +56,44 @@ class _MenuScopeState extends State<MenuScope> {
     } catch (e, st) {
       AppLogger.instance.error(
         'Purga instalación falló',
+        error: e,
+        stackTrace: st,
+        tag: 'SyncCache',
+      );
+    }
+  }
+
+  Future<void> _purgarFirmasCompletadas() async {
+    try {
+      final eliminadas = await createPurgarFirmasCompletadas()();
+      if (eliminadas > 0) {
+        AppLogger.instance.info(
+          'Purga firma: $eliminadas eliminadas',
+          tag: 'SyncCache',
+        );
+      }
+    } catch (e, st) {
+      AppLogger.instance.error(
+        'Purga firma falló',
+        error: e,
+        stackTrace: st,
+        tag: 'SyncCache',
+      );
+    }
+  }
+
+  Future<void> _purgarRecepcionesCompletadas() async {
+    try {
+      final eliminadas = await createPurgarRecepcionesCompletadas()();
+      if (eliminadas > 0) {
+        AppLogger.instance.info(
+          'Purga recepción: $eliminadas eliminadas',
+          tag: 'SyncCache',
+        );
+      }
+    } catch (e, st) {
+      AppLogger.instance.error(
+        'Purga recepción falló',
         error: e,
         stackTrace: st,
         tag: 'SyncCache',
