@@ -3,6 +3,7 @@ class Instalacion {
     required this.obra,
     required this.porcentaje,
     this.fechasPasos = const [],
+    this.syncedAt,
   });
 
   final String obra;
@@ -11,4 +12,8 @@ class Instalacion {
 
   // Fix: marca de tiempo por paso del timeline (Anclaje…Entrega); null = sin registro.
   final List<DateTime?> fechasPasos;
+
+  // Fix: cuándo el API confirmó este porcentaje; null = solo local o pendiente
+  // de envío. Se usa para decidir si ya es seguro purgar el registro local.
+  final DateTime? syncedAt;
 }

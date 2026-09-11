@@ -1,11 +1,14 @@
 import 'package:skala/application/instalacion/cargar_instalacion.dart';
 import 'package:skala/application/instalacion/enviar_porcentaje_instalacion.dart';
 import 'package:skala/application/instalacion/guardar_instalacion.dart';
+import 'package:skala/application/instalacion/purgar_instalaciones_completadas.dart';
 import 'package:skala/core/auth/auth_session_store.dart';
 import 'package:skala/core/auth/ensure_remote_session.dart';
 import 'package:skala/core/di/network_composition.dart';
 import 'package:skala/data/auth/etiqueta/datasources/etiqueta_remote_datasource.dart';
 import 'package:skala/data/auth/etiqueta/repositories/etiqueta_repository_impl.dart';
+import 'package:skala/data/instalacion/datasources/instalacion_local_datasource.dart';
+import 'package:skala/data/instalacion/repositories/instalacion_repository_impl.dart';
 import 'package:skala/domian/repositories/instalacion_repository.dart';
 import 'package:skala/presentation/controller/instalar_controller.dart';
 
@@ -38,4 +41,14 @@ InstalarController createInstalarControllerWired({
     obra: obra,
     porcentajeInicial: porcentajeInicial,
   );
+}
+
+// Fix: purga instalaciones cerradas (100%, sincronizadas, sin pendientes) con
+// más de 7 días — se dispara al entrar al menú, no depende de red. Sufijo
+// "Wired" (igual que createInstalarControllerWired) para no chocar con el
+// wrapper del mismo nombre en app_composition.dart.
+PurgarInstalacionesCompletadasUseCase
+createPurgarInstalacionesCompletadasWired() {
+  final repository = InstalacionRepositoryImpl(InstalacionLocalDatasource());
+  return PurgarInstalacionesCompletadasUseCase(repository, pendingSyncRepository);
 }

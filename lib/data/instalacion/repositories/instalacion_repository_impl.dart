@@ -14,4 +14,15 @@ class InstalacionRepositoryImpl implements InstalacionRepository {
   @override
   Future<Instalacion?> leerInstalacion(String obra) =>
       _datasource.leer(obra);
+
+  @override
+  Future<void> marcarSincronizado(String obra) =>
+      _datasource.marcarSincronizado(obra);
+
+  @override
+  Future<List<String>> listarObrasGuardadas() =>
+      _datasource.listarObrasGuardadas();
+
+  @override
+  Future<void> eliminar(String obra) => _datasource.eliminar(obra);
 }

@@ -49,6 +49,22 @@ class GuardarInstalacionUseCase {
         codigoEtiqueta: obraLimpia,
         porcentaje: normalizado,
       );
+      // Fix: marca cuándo el API confirmó el %; lo usa la purga de 7 días.
+      // Fallo al marcar no es un fallo de envío: solo se loguea.
+      try {
+        await _repository.marcarSincronizado(obraLimpia);
+      } on StorageException catch (e, st) {
+        _logger.warning(
+          'Porcentaje enviado; no se pudo marcar sincronizado: $e',
+          tag: 'Instalacion',
+        );
+        _logger.error(
+          'Marcar sincronizado',
+          error: e,
+          stackTrace: st,
+          tag: 'Instalacion',
+        );
+      }
     } on AppException catch (e) {
       final pending = _pending;
       // Fix: local ya guardado; si falla red/auth, encola % para flush.
