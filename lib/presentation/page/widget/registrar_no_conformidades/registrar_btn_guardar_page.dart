@@ -6,9 +6,6 @@ import 'package:skala/presentation/theme/app_border_radius.dart';
 import 'package:skala/presentation/theme/app_color.dart';
 import 'package:skala/presentation/widgets/app_alert_dialog.dart';
 
-// Fix: recibe el controller y las rutas de imagen del padre en vez de
-// duplicarlos como estado local — la duplicación dejaba el controller sin
-// inicializar (crash al guardar) y las imágenes siempre vacías.
 class RegistrarBtnGuardarPage extends StatelessWidget {
   const RegistrarBtnGuardarPage({
     super.key,

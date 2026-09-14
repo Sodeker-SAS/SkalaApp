@@ -74,7 +74,6 @@ class DetalleRemisionDetallesPage extends StatelessWidget {
 
           await controller.cargarFirmaLocal();
 
-          // Fix: cantidades RECIBIDO con la 1.ª firma (transportado), no con la 2.ª.
           if (tipo != TipoFirmaRemision.transportadoPor) return;
 
           final detallesActuales = controller.detallesRemisionDetalles;
