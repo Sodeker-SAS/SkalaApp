@@ -4,7 +4,7 @@ import 'package:intl/intl.dart';
 import 'package:skala/core/auth/auth_session_store.dart';
 import 'package:skala/core/error/app_exception.dart';
 import 'package:skala/core/network/api_client.dart';
-import 'package:skala/domian/entities/tipo_firma_remision.dart';
+import 'package:skala/domain/entities/tipo_firma_remision.dart';
 
 // Fix: POST /api/v1/remision/{codigoRemision}/firmas; el API exige exactamente
 // una key por petición: firma_transportador o firma_recibe_obra.

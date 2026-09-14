@@ -6,8 +6,8 @@ import 'package:skala/core/network/offline_mode_store.dart';
 import 'package:skala/data/obras/datasources/remisiones_local_datasource.dart';
 import 'package:skala/data/obras/datasources/remisiones_remote_datasource.dart';
 import 'package:skala/data/obras/remision_mock_datasource.dart';
-import 'package:skala/domian/entities/remision.dart';
-import 'package:skala/domian/repositories/remision_repository.dart';
+import 'package:skala/domain/entities/remision.dart';
+import 'package:skala/domain/repositories/remision_repository.dart';
 
 // Fix: listado API + cache SQLite; búsqueda por código sigue en mock.
 class RemisionRepositoryImpl implements RemisionRepository {
@@ -35,10 +35,7 @@ class RemisionRepositoryImpl implements RemisionRepository {
   }) async {
     // Fix: solo sin red → local; con red renovar token y usar API.
     if (!await _network.isOnline) {
-      _logger.info(
-        'Sin red; remisiones desde SQLite',
-        tag: 'RemisionesRepo',
-      );
+      _logger.info('Sin red; remisiones desde SQLite', tag: 'RemisionesRepo');
       return _fromCacheOrThrow(
         consecutivoObra,
         const NetworkException('Sin conexión; usando datos locales'),

@@ -1,5 +1,5 @@
 import 'package:skala/core/text/display_text_normalizer.dart';
-import 'package:skala/domian/entities/firma_digital.dart';
+import 'package:skala/domain/entities/firma_digital.dart';
 
 class DetalleRemisionGeneral {
   final int codigoObra;

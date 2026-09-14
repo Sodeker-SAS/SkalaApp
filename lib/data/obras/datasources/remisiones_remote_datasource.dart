@@ -4,7 +4,7 @@ import 'package:skala/core/auth/auth_session_store.dart';
 import 'package:skala/core/error/app_exception.dart';
 import 'package:skala/core/network/api_client.dart';
 import 'package:skala/data/obras/mappers/remision_mapper.dart';
-import 'package:skala/domian/entities/remision.dart';
+import 'package:skala/domain/entities/remision.dart';
 
 /// Fix: listado real GET /api/v1/remisiones?consecutivo_obra=; mapeo en RemisionMapper.
 class RemisionesRemoteDatasource {

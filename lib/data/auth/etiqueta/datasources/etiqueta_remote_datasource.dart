@@ -4,7 +4,7 @@ import 'package:skala/core/auth/auth_session_store.dart';
 import 'package:skala/core/error/app_exception.dart';
 import 'package:skala/core/network/api_client.dart';
 import 'package:skala/data/auth/etiqueta/mappers/etiqueta_mapper.dart';
-import 'package:skala/domian/entities/etiqueta.dart';
+import 'package:skala/domain/entities/etiqueta.dart';
 
 /// Fix: GET /api/v1/etiqueta/{codigo} para el escáner de piezas.
 class EtiquetaRemoteDatasource {

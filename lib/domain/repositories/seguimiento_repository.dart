@@ -1,4 +1,4 @@
-import 'package:skala/domian/entities/seguimiento/publicacion_seguimiento.dart';
+import 'package:skala/domain/entities/seguimiento/publicacion_seguimiento.dart';
 
 abstract class SeguimientoRepository {
   Future<List<PublicacionSeguimiento>> fetchPublicaciones();

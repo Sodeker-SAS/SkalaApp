@@ -1,5 +1,5 @@
-import 'package:skala/domian/entities/seguimiento/publicacion_seguimiento.dart';
-import 'package:skala/domian/repositories/seguimiento_repository.dart';
+import 'package:skala/domain/entities/seguimiento/publicacion_seguimiento.dart';
+import 'package:skala/domain/repositories/seguimiento_repository.dart';
 
 class CargarPublicacionesSeguimientoUseCase {
   CargarPublicacionesSeguimientoUseCase(this._repository);

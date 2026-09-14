@@ -6,7 +6,7 @@ import 'package:skala/core/error/app_exception.dart';
 import 'package:skala/core/error/error_mapper.dart';
 import 'package:skala/core/logging/app_logger.dart';
 import 'package:skala/core/media/firma_image_compressor.dart';
-import 'package:skala/domian/entities/tipo_firma_remision.dart';
+import 'package:skala/domain/entities/tipo_firma_remision.dart';
 
 class FirmaController extends ChangeNotifier {
   FirmaController(

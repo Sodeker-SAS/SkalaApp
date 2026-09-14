@@ -1,4 +1,4 @@
-import 'package:skala/domian/entities/nivel_progreso_instalacion.dart';
+import 'package:skala/domain/entities/nivel_progreso_instalacion.dart';
 
 /// Reglas de negocio del porcentaje de instalación (escala interna 0.0–1.0).
 class PorcentajeInstalacionReglas {

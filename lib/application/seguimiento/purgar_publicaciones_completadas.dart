@@ -1,6 +1,6 @@
 import 'package:skala/core/logging/app_logger.dart';
-import 'package:skala/domian/repositories/pending_sync_repository.dart';
-import 'package:skala/domian/repositories/seguimiento_repository.dart';
+import 'package:skala/domain/repositories/pending_sync_repository.dart';
+import 'package:skala/domain/repositories/seguimiento_repository.dart';
 
 class PurgarPublicacionesCompletadasUseCase {
   PurgarPublicacionesCompletadasUseCase(

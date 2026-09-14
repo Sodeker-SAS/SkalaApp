@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:skala/core/build_context_extension.dart';
-import 'package:skala/domian/entities/detalles_remision/detalles_remision_detalles.dart';
-import 'package:skala/domian/entities/remision.dart';
+import 'package:skala/domain/entities/detalles_remision/detalles_remision_detalles.dart';
+import 'package:skala/domain/entities/remision.dart';
 import 'package:skala/presentation/controller/listado_remisiones_obra_controller.dart';
 import 'package:skala/presentation/page/widget/listado_estructura/detalle_op_inline_list.dart';
 import 'package:skala/presentation/theme/app_border_radius.dart';
@@ -133,9 +133,8 @@ class _RemisionObraCard extends StatelessWidget {
   final bool expandida;
   final VoidCallback onTap;
   final Future<List<DetallesRemisionDetalles>>? detallesFuture;
-  final List<DetallesRemisionDetalles> Function(
-    List<DetallesRemisionDetalles>,
-  ) filterDetalles;
+  final List<DetallesRemisionDetalles> Function(List<DetallesRemisionDetalles>)
+  filterDetalles;
   final Future<void> Function() onAfterInstalar;
 
   @override

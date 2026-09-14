@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:skala/core/build_context_extension.dart';
-import 'package:skala/domian/entities/estado_remision.dart';
-import 'package:skala/domian/entities/obra.dart';
-import 'package:skala/domian/entities/remision.dart';
+import 'package:skala/domain/entities/estado_remision.dart';
+import 'package:skala/domain/entities/obra.dart';
+import 'package:skala/domain/entities/remision.dart';
 import 'package:skala/presentation/controller/lista_remision_controller.dart';
 import 'package:skala/presentation/page/widget/detalles_remision/detalles_remision_page.dart';
 import 'package:skala/presentation/theme/app_border_radius.dart';

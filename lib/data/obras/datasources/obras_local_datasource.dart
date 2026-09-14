@@ -3,7 +3,7 @@ import 'package:skala/core/error/app_exception.dart';
 import 'package:skala/core/logging/app_logger.dart';
 import 'package:skala/data/local/app_database.dart';
 import 'package:skala/data/obras/mappers/obra_local_mapper.dart';
-import 'package:skala/domian/entities/obra.dart';
+import 'package:skala/domain/entities/obra.dart';
 
 // Fix: CRUD SQLite de obras; sin HTTP ni UI.
 class ObrasLocalDatasource {

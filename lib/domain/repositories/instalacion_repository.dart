@@ -1,4 +1,4 @@
-import 'package:skala/domian/entities/instalacion.dart';
+import 'package:skala/domain/entities/instalacion.dart';
 
 abstract class InstalacionRepository {
   Future<void> guardarInstalacion(Instalacion instalacion);

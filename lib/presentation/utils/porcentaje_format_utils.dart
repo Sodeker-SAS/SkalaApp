@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
-import 'package:skala/domian/entities/nivel_progreso_instalacion.dart';
-import 'package:skala/domian/services/porcentaje_instalacion_reglas.dart';
+import 'package:skala/domain/entities/nivel_progreso_instalacion.dart';
+import 'package:skala/domain/services/porcentaje_instalacion_reglas.dart';
 import 'package:skala/presentation/theme/app_color.dart';
 
 // Refactor: solo mapeo visual; las reglas de paso y umbrales viven en domian.
@@ -19,8 +19,9 @@ Color colorNivelProgresoInstalacion(NivelProgresoInstalacion nivel) =>
       NivelProgresoInstalacion.completo => AppColors.success,
     };
 
-Color colorBadgePorcentaje(double porcentaje) =>
-    colorNivelProgresoInstalacion(PorcentajeInstalacionReglas.nivel(porcentaje));
+Color colorBadgePorcentaje(double porcentaje) => colorNivelProgresoInstalacion(
+  PorcentajeInstalacionReglas.nivel(porcentaje),
+);
 
 bool esInstalacionCasiCompleta(double porcentaje) =>
     PorcentajeInstalacionReglas.esCasiCompleto(porcentaje);

@@ -1,5 +1,5 @@
-import 'package:skala/domian/repositories/remision_repository.dart';
-import 'package:skala/domian/services/remision_pendiente_reglas.dart';
+import 'package:skala/domain/repositories/remision_repository.dart';
+import 'package:skala/domain/services/remision_pendiente_reglas.dart';
 
 class ContarRemisionesPendientesUseCase {
   ContarRemisionesPendientesUseCase(this._repository);

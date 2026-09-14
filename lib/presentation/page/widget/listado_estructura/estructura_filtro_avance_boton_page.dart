@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:skala/core/build_context_extension.dart';
-import 'package:skala/domian/entities/nivel_progreso_instalacion.dart';
+import 'package:skala/domain/entities/nivel_progreso_instalacion.dart';
 import 'package:skala/presentation/page/widget/listado_estructura/estructura_filtro_avance_page.dart';
 import 'package:skala/presentation/page/widget/listado_estructura/estructura_filtro_por_boton_avance_page.dart';
 import 'package:skala/presentation/utils/nivel_progreso_instalacion_ui.dart';

@@ -1,7 +1,7 @@
 import 'package:skala/core/error/app_exception.dart';
 import 'package:skala/core/text/display_text_normalizer.dart';
-import 'package:skala/domian/entities/etiqueta.dart';
-import 'package:skala/domian/repositories/etiqueta_repository.dart';
+import 'package:skala/domain/entities/etiqueta.dart';
+import 'package:skala/domain/repositories/etiqueta_repository.dart';
 
 class BuscarEtiquetaPorCodigoUseCase {
   BuscarEtiquetaPorCodigoUseCase(this._repository);

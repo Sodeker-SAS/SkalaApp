@@ -1,6 +1,6 @@
 import 'package:skala/data/obras/detalles_remision/remision_detalle_fetch_cache.dart';
-import 'package:skala/domian/entities/detalles_remision/detalles_remision_detalles.dart';
-import 'package:skala/domian/repositories/detalles_remision/detalles_remision_detalles_repository.dart';
+import 'package:skala/domain/entities/detalles_remision/detalles_remision_detalles.dart';
+import 'package:skala/domain/repositories/detalles_remision/detalles_remision_detalles_repository.dart';
 
 class DetallesRemisionDetallesRepositoryImpl
     implements DetallesRemisionDetallesRepository {
@@ -17,7 +17,8 @@ class DetallesRemisionDetallesRepositoryImpl
   }
 
   @override
-  Future<List<DetallesRemisionDetalles>> fetchDetalleRemisionDetallesCacheados() async {
+  Future<List<DetallesRemisionDetalles>>
+  fetchDetalleRemisionDetallesCacheados() async {
     return _cache.lastOrNull?.detalles ?? const [];
   }
 }

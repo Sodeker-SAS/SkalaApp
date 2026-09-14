@@ -1,15 +1,15 @@
 import 'package:skala/core/error/app_exception.dart';
 import 'package:skala/core/logging/app_logger.dart';
-import 'package:skala/domian/entities/etiqueta_recepcion.dart';
-import 'package:skala/domian/entities/firma_digital.dart';
-import 'package:skala/domian/entities/seguimiento/publicacion_seguimiento.dart';
-import 'package:skala/domian/entities/tipo_firma_remision.dart';
-import 'package:skala/domian/repositories/etiqueta_repository.dart';
-import 'package:skala/domian/repositories/firma_repository.dart';
-import 'package:skala/domian/repositories/instalacion_repository.dart';
-import 'package:skala/domian/repositories/pending_sync_repository.dart';
-import 'package:skala/domian/repositories/recepcion_remision_repository.dart';
-import 'package:skala/domian/repositories/seguimiento_repository.dart';
+import 'package:skala/domain/entities/etiqueta_recepcion.dart';
+import 'package:skala/domain/entities/firma_digital.dart';
+import 'package:skala/domain/entities/seguimiento/publicacion_seguimiento.dart';
+import 'package:skala/domain/entities/tipo_firma_remision.dart';
+import 'package:skala/domain/repositories/etiqueta_repository.dart';
+import 'package:skala/domain/repositories/firma_repository.dart';
+import 'package:skala/domain/repositories/instalacion_repository.dart';
+import 'package:skala/domain/repositories/pending_sync_repository.dart';
+import 'package:skala/domain/repositories/recepcion_remision_repository.dart';
+import 'package:skala/domain/repositories/seguimiento_repository.dart';
 
 /// Fix: al recuperar red, envía recepción/%/firma pendientes guardados en local.
 class FlushPendingSync {

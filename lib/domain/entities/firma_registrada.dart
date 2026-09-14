@@ -1,4 +1,4 @@
-import 'package:skala/domian/entities/tipo_firma_remision.dart';
+import 'package:skala/domain/entities/tipo_firma_remision.dart';
 
 class FirmaRegistrada {
   const FirmaRegistrada({

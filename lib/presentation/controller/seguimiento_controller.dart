@@ -4,8 +4,8 @@ import 'package:skala/application/seguimiento/cargar_publicaciones_seguimiento.d
 import 'package:skala/application/seguimiento/guardar_publicacion_seguimiento.dart';
 import 'package:skala/core/error/app_exception.dart';
 import 'package:skala/core/logging/app_logger.dart';
-import 'package:skala/domian/entities/remision.dart';
-import 'package:skala/domian/entities/seguimiento/publicacion_seguimiento.dart';
+import 'package:skala/domain/entities/remision.dart';
+import 'package:skala/domain/entities/seguimiento/publicacion_seguimiento.dart';
 
 class SeguimientoController extends ChangeNotifier {
   SeguimientoController({

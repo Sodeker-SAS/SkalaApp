@@ -2,8 +2,8 @@ import 'dart:convert';
 
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:skala/core/error/app_exception.dart';
-import 'package:skala/domian/entities/firma_registrada.dart';
-import 'package:skala/domian/entities/tipo_firma_remision.dart';
+import 'package:skala/domain/entities/firma_registrada.dart';
+import 'package:skala/domain/entities/tipo_firma_remision.dart';
 
 class FirmaSyncLocalDatasource {
   static const _prefijo = 'firma_sync_';

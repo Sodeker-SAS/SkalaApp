@@ -6,9 +6,9 @@ import 'package:skala/core/error/app_exception.dart';
 import 'package:skala/core/error/error_mapper.dart';
 import 'package:skala/core/logging/app_logger.dart';
 import 'package:skala/core/text/display_text_normalizer.dart';
-import 'package:skala/domian/entities/detalles_remision/detalles_remision_detalles.dart';
-import 'package:skala/domian/entities/recepcion_registrada.dart';
-import 'package:skala/domian/entities/recibido_estado.dart';
+import 'package:skala/domain/entities/detalles_remision/detalles_remision_detalles.dart';
+import 'package:skala/domain/entities/recepcion_registrada.dart';
+import 'package:skala/domain/entities/recibido_estado.dart';
 import 'package:skala/presentation/utils/recibido_estado_color_utils.dart';
 
 class DetallesRemisionDetallesController extends ChangeNotifier {

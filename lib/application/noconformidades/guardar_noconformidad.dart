@@ -1,5 +1,5 @@
-import 'package:skala/domian/entities/noconformidad/noconformidad.dart';
-import 'package:skala/domian/repositories/noconformidad_repository.dart';
+import 'package:skala/domain/entities/noconformidad/noconformidad.dart';
+import 'package:skala/domain/repositories/noconformidad_repository.dart';
 
 // Fix: nombre alineado al controller (GuardarNoconformidadUseCase).
 class GuardarNoconformidadUseCase {

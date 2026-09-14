@@ -1,10 +1,10 @@
 import 'package:skala/core/logging/app_logger.dart';
 import 'package:skala/data/auth/datasources/auth_remote_datasource.dart';
 import 'package:skala/core/auth/auth_session_store.dart';
-import 'package:skala/domian/entities/credenciales.dart';
-import 'package:skala/domian/entities/sesion.dart';
-import 'package:skala/domian/repositories/auth_repository.dart';
-import 'package:skala/domian/repositories/sesion_local_repository.dart';
+import 'package:skala/domain/entities/credenciales.dart';
+import 'package:skala/domain/entities/sesion.dart';
+import 'package:skala/domain/repositories/auth_repository.dart';
+import 'package:skala/domain/repositories/sesion_local_repository.dart';
 
 // Fix: login + persistencia + store; renovación silenciosa sin refresh API.
 class AuthRepositoryImpl implements AuthRepository {

@@ -1,8 +1,8 @@
 import 'package:skala/core/error/app_exception.dart';
 import 'package:skala/core/logging/app_logger.dart';
 import 'package:skala/core/network/network_status.dart';
-import 'package:skala/domian/entities/remision.dart';
-import 'package:skala/domian/repositories/detalles_remision/detalles_remision_general_repository.dart';
+import 'package:skala/domain/entities/remision.dart';
+import 'package:skala/domain/repositories/detalles_remision/detalles_remision_general_repository.dart';
 
 /// Fix: precarga detalles al listar obra; solo GET si falta en SQLite + throttle.
 class PrecargarDetallesRemisionesUseCase {
@@ -27,10 +27,7 @@ class PrecargarDetallesRemisionesUseCase {
   }) async {
     if (remisiones.isEmpty) return;
     if (!await _network.isOnline) {
-      _logger.info(
-        'Precarga detalle omitida: sin red',
-        tag: 'PrecargaDetalle',
-      );
+      _logger.info('Precarga detalle omitida: sin red', tag: 'PrecargaDetalle');
       return;
     }
 

@@ -1,6 +1,6 @@
 import 'package:skala/data/obras/detalles_remision/remision_detalle_fetch_cache.dart';
-import 'package:skala/domian/entities/detalles_remision/detalles_remision_general.dart';
-import 'package:skala/domian/repositories/detalles_remision/detalles_remision_general_repository.dart';
+import 'package:skala/domain/entities/detalles_remision/detalles_remision_general.dart';
+import 'package:skala/domain/repositories/detalles_remision/detalles_remision_general_repository.dart';
 
 class DetalleRemisionGeneralRepositoryImpl
     implements DetalleRemisionGeneralRepository {

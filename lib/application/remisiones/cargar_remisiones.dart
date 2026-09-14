@@ -1,6 +1,6 @@
 import 'package:skala/core/error/app_exception.dart';
-import 'package:skala/domian/entities/remision.dart';
-import 'package:skala/domian/repositories/remision_repository.dart';
+import 'package:skala/domain/entities/remision.dart';
+import 'package:skala/domain/repositories/remision_repository.dart';
 
 class CargarRemisionesUseCase {
   CargarRemisionesUseCase(this._repository);

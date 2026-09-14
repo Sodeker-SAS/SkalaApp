@@ -7,8 +7,8 @@ import 'package:skala/core/error/app_exception.dart';
 import 'package:skala/core/error/error_mapper.dart';
 import 'package:skala/core/logging/app_logger.dart';
 import 'package:skala/core/text/display_text_normalizer.dart';
-import 'package:skala/domian/entities/estado_remision.dart';
-import 'package:skala/domian/entities/remision.dart';
+import 'package:skala/domain/entities/estado_remision.dart';
+import 'package:skala/domain/entities/remision.dart';
 import 'package:skala/presentation/utils/fecha_format_utils.dart';
 
 class ListadoRemisionController extends ChangeNotifier {
@@ -139,10 +139,7 @@ class ListadoRemisionController extends ChangeNotifier {
     super.dispose();
   }
 
-  ListadoRemisionController(
-    this._cargarRemisiones,
-    this._precargarDetalles,
-  ) {
+  ListadoRemisionController(this._cargarRemisiones, this._precargarDetalles) {
     buscarremisioncontroller.addListener(notifyListeners);
   }
 

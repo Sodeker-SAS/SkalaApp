@@ -2,10 +2,10 @@ import 'dart:convert';
 
 import 'package:skala/core/error/app_exception.dart';
 import 'package:skala/core/logging/app_logger.dart';
-import 'package:skala/domian/entities/firma_digital.dart';
-import 'package:skala/domian/entities/tipo_firma_remision.dart';
-import 'package:skala/domian/repositories/firma_repository.dart';
-import 'package:skala/domian/repositories/pending_sync_repository.dart';
+import 'package:skala/domain/entities/firma_digital.dart';
+import 'package:skala/domain/entities/tipo_firma_remision.dart';
+import 'package:skala/domain/repositories/firma_repository.dart';
+import 'package:skala/domain/repositories/pending_sync_repository.dart';
 
 class EnviarFirimaRemision {
   EnviarFirimaRemision(

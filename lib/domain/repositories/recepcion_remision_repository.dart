@@ -1,5 +1,5 @@
-import 'package:skala/domian/entities/etiqueta_recepcion.dart';
-import 'package:skala/domian/entities/recepcion_registrada.dart';
+import 'package:skala/domain/entities/etiqueta_recepcion.dart';
+import 'package:skala/domain/entities/recepcion_registrada.dart';
 
 abstract class RecepcionRemisionRepository {
   Future<void> enviarRecepcion({

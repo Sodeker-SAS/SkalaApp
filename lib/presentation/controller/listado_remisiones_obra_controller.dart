@@ -7,9 +7,9 @@ import 'package:skala/core/error/app_exception.dart';
 import 'package:skala/core/error/error_mapper.dart';
 import 'package:skala/core/logging/app_logger.dart';
 import 'package:skala/core/text/display_text_normalizer.dart';
-import 'package:skala/domian/entities/detalles_remision/detalles_remision_detalles.dart';
-import 'package:skala/domian/entities/nivel_progreso_instalacion.dart';
-import 'package:skala/domian/entities/remision.dart';
+import 'package:skala/domain/entities/detalles_remision/detalles_remision_detalles.dart';
+import 'package:skala/domain/entities/nivel_progreso_instalacion.dart';
+import 'package:skala/domain/entities/remision.dart';
 import 'package:skala/presentation/utils/porcentaje_format_utils.dart';
 
 // Fix: "Listado de estructuras" mostraba mock sin relación con la obra; ahora
@@ -84,7 +84,9 @@ class ListadoRemisionesObraController extends ChangeNotifier {
     final termino = normalizeDisplayText(buscarController.text);
     if (termino.isEmpty) return todas.toList();
 
-    return todas.where((remision) => _coincideBusqueda(remision, termino)).toList();
+    return todas
+        .where((remision) => _coincideBusqueda(remision, termino))
+        .toList();
   }
 
   // Fix: busca por código de remisión y, si ya se resolvió (ver
@@ -144,7 +146,9 @@ class ListadoRemisionesObraController extends ChangeNotifier {
     notifyListeners();
   }
 
-  Future<List<DetallesRemisionDetalles>>? detallesFuture(String codigoRemision) {
+  Future<List<DetallesRemisionDetalles>>? detallesFuture(
+    String codigoRemision,
+  ) {
     return _detallesCache[codigoRemision];
   }
 

@@ -1,6 +1,6 @@
 import 'package:skala/core/logging/app_logger.dart';
-import 'package:skala/domian/repositories/instalacion_repository.dart';
-import 'package:skala/domian/repositories/pending_sync_repository.dart';
+import 'package:skala/domain/repositories/instalacion_repository.dart';
+import 'package:skala/domain/repositories/pending_sync_repository.dart';
 
 /// Fix: libera SharedPreferences de instalaciones ya cerradas. Solo borra si
 /// está al 100% (cerrada, no va a recibir más pasos), el API ya confirmó el

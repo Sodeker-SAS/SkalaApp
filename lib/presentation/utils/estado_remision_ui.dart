@@ -1,4 +1,4 @@
-import 'package:skala/domian/entities/estado_remision.dart';
+import 'package:skala/domain/entities/estado_remision.dart';
 
 // Fix: labels alineados al enum ampliado (borrador/despachado/recibidoobra); finalizado ya no existe.
 String estadoRemisionLabel(EstadoRemision estado) => switch (estado) {

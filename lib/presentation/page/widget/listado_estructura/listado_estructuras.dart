@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:go_router/go_router.dart';
 import 'package:skala/core/di/app_composition.dart';
-import 'package:skala/domian/entities/obra.dart';
+import 'package:skala/domain/entities/obra.dart';
 import 'package:skala/presentation/controller/listado_remisiones_obra_controller.dart';
 import 'package:skala/presentation/page/widget/listado_estructura/estructura_filtro_avance_boton_page.dart';
 import 'package:skala/presentation/page/widget/listado_estructura/remisiones_obra_listado_page.dart';

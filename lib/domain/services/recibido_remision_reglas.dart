@@ -1,5 +1,5 @@
-import 'package:skala/domian/entities/detalles_remision/detalles_remision_detalles.dart';
-import 'package:skala/domian/entities/recibido_estado.dart';
+import 'package:skala/domain/entities/detalles_remision/detalles_remision_detalles.dart';
+import 'package:skala/domain/entities/recibido_estado.dart';
 
 /// Reglas de negocio para RECIBIDO vs CANTIDAD en detalle de remisión.
 class RecibidoRemisionReglas {

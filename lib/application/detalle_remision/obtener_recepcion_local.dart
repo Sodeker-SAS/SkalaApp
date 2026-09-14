@@ -1,5 +1,5 @@
-import 'package:skala/domian/entities/recepcion_registrada.dart';
-import 'package:skala/domian/repositories/recepcion_remision_repository.dart';
+import 'package:skala/domain/entities/recepcion_registrada.dart';
+import 'package:skala/domain/repositories/recepcion_remision_repository.dart';
 
 /// Fix: lee recepción ya guardada en local (offline o post-firma) para bloquear reedición.
 class ObtenerRecepcionLocalUseCase {

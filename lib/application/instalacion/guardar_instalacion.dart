@@ -1,10 +1,10 @@
 import 'package:skala/application/instalacion/enviar_porcentaje_instalacion.dart';
 import 'package:skala/core/error/app_exception.dart';
 import 'package:skala/core/logging/app_logger.dart';
-import 'package:skala/domian/entities/instalacion.dart';
-import 'package:skala/domian/repositories/instalacion_repository.dart';
-import 'package:skala/domian/repositories/pending_sync_repository.dart';
-import 'package:skala/domian/services/porcentaje_instalacion_reglas.dart';
+import 'package:skala/domain/entities/instalacion.dart';
+import 'package:skala/domain/repositories/instalacion_repository.dart';
+import 'package:skala/domain/repositories/pending_sync_repository.dart';
+import 'package:skala/domain/services/porcentaje_instalacion_reglas.dart';
 
 class GuardarInstalacionUseCase {
   GuardarInstalacionUseCase(
@@ -12,8 +12,8 @@ class GuardarInstalacionUseCase {
     this._enviarPorcentaje, {
     PendingSyncRepository? pending,
     AppLogger? logger,
-  })  : _pending = pending,
-        _logger = logger ?? AppLogger.instance;
+  }) : _pending = pending,
+       _logger = logger ?? AppLogger.instance;
 
   final InstalacionRepository _repository;
   final EnviarPorcentajeInstalacionUseCase _enviarPorcentaje;
@@ -41,8 +41,9 @@ class GuardarInstalacionUseCase {
       ),
     );
 
-    final porcentajeApi =
-        PorcentajeInstalacionReglas.porcentajeEntero(normalizado).toDouble();
+    final porcentajeApi = PorcentajeInstalacionReglas.porcentajeEntero(
+      normalizado,
+    ).toDouble();
 
     try {
       await _enviarPorcentaje(
@@ -78,10 +79,7 @@ class GuardarInstalacionUseCase {
         PendingSyncEntry(
           id: 'porcentaje_$obraLimpia',
           type: PendingSyncEntry.typePorcentaje,
-          payload: {
-            'codigo': obraLimpia,
-            'porcentaje': porcentajeApi,
-          },
+          payload: {'codigo': obraLimpia, 'porcentaje': porcentajeApi},
           createdAtIso: DateTime.now().toIso8601String(),
         ),
       );

@@ -5,7 +5,7 @@ import 'package:skala/core/error/app_exception.dart';
 import 'package:skala/core/logging/app_logger.dart';
 import 'package:skala/core/network/api_client.dart';
 import 'package:skala/data/obras/mappers/contrato_obra_mapper.dart';
-import 'package:skala/domian/entities/obra.dart';
+import 'package:skala/domain/entities/obra.dart';
 
 class ObrasRemoteDatasource {
   ObrasRemoteDatasource({

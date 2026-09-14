@@ -1,5 +1,5 @@
 import 'package:skala/core/text/display_text_normalizer.dart';
-import 'package:skala/domian/entities/remision.dart';
+import 'package:skala/domain/entities/remision.dart';
 
 class RemisionMockDatasource {
   // Fix: firma alineada al repo; mock aún ignora consecutivo_obra.

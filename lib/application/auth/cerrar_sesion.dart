@@ -1,4 +1,4 @@
-import 'package:skala/domian/repositories/auth_repository.dart';
+import 'package:skala/domain/repositories/auth_repository.dart';
 
 class CerrarSesionUseCase {
   CerrarSesionUseCase(this._repository);

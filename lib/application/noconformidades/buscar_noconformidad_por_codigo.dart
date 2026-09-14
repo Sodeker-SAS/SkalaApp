@@ -1,6 +1,6 @@
 import 'package:skala/core/text/display_text_normalizer.dart';
-import 'package:skala/domian/entities/noconformidad/noconformidad.dart';
-import 'package:skala/domian/repositories/noconformidad_repository.dart';
+import 'package:skala/domain/entities/noconformidad/noconformidad.dart';
+import 'package:skala/domain/repositories/noconformidad_repository.dart';
 
 // Fix: el QR solo entrega un String; la fuente real es detalles remisión vía el repo NC.
 class BuscarNoconformidadPorCodigoUseCase {

@@ -1,6 +1,6 @@
 import 'package:skala/core/network/offline_mode_store.dart';
 import 'package:skala/data/sync/pending_sync_local_datasource.dart';
-import 'package:skala/domian/repositories/pending_sync_repository.dart';
+import 'package:skala/domain/repositories/pending_sync_repository.dart';
 
 // Fix: repo de cola local; notifica contador a OfflineModeStore para el icono.
 class PendingSyncRepositoryImpl implements PendingSyncRepository {

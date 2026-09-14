@@ -1,6 +1,6 @@
-import 'package:skala/domian/entities/firma_digital.dart';
-import 'package:skala/domian/entities/firma_registrada.dart';
-import 'package:skala/domian/entities/tipo_firma_remision.dart';
+import 'package:skala/domain/entities/firma_digital.dart';
+import 'package:skala/domain/entities/firma_registrada.dart';
+import 'package:skala/domain/entities/tipo_firma_remision.dart';
 
 abstract class FirmaRepository {
   Future<void> guardarFirma(FirmaDigital firma, TipoFirmaRemision tipo);

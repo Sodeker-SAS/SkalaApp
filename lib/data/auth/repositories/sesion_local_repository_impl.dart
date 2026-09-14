@@ -1,7 +1,7 @@
 import 'package:skala/data/auth/datasources/sesion_local_datasource.dart';
-import 'package:skala/domian/entities/credenciales.dart';
-import 'package:skala/domian/entities/sesion.dart';
-import 'package:skala/domian/repositories/sesion_local_repository.dart';
+import 'package:skala/domain/entities/credenciales.dart';
+import 'package:skala/domain/entities/sesion.dart';
+import 'package:skala/domain/repositories/sesion_local_repository.dart';
 
 class SesionLocalRepositoryImpl implements SesionLocalRepository {
   SesionLocalRepositoryImpl(this._datasource);

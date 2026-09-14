@@ -2,7 +2,7 @@ import 'package:skala/core/error/app_exception.dart';
 import 'package:skala/core/logging/app_logger.dart';
 import 'package:skala/data/local/app_database.dart';
 import 'package:skala/data/obras/mappers/remision_local_mapper.dart';
-import 'package:skala/domian/entities/remision.dart';
+import 'package:skala/domain/entities/remision.dart';
 
 class RemisionesLocalDatasource {
   RemisionesLocalDatasource(this._db, {AppLogger? logger})

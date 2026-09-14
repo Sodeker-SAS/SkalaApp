@@ -1,6 +1,6 @@
 import 'package:skala/core/logging/app_logger.dart';
-import 'package:skala/domian/repositories/firma_repository.dart';
-import 'package:skala/domian/repositories/pending_sync_repository.dart';
+import 'package:skala/domain/repositories/firma_repository.dart';
+import 'package:skala/domain/repositories/pending_sync_repository.dart';
 
 class PurgarFirmasCompletadasUseCase {
   PurgarFirmasCompletadasUseCase(

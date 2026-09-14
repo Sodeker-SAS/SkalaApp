@@ -1,6 +1,6 @@
 import 'package:skala/core/error/app_exception.dart';
-import 'package:skala/domian/repositories/etiqueta_repository.dart';
-import 'package:skala/domian/services/porcentaje_instalacion_reglas.dart';
+import 'package:skala/domain/repositories/etiqueta_repository.dart';
+import 'package:skala/domain/services/porcentaje_instalacion_reglas.dart';
 
 /// Fix: POST /etiqueta/{codigo}/porcentaje-instalacion; API espera 0–100.
 class EnviarPorcentajeInstalacionUseCase {
@@ -20,8 +20,9 @@ class EnviarPorcentajeInstalacionUseCase {
     }
 
     // Fix: UI usa fracción 0–1; el body de la doc usa porcentaje_instalacion 0–100.
-    final porcentajeApi =
-        PorcentajeInstalacionReglas.porcentajeEntero(porcentaje).toDouble();
+    final porcentajeApi = PorcentajeInstalacionReglas.porcentajeEntero(
+      porcentaje,
+    ).toDouble();
 
     return _repository.actualizarPorcentajeInstalacion(
       codigo: codigo,

@@ -1,4 +1,4 @@
-import 'package:skala/domian/entities/etiqueta.dart';
+import 'package:skala/domain/entities/etiqueta.dart';
 
 /// Fix: JSON de GET /api/v1/etiqueta/{codigo} → entidad de dominio.
 class EtiquetaMapper {

@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:skala/core/build_context_extension.dart';
-import 'package:skala/domian/entities/detalles_remision/detalles_remision_general.dart';
-import 'package:skala/domian/entities/firma_digital.dart';
-import 'package:skala/domian/entities/obra.dart';
-import 'package:skala/domian/entities/remision.dart';
+import 'package:skala/domain/entities/detalles_remision/detalles_remision_general.dart';
+import 'package:skala/domain/entities/firma_digital.dart';
+import 'package:skala/domain/entities/obra.dart';
+import 'package:skala/domain/entities/remision.dart';
 import 'package:skala/presentation/page/widget/detalles_remision/general/general_firma_field_page.dart';
 import 'package:skala/presentation/theme/app_border_radius.dart';
 import 'package:skala/presentation/theme/app_color.dart';

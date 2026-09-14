@@ -1,11 +1,14 @@
 import 'package:skala/data/local/app_database_schema.dart';
-import 'package:skala/domian/entities/etiqueta.dart';
+import 'package:skala/domain/entities/etiqueta.dart';
 
 // Fix: mapeo SQLite ↔ Etiqueta en data/; dominio sin columnas SQL.
 abstract final class EtiquetaLocalMapper {
   static String get table => AppDatabaseSchema.tableEtiquetas;
 
-  static Map<String, Object?> toRow(Etiqueta etiqueta, {required String syncedAt}) {
+  static Map<String, Object?> toRow(
+    Etiqueta etiqueta, {
+    required String syncedAt,
+  }) {
     return {
       'codigo_producto': etiqueta.codigoProducto,
       'pieza': etiqueta.pieza,

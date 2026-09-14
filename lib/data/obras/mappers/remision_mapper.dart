@@ -1,7 +1,7 @@
 import 'package:intl/intl.dart';
 import 'package:skala/core/logging/app_logger.dart';
-import 'package:skala/domian/entities/estado_remision.dart';
-import 'package:skala/domian/entities/remision.dart';
+import 'package:skala/domain/entities/estado_remision.dart';
+import 'package:skala/domain/entities/remision.dart';
 
 /// Fix: mapper estilo SicotApp; JSON /remisiones → Remision sin tumbar la lista.
 class RemisionMapper {

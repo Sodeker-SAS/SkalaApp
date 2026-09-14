@@ -1,7 +1,7 @@
 import 'package:skala/data/local/app_database_schema.dart';
 import 'package:skala/data/obras/mappers/remision_detalle_mapper.dart';
-import 'package:skala/domian/entities/detalles_remision/detalles_remision_detalles.dart';
-import 'package:skala/domian/entities/detalles_remision/detalles_remision_general.dart';
+import 'package:skala/domain/entities/detalles_remision/detalles_remision_detalles.dart';
+import 'package:skala/domain/entities/detalles_remision/detalles_remision_general.dart';
 
 // Fix: SQLite ↔ RemisionDetalleMapped; sin HTTP ni UI.
 abstract final class RemisionDetalleLocalMapper {

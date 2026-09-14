@@ -2,8 +2,8 @@ import 'dart:convert';
 
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:skala/core/error/app_exception.dart';
-import 'package:skala/domian/entities/estado_noconformidad.dart';
-import 'package:skala/domian/entities/noconformidad/noconformidad.dart';
+import 'package:skala/domain/entities/estado_noconformidad.dart';
+import 'package:skala/domain/entities/noconformidad/noconformidad.dart';
 
 class NoconformidadLocalDatasource {
   static const String _key = 'noconformidades_registradas';

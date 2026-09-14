@@ -3,12 +3,12 @@ import 'dart:convert';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:skala/core/error/app_exception.dart';
 import 'package:skala/core/logging/app_logger.dart';
-import 'package:skala/domian/repositories/pending_sync_repository.dart';
+import 'package:skala/domain/repositories/pending_sync_repository.dart';
 
 // Fix: cola de envíos offline en prefs; sin UI ni HTTP.
 class PendingSyncLocalDatasource {
   PendingSyncLocalDatasource({AppLogger? logger})
-      : _logger = logger ?? AppLogger.instance;
+    : _logger = logger ?? AppLogger.instance;
 
   static const _key = 'pending_sync_queue_v1';
 

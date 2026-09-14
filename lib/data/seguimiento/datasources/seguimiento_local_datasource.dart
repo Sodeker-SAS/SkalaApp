@@ -2,7 +2,7 @@ import 'dart:convert';
 
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:skala/core/error/app_exception.dart';
-import 'package:skala/domian/entities/seguimiento/publicacion_seguimiento.dart';
+import 'package:skala/domain/entities/seguimiento/publicacion_seguimiento.dart';
 
 class SeguimientoLocalDatasource {
   static const String _key = 'seguimiento_publicaciones';

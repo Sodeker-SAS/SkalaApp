@@ -1,8 +1,8 @@
 import 'package:intl/intl.dart';
 import 'package:skala/core/logging/app_logger.dart';
-import 'package:skala/domian/entities/detalles_remision/detalles_remision_detalles.dart';
-import 'package:skala/domian/entities/detalles_remision/detalles_remision_general.dart';
-import 'package:skala/domian/entities/firma_digital.dart';
+import 'package:skala/domain/entities/detalles_remision/detalles_remision_detalles.dart';
+import 'package:skala/domain/entities/detalles_remision/detalles_remision_general.dart';
+import 'package:skala/domain/entities/firma_digital.dart';
 
 /// Resultado de GET /api/v1/remision/{consecutivo} (data.encabezado + data.detalles).
 class RemisionDetalleMapped {

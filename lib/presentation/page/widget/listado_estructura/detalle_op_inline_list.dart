@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:skala/core/build_context_extension.dart';
-import 'package:skala/domian/entities/detalles_remision/detalles_remision_detalles.dart';
-import 'package:skala/domian/entities/listado_estructuras.dart';
+import 'package:skala/domain/entities/detalles_remision/detalles_remision_detalles.dart';
+import 'package:skala/domain/entities/listado_estructuras.dart';
 import 'package:skala/presentation/page/widget/listado_estructura/estructura_avance_ring_page.dart';
 import 'package:skala/presentation/theme/app_border_radius.dart';
 import 'package:skala/presentation/theme/app_color.dart';
@@ -77,10 +77,7 @@ class DetalleOpInlineList extends StatelessWidget {
 
 // Fix: navega a /instalar con codigo_producto + specs API (alto/ancho/vidrio/acabado).
 class _DetalleOpCard extends StatelessWidget {
-  const _DetalleOpCard({
-    required this.detalle,
-    this.onAfterInstalar,
-  });
+  const _DetalleOpCard({required this.detalle, this.onAfterInstalar});
 
   final DetallesRemisionDetalles detalle;
   final Future<void> Function()? onAfterInstalar;

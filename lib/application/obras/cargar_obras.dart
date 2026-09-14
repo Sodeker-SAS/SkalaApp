@@ -1,6 +1,6 @@
 import 'package:skala/core/logging/app_logger.dart';
-import 'package:skala/domian/entities/obra.dart';
-import 'package:skala/domian/repositories/obra_repository.dart';
+import 'package:skala/domain/entities/obra.dart';
+import 'package:skala/domain/repositories/obra_repository.dart';
 
 class CargarObrasUseCase {
   CargarObrasUseCase(this._repository, {AppLogger? logger})

@@ -5,8 +5,8 @@ import 'package:skala/core/network/network_status.dart';
 import 'package:skala/core/network/offline_mode_store.dart';
 import 'package:skala/data/auth/etiqueta/datasources/etiqueta_local_datasource.dart';
 import 'package:skala/data/auth/etiqueta/datasources/etiqueta_remote_datasource.dart';
-import 'package:skala/domian/entities/etiqueta.dart';
-import 'package:skala/domian/repositories/etiqueta_repository.dart';
+import 'package:skala/domain/entities/etiqueta.dart';
+import 'package:skala/domain/repositories/etiqueta_repository.dart';
 
 /// Fix: con red renueva token si hace falta; luego GET etiqueta. Con
 /// local/network configurados, cachea en SQLite y cae a ese cache sin red

@@ -1,7 +1,7 @@
 import 'package:skala/data/seguimiento/datasources/seguimiento_local_datasource.dart';
 import 'package:skala/data/seguimiento/datasources/seguimiento_remote_datasource.dart';
-import 'package:skala/domian/entities/seguimiento/publicacion_seguimiento.dart';
-import 'package:skala/domian/repositories/seguimiento_repository.dart';
+import 'package:skala/domain/entities/seguimiento/publicacion_seguimiento.dart';
+import 'package:skala/domain/repositories/seguimiento_repository.dart';
 
 class SeguimientoRepositoryImpl implements SeguimientoRepository {
   SeguimientoRepositoryImpl(this._local, this._remote);

@@ -1,7 +1,7 @@
 import 'package:intl/intl.dart';
 import 'package:skala/core/logging/app_logger.dart';
-import 'package:skala/domian/entities/estado_obra.dart';
-import 'package:skala/domian/entities/obra.dart';
+import 'package:skala/domain/entities/estado_obra.dart';
+import 'package:skala/domain/entities/obra.dart';
 
 /// Fix: mapper al estilo SicotApp; JSON /contratos → Obra sin tumbar la lista.
 class ContratoObraMapper {

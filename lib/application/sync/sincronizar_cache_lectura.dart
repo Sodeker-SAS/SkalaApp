@@ -1,7 +1,7 @@
 import 'package:skala/core/auth/ensure_remote_session.dart';
 import 'package:skala/core/logging/app_logger.dart';
 import 'package:skala/core/network/network_status.dart';
-import 'package:skala/domian/repositories/obra_repository.dart';
+import 'package:skala/domain/repositories/obra_repository.dart';
 
 /// Fix: al menú solo cachea obras; remisiones/detalle se precargan al abrir listado.
 class SincronizarCacheLectura {
@@ -34,10 +34,15 @@ class SincronizarCacheLectura {
       return const SyncCacheResult(skipped: true);
     }
 
-    _logger.info('Iniciando sync lectura offline (solo obras)', tag: 'SyncCache');
+    _logger.info(
+      'Iniciando sync lectura offline (solo obras)',
+      tag: 'SyncCache',
+    );
 
     final obras = await _obras.fetchObras();
-    final sinConsecutivo = obras.where((o) => o.referencia.trim().isEmpty).length;
+    final sinConsecutivo = obras
+        .where((o) => o.referencia.trim().isEmpty)
+        .length;
 
     // Fix: no precargar remisiones/detalle aquí — evitaba 429 y jank al menú.
     _logger.info(

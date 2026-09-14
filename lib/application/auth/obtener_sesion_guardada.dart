@@ -1,5 +1,5 @@
-import 'package:skala/domian/entities/sesion.dart';
-import 'package:skala/domian/repositories/sesion_local_repository.dart';
+import 'package:skala/domain/entities/sesion.dart';
+import 'package:skala/domain/repositories/sesion_local_repository.dart';
 
 class ObtenerSesionGuardadaUseCase {
   ObtenerSesionGuardadaUseCase(this._repository);

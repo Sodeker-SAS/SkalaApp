@@ -3,8 +3,8 @@ import 'dart:convert';
 import 'package:skala/core/error/app_exception.dart';
 import 'package:skala/core/logging/app_logger.dart';
 import 'package:skala/core/network/api_client.dart';
-import 'package:skala/domian/entities/credenciales.dart';
-import 'package:skala/domian/entities/sesion.dart';
+import 'package:skala/domain/entities/credenciales.dart';
+import 'package:skala/domain/entities/sesion.dart';
 
 class AuthRemoteDatasource {
   AuthRemoteDatasource({ApiClient? apiClient})

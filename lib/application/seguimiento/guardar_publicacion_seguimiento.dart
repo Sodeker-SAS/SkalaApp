@@ -4,9 +4,9 @@ import 'dart:io';
 import 'package:skala/core/error/app_exception.dart';
 import 'package:skala/core/logging/app_logger.dart';
 import 'package:skala/core/media/seguimiento_image_compressor.dart';
-import 'package:skala/domian/entities/seguimiento/publicacion_seguimiento.dart';
-import 'package:skala/domian/repositories/pending_sync_repository.dart';
-import 'package:skala/domian/repositories/seguimiento_repository.dart';
+import 'package:skala/domain/entities/seguimiento/publicacion_seguimiento.dart';
+import 'package:skala/domain/repositories/pending_sync_repository.dart';
+import 'package:skala/domain/repositories/seguimiento_repository.dart';
 
 class GuardarPublicacionSeguimientoUseCase {
   GuardarPublicacionSeguimientoUseCase(

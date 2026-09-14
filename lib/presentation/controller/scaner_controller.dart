@@ -4,9 +4,9 @@ import 'package:skala/application/etiquetas/buscar_etiqueta_por_codigo.dart';
 import 'package:skala/core/error/app_exception.dart';
 import 'package:skala/core/error/error_mapper.dart';
 import 'package:skala/core/logging/app_logger.dart';
-import 'package:skala/domian/entities/etiqueta.dart';
-import 'package:skala/domian/entities/obra.dart';
-import 'package:skala/domian/entities/remision.dart';
+import 'package:skala/domain/entities/etiqueta.dart';
+import 'package:skala/domain/entities/obra.dart';
+import 'package:skala/domain/entities/remision.dart';
 import 'package:skala/presentation/page/widget/detalles_remision/detalles_remision_page.dart';
 
 class ScanerController extends ChangeNotifier {

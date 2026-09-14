@@ -2,7 +2,7 @@ import 'dart:io';
 
 import 'package:flutter/material.dart';
 import 'package:skala/core/build_context_extension.dart';
-import 'package:skala/domian/entities/seguimiento/publicacion_seguimiento.dart';
+import 'package:skala/domain/entities/seguimiento/publicacion_seguimiento.dart';
 import 'package:skala/presentation/controller/seguimiento_controller.dart';
 import 'package:skala/presentation/page/seguimiento_imagen_viewer_page.dart';
 import 'package:skala/presentation/theme/app_border_radius.dart';

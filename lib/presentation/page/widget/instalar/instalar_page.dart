@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:go_router/go_router.dart';
 import 'package:skala/core/di/app_composition.dart';
-import 'package:skala/domian/entities/listado_estructuras.dart';
+import 'package:skala/domain/entities/listado_estructuras.dart';
 import 'package:skala/presentation/controller/instalar_controller.dart';
 import 'package:skala/presentation/page/widget/instalar/instalar_informacion_instalacion_card_page.dart';
 import 'package:skala/presentation/theme/app_color.dart';

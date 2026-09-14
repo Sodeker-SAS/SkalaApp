@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:skala/domian/entities/recibido_estado.dart';
+import 'package:skala/domain/entities/recibido_estado.dart';
 import 'package:skala/presentation/theme/app_color.dart';
 
 class RecibidoEstadoColorUtils {

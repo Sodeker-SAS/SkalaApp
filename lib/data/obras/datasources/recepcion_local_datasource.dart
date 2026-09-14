@@ -2,8 +2,8 @@ import 'dart:convert';
 
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:skala/core/error/app_exception.dart';
-import 'package:skala/domian/entities/etiqueta_recepcion.dart';
-import 'package:skala/domian/entities/recepcion_registrada.dart';
+import 'package:skala/domain/entities/etiqueta_recepcion.dart';
+import 'package:skala/domain/entities/recepcion_registrada.dart';
 
 class RecepcionLocalDatasource {
   static const _prefijo = 'recepcion_etiquetas_';

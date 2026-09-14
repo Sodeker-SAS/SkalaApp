@@ -1,4 +1,4 @@
-import 'package:skala/domian/entities/nivel_progreso_instalacion.dart';
+import 'package:skala/domain/entities/nivel_progreso_instalacion.dart';
 
 // Fix: textos de chips de filtro; todos es solo UI, no lo devuelve PorcentajeInstalacionReglas.nivel.
 String nivelProgresoInstalacionLabel(NivelProgresoInstalacion nivel) =>

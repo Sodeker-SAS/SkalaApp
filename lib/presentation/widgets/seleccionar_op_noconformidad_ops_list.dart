@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:skala/core/build_context_extension.dart';
-import 'package:skala/domian/entities/detalles_remision/detalles_remision_detalles.dart';
+import 'package:skala/domain/entities/detalles_remision/detalles_remision_detalles.dart';
 import 'package:skala/presentation/theme/app_color.dart';
 import 'package:skala/presentation/theme/busqueda_input_decoration.dart';
 

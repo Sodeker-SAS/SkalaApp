@@ -1,6 +1,6 @@
-import 'package:skala/domian/entities/detalles_remision/detalles_remision_detalles.dart';
-import 'package:skala/domian/entities/recibido_estado.dart';
-import 'package:skala/domian/services/recibido_remision_reglas.dart';
+import 'package:skala/domain/entities/detalles_remision/detalles_remision_detalles.dart';
+import 'package:skala/domain/entities/recibido_estado.dart';
+import 'package:skala/domain/services/recibido_remision_reglas.dart';
 
 class ValidarFirmaRemisionUseCase {
   const ValidarFirmaRemisionUseCase();

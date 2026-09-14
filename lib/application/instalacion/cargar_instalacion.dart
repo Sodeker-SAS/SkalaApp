@@ -1,5 +1,5 @@
-import 'package:skala/domian/entities/instalacion.dart';
-import 'package:skala/domian/repositories/instalacion_repository.dart';
+import 'package:skala/domain/entities/instalacion.dart';
+import 'package:skala/domain/repositories/instalacion_repository.dart';
 
 class CargarInstalacionUseCase {
   CargarInstalacionUseCase(this._repository);

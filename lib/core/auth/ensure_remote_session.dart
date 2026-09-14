@@ -1,14 +1,11 @@
 import 'package:skala/core/auth/auth_session_store.dart';
 import 'package:skala/core/logging/app_logger.dart';
-import 'package:skala/domian/repositories/auth_repository.dart';
+import 'package:skala/domain/repositories/auth_repository.dart';
 
 /// Fix: con red, renueva token vencido antes del GET; no confunde sesión con offline.
 class EnsureRemoteSession {
-  EnsureRemoteSession(
-    this._auth,
-    this._sessionStore, {
-    AppLogger? logger,
-  }) : _logger = logger ?? AppLogger.instance;
+  EnsureRemoteSession(this._auth, this._sessionStore, {AppLogger? logger})
+    : _logger = logger ?? AppLogger.instance;
 
   final AuthRepository _auth;
   final AuthSessionStore _sessionStore;

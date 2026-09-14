@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:skala/core/build_context_extension.dart';
-import 'package:skala/domian/entities/listado_estructuras.dart';
+import 'package:skala/domain/entities/listado_estructuras.dart';
 import 'package:skala/presentation/controller/instalar_controller.dart';
 import 'package:skala/presentation/page/widget/instalar/instalar_estructura_especificaciones_panel.dart';
 import 'package:skala/presentation/page/widget/instalar/intalar_progresos_btn_page.dart';

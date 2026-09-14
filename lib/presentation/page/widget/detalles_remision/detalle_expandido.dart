@@ -2,7 +2,7 @@ import 'dart:io';
 
 import 'package:flutter/material.dart';
 import 'package:skala/core/build_context_extension.dart';
-import 'package:skala/domian/entities/noconformidad/noconformidad.dart';
+import 'package:skala/domain/entities/noconformidad/noconformidad.dart';
 import 'package:skala/presentation/theme/app_color.dart';
 import 'package:skala/presentation/utils/noconformidad_media_picker.dart';
 

@@ -2,7 +2,7 @@ import 'dart:convert';
 
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:skala/core/error/app_exception.dart';
-import 'package:skala/domian/entities/instalacion.dart';
+import 'package:skala/domain/entities/instalacion.dart';
 
 class InstalacionLocalDatasource {
   static const _prefijoPorcentaje = 'instalacion_porcentaje_';
@@ -30,10 +30,7 @@ class InstalacionLocalDatasource {
           .toList();
       await prefs.setString(_keyFechas(instalacion.obra), jsonEncode(millis));
     } catch (e) {
-      throw StorageException(
-        'No se pudo guardar la instalación',
-        cause: e,
-      );
+      throw StorageException('No se pudo guardar la instalación', cause: e);
     }
   }
 
@@ -68,10 +65,7 @@ class InstalacionLocalDatasource {
         syncedAt: syncedAt,
       );
     } catch (e) {
-      throw StorageException(
-        'No se pudo leer la instalación',
-        cause: e,
-      );
+      throw StorageException('No se pudo leer la instalación', cause: e);
     }
   }
 
@@ -115,10 +109,7 @@ class InstalacionLocalDatasource {
       await prefs.remove(_keyFechas(obra));
       await prefs.remove(_keySyncedAt(obra));
     } catch (e) {
-      throw StorageException(
-        'No se pudo eliminar la instalación',
-        cause: e,
-      );
+      throw StorageException('No se pudo eliminar la instalación', cause: e);
     }
   }
 }

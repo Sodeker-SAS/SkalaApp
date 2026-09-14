@@ -1,7 +1,7 @@
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:skala/core/error/app_exception.dart';
-import 'package:skala/domian/entities/credenciales.dart';
-import 'package:skala/domian/entities/sesion.dart';
+import 'package:skala/domain/entities/credenciales.dart';
+import 'package:skala/domain/entities/sesion.dart';
 
 class SesionLocalDatasource {
   static const _keyUsuario = 'sesion_usuario';

@@ -4,8 +4,8 @@ import 'package:skala/core/error/app_exception.dart';
 import 'package:skala/core/error/error_mapper.dart';
 import 'package:skala/core/logging/app_logger.dart';
 import 'package:skala/core/text/display_text_normalizer.dart';
-import 'package:skala/domian/entities/obra.dart';
-import 'package:skala/domian/entities/estado_obra.dart';
+import 'package:skala/domain/entities/obra.dart';
+import 'package:skala/domain/entities/estado_obra.dart';
 
 class ListaObrasController extends ChangeNotifier {
   final TextEditingController buscarcontroller = TextEditingController();

@@ -1,5 +1,5 @@
-import 'package:skala/domian/entities/credenciales.dart';
-import 'package:skala/domian/entities/sesion.dart';
+import 'package:skala/domain/entities/credenciales.dart';
+import 'package:skala/domain/entities/sesion.dart';
 
 abstract class AuthRepository {
   Future<Sesion> iniciarSesion(Credenciales credenciales);

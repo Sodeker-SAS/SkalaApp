@@ -1,5 +1,5 @@
-import 'package:skala/domian/entities/sesion.dart';
-import 'package:skala/domian/repositories/auth_repository.dart';
+import 'package:skala/domain/entities/sesion.dart';
+import 'package:skala/domain/repositories/auth_repository.dart';
 
 class RestaurarSesionUseCase {
   RestaurarSesionUseCase(this._repository);

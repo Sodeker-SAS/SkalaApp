@@ -3,10 +3,10 @@ import 'package:skala/core/logging/app_logger.dart';
 import 'package:skala/core/network/network_status.dart';
 import 'package:skala/data/obras/datasources/recepcion_local_datasource.dart';
 import 'package:skala/data/obras/datasources/recepcion_remote_datasource.dart';
-import 'package:skala/domian/entities/etiqueta_recepcion.dart';
-import 'package:skala/domian/entities/recepcion_registrada.dart';
-import 'package:skala/domian/repositories/pending_sync_repository.dart';
-import 'package:skala/domian/repositories/recepcion_remision_repository.dart';
+import 'package:skala/domain/entities/etiqueta_recepcion.dart';
+import 'package:skala/domain/entities/recepcion_registrada.dart';
+import 'package:skala/domain/repositories/pending_sync_repository.dart';
+import 'package:skala/domain/repositories/recepcion_remision_repository.dart';
 
 class RecepcionRemisionRepositoryImpl implements RecepcionRemisionRepository {
   RecepcionRemisionRepositoryImpl(

@@ -1,4 +1,4 @@
-import 'package:skala/domian/entities/etiqueta.dart';
+import 'package:skala/domain/entities/etiqueta.dart';
 
 /// Fix: contrato para consultar etiqueta por código escaneado (API real en data/).
 abstract class EtiquetaRepository {

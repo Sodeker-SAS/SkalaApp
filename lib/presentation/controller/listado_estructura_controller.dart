@@ -3,8 +3,8 @@ import 'package:skala/application/lista_obras/cargar_listas_obras.dart';
 import 'package:skala/core/error/app_exception.dart';
 import 'package:skala/core/error/error_mapper.dart';
 import 'package:skala/core/logging/app_logger.dart';
-import 'package:skala/domian/entities/listado_estructuras.dart';
-import 'package:skala/domian/entities/nivel_progreso_instalacion.dart';
+import 'package:skala/domain/entities/listado_estructuras.dart';
+import 'package:skala/domain/entities/nivel_progreso_instalacion.dart';
 import 'package:skala/presentation/utils/porcentaje_format_utils.dart';
 
 class ListadoEstructurasController extends ChangeNotifier {

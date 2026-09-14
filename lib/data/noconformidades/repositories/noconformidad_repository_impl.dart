@@ -1,10 +1,10 @@
 import 'package:skala/core/error/app_exception.dart';
 import 'package:skala/data/noconformidades/datasources/noconformidad_local_datasource.dart';
-import 'package:skala/domian/entities/estado_noconformidad.dart';
-import 'package:skala/domian/entities/etiqueta.dart';
-import 'package:skala/domian/entities/noconformidad/noconformidad.dart';
-import 'package:skala/domian/repositories/etiqueta_repository.dart';
-import 'package:skala/domian/repositories/noconformidad_repository.dart';
+import 'package:skala/domain/entities/estado_noconformidad.dart';
+import 'package:skala/domain/entities/etiqueta.dart';
+import 'package:skala/domain/entities/noconformidad/noconformidad.dart';
+import 'package:skala/domain/repositories/etiqueta_repository.dart';
+import 'package:skala/domain/repositories/noconformidad_repository.dart';
 
 class NoconformidadRepositoryImpl implements NoconformidadRepository {
   NoconformidadRepositoryImpl(this._etiquetaRepository, this._local);

@@ -1,4 +1,4 @@
-import 'package:skala/domian/entities/etiqueta_recepcion.dart';
+import 'package:skala/domain/entities/etiqueta_recepcion.dart';
 
 class RecepcionRegistrada {
   const RecepcionRegistrada({

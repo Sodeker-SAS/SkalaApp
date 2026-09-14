@@ -5,8 +5,8 @@ import 'package:skala/core/network/network_status.dart';
 import 'package:skala/core/network/offline_mode_store.dart';
 import 'package:skala/data/obras/datasources/obras_local_datasource.dart';
 import 'package:skala/data/obras/datasources/obras_remote_datasource.dart';
-import 'package:skala/domian/entities/obra.dart';
-import 'package:skala/domian/repositories/obra_repository.dart';
+import 'package:skala/domain/entities/obra.dart';
+import 'package:skala/domain/repositories/obra_repository.dart';
 
 class ObrasRepositoryImpl implements ObraRepository {
   ObrasRepositoryImpl(
@@ -29,10 +29,7 @@ class ObrasRepositoryImpl implements ObraRepository {
   Future<List<Obra>> fetchObras() async {
     // Fix: solo sin red → local; con red renovar token y usar API.
     if (!await _network.isOnline) {
-      _logger.info(
-        'Sin red; obras desde SQLite',
-        tag: 'ObrasRepo',
-      );
+      _logger.info('Sin red; obras desde SQLite', tag: 'ObrasRepo');
       return _fromCacheOrThrow(
         const NetworkException('Sin conexión; usando datos locales'),
       );
@@ -48,10 +45,7 @@ class ObrasRepositoryImpl implements ObraRepository {
       final obras = await _remote.fetchObras();
       // Fix: remoto vacío → local del día/caché (mismo criterio SicotApp).
       if (obras.isEmpty) {
-        _logger.info(
-          'API obras vacío; intentando SQLite',
-          tag: 'ObrasRepo',
-        );
+        _logger.info('API obras vacío; intentando SQLite', tag: 'ObrasRepo');
         final cached = await _local.fetchAll();
         if (cached.isNotEmpty) {
           _offline.markCached();
@@ -82,10 +76,7 @@ class ObrasRepositoryImpl implements ObraRepository {
   }
 
   Future<List<Obra>> _fromCacheOrThrow(AppException cause) async {
-    _logger.info(
-      'Leyendo obras de SQLite ($cause)',
-      tag: 'ObrasRepo',
-    );
+    _logger.info('Leyendo obras de SQLite ($cause)', tag: 'ObrasRepo');
     final cached = await _local.fetchAll();
     if (cached.isEmpty) {
       throw NetworkException(

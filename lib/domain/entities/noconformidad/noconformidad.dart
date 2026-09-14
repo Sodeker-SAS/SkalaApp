@@ -1,4 +1,4 @@
-import 'package:skala/domian/entities/estado_noconformidad.dart';
+import 'package:skala/domain/entities/estado_noconformidad.dart';
 
 // Fix: registro de no conformidad; observación/fotos se completan en pantalla de registro.
 class Noconformidad {

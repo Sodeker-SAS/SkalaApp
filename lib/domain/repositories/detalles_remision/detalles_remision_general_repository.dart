@@ -1,4 +1,4 @@
-import 'package:skala/domian/entities/detalles_remision/detalles_remision_general.dart';
+import 'package:skala/domain/entities/detalles_remision/detalles_remision_general.dart';
 
 abstract class DetalleRemisionGeneralRepository {
   // Fix: un encabezado por GET /remision/{consecutivo} (ya no lista mock).

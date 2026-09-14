@@ -3,10 +3,10 @@ import 'package:skala/core/logging/app_logger.dart';
 import 'package:skala/data/firma/datasources/firma_local_datasource.dart';
 import 'package:skala/data/firma/datasources/firma_remote_datasource.dart';
 import 'package:skala/data/firma/datasources/firma_sync_local_datasource.dart';
-import 'package:skala/domian/entities/firma_digital.dart';
-import 'package:skala/domian/entities/firma_registrada.dart';
-import 'package:skala/domian/entities/tipo_firma_remision.dart';
-import 'package:skala/domian/repositories/firma_repository.dart';
+import 'package:skala/domain/entities/firma_digital.dart';
+import 'package:skala/domain/entities/firma_registrada.dart';
+import 'package:skala/domain/entities/tipo_firma_remision.dart';
+import 'package:skala/domain/repositories/firma_repository.dart';
 
 class FirmaRepositoryImpl implements FirmaRepository {
   FirmaRepositoryImpl(

@@ -1,4 +1,4 @@
-import 'package:skala/domian/entities/noconformidad/noconformidad.dart';
+import 'package:skala/domain/entities/noconformidad/noconformidad.dart';
 
 // Refactor: NC se registra desde detalles de remisión (escaneo por OP).
 abstract class NoconformidadRepository {

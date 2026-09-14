@@ -3,7 +3,7 @@ import 'dart:convert';
 import 'package:skala/core/auth/auth_session_store.dart';
 import 'package:skala/core/error/app_exception.dart';
 import 'package:skala/core/network/api_client.dart';
-import 'package:skala/domian/entities/etiqueta_recepcion.dart';
+import 'package:skala/domain/entities/etiqueta_recepcion.dart';
 
 class RecepcionRemoteDatasource {
   RecepcionRemoteDatasource({

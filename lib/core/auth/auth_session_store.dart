@@ -1,4 +1,4 @@
-import 'package:skala/domian/entities/sesion.dart';
+import 'package:skala/domain/entities/sesion.dart';
 
 class AuthSessionStore {
   Sesion? _sesion;

@@ -5,11 +5,11 @@ import 'package:skala/application/firma/obtener_firma.dart';
 import 'package:skala/core/error/app_exception.dart';
 import 'package:skala/core/error/error_mapper.dart';
 import 'package:skala/core/logging/app_logger.dart';
-import 'package:skala/domian/entities/detalles_remision/detalles_remision_detalles.dart';
-import 'package:skala/domian/entities/detalles_remision/detalles_remision_general.dart';
-import 'package:skala/domian/entities/firma_digital.dart';
-import 'package:skala/domian/entities/tipo_firma_remision.dart';
-import 'package:skala/domian/services/firma_remision_reglas.dart';
+import 'package:skala/domain/entities/detalles_remision/detalles_remision_detalles.dart';
+import 'package:skala/domain/entities/detalles_remision/detalles_remision_general.dart';
+import 'package:skala/domain/entities/firma_digital.dart';
+import 'package:skala/domain/entities/tipo_firma_remision.dart';
+import 'package:skala/domain/services/firma_remision_reglas.dart';
 
 class InfoEstucturaController extends ChangeNotifier {
   InfoEstucturaController(

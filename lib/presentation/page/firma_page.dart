@@ -4,7 +4,7 @@ import 'package:go_router/go_router.dart';
 import 'package:signature/signature.dart';
 import 'package:skala/core/build_context_extension.dart';
 import 'package:skala/core/di/app_composition.dart';
-import 'package:skala/domian/entities/tipo_firma_remision.dart';
+import 'package:skala/domain/entities/tipo_firma_remision.dart';
 import 'package:skala/presentation/controller/firma_controller.dart';
 import 'package:skala/presentation/theme/app_border_radius.dart';
 import 'package:skala/presentation/theme/app_color.dart';

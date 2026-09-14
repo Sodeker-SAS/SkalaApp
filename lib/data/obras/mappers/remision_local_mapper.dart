@@ -1,5 +1,5 @@
 import 'package:skala/data/local/app_database_schema.dart';
-import 'package:skala/domian/entities/remision.dart';
+import 'package:skala/domain/entities/remision.dart';
 
 // Fix: mapeo SQLite ↔ Remision en data/; dominio sin columnas SQL.
 abstract final class RemisionLocalMapper {

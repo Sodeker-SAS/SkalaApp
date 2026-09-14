@@ -4,7 +4,7 @@ import 'package:go_router/go_router.dart';
 import 'package:skala/core/build_context_extension.dart';
 import 'package:skala/core/di/app_composition.dart';
 import 'package:skala/core/logging/app_logger.dart';
-import 'package:skala/domian/entities/obra.dart';
+import 'package:skala/domain/entities/obra.dart';
 import 'package:skala/presentation/controller/lista_remision_controller.dart';
 import 'package:skala/presentation/page/widget/lista_remision/remision_filtro_por_boton_landscape_page.dart';
 import 'package:skala/presentation/page/widget/lista_remision/remision_listado_page.dart';

@@ -1,7 +1,7 @@
 import 'package:skala/core/error/app_exception.dart';
-import 'package:skala/domian/entities/credenciales.dart';
-import 'package:skala/domian/entities/sesion.dart';
-import 'package:skala/domian/repositories/auth_repository.dart';
+import 'package:skala/domain/entities/credenciales.dart';
+import 'package:skala/domain/entities/sesion.dart';
+import 'package:skala/domain/repositories/auth_repository.dart';
 
 class IniciarSesionUseCase {
   IniciarSesionUseCase(this._repository);

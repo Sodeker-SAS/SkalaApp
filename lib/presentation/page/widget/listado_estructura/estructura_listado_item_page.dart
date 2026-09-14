@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:skala/core/build_context_extension.dart';
-import 'package:skala/domian/entities/listado_estructuras.dart' as entity;
+import 'package:skala/domain/entities/listado_estructuras.dart' as entity;
 import 'package:skala/presentation/page/widget/listado_estructura/estructura_avance_ring_page.dart';
 import 'package:skala/presentation/theme/app_border_radius.dart';
 import 'package:skala/presentation/theme/app_color.dart';

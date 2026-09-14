@@ -1,6 +1,6 @@
-import 'package:skala/domian/entities/listado_estructuras.dart';
-import 'package:skala/domian/repositories/instalacion_repository.dart';
-import 'package:skala/domian/repositories/listado_estructura_repository.dart';
+import 'package:skala/domain/entities/listado_estructuras.dart';
+import 'package:skala/domain/repositories/instalacion_repository.dart';
+import 'package:skala/domain/repositories/listado_estructura_repository.dart';
 
 class CargarListasObras {
   CargarListasObras(this._repository, this._instalacionRepository);

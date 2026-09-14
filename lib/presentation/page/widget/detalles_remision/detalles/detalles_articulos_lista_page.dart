@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:skala/core/build_context_extension.dart';
-import 'package:skala/domian/entities/detalles_remision/detalles_remision_detalles.dart';
+import 'package:skala/domain/entities/detalles_remision/detalles_remision_detalles.dart';
 import 'package:skala/presentation/controller/detalles_remision_detalles_controller.dart';
 import 'package:skala/presentation/page/widget/detalles_remision/detalles/detalles_catidad_recibido_page.dart';
 import 'package:skala/presentation/theme/app_border_radius.dart';

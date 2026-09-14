@@ -1,5 +1,5 @@
 import 'package:skala/data/local/app_database_schema.dart';
-import 'package:skala/domian/entities/obra.dart';
+import 'package:skala/domain/entities/obra.dart';
 
 // Fix: mapeo SQLite ↔ Obra en data/; dominio no conoce columnas SQL.
 abstract final class ObraLocalMapper {
@@ -39,8 +39,7 @@ abstract final class ObraLocalMapper {
         DateTime.tryParse(fechaRaw) ?? DateTime.fromMillisecondsSinceEpoch(0);
     final consecutivo = (row['consecutivo'] as String?) ?? '';
     // Fix: local_* no es consecutivo API; referencia vacía (remisiones necesitan API id).
-    final referencia =
-        consecutivo.startsWith('local_') ? '' : consecutivo;
+    final referencia = consecutivo.startsWith('local_') ? '' : consecutivo;
 
     return Obra(
       nombreobra: (row['nombre'] as String?) ?? '',
