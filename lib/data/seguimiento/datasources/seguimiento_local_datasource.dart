@@ -4,8 +4,6 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:skala/core/error/app_exception.dart';
 import 'package:skala/domian/entities/seguimiento/publicacion_seguimiento.dart';
 
-// Fix: persistencia local de publicaciones de seguimiento (antes solo en
-// memoria vía SeguimientoMemoryDatasource; se perdían al reiniciar la app).
 class SeguimientoLocalDatasource {
   static const String _key = 'seguimiento_publicaciones';
 
@@ -40,6 +38,44 @@ class SeguimientoLocalDatasource {
     }
   }
 
+  Future<void> marcarSincronizado(String id) async {
+    try {
+      final actuales = await _leerTodas();
+      final index = actuales.indexWhere((p) => p.id == id);
+      if (index == -1) return;
+
+      final actual = actuales[index];
+      actuales[index] = PublicacionSeguimiento(
+        id: actual.id,
+        texto: actual.texto,
+        codigosRemision: actual.codigosRemision,
+        fecha: actual.fecha,
+        rutasImagen: actual.rutasImagen,
+        syncedAt: DateTime.now(),
+      );
+      await _guardarTodas(actuales);
+    } catch (e) {
+      throw StorageException(
+        'No se pudo marcar la publicación como sincronizada',
+        cause: e,
+      );
+    }
+  }
+
+  // Fix: soporte purga — elimina una publicación ya confirmada y fuera de retención.
+  Future<void> eliminar(String id) async {
+    try {
+      final actuales = await _leerTodas();
+      actuales.removeWhere((p) => p.id == id);
+      await _guardarTodas(actuales);
+    } catch (e) {
+      throw StorageException(
+        'No se pudo eliminar la publicación de seguimiento',
+        cause: e,
+      );
+    }
+  }
+
   Future<List<PublicacionSeguimiento>> _leerTodas() async {
     try {
       final prefs = await SharedPreferences.getInstance();
@@ -60,25 +96,36 @@ class SeguimientoLocalDatasource {
   }
 
   Map<String, dynamic> _toJson(PublicacionSeguimiento p) => {
-        'id': p.id,
-        'texto': p.texto,
-        'codigosRemision': p.codigosRemision,
-        'fecha': p.fecha.toIso8601String(),
-        'rutasImagen': p.rutasImagen,
-      };
+    'id': p.id,
+    'texto': p.texto,
+    'codigosRemision': p.codigosRemision,
+    'fecha': p.fecha.toIso8601String(),
+    'rutasImagen': p.rutasImagen,
+    // Fix: faltaba persistir syncedAt — se perdía apenas se releía la lista,
+    // dejando la purga sin nada que borrar aunque marcarSincronizado corriera.
+    'syncedAtIso': p.syncedAt?.toIso8601String(),
+  };
 
   PublicacionSeguimiento _fromJson(Map<String, dynamic> json) {
+    final syncedIso = json['syncedAtIso'] as String?;
     return PublicacionSeguimiento(
       id: (json['id'] as String?) ?? '',
       texto: (json['texto'] as String?) ?? '',
       codigosRemision:
           (json['codigosRemision'] as List?)?.whereType<String>().toList() ??
-              const [],
-      fecha: DateTime.tryParse((json['fecha'] as String?) ?? '') ??
-          DateTime.now(),
+          const [],
+      fecha:
+          DateTime.tryParse((json['fecha'] as String?) ?? '') ?? DateTime.now(),
       rutasImagen:
           (json['rutasImagen'] as List?)?.whereType<String>().toList() ??
-              const [],
+          const [],
+      syncedAt: syncedIso != null ? DateTime.tryParse(syncedIso) : null,
     );
+  }
+
+  Future<void> _guardarTodas(List<PublicacionSeguimiento> items) async {
+    final prefs = await SharedPreferences.getInstance();
+    final encoded = jsonEncode(items.map(_toJson).toList());
+    await prefs.setString(_key, encoded);
   }
 }

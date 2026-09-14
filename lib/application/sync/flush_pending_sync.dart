@@ -2,12 +2,14 @@ import 'package:skala/core/error/app_exception.dart';
 import 'package:skala/core/logging/app_logger.dart';
 import 'package:skala/domian/entities/etiqueta_recepcion.dart';
 import 'package:skala/domian/entities/firma_digital.dart';
+import 'package:skala/domian/entities/seguimiento/publicacion_seguimiento.dart';
 import 'package:skala/domian/entities/tipo_firma_remision.dart';
 import 'package:skala/domian/repositories/etiqueta_repository.dart';
 import 'package:skala/domian/repositories/firma_repository.dart';
 import 'package:skala/domian/repositories/instalacion_repository.dart';
 import 'package:skala/domian/repositories/pending_sync_repository.dart';
 import 'package:skala/domian/repositories/recepcion_remision_repository.dart';
+import 'package:skala/domian/repositories/seguimiento_repository.dart';
 
 /// Fix: al recuperar red, envía recepción/%/firma pendientes guardados en local.
 class FlushPendingSync {
@@ -17,19 +19,22 @@ class FlushPendingSync {
     required EtiquetaRepository etiqueta,
     required FirmaRepository firma,
     required InstalacionRepository instalacion,
+    required SeguimientoRepository seguimiento,
     AppLogger? logger,
-  })  : _pending = pending,
-        _recepcion = recepcion,
-        _etiqueta = etiqueta,
-        _firma = firma,
-        _instalacion = instalacion,
-        _logger = logger ?? AppLogger.instance;
+  }) : _pending = pending,
+       _recepcion = recepcion,
+       _etiqueta = etiqueta,
+       _firma = firma,
+       _instalacion = instalacion,
+       _seguimiento = seguimiento,
+       _logger = logger ?? AppLogger.instance;
 
   final PendingSyncRepository _pending;
   final RecepcionRemisionRepository _recepcion;
   final EtiquetaRepository _etiqueta;
   final FirmaRepository _firma;
   final InstalacionRepository _instalacion;
+  final SeguimientoRepository _seguimiento;
   final AppLogger _logger;
 
   Future<int> call() async {
@@ -56,7 +61,10 @@ class FlushPendingSync {
         // Fix: dejar el resto en cola; no borrar si falló el envío.
       }
     }
-    _logger.info('Flush pendientes: $flushed/${items.length}', tag: 'PendingSync');
+    _logger.info(
+      'Flush pendientes: $flushed/${items.length}',
+      tag: 'PendingSync',
+    );
     return flushed;
   }
 
@@ -68,8 +76,13 @@ class FlushPendingSync {
         await _flushPorcentaje(item.payload);
       case PendingSyncEntry.typeFirma:
         await _flushFirma(item.payload);
+      case PendingSyncEntry.typeSeguimiento:
+        await _flushSeguimiento(item.payload);
       default:
-        _logger.warning('Tipo pending desconocido: ${item.type}', tag: 'PendingSync');
+        _logger.warning(
+          'Tipo pending desconocido: ${item.type}',
+          tag: 'PendingSync',
+        );
         await _pending.remove(item.id);
     }
   }
@@ -142,6 +155,30 @@ class FlushPendingSync {
       firma: FirmaDigital(firmaB64: firmaB64, fecha: fecha),
       tipo: tipo,
     );
+  }
+
+  Future<void> _flushSeguimiento(Map<String, dynamic> payload) async {
+    final id = (payload['id'] as String? ?? '').trim();
+    if (id.isEmpty) return;
+
+    final fechaIso = payload['fechaIso'] as String?;
+    final fecha =
+        (fechaIso != null ? DateTime.tryParse(fechaIso) : null) ??
+        DateTime.now();
+
+    final publicacion = PublicacionSeguimiento(
+      id: id,
+      texto: (payload['texto'] as String?) ?? '',
+      codigosRemision:
+          (payload['codigosRemision'] as List?)?.whereType<String>().toList() ??
+          const [],
+      fecha: fecha,
+    );
+    final imagenesBase64 =
+        (payload['imagenesBase64'] as List?)?.whereType<String>().toList() ??
+        const [];
+
+    await _seguimiento.enviarPublicacion(publicacion, imagenesBase64);
   }
 
   // Fix: sin extensión byName para no depender de que el nombre exista.

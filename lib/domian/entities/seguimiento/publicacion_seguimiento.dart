@@ -6,14 +6,15 @@ class PublicacionSeguimiento {
     required this.codigosRemision,
     required this.fecha,
     this.rutasImagen = const [],
+    this.syncedAt,
   });
 
   final String id;
   final String texto;
   final List<String> codigosRemision;
   final DateTime fecha;
-  // Fix: varias fotos por publicación (grilla 2x2 + overlay +N).
   final List<String> rutasImagen;
+  final DateTime? syncedAt;
 
   bool perteneceARemision(String codigoRemision) {
     return codigosRemision.contains(codigoRemision);

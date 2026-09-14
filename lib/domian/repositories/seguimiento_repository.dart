@@ -10,4 +10,14 @@ abstract class SeguimientoRepository {
   Future<PublicacionSeguimiento> guardarPublicacion(
     PublicacionSeguimiento publicacion,
   );
+  Future<void> enviarPublicacion(
+    PublicacionSeguimiento publicacion,
+    List<String> imagenesBase64,
+  );
+
+  Future<void> marcarSincronizado(String id);
+
+  Future<List<PublicacionSeguimiento>> listarGuardadas();
+
+  Future<void> eliminar(String id);
 }

@@ -25,15 +25,15 @@ class PendingSyncEntry {
 
   static const typeRecepcion = 'recepcion';
   static const typePorcentaje = 'porcentaje';
-  // Fix: tercer tipo de escritura crítica que puede fallar sin red (P1-2 auditoría).
   static const typeFirma = 'firma';
+  static const typeSeguimiento = 'seguimiento';
 
   Map<String, dynamic> toJson() => {
-        'id': id,
-        'type': type,
-        'payload': payload,
-        'createdAtIso': createdAtIso,
-      };
+    'id': id,
+    'type': type,
+    'payload': payload,
+    'createdAtIso': createdAtIso,
+  };
 
   factory PendingSyncEntry.fromJson(Map<String, dynamic> json) {
     final payloadRaw = json['payload'];
