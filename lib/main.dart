@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:intl/date_symbol_data_local.dart';
 import 'package:skala/app/app_go.dart';
 import 'package:skala/core/config/app_env.dart';
+import 'package:skala/core/di/background_sync_composition.dart';
 import 'package:skala/core/logging/app_logger.dart';
 
 Future<void> main() async {
@@ -9,5 +10,6 @@ Future<void> main() async {
   await AppEnv.load();
   await initializeDateFormatting('es');
   registerAppLogger(createAppLogger());
+  await initBackgroundSync();
   runApp(MainApp());
 }

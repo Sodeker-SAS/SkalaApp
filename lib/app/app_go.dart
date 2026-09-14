@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:go_router/go_router.dart';
 import 'package:skala/core/di/app_composition.dart';
+import 'package:skala/core/di/core_singletons_composition.dart';
 import 'package:skala/domain/entities/obra.dart';
 import 'package:skala/domain/entities/remision.dart';
 import 'package:skala/presentation/page/widget/detalles_remision/detalles_remision_page.dart';
@@ -22,6 +23,8 @@ import 'package:skala/presentation/page/widget/seguimiento/seguimiento_page.dart
 import 'package:skala/presentation/page/widget/sub_menu/sub_menu_page.dart';
 import 'package:skala/presentation/theme/app_color.dart';
 import 'package:skala/presentation/theme/fecha_qx_date_picker_theme.dart';
+import 'package:skala/presentation/utils/app_lifecycle_sync_observer.dart';
+import 'package:skala/presentation/widgets/sync_banner.dart';
 
 class MainApp extends StatefulWidget {
   const MainApp({super.key});
@@ -32,16 +35,30 @@ class MainApp extends StatefulWidget {
 
 class _MainAppState extends State<MainApp> {
   GoRouter? _router;
+  late final AppLifecycleSyncObserver _lifecycleObserver;
 
   @override
   void initState() {
     super.initState();
-    // Fix: restaurar sesión al arrancar; menú si token vigente o renovado.
+    _lifecycleObserver = AppLifecycleSyncObserver(
+      onResumed: () async {
+        SyncBannerController.instance.mostrarSincronizando();
+        final flushed = await flushPendingSyncNow();
+        SyncBannerController.instance.ocultar();
+        return flushed;
+      },
+    );
+    WidgetsBinding.instance.addObserver(_lifecycleObserver);
     _bootstrapSesion();
   }
 
+  @override
+  void dispose() {
+    WidgetsBinding.instance.removeObserver(_lifecycleObserver);
+    super.dispose();
+  }
+
   Future<void> _bootstrapSesion() async {
-    // Fix: monitor de red + flush de cola local al recuperar internet.
     await startAppConnectivity();
     final sesion = await createRestaurarSesionUseCase()();
     if (!mounted) return;
@@ -55,6 +72,12 @@ class _MainAppState extends State<MainApp> {
   GoRouter _createRouter({required String initialLocation}) {
     return GoRouter(
       initialLocation: initialLocation,
+      // Fix: renovar token vencido al entrar a cualquier pantalla; evita 401
+      // silenciosos en POST (firma/recepción) que solo se resolvían al reintentar.
+      redirect: (context, state) async {
+        await ensureRemoteSession.ensureVigenteIfNeeded();
+        return null;
+      },
       routes: [
         GoRoute(path: '/login', builder: (_, _) => const LoginScope()),
         GoRoute(path: '/menu', builder: (_, _) => const MenuScope()),
@@ -120,6 +143,7 @@ class _MainAppState extends State<MainApp> {
             return FirmaScope(
               tipo: args.tipo,
               codigoRemision: args.codigoRemision,
+              observacion: args.observacion,
             );
           },
         ),
@@ -210,6 +234,8 @@ class _MainAppState extends State<MainApp> {
     return MaterialApp.router(
       routerConfig: router,
       debugShowCheckedModeBanner: false,
+      builder: (context, child) =>
+          SyncBanner(child: child ?? const SizedBox.shrink()),
       theme: ThemeData(
         useMaterial3: true,
         colorScheme: ColorScheme.fromSeed(
