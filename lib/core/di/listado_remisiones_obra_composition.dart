@@ -2,7 +2,7 @@ import 'package:skala/application/detalle_remision/cargar_detalles_remision_deta
 import 'package:skala/application/remisiones/cargar_remisiones.dart';
 import 'package:skala/data/obras/detalles_remision/remision_detalle_fetch_cache.dart';
 import 'package:skala/data/obras/repositories/detalles_remision_detalles_repository_impl.dart';
-import 'package:skala/domian/repositories/remision_repository.dart';
+import 'package:skala/domain/repositories/remision_repository.dart';
 import 'package:skala/presentation/controller/listado_remisiones_obra_controller.dart';
 
 // Fix: satélite de composición (mismo patrón que scaner_composition.dart) para no

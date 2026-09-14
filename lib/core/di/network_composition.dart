@@ -19,7 +19,7 @@ import 'package:skala/data/seguimiento/datasources/seguimiento_remote_datasource
 import 'package:skala/data/seguimiento/repositories/seguimiento_repository_impl.dart';
 import 'package:skala/data/sync/pending_sync_local_datasource.dart';
 import 'package:skala/data/sync/pending_sync_repository_impl.dart';
-import 'package:skala/domian/repositories/pending_sync_repository.dart';
+import 'package:skala/domain/repositories/pending_sync_repository.dart';
 
 final offlineModeStore = OfflineModeStore();
 final networkStatus = NetworkStatus();

@@ -9,7 +9,7 @@ import 'package:skala/data/auth/etiqueta/datasources/etiqueta_remote_datasource.
 import 'package:skala/data/auth/etiqueta/repositories/etiqueta_repository_impl.dart';
 import 'package:skala/data/instalacion/datasources/instalacion_local_datasource.dart';
 import 'package:skala/data/instalacion/repositories/instalacion_repository_impl.dart';
-import 'package:skala/domian/repositories/instalacion_repository.dart';
+import 'package:skala/domain/repositories/instalacion_repository.dart';
 import 'package:skala/presentation/controller/instalar_controller.dart';
 
 /// Fix: DI de Instalar fuera de app_composition (≤300 líneas) + envío de % API.
@@ -50,5 +50,8 @@ InstalarController createInstalarControllerWired({
 PurgarInstalacionesCompletadasUseCase
 createPurgarInstalacionesCompletadasWired() {
   final repository = InstalacionRepositoryImpl(InstalacionLocalDatasource());
-  return PurgarInstalacionesCompletadasUseCase(repository, pendingSyncRepository);
+  return PurgarInstalacionesCompletadasUseCase(
+    repository,
+    pendingSyncRepository,
+  );
 }
