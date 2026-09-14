@@ -7,7 +7,6 @@ import 'package:skala/core/logging/app_logger.dart';
 import 'package:skala/domain/services/pasos_instalacion_reglas.dart';
 import 'package:skala/domain/services/porcentaje_instalacion_reglas.dart';
 
-// Refactor: estado de pantalla; reglas de porcentaje en domian y persistencia vía use cases.
 class InstalarController extends ChangeNotifier {
   InstalarController(
     this._cargarInstalacion,

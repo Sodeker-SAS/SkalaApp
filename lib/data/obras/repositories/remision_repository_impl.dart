@@ -5,7 +5,6 @@ import 'package:skala/core/network/network_status.dart';
 import 'package:skala/core/network/offline_mode_store.dart';
 import 'package:skala/data/obras/datasources/remisiones_local_datasource.dart';
 import 'package:skala/data/obras/datasources/remisiones_remote_datasource.dart';
-import 'package:skala/data/obras/remision_mock_datasource.dart';
 import 'package:skala/domain/entities/remision.dart';
 import 'package:skala/domain/repositories/remision_repository.dart';
 
@@ -14,7 +13,6 @@ class RemisionRepositoryImpl implements RemisionRepository {
   RemisionRepositoryImpl(
     this._remote,
     this._local,
-    this._mockForCodigo,
     this._offline,
     this._network,
     this._ensureSession, {
@@ -23,7 +21,6 @@ class RemisionRepositoryImpl implements RemisionRepository {
 
   final RemisionesRemoteDatasource _remote;
   final RemisionesLocalDatasource _local;
-  final RemisionMockDatasource _mockForCodigo;
   final OfflineModeStore _offline;
   final NetworkStatus _network;
   final EnsureRemoteSession _ensureSession;
@@ -102,8 +99,4 @@ class RemisionRepositoryImpl implements RemisionRepository {
     _offline.markCached();
     return cached;
   }
-
-  @override
-  Future<Remision?> obtenerRemisionPorCodigo(String codigo) =>
-      _mockForCodigo.fetchRemisionPorCodigo(codigo);
 }

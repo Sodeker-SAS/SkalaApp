@@ -18,7 +18,6 @@ import 'package:skala/data/obras/datasources/remision_detalle_remote_datasource.
 import 'package:skala/data/obras/datasources/remisiones_local_datasource.dart';
 import 'package:skala/data/obras/datasources/remisiones_remote_datasource.dart';
 import 'package:skala/data/obras/detalles_remision/remision_detalle_fetch_cache.dart';
-import 'package:skala/data/obras/remision_mock_datasource.dart';
 import 'package:skala/data/obras/repositories/recepcion_remision_repository_impl.dart';
 import 'package:skala/data/obras/repositories/remision_repository_impl.dart';
 import 'package:skala/data/seguimiento/datasources/seguimiento_remote_datasource.dart';
@@ -53,7 +52,6 @@ final firmaRepository = FirmaRepositoryImpl(
 );
 
 final _remisionesLocalDatasource = RemisionesLocalDatasource(appDatabase);
-final _remisionMockDatasource = RemisionMockDatasource();
 final _remisionesRemoteDatasource = RemisionesRemoteDatasource(
   sessionStore: authSessionStore,
 );
@@ -61,7 +59,6 @@ final _remisionesRemoteDatasource = RemisionesRemoteDatasource(
 RemisionRepositoryImpl createRemisionRepository() => RemisionRepositoryImpl(
   _remisionesRemoteDatasource,
   _remisionesLocalDatasource,
-  _remisionMockDatasource,
   offlineModeStore,
   networkStatus,
   ensureRemoteSession,

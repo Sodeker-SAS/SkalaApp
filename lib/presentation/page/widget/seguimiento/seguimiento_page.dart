@@ -4,7 +4,7 @@ import 'package:go_router/go_router.dart';
 import 'package:skala/core/build_context_extension.dart';
 import 'package:skala/core/di/app_composition.dart';
 import 'package:skala/presentation/controller/seguimiento_controller.dart';
-import 'package:skala/presentation/page/widget/seguimiento/seguimiento_conpouser_page.dart';
+import 'package:skala/presentation/page/widget/seguimiento/seguimiento_compouser_page.dart';
 import 'package:skala/presentation/theme/app_color.dart';
 import 'package:skala/presentation/widgets/remision_header.dart';
 
@@ -116,7 +116,7 @@ class _SeguimientoPageState extends State<SeguimientoPage> {
         Expanded(child: _buildPublicaciones(context)),
         SafeArea(
           top: false,
-          child: SeguimientoConpouserPage(
+          child: SeguimientoCompouserPage(
             controller: _controller,
             // Fix: pasa showHeader; en StatelessWidget no existe `widget`.
             mostrarOpcionRemisiones: widget.showHeader,

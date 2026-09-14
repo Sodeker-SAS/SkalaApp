@@ -3,7 +3,6 @@ import 'package:skala/domain/entities/nivel_progreso_instalacion.dart';
 import 'package:skala/domain/services/porcentaje_instalacion_reglas.dart';
 import 'package:skala/presentation/theme/app_color.dart';
 
-// Refactor: solo mapeo visual; las reglas de paso y umbrales viven en domian.
 String porcentajeTexto(double porcentaje) =>
     PorcentajeInstalacionReglas.texto(porcentaje);
 
@@ -32,7 +31,6 @@ bool mostrarRecordatorioInstalacion(double porcentaje) =>
 bool iconoAdvertenciaInstalacion(double porcentaje) =>
     PorcentajeInstalacionReglas.mostrarIconoAdvertencia(porcentaje);
 
-// Fix: delegados de presentación; la página no importa domian directamente.
 double aumentarPorcentaje(double porcentaje) =>
     PorcentajeInstalacionReglas.aumentar(porcentaje);
 
