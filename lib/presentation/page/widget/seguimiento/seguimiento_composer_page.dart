@@ -13,8 +13,8 @@ import 'package:skala/presentation/widgets/seguimiento_imagenes_grid.dart';
 
 // Fix: composer extraído de seguimiento_page; mostrarOpcionRemisiones viene
 // del padre (StatelessWidget no tiene `widget.showHeader`).
-class SeguimientoCompouserPage extends StatelessWidget {
-  const SeguimientoCompouserPage({
+class SeguimientoComposerPage extends StatelessWidget {
+  const SeguimientoComposerPage({
     super.key,
     required this.controller,
     this.mostrarOpcionRemisiones = true,
