@@ -1,4 +1,6 @@
 import 'dart:convert';
+import 'dart:io';
+import 'dart:typed_data';
 
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:skala/core/error/app_exception.dart';
@@ -127,5 +129,16 @@ class SeguimientoLocalDatasource {
     final prefs = await SharedPreferences.getInstance();
     final encoded = jsonEncode(items.map(_toJson).toList());
     await prefs.setString(_key, encoded);
+  }
+
+  Future<Uint8List> leerImagenLocal(String ruta) async {
+    try {
+      return await File(ruta).readAsBytes();
+    } catch (e) {
+      throw StorageException(
+        'No se pudo leer la imagen de seguimiento',
+        cause: e,
+      );
+    }
   }
 }

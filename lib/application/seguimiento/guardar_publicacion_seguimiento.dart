@@ -1,5 +1,4 @@
 import 'dart:convert';
-import 'dart:io';
 
 import 'package:skala/core/error/app_exception.dart';
 import 'package:skala/core/logging/app_logger.dart';
@@ -63,7 +62,7 @@ class GuardarPublicacionSeguimientoUseCase {
     final resultado = <String>[];
     for (final ruta in rutas) {
       try {
-        final bytes = await File(ruta).readAsBytes();
+        final bytes = await _repository.leerImagenLocal(ruta);
         final comprimida = SeguimientoImageCompressor.comprimir(bytes);
         resultado.add(base64Encode(comprimida));
       } catch (e, st) {

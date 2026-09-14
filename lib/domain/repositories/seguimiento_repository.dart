@@ -1,3 +1,5 @@
+import 'dart:typed_data';
+
 import 'package:skala/domain/entities/seguimiento/publicacion_seguimiento.dart';
 
 abstract class SeguimientoRepository {
@@ -20,4 +22,6 @@ abstract class SeguimientoRepository {
   Future<List<PublicacionSeguimiento>> listarGuardadas();
 
   Future<void> eliminar(String id);
+
+  Future<Uint8List> leerImagenLocal(String ruta);
 }

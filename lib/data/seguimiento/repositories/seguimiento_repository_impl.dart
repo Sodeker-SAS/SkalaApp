@@ -1,3 +1,5 @@
+import 'dart:typed_data';
+
 import 'package:skala/data/seguimiento/datasources/seguimiento_local_datasource.dart';
 import 'package:skala/data/seguimiento/datasources/seguimiento_remote_datasource.dart';
 import 'package:skala/domain/entities/seguimiento/publicacion_seguimiento.dart';
@@ -51,4 +53,8 @@ class SeguimientoRepositoryImpl implements SeguimientoRepository {
 
   @override
   Future<void> eliminar(String id) => _local.eliminar(id);
+
+  @override
+  Future<Uint8List> leerImagenLocal(String ruta) =>
+      _local.leerImagenLocal(ruta);
 }
