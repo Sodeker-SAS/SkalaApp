@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 import 'package:skala/presentation/theme/app_color.dart';
 import 'package:skala/presentation/widgets/barra_navegacion_mes_y_calendario.dart';
-import 'package:skala/presentation/widgets/ruedasdiamesaniostate.dart';
+import 'package:skala/presentation/widgets/ruedas_dia_mes_anio_state.dart';
 
 /// Abre el selector de Fecha Qx (calendario o ruedas). Devuelve la fecha elegida o null.
 Future<DateTime?> showFechaQxPicker(
