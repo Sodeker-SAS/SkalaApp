@@ -9,6 +9,7 @@ import 'package:skala/application/detalle_remision/enviar_recepcion_remision.dar
 import 'package:skala/application/detalle_remision/obtener_recepcion_local.dart';
 import 'package:skala/application/detalle_remision/purgar_recepciones_completadas.dart';
 import 'package:skala/application/detalle_remision/validar_firma_remision.dart';
+import 'package:skala/application/seguimiento/purgar_publicaciones_completadas.dart';
 import 'package:skala/application/firma/purgar_firmas_completadas.dart';
 import 'package:skala/application/firma/enviar_firima_remision.dart';
 import 'package:skala/application/firma/guardar_firma.dart';
@@ -32,7 +33,7 @@ import 'package:skala/data/obras/datasources/remisiones_remote_datasource.dart';
 import 'package:skala/data/obras/datasources/remision_detalle_remote_datasource.dart';
 import 'package:skala/data/obras/detalles_remision/remision_detalle_fetch_cache.dart';
 import 'package:skala/data/obras/repositories/recepcion_remision_repository_impl.dart';
-import 'package:skala/data/seguimiento/datasources/seguimiento_local_datasource.dart';
+import 'package:skala/data/seguimiento/datasources/seguimiento_remote_datasource.dart';
 import 'package:skala/data/seguimiento/repositories/seguimiento_repository_impl.dart';
 import 'package:skala/data/obras/repositories/detalle_remision_general_repository_impl.dart';
 import 'package:skala/data/obras/repositories/detalles_remision_detalles_repository_impl.dart';
@@ -88,9 +89,13 @@ final _networkStatus = networkStatus;
 
 final _remisionesLocalDatasource = RemisionesLocalDatasource(_appDatabase);
 
-final _seguimientoDatasource = SeguimientoLocalDatasource();
+final _seguimientoRemoteDatasource = SeguimientoRemoteDatasource(
+  sessionStore: _authSessionStore,
+);
+
 final _seguimientoRepository = SeguimientoRepositoryImpl(
-  _seguimientoDatasource,
+  seguimientoLocalDatasource,
+  _seguimientoRemoteDatasource,
 );
 
 final _sesionLocalDatasource = SesionLocalDatasource();
@@ -299,6 +304,11 @@ PurgarFirmasCompletadasUseCase createPurgarFirmasCompletadas() =>
 
 PurgarRecepcionesCompletadasUseCase createPurgarRecepcionesCompletadas() =>
     createPurgarRecepcionesCompletadasWired(sessionStore: _authSessionStore);
+
+// Fix: seguimiento — mismo wrapper que firma/recepción para menu_scope.dart.
+PurgarPublicacionesCompletadasUseCase
+createPurgarPublicacionesSeguimientoCompletadas() =>
+    createPurgarPublicacionesSeguimientoWired(sessionStore: _authSessionStore);
 
 FirmaController createFirmaController({
   required TipoFirmaRemision tipo,

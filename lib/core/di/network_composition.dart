@@ -14,16 +14,18 @@ import 'package:skala/data/instalacion/repositories/instalacion_repository_impl.
 import 'package:skala/data/obras/datasources/recepcion_local_datasource.dart';
 import 'package:skala/data/obras/datasources/recepcion_remote_datasource.dart';
 import 'package:skala/data/obras/repositories/recepcion_remision_repository_impl.dart';
+import 'package:skala/data/seguimiento/datasources/seguimiento_local_datasource.dart';
+import 'package:skala/data/seguimiento/datasources/seguimiento_remote_datasource.dart';
+import 'package:skala/data/seguimiento/repositories/seguimiento_repository_impl.dart';
 import 'package:skala/data/sync/pending_sync_local_datasource.dart';
 import 'package:skala/data/sync/pending_sync_repository_impl.dart';
 import 'package:skala/domian/repositories/pending_sync_repository.dart';
 
-// Fix: DI de red/cola offline fuera de app_composition (≤300 líneas).
 final offlineModeStore = OfflineModeStore();
 final networkStatus = NetworkStatus();
 
-// Fix: mismo local para envío UI y flush (marcar sincronizado al reenviar).
 final recepcionLocalDatasource = RecepcionLocalDatasource();
+final seguimientoLocalDatasource = SeguimientoLocalDatasource();
 
 final _pendingSyncLocal = PendingSyncLocalDatasource();
 final PendingSyncRepository pendingSyncRepository = PendingSyncRepositoryImpl(
@@ -35,7 +37,6 @@ FlushPendingSync createFlushPendingSync({
   required AuthSessionStore sessionStore,
   required EnsureRemoteSession ensureSession,
 }) {
-  // Fix: flush usa remoto directo (sin network/pending → no re-encola).
   final recepcionRemote = RecepcionRemoteDatasource(sessionStore: sessionStore);
   final recepcion = RecepcionRemisionRepositoryImpl(
     recepcionRemote,
@@ -43,17 +44,23 @@ FlushPendingSync createFlushPendingSync({
   );
   final etiquetaRemote = EtiquetaRemoteDatasource(sessionStore: sessionStore);
   final etiqueta = EtiquetaRepositoryImpl(etiquetaRemote, ensureSession);
-  // Fix: P1-2 auditoría — flush también reintenta firmas encoladas sin red.
   final firmaRemote = FirmaRemoteDatasource(sessionStore: sessionStore);
   final firma = FirmaRepositoryImpl(FirmaLocalDatasource(), firmaRemote);
-  // Fix: flush marca sincronizado en instalación tras reenviar el % en cola.
   final instalacion = InstalacionRepositoryImpl(InstalacionLocalDatasource());
+  final seguimientoRemote = SeguimientoRemoteDatasource(
+    sessionStore: sessionStore,
+  );
+  final seguimiento = SeguimientoRepositoryImpl(
+    seguimientoLocalDatasource,
+    seguimientoRemote,
+  );
   return FlushPendingSync(
     pending: pendingSyncRepository,
     recepcion: recepcion,
     etiqueta: etiqueta,
     firma: firma,
     instalacion: instalacion,
+    seguimiento: seguimiento,
   );
 }
 

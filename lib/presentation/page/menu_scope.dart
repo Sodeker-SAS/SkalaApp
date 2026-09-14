@@ -15,14 +15,31 @@ class _MenuScopeState extends State<MenuScope> {
   @override
   void initState() {
     super.initState();
-    // Fix: precarga offline al entrar al menú; banner global en MaterialApp.
     _iniciarSyncCache();
-    // Fix: purga instalaciones completadas hace 7+ días; no depende de red.
     _purgarInstalacionesCompletadas();
-    // Fix: auditoría 2026-09-11 (P1) — firma/recepción tenían el use case de
-    // purga listo pero nunca se llamaba; se agregan junto a instalación.
     _purgarFirmasCompletadas();
     _purgarRecepcionesCompletadas();
+    _purgarPublicacionesSeguimientoCompletadas();
+  }
+
+  Future<void> _purgarPublicacionesSeguimientoCompletadas() async {
+    try {
+      final eliminadas =
+          await createPurgarPublicacionesSeguimientoCompletadas()();
+      if (eliminadas > 0) {
+        AppLogger.instance.info(
+          'Purga seguimiento: $eliminadas eliminadas',
+          tag: 'SyncCache',
+        );
+      }
+    } catch (e, st) {
+      AppLogger.instance.error(
+        'Purga seguimiento falló',
+        error: e,
+        stackTrace: st,
+        tag: 'SyncCache',
+      );
+    }
   }
 
   Future<void> _iniciarSyncCache() async {
