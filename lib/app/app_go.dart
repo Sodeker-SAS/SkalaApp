@@ -16,7 +16,7 @@ import 'package:skala/presentation/page/widget/login/login_page.dart';
 import 'package:skala/presentation/page/menu_scope.dart';
 import 'package:skala/domian/entities/noconformidad/noconformidad.dart';
 import 'package:skala/presentation/page/widget/no_conformidades/noconformidades_page.dart';
-import 'package:skala/presentation/page/registrar_noconformidad_page.dart';
+import 'package:skala/presentation/page/widget/registrar_no_conformidades/registrar_noconformidad_page.dart';
 import 'package:skala/presentation/page/scaner_page.dart';
 import 'package:skala/presentation/page/widget/seguimiento/seguimiento_page.dart';
 import 'package:skala/presentation/page/sub_menu_page.dart';

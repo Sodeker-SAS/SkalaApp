@@ -5,13 +5,15 @@ import 'package:flutter/services.dart';
 import 'package:go_router/go_router.dart';
 import 'package:skala/core/build_context_extension.dart';
 import 'package:skala/domian/entities/noconformidad/noconformidad.dart';
+import 'package:skala/presentation/page/widget/registrar_no_conformidades/registrar_accion_media_card.dart';
+import 'package:skala/presentation/page/widget/registrar_no_conformidades/registrar_btn_guardar_page.dart';
+import 'package:skala/presentation/page/widget/registrar_no_conformidades/registrar_info_articuloscard.dart';
+import 'package:skala/presentation/page/widget/registrar_no_conformidades/registrar_seccion_titulo.dart';
 import 'package:skala/presentation/theme/app_border_radius.dart';
 import 'package:skala/presentation/theme/app_color.dart';
 import 'package:skala/presentation/utils/noconformidad_media_picker.dart';
-import 'package:skala/presentation/widgets/app_alert_dialog.dart';
 import 'package:skala/presentation/widgets/remision_header.dart';
 
-// Fix: UI alineada al mock de registro NC; lógica (obs/fotos/guardar) sin cambios de capas.
 class RegistrarNoconformidadPage extends StatefulWidget {
   const RegistrarNoconformidadPage({super.key, required this.borrador});
 
@@ -62,40 +64,6 @@ class _RegistrarNoconformidadPageState
     setState(() => _imagenPaths.add(ruta));
   }
 
-  // Fix: sin observación → alerta; con datos → confirmar antes de guardar.
-  Future<void> _onGuardarPressed() async {
-    final observacion = _observacionController.text.trim();
-
-    if (observacion.isEmpty) {
-      await AppAlertDialog.showMensaje(
-        context: context,
-        titulo: 'Observación requerida',
-        mensaje:
-            'Debes escribir una observación para registrar la no conformidad.',
-        botonColor: AppColors.secondary,
-      );
-      return;
-    }
-
-    final confirmado = await AppAlertDialog.showConfirmacion(
-      context: context,
-      titulo: '¿Confirmar guardado?',
-      mensaje:
-          'Se registrará la no conformidad con la observación y evidencias ingresadas.',
-      cancelarTexto: 'Cancelar',
-      confirmarTexto: 'Guardar',
-      confirmarColor: AppColors.secondary,
-      iconAsset: 'assets/icons/confirma.svg',
-    );
-    if (!mounted || confirmado != true) return;
-
-    final guardada = widget.borrador.copyWith(
-      observacion: observacion,
-      imagenPaths: List<String>.from(_imagenPaths),
-    );
-    context.pop(guardada);
-  }
-
   int _contarArticulos(String articulos) {
     if (articulos.trim().isEmpty) return 0;
     return articulos
@@ -133,7 +101,7 @@ class _RegistrarNoconformidadPageState
               child: ListView(
                 padding: const EdgeInsets.fromLTRB(16, 16, 16, 28),
                 children: [
-                  _InfoArticuloCard(
+                  InfoArticuloCard(
                     item: item,
                     iconBg: _iconBg,
                     cardBorder: _cardBorder,
@@ -141,7 +109,7 @@ class _RegistrarNoconformidadPageState
                     cantArticulos: _contarArticulos(item.articulos),
                   ),
                   const SizedBox(height: 20),
-                  _SeccionTitulo(
+                  SeccionTitulo(
                     icon: Icons.chat_bubble_outline,
                     titulo: 'Observación',
                     iconBg: _iconBg,
@@ -188,7 +156,7 @@ class _RegistrarNoconformidadPageState
                     ),
                   ),
                   const SizedBox(height: 8),
-                  _SeccionTitulo(
+                  SeccionTitulo(
                     icon: Icons.photo_camera_outlined,
                     titulo: 'Evidencia fotográfica',
                     iconBg: _iconBg,
@@ -205,7 +173,7 @@ class _RegistrarNoconformidadPageState
                   Row(
                     children: [
                       Expanded(
-                        child: _AccionMediaCard(
+                        child: AccionMediaCard(
                           icon: Icons.photo_camera_outlined,
                           titulo: 'Tomar foto',
                           subtitulo: 'Usar cámara',
@@ -217,7 +185,7 @@ class _RegistrarNoconformidadPageState
                       ),
                       const SizedBox(width: 12),
                       Expanded(
-                        child: _AccionMediaCard(
+                        child: AccionMediaCard(
                           icon: Icons.image_outlined,
                           titulo: 'Seleccionar',
                           subtitulo: 'Desde galería',
@@ -292,280 +260,16 @@ class _RegistrarNoconformidadPageState
                     ),
                   ],
                   const SizedBox(height: 28),
-                  Padding(
-                    padding: const EdgeInsets.only(bottom: 28),
-                    child: SizedBox(
-                      width: double.infinity,
-                      height: 52,
-                      child: FilledButton.icon(
-                        style: FilledButton.styleFrom(
-                          backgroundColor: AppColors.secondary,
-                          shape: RoundedRectangleBorder(
-                            borderRadius: _cardRadius,
-                          ),
-                        ),
-                        onPressed: _onGuardarPressed,
-                        icon: Icon(
-                          Icons.save_outlined,
-                          color: AppColors.textWhite,
-                          size: 22,
-                        ),
-                        label: Text(
-                          'Guardar',
-                          style: TextStyle(
-                            fontSize: 16 * context.fontScale,
-                            fontWeight: FontWeight.w700,
-                            color: AppColors.textWhite,
-                          ),
-                        ),
-                      ),
-                    ),
+                  RegistrarBtnGuardarPage(
+                    borrador: item,
+                    observacionController: _observacionController,
+                    imagenPaths: _imagenPaths,
                   ),
                 ],
               ),
             ),
           ],
         ),
-      ),
-    );
-  }
-}
-
-class _SeccionTitulo extends StatelessWidget {
-  const _SeccionTitulo({
-    required this.icon,
-    required this.titulo,
-    required this.iconBg,
-  });
-
-  final IconData icon;
-  final String titulo;
-  final Color iconBg;
-
-  @override
-  Widget build(BuildContext context) {
-    return Row(
-      children: [
-        Container(
-          width: 28,
-          height: 28,
-          decoration: BoxDecoration(color: iconBg, shape: BoxShape.circle),
-          child: Icon(icon, size: 16, color: AppColors.secondary),
-        ),
-        const SizedBox(width: 8),
-        Text(
-          titulo,
-          style: TextStyle(
-            fontWeight: FontWeight.w700,
-            fontSize: 15 * context.fontScale,
-            color: AppColors.primary,
-          ),
-        ),
-      ],
-    );
-  }
-}
-
-class _AccionMediaCard extends StatelessWidget {
-  const _AccionMediaCard({
-    required this.icon,
-    required this.titulo,
-    required this.subtitulo,
-    required this.iconBg,
-    required this.cardBorder,
-    required this.cardRadius,
-    required this.onTap,
-  });
-
-  final IconData icon;
-  final String titulo;
-  final String subtitulo;
-  final Color iconBg;
-  final Color cardBorder;
-  final BorderRadius cardRadius;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    return Material(
-      color: AppColors.background,
-      borderRadius: cardRadius,
-      child: InkWell(
-        onTap: () {
-          FocusManager.instance.primaryFocus?.unfocus();
-          onTap();
-        },
-        borderRadius: cardRadius,
-        child: Container(
-          padding: const EdgeInsets.symmetric(vertical: 18, horizontal: 10),
-          decoration: BoxDecoration(
-            borderRadius: cardRadius,
-            border: Border.all(color: cardBorder),
-          ),
-          child: Column(
-            children: [
-              Container(
-                width: 44,
-                height: 44,
-                decoration: BoxDecoration(
-                  color: iconBg,
-                  shape: BoxShape.circle,
-                ),
-                child: Icon(icon, color: AppColors.secondary, size: 22),
-              ),
-              const SizedBox(height: 10),
-              Text(
-                titulo,
-                textAlign: TextAlign.center,
-                style: TextStyle(
-                  fontWeight: FontWeight.w700,
-                  fontSize: 14 * context.fontScale,
-                  color: AppColors.primary,
-                ),
-              ),
-              const SizedBox(height: 2),
-              Text(
-                subtitulo,
-                textAlign: TextAlign.center,
-                style: TextStyle(
-                  fontSize: 12 * context.fontScale,
-                  color: AppColors.textGrey,
-                ),
-              ),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-class _InfoArticuloCard extends StatelessWidget {
-  const _InfoArticuloCard({
-    required this.item,
-    required this.iconBg,
-    required this.cardBorder,
-    required this.cardRadius,
-    required this.cantArticulos,
-  });
-
-  final Noconformidad item;
-  final Color iconBg;
-  final Color cardBorder;
-  final BorderRadius cardRadius;
-  final int cantArticulos;
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.all(14),
-      decoration: BoxDecoration(
-        color: AppColors.background,
-        borderRadius: cardRadius,
-        border: Border.all(color: cardBorder),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withValues(alpha: 0.04),
-            blurRadius: 8,
-            offset: const Offset(0, 2),
-          ),
-        ],
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Container(
-                width: 44,
-                height: 44,
-                decoration: BoxDecoration(
-                  color: iconBg,
-                  shape: BoxShape.circle,
-                ),
-                child: Icon(
-                  Icons.assignment_outlined,
-                  color: AppColors.secondary,
-                  size: 22,
-                ),
-              ),
-              const SizedBox(width: 12),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      item.descripcion.toUpperCase(),
-                      style: TextStyle(
-                        fontWeight: FontWeight.w800,
-                        fontSize: 14 * context.fontScale,
-                        color: AppColors.primary,
-                        height: 1.25,
-                      ),
-                    ),
-                    const SizedBox(height: 8),
-                    Wrap(
-                      crossAxisAlignment: WrapCrossAlignment.center,
-                      spacing: 8,
-                      runSpacing: 4,
-                      children: [
-                        Container(
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: 10,
-                            vertical: 4,
-                          ),
-                          decoration: BoxDecoration(
-                            color: iconBg,
-                            borderRadius: AppBorderRadius.circular,
-                          ),
-                          child: Text(
-                            'OP ${item.op}',
-                            style: TextStyle(
-                              color: AppColors.secondary,
-                              fontWeight: FontWeight.w700,
-                              fontSize: 11 * context.fontScale,
-                            ),
-                          ),
-                        ),
-                      ],
-                    ),
-                  ],
-                ),
-              ),
-            ],
-          ),
-          if (item.articulos.trim().isNotEmpty) ...[
-            const SizedBox(height: 14),
-            Row(
-              children: [
-                Icon(
-                  Icons.inventory_2_outlined,
-                  size: 16,
-                  color: AppColors.secondary,
-                ),
-                const SizedBox(width: 6),
-                Text(
-                  'Artículos ($cantArticulos)',
-                  style: TextStyle(
-                    fontWeight: FontWeight.w700,
-                    fontSize: 13 * context.fontScale,
-                    color: AppColors.primary,
-                  ),
-                ),
-              ],
-            ),
-            const SizedBox(height: 6),
-            Text(
-              item.articulos.toUpperCase(),
-              style: TextStyle(
-                color: AppColors.textGrey,
-                fontSize: 12 * context.fontScale,
-                height: 1.35,
-              ),
-            ),
-          ],
-        ],
       ),
     );
   }
