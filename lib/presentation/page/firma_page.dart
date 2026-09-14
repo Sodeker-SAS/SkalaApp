@@ -16,10 +16,13 @@ class FirmaScope extends StatefulWidget {
     super.key,
     required this.tipo,
     required this.codigoRemision,
+    this.observacion = '',
   });
 
   final TipoFirmaRemision tipo;
   final String codigoRemision;
+  // Fix: observación del tab DETALLES; viaja con firma_transportador.
+  final String observacion;
 
   @override
   State<FirmaScope> createState() => _FirmaScopeState();
@@ -29,6 +32,7 @@ class _FirmaScopeState extends State<FirmaScope> {
   late final FirmaController _controller = createFirmaController(
     tipo: widget.tipo,
     codigoRemision: widget.codigoRemision,
+    observacion: widget.observacion,
   );
 
   @override
@@ -245,8 +249,14 @@ class _FirmaPageState extends State<FirmaPage> {
 }
 
 class FirmaRouteArgs {
-  const FirmaRouteArgs({required this.tipo, required this.codigoRemision});
+  const FirmaRouteArgs({
+    required this.tipo,
+    required this.codigoRemision,
+    this.observacion = '',
+  });
 
   final TipoFirmaRemision tipo;
   final String codigoRemision;
+  // Fix: observación del tab DETALLES; viaja con firma_transportador.
+  final String observacion;
 }

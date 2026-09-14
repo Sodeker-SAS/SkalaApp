@@ -23,6 +23,8 @@ class EnviarFirimaRemision {
     required String codigoRemision,
     required List<int> pngBytes,
     required TipoFirmaRemision tipo,
+    // Fix: observación del tab DETALLES; viaja con firma_transportador.
+    String observacion = '',
   }) async {
     final codigo = codigoRemision.trim();
     if (codigo.isEmpty) {
@@ -40,6 +42,7 @@ class EnviarFirimaRemision {
         codigoRemision: codigo,
         firma: firma,
         tipo: tipo,
+        observacion: observacion,
       );
     } on AppException catch (e) {
       final pending = _pending;
@@ -59,6 +62,7 @@ class EnviarFirimaRemision {
             'tipo': tipo.name,
             'firmaB64': firma.firmaB64,
             'fechaIso': fecha.toIso8601String(),
+            if (observacion.trim().isNotEmpty) 'observacion': observacion.trim(),
           },
           createdAtIso: fecha.toIso8601String(),
         ),

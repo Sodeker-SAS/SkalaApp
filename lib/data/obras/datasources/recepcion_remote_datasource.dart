@@ -18,7 +18,6 @@ class RecepcionRemoteDatasource {
   Future<void> enviarRecepcion({
     required String codigoRemision,
     required List<EtiquetaRecepcion> etiquetas,
-    String observacion = '',
   }) async {
     final token = ApiClient.requireToken(_sessionStore);
 
@@ -34,7 +33,7 @@ class RecepcionRemoteDatasource {
 
     final uri = _apiClient.resolve('/api/v1/remision/$codigo/recepcion');
 
-    // Fix: body documentado (etiquetas) + observacion del tab DETALLES (opcional).
+    // Fix: la observación viaja con firma_transportador (POST /firmas), no aquí.
     final body = <String, dynamic>{
       'etiquetas': etiquetas
           .map(
@@ -44,7 +43,6 @@ class RecepcionRemoteDatasource {
             },
           )
           .toList(),
-      if (observacion.trim().isNotEmpty) 'observacion': observacion.trim(),
     };
 
     await _apiClient.send(

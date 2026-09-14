@@ -35,6 +35,7 @@ class FirmaRepositoryImpl implements FirmaRepository {
     required String codigoRemision,
     required FirmaDigital firma,
     required TipoFirmaRemision tipo,
+    String observacion = '',
   }) async {
     final syncLocal = _syncLocal;
     if (syncLocal != null) {
@@ -53,6 +54,7 @@ class FirmaRepositoryImpl implements FirmaRepository {
       firmaB64: firma.firmaB64,
       fecha: firma.fecha,
       tipo: tipo,
+      observacion: observacion,
     );
 
     if (syncLocal != null) {

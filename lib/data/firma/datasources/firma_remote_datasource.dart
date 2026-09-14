@@ -35,6 +35,8 @@ class FirmaRemoteDatasource {
     required String firmaB64,
     required DateTime fecha,
     required TipoFirmaRemision tipo,
+    // Fix: observación del tab DETALLES viaja junto a firma_transportador.
+    String observacion = '',
   }) async {
     final token = ApiClient.requireToken(_sessionStore);
 
@@ -45,14 +47,19 @@ class FirmaRemoteDatasource {
 
     final uri = _apiClient.resolve('/api/v1/remision/$codigo/firmas');
 
+    final body = <String, dynamic>{
+      _bodyKey(tipo): firmaB64,
+      _fechaBodyKey(tipo): _fechaFormat.format(fecha),
+      if (tipo == TipoFirmaRemision.transportadoPor &&
+          observacion.trim().isNotEmpty)
+        'observacion_transportador': observacion.trim(),
+    };
+
     await _apiClient.send(
       request: () => _apiClient.post(
         uri,
         token: token,
-        body: {
-          _bodyKey(tipo): firmaB64,
-          _fechaBodyKey(tipo): _fechaFormat.format(fecha),
-        },
+        body: body,
       ),
       logTag: 'Firma',
       logMessage: 'Error de red enviando firma',

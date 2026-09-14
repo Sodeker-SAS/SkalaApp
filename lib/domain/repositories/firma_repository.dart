@@ -10,6 +10,8 @@ abstract class FirmaRepository {
     required String codigoRemision,
     required FirmaDigital firma,
     required TipoFirmaRemision tipo,
+    // Fix: observación del tab DETALLES; solo aplica cuando tipo es transportador.
+    String observacion = '',
   });
 
   // Fix: soporte para purga por antigüedad (7 días), igual que recepción/instalación.

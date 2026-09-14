@@ -67,7 +67,12 @@ class DetalleRemisionDetallesPage extends StatelessWidget {
 
           final guardado = await context.push<bool>(
             '/firma',
-            extra: FirmaRouteArgs(tipo: tipo, codigoRemision: codigoRemision),
+            extra: FirmaRouteArgs(
+              tipo: tipo,
+              codigoRemision: codigoRemision,
+              // Fix: observación viaja con firma_transportador (POST /firmas).
+              observacion: detallesController.observaciones,
+            ),
           );
           if (!context.mounted) return;
           if (guardado != true) return;

@@ -59,6 +59,8 @@ PurgarRecepcionesCompletadasUseCase createPurgarRecepcionesCompletadas() =>
 FirmaController createFirmaController({
   required TipoFirmaRemision tipo,
   required String codigoRemision,
+  // Fix: observación del tab DETALLES; viaja con firma_transportador.
+  String observacion = '',
 }) {
   final guardarFirma = GuardarFirmaUseCase(firmaRepository);
   // Fix: P1-2 auditoría — sin red, la firma queda en la cola local (igual que instalación).
@@ -71,5 +73,6 @@ FirmaController createFirmaController({
     enviarFirmaRemision,
     tipo: tipo,
     codigoRemision: codigoRemision,
+    observacion: observacion,
   );
 }

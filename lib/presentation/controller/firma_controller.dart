@@ -14,12 +14,15 @@ class FirmaController extends ChangeNotifier {
     this._enviarFirmaRemision, {
     required this.tipo,
     required this.codigoRemision,
+    // Fix: observación del tab DETALLES; viaja con firma_transportador.
+    this.observacion = '',
   }) : signatureController = SignatureController();
 
   final GuardarFirmaUseCase _guardarFirma;
   final EnviarFirimaRemision _enviarFirmaRemision;
   final TipoFirmaRemision tipo;
   final String codigoRemision;
+  final String observacion;
   final SignatureController signatureController;
 
   bool busy = false;
@@ -61,6 +64,7 @@ class FirmaController extends ChangeNotifier {
         codigoRemision: codigoRemision,
         pngBytes: comprimida,
         tipo: tipo,
+        observacion: observacion,
       );
 
       AppLogger.instance.info(

@@ -58,10 +58,10 @@ class RecepcionRemisionRepositoryImpl implements RecepcionRemisionRepository {
     }
 
     try {
+      // Fix: observación ya no viaja aquí; va con firma_transportador (POST /firmas).
       await _remoteDatasource.enviarRecepcion(
         codigoRemision: codigoRemision,
         etiquetas: etiquetas,
-        observacion: observacion,
       );
       // Fix: marca sincronizado (soporte purga 7 días).
       if (local != null) {
