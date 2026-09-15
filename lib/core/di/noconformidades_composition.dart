@@ -9,6 +9,7 @@ import 'package:skala/data/auth/etiqueta/datasources/etiqueta_local_datasource.d
 import 'package:skala/data/auth/etiqueta/datasources/etiqueta_remote_datasource.dart';
 import 'package:skala/data/auth/etiqueta/repositories/etiqueta_repository_impl.dart';
 import 'package:skala/data/noconformidades/datasources/noconformidad_local_datasource.dart';
+import 'package:skala/data/noconformidades/datasources/noconformidad_remote_datasource.dart';
 import 'package:skala/data/noconformidades/repositories/noconformidad_repository_impl.dart';
 import 'package:skala/data/obras/repositories/detalles_remision_detalles_repository_impl.dart';
 import 'package:skala/presentation/controller/noconformidades_controller.dart';
@@ -32,7 +33,12 @@ NoconformidadesController createNoconformidadesController({
     network: networkStatus,
   );
   final ncLocal = NoconformidadLocalDatasource();
-  final ncRepository = NoconformidadRepositoryImpl(etiquetaRepository, ncLocal);
+  final ncRemote = NoconformidadRemoteDatasource(sessionStore: authSessionStore);
+  final ncRepository = NoconformidadRepositoryImpl(
+    etiquetaRepository,
+    ncLocal,
+    ncRemote,
+  );
   final cargar = CargarNoconformidadesUseCase(ncRepository);
   final buscar = BuscarNoconformidadPorCodigoUseCase(ncRepository);
   final cargarDetalles = CargarDetallesRemisionDetalles(detallesRepository);

@@ -1,12 +1,15 @@
 import 'package:skala/core/error/app_exception.dart';
 import 'package:skala/core/logging/app_logger.dart';
+import 'package:skala/domain/entities/estado_noconformidad.dart';
 import 'package:skala/domain/entities/etiqueta_recepcion.dart';
 import 'package:skala/domain/entities/firma_digital.dart';
+import 'package:skala/domain/entities/noconformidad/noconformidad.dart';
 import 'package:skala/domain/entities/seguimiento/publicacion_seguimiento.dart';
 import 'package:skala/domain/entities/tipo_firma_remision.dart';
 import 'package:skala/domain/repositories/etiqueta_repository.dart';
 import 'package:skala/domain/repositories/firma_repository.dart';
 import 'package:skala/domain/repositories/instalacion_repository.dart';
+import 'package:skala/domain/repositories/noconformidad_repository.dart';
 import 'package:skala/domain/repositories/pending_sync_repository.dart';
 import 'package:skala/domain/repositories/recepcion_remision_repository.dart';
 import 'package:skala/domain/repositories/seguimiento_repository.dart';
@@ -20,6 +23,7 @@ class FlushPendingSync {
     required FirmaRepository firma,
     required InstalacionRepository instalacion,
     required SeguimientoRepository seguimiento,
+    required NoconformidadRepository noconformidad,
     AppLogger? logger,
   }) : _pending = pending,
        _recepcion = recepcion,
@@ -27,6 +31,7 @@ class FlushPendingSync {
        _firma = firma,
        _instalacion = instalacion,
        _seguimiento = seguimiento,
+       _noconformidad = noconformidad,
        _logger = logger ?? AppLogger.instance;
 
   final PendingSyncRepository _pending;
@@ -36,6 +41,7 @@ class FlushPendingSync {
   final InstalacionRepository _instalacion;
   final SeguimientoRepository _seguimiento;
   final AppLogger _logger;
+  final NoconformidadRepository _noconformidad;
 
   Future<int> call() async {
     final items = await _pending.listPending();
@@ -78,6 +84,8 @@ class FlushPendingSync {
         await _flushFirma(item.payload);
       case PendingSyncEntry.typeSeguimiento:
         await _flushSeguimiento(item.payload);
+      case PendingSyncEntry.typeNoconformidad:
+        await _flushNoconformidad(item.payload);
       default:
         _logger.warning(
           'Tipo pending desconocido: ${item.type}',
@@ -190,5 +198,27 @@ class FlushPendingSync {
       if (tipo.name == name) return tipo;
     }
     return null;
+  }
+
+  Future<void> _flushNoconformidad(Map<String, dynamic> payload) async {
+    final op = (payload['op'] as String? ?? '').trim();
+    if (op.isEmpty) return;
+    final item = Noconformidad(
+      id: 'nc-$op',
+      referencia: (payload['referencia'] as String?) ?? '',
+      descripcion: (payload['descripcion'] as String?) ?? '',
+      detalle: (payload['detalle'] as String?) ?? '',
+      estado: EstadoNoconformidad.fromCode(
+        (payload['estadoCode'] as num?)?.toInt() ??
+            EstadoNoconformidad.noResuelto.code,
+      ),
+      op: op,
+      articulos: (payload['articulos'] as String?) ?? '',
+      observacion: (payload['observacion'] as String?) ?? '',
+    );
+    final imagenesBase64 =
+        (payload['imagenesBase64'] as List?)?.whereType<String>().toList() ??
+        const [];
+    await _noconformidad.enviar(item, imagenesBase64);
   }
 }

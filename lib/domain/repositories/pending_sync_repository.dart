@@ -27,6 +27,7 @@ class PendingSyncEntry {
   static const typePorcentaje = 'porcentaje';
   static const typeFirma = 'firma';
   static const typeSeguimiento = 'seguimiento';
+  static const typeNoconformidad = 'noconformidad';
 
   Map<String, dynamic> toJson() => {
     'id': id,

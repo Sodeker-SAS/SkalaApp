@@ -1,5 +1,8 @@
+import 'dart:typed_data';
+
 import 'package:skala/core/error/app_exception.dart';
 import 'package:skala/data/noconformidades/datasources/noconformidad_local_datasource.dart';
+import 'package:skala/data/noconformidades/datasources/noconformidad_remote_datasource.dart';
 import 'package:skala/domain/entities/estado_noconformidad.dart';
 import 'package:skala/domain/entities/etiqueta.dart';
 import 'package:skala/domain/entities/noconformidad/noconformidad.dart';
@@ -7,10 +10,11 @@ import 'package:skala/domain/repositories/etiqueta_repository.dart';
 import 'package:skala/domain/repositories/noconformidad_repository.dart';
 
 class NoconformidadRepositoryImpl implements NoconformidadRepository {
-  NoconformidadRepositoryImpl(this._etiquetaRepository, this._local);
+  NoconformidadRepositoryImpl(this._etiquetaRepository, this._local, this._remote);
 
   final EtiquetaRepository _etiquetaRepository;
   final NoconformidadLocalDatasource _local;
+  final NoconformidadRemoteDatasource _remote;
 
   @override
   Future<List<Noconformidad>> fetchAll() => _local.fetchAll();
@@ -27,6 +31,31 @@ class NoconformidadRepositoryImpl implements NoconformidadRepository {
 
   @override
   Future<void> guardar(Noconformidad item) => _local.guardar(item);
+
+  @override
+  Future<void> enviar(Noconformidad item, List<String> imagenesBase64) async {
+    await _remote.enviarNoconformidad(
+      op: item.op,
+      referencia: item.referencia,
+      descripcion: item.descripcion,
+      detalle: item.detalle,
+      articulos: item.articulos,
+      observacion: item.observacion,
+      estadoCode: item.estado.code,
+      imagenesBase64: imagenesBase64,
+    );
+    await _local.marcarSincronizado(item.op);
+  }
+
+  @override
+  Future<void> marcarSincronizado(String op) => _local.marcarSincronizado(op);
+
+  @override
+  Future<void> eliminar(String op) => _local.eliminar(op);
+
+  @override
+  Future<Uint8List> leerImagenLocal(String ruta) =>
+      _local.leerImagenLocal(ruta);
 
   Noconformidad _mapear(Etiqueta etiqueta) {
     return Noconformidad(

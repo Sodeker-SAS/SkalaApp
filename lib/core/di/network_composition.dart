@@ -11,6 +11,9 @@ import 'package:skala/data/firma/datasources/firma_remote_datasource.dart';
 import 'package:skala/data/firma/repositories/firma_repository_impl.dart';
 import 'package:skala/data/instalacion/datasources/instalacion_local_datasource.dart';
 import 'package:skala/data/instalacion/repositories/instalacion_repository_impl.dart';
+import 'package:skala/data/noconformidades/datasources/noconformidad_local_datasource.dart';
+import 'package:skala/data/noconformidades/datasources/noconformidad_remote_datasource.dart';
+import 'package:skala/data/noconformidades/repositories/noconformidad_repository_impl.dart';
 import 'package:skala/data/obras/datasources/recepcion_local_datasource.dart';
 import 'package:skala/data/obras/datasources/recepcion_remote_datasource.dart';
 import 'package:skala/data/obras/repositories/recepcion_remision_repository_impl.dart';
@@ -60,6 +63,18 @@ FlushPendingSync createFlushPendingSync({
     seguimientoLocalDatasource,
     seguimientoRemote,
   );
+  final noconformidadEtiquetaRemote = EtiquetaRemoteDatasource(
+    sessionStore: sessionStore,
+  );
+  final noconformidadEtiquetaRepository = EtiquetaRepositoryImpl(
+    noconformidadEtiquetaRemote,
+    ensureSession,
+  );
+  final noconformidad = NoconformidadRepositoryImpl(
+    noconformidadEtiquetaRepository,
+    NoconformidadLocalDatasource(),
+    NoconformidadRemoteDatasource(sessionStore: sessionStore),
+  );
   return FlushPendingSync(
     pending: pendingSyncRepository,
     recepcion: recepcion,
@@ -67,6 +82,7 @@ FlushPendingSync createFlushPendingSync({
     firma: firma,
     instalacion: instalacion,
     seguimiento: seguimiento,
+    noconformidad: noconformidad,
   );
 }
 

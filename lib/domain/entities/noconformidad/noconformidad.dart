@@ -12,6 +12,7 @@ class Noconformidad {
     this.articulos = '',
     this.observacion = '',
     this.imagenPaths = const [],
+    this.syncedAt,
   });
 
   final String id;
@@ -24,6 +25,7 @@ class Noconformidad {
   final String articulos;
   final String observacion;
   final List<String> imagenPaths;
+  final DateTime? syncedAt;
 
   Noconformidad copyWith({
     String? observacion,
