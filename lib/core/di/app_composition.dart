@@ -16,6 +16,7 @@ import 'package:skala/presentation/controller/scaner_controller.dart';
 export 'package:skala/core/di/auth_composition.dart';
 export 'package:skala/core/di/detalle_remision_composition.dart';
 export 'package:skala/core/di/noconformidades_composition.dart';
+export 'package:skala/core/di/recepcion_etiqueta_composition.dart';
 export 'package:skala/core/di/remisiones_composition.dart';
 export 'package:skala/core/di/seguimiento_composition.dart';
 export 'package:skala/core/di/sync_composition.dart';

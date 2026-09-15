@@ -148,24 +148,27 @@ class _ListadoRemisionPageState extends State<ListadoRemisionPage> {
             ),
           ],
         ),
-        floatingActionButton: SizedBox(
-          width: 70,
-          height: 70,
-          child: IconButton(
-            style: IconButton.styleFrom(
-              backgroundColor: AppColors.secondary,
-              shape: CircleBorder(),
-            ),
-            onPressed: () async {
-              context.push('/scaner');
-            },
-            icon: Icon(
-              Icons.qr_code_scanner,
-              size: 30,
-              color: AppColors.textWhite,
-            ),
-          ),
-        ),
+        // Fix: escanear código pasó a la lista de obras; "Mis remisiones" (conductor) ya no lo tiene.
+        floatingActionButton: widget.identificacionConductor != null
+            ? null
+            : SizedBox(
+                width: 70,
+                height: 70,
+                child: IconButton(
+                  style: IconButton.styleFrom(
+                    backgroundColor: AppColors.secondary,
+                    shape: CircleBorder(),
+                  ),
+                  onPressed: () async {
+                    context.push('/scaner');
+                  },
+                  icon: Icon(
+                    Icons.qr_code_scanner,
+                    size: 30,
+                    color: AppColors.textWhite,
+                  ),
+                ),
+              ),
       ),
     );
   }

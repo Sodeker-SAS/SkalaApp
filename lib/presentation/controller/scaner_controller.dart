@@ -5,9 +5,6 @@ import 'package:skala/core/error/app_exception.dart';
 import 'package:skala/core/error/error_mapper.dart';
 import 'package:skala/core/logging/app_logger.dart';
 import 'package:skala/domain/entities/etiqueta.dart';
-import 'package:skala/domain/entities/obra.dart';
-import 'package:skala/domain/entities/remision.dart';
-import 'package:skala/presentation/page/widget/detalles_remision/detalles_remision_page.dart';
 
 class ScanerController extends ChangeNotifier {
   ScanerController(this._buscarEtiqueta)
@@ -22,8 +19,8 @@ class ScanerController extends ChangeNotifier {
 
   bool busy = false;
   String? errorMessage;
-  // Fix: escáner consulta etiqueta API; navegación usa remisión + obra derivadas.
-  DetalleRemisionRouteArgs? detalleEncontrado;
+  // Fix: la page decide entre Recibir/Instalar con la etiqueta cruda (ya no navega directo al detalle).
+  Etiqueta? etiquetaEncontrada;
   bool _isProcessing = false;
 
   bool tryCaptureBarcode(
@@ -42,12 +39,12 @@ class ScanerController extends ChangeNotifier {
   Future<void> procesarCodigo(String code) async {
     busy = true;
     errorMessage = null;
-    detalleEncontrado = null;
+    etiquetaEncontrada = null;
     notifyListeners();
 
     try {
       final etiqueta = await _buscarEtiqueta(code);
-      detalleEncontrado = _toRouteArgs(etiqueta);
+      etiquetaEncontrada = etiqueta;
       AppLogger.instance.info(
         'Etiqueta OK; remision=${etiqueta.consecutivoRemision} '
         'obra=${etiqueta.nombreObra}',
@@ -75,26 +72,8 @@ class ScanerController extends ChangeNotifier {
     }
   }
 
-  // Fix: puente etiqueta → args de /info_estructura (mismo destino que antes).
-  DetalleRemisionRouteArgs _toRouteArgs(Etiqueta etiqueta) {
-    return DetalleRemisionRouteArgs(
-      remision: Remision(
-        codigoRemision: etiqueta.consecutivoRemision,
-        fechaRemision: DateTime.now(),
-        estadoRemision: etiqueta.estado,
-      ),
-      obra: Obra(
-        nombreobra: etiqueta.nombreObra,
-        fechaCreacion: DateTime.fromMillisecondsSinceEpoch(0),
-        direccion: '',
-        referencia: etiqueta.consecutivoRadicado,
-        estado: '',
-      ),
-    );
-  }
-
   void clearResultado() {
-    detalleEncontrado = null;
+    etiquetaEncontrada = null;
     errorMessage = null;
     notifyListeners();
   }

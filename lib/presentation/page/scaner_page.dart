@@ -1,20 +1,32 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:mobile_scanner/mobile_scanner.dart';
 import 'package:skala/core/build_context_extension.dart';
 import 'package:skala/core/di/app_composition.dart';
+import 'package:skala/domain/entities/etiqueta.dart';
 import 'package:skala/presentation/controller/scaner_controller.dart';
 import 'package:skala/presentation/theme/app_border_radius.dart';
 import 'package:skala/presentation/theme/app_color.dart';
+import 'package:skala/presentation/utils/accion_escaneo.dart';
+import 'package:skala/presentation/utils/etiqueta_estructura_mapper.dart';
+import 'package:skala/presentation/widgets/opciones_escaneo_sheet.dart';
 import 'package:skala/presentation/widgets/scaner_overlay.dart';
 import 'package:flutter/services.dart';
 
 // Refactor: scope conserva el controller; la ruta no instancia use cases (mismo patrón que listados).
 class ScanerScope extends StatefulWidget {
-  const ScanerScope({super.key, this.soloDevolverCodigo = false});
+  const ScanerScope({
+    super.key,
+    this.soloDevolverCodigo = false,
+    this.accionPreseleccionada,
+  });
 
   // Fix: NC solo necesita el código; remisiones siguen buscando Remision.
   final bool soloDevolverCodigo;
+  // Fix: elegida en el menú antes de abrir la cámara; null = preguntar tras leer el QR.
+  final AccionEscaneo? accionPreseleccionada;
 
   @override
   State<ScanerScope> createState() => _ScanerScopeState();
@@ -52,6 +64,7 @@ class _ScanerScopeState extends State<ScanerScope> {
     return ScanerPage(
       controller: _controller,
       soloDevolverCodigo: widget.soloDevolverCodigo,
+      accionPreseleccionada: widget.accionPreseleccionada,
     );
   }
 }
@@ -61,10 +74,12 @@ class ScanerPage extends StatefulWidget {
     super.key,
     required this.controller,
     this.soloDevolverCodigo = false,
+    this.accionPreseleccionada,
   });
 
   final ScanerController controller;
   final bool soloDevolverCodigo;
+  final AccionEscaneo? accionPreseleccionada;
 
   @override
   State<ScanerPage> createState() => _ScanerPageState();
@@ -101,12 +116,52 @@ class _ScanerPageState extends State<ScanerPage> {
       return;
     }
 
-    final detalle = _controller.detalleEncontrado;
-    if (detalle != null) {
+    final etiqueta = _controller.etiquetaEncontrada;
+    if (etiqueta != null) {
       _controller.clearResultado();
       _controller.resetProcessing();
-      // Fix: navegación con remisión + obra desde GET /etiqueta.
-      context.pushReplacement('/info_estructura', extra: detalle);
+      final accion = widget.accionPreseleccionada;
+      if (accion != null) {
+        // Fix: la acción ya se eligió en el menú antes de abrir la cámara.
+        _navegarSegunAccion(accion == AccionEscaneo.recibir, etiqueta);
+      } else {
+        unawaited(_mostrarOpciones(etiqueta));
+      }
+    }
+  }
+
+  Future<void> _mostrarOpciones(Etiqueta etiqueta) async {
+    final recibir = await showModalBottomSheet<bool>(
+      context: context,
+      isDismissible: false,
+      enableDrag: false,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
+      ),
+      builder: (sheetContext) => OpcionesEscaneoSheet(
+        onRecibir: () => Navigator.of(sheetContext).pop(true),
+        onInstalar: () => Navigator.of(sheetContext).pop(false),
+      ),
+    );
+    if (!mounted) return;
+
+    if (recibir == null) {
+      // Fix: diálogo cerrado sin elegir; seguir escaneando en la misma pantalla.
+      _controller.scannerController.start();
+      return;
+    }
+
+    _navegarSegunAccion(recibir, etiqueta);
+  }
+
+  void _navegarSegunAccion(bool recibir, Etiqueta etiqueta) {
+    if (recibir) {
+      context.pushReplacement('/recibir_etiqueta', extra: etiqueta);
+    } else {
+      context.pushReplacement(
+        '/instalar',
+        extra: estructuraDesdeEtiqueta(etiqueta),
+      );
     }
   }
 

@@ -3,14 +3,17 @@ import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:go_router/go_router.dart';
 import 'package:skala/core/di/app_composition.dart';
 import 'package:skala/core/di/core_singletons_composition.dart';
+import 'package:skala/domain/entities/etiqueta.dart';
 import 'package:skala/domain/entities/obra.dart';
 import 'package:skala/domain/entities/remision.dart';
+import 'package:skala/presentation/utils/accion_escaneo.dart';
 import 'package:skala/presentation/page/widget/detalles_remision/detalles_remision_page.dart';
 import 'package:skala/presentation/page/firma_page.dart';
 import 'package:skala/domain/entities/listado_estructuras.dart';
 import 'package:skala/presentation/page/widget/instalar/instalar_page.dart';
 import 'package:skala/presentation/page/widget/lista_obras/lista_obras_page.dart';
 import 'package:skala/presentation/page/widget/lista_remision/lista_remision_page.dart';
+import 'package:skala/presentation/page/widget/recibir_etiqueta/recibir_etiqueta_page.dart';
 import 'package:skala/presentation/page/widget/listado_estructura/listado_estructuras.dart'
     hide ListadoEstructuras;
 import 'package:skala/presentation/page/widget/login/login_page.dart';
@@ -112,7 +115,26 @@ class _MainAppState extends State<MainApp> {
           builder: (context, state) {
             // Fix: ?modo=codigo → devolver String al caller (lista NC).
             final soloCodigo = state.uri.queryParameters['modo'] == 'codigo';
-            return ScanerScope(soloDevolverCodigo: soloCodigo);
+            // Fix: accion elegida antes de abrir la cámara (ver menu_page.dart); null = preguntar tras leer el QR.
+            final extra = state.extra;
+            final accion = extra is AccionEscaneo ? extra : null;
+            return ScanerScope(
+              soloDevolverCodigo: soloCodigo,
+              accionPreseleccionada: accion,
+            );
+          },
+        ),
+        GoRoute(
+          path: '/recibir_etiqueta',
+          builder: (context, state) {
+            // Fix: opción "Recibir" tras escanear; requiere la Etiqueta cruda.
+            final etiqueta = state.extra;
+            if (etiqueta is! Etiqueta) {
+              return const Scaffold(
+                body: Center(child: Text('Etiqueta no encontrada')),
+              );
+            }
+            return RecibirEtiquetaScope(etiqueta: etiqueta);
           },
         ),
         GoRoute(

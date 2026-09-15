@@ -1,0 +1,172 @@
+import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'package:go_router/go_router.dart';
+import 'package:skala/core/di/app_composition.dart';
+import 'package:skala/domain/entities/etiqueta.dart';
+import 'package:skala/presentation/controller/recibir_etiqueta_controller.dart';
+import 'package:skala/presentation/page/widget/recibir_etiqueta/recepcion_info_card.dart';
+import 'package:skala/presentation/theme/app_border_radius.dart';
+import 'package:skala/presentation/theme/app_color.dart';
+import 'package:skala/presentation/utils/etiqueta_estructura_mapper.dart';
+import 'package:skala/presentation/widgets/remision_header.dart';
+
+// Fix: pantalla intermedia post-escaneo (opción "Recibir"): mismo lenguaje
+// visual del detalle de remisión (RemisionHeader + tarjetas), pero con
+// cantidad + recibido + Guardar; al guardar continúa a /instalar.
+class RecibirEtiquetaScope extends StatefulWidget {
+  const RecibirEtiquetaScope({super.key, required this.etiqueta});
+
+  final Etiqueta etiqueta;
+
+  @override
+  State<RecibirEtiquetaScope> createState() => _RecibirEtiquetaScopeState();
+}
+
+class _RecibirEtiquetaScopeState extends State<RecibirEtiquetaScope> {
+  late final RecibirEtiquetaController _controller =
+      createRecibirEtiquetaController(widget.etiqueta);
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return RecibirEtiquetaPage(controller: _controller);
+  }
+}
+
+class RecibirEtiquetaPage extends StatelessWidget {
+  const RecibirEtiquetaPage({super.key, required this.controller});
+
+  final RecibirEtiquetaController controller;
+
+  Future<void> _guardar(BuildContext context) async {
+    FocusManager.instance.primaryFocus?.unfocus();
+    final ok = await controller.guardar();
+    if (!context.mounted) return;
+    if (ok) {
+      context.pushReplacement(
+        '/instalar',
+        extra: estructuraDesdeEtiqueta(controller.etiqueta),
+      );
+      return;
+    }
+    final error = controller.errorMessage;
+    if (error != null) {
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(error)));
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final topInset = MediaQuery.paddingOf(context).top;
+    final headerTotal = topInset + remisionHeaderHeight;
+    final etiqueta = controller.etiqueta;
+
+    return AnnotatedRegion<SystemUiOverlayStyle>(
+      value: const SystemUiOverlayStyle(
+        statusBarColor: Colors.transparent,
+        statusBarIconBrightness: Brightness.light,
+        statusBarBrightness: Brightness.light,
+      ),
+      child: Scaffold(
+        backgroundColor: remisionBodyBackground,
+        body: Column(
+          children: [
+            RemisionHeader(
+              height: headerTotal,
+              onBack: () => context.pop(),
+              title: etiqueta.ordenProduccion.toUpperCase(),
+              subtitle: etiqueta.nombreObra.toUpperCase(),
+              compactTypography: true,
+            ),
+            Expanded(
+              child: ListenableBuilder(
+                listenable: controller,
+                builder: (context, _) {
+                  return SingleChildScrollView(
+                    padding: const EdgeInsets.only(top: 10, bottom: 20),
+                    child: Column(
+                      children: [
+                        RecepcionInfoCard(
+                          icon: Icons.inventory_2_outlined,
+                          title: 'INFORMACIÓN DEL PRODUCTO',
+                          rows: [
+                            RecepcionInfoRow(
+                              icon: Icons.numbers,
+                              text: 'ORDEN DE PRODUCCIÓN',
+                              value: etiqueta.ordenProduccion,
+                            ),
+                            RecepcionInfoRow(
+                              icon: Icons.location_city,
+                              text: 'OBRA',
+                              value: etiqueta.nombreObra,
+                            ),
+                            RecepcionInfoRow(
+                              icon: Icons.widgets_outlined,
+                              text: 'PIEZA',
+                              value: etiqueta.pieza.toString(),
+                            ),
+                          ],
+                        ),
+                        RecepcionInfoCard(
+                          icon: Icons.move_to_inbox_outlined,
+                          title: 'RECEPCIÓN',
+                          children: [
+                            CantidadRecibidoRow(
+                              cantidad: etiqueta.cantidad,
+                              recibidoController: controller.recibidoController,
+                            ),
+                            if (controller.errorMessage != null) ...[
+                              const SizedBox(height: 12),
+                              Text(
+                                controller.errorMessage!,
+                                style: TextStyle(color: AppColors.danger),
+                              ),
+                            ],
+                            const SizedBox(height: 16),
+                            SizedBox(
+                              width: double.infinity,
+                              child: ElevatedButton(
+                                style: ElevatedButton.styleFrom(
+                                  backgroundColor: AppColors.primary,
+                                  foregroundColor: AppColors.textWhite,
+                                  padding: const EdgeInsets.symmetric(
+                                    vertical: 14,
+                                  ),
+                                  shape: RoundedRectangleBorder(
+                                    borderRadius: AppBorderRadius.circular,
+                                  ),
+                                ),
+                                onPressed: controller.busy
+                                    ? null
+                                    : () => _guardar(context),
+                                child: controller.busy
+                                    ? const SizedBox(
+                                        width: 20,
+                                        height: 20,
+                                        child: CircularProgressIndicator(
+                                          strokeWidth: 2,
+                                          color: Colors.white,
+                                        ),
+                                      )
+                                    : const Text('Guardar'),
+                              ),
+                            ),
+                          ],
+                        ),
+                      ],
+                    ),
+                  );
+                },
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
