@@ -77,6 +77,29 @@ class AuthRepositoryImpl implements AuthRepository {
   }
 
   @override
+  Future<Sesion?> reautenticar() async {
+    final credenciales = await _sesionLocal.leerCredenciales();
+    if (credenciales == null) return null;
+
+    try {
+      AppLogger.instance.info(
+        'Backend rechazó el token vigente; reautenticando',
+        tag: 'Auth',
+      );
+      return await iniciarSesion(credenciales);
+    } catch (e, st) {
+      AppLogger.instance.warning('Reautenticación falló: $e', tag: 'Auth');
+      AppLogger.instance.error(
+        'Reautenticación',
+        error: e,
+        stackTrace: st,
+        tag: 'Auth',
+      );
+      return null;
+    }
+  }
+
+  @override
   Future<void> cerrarSesion() async {
     // Fix: único camino que limpia sesión; lo dispara el botón del menú.
     _sessionStore.clear();

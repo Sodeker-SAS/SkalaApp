@@ -29,4 +29,16 @@ class EnsureRemoteSession {
     }
     return ok;
   }
+
+  /// Fix: fuerza reautenticación aunque el token parezca vigente localmente —
+  /// cubre el 401 real de un backend que invalidó la sesión (p.ej. se limpió
+  /// la DB) sin que el token local haya expirado todavía.
+  Future<bool> forzarRenovacion() async {
+    _logger.info(
+      '401 con token "vigente"; forzando reautenticación',
+      tag: 'Auth',
+    );
+    await _auth.reautenticar();
+    return _sessionStore.sesionVigente;
+  }
 }
