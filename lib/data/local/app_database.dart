@@ -82,6 +82,28 @@ class AppDatabase {
         tag: 'AppDatabase',
       );
     }
+    // Fix: v6 agrega columna pieza a remision_lineas (distinta de cant_articulos).
+    if (oldVersion < 6) {
+      await db.execute(
+        'DROP TABLE IF EXISTS ${AppDatabaseSchema.tableRemisionLineas}',
+      );
+      await db.execute(AppDatabaseSchema.createRemisionLineas);
+      _logger.info(
+        'remision_lineas recreada con columna pieza (v$oldVersion → v$newVersion)',
+        tag: 'AppDatabase',
+      );
+    }
+    // Fix: v7 crea remisiones_conductor (cache offline de "Mis remisiones").
+    if (oldVersion < 7) {
+      await db.execute(
+        'DROP TABLE IF EXISTS ${AppDatabaseSchema.tableRemisionesConductor}',
+      );
+      await db.execute(AppDatabaseSchema.createRemisionesConductor);
+      _logger.info(
+        'Tabla remisiones_conductor creada (v$oldVersion → v$newVersion)',
+        tag: 'AppDatabase',
+      );
+    }
     _logger.info(
       'Upgrade SQLite $oldVersion → $newVersion',
       tag: 'AppDatabase',

@@ -2,10 +2,13 @@
 abstract final class AppDatabaseSchema {
   // Fix: v5 agrega columnas de specs a remision_lineas y tabla etiquetas
   // (antes se descartaban/no se cacheaban campos que sí llegan del API).
-  static const int version = 5;
+  // Fix: v6 agrega columna pieza a remision_lineas (distinta de cant_articulos).
+  // Fix: v7 agrega tabla remisiones_conductor (cache offline del listado "Mis remisiones").
+  static const int version = 7;
 
   static const String tableObras = 'obras';
   static const String tableRemisiones = 'remisiones';
+  static const String tableRemisionesConductor = 'remisiones_conductor';
   static const String tableRemisionEncabezado = 'remision_encabezado';
   static const String tableRemisionLineas = 'remision_lineas';
   static const String tableEtiquetas = 'etiquetas';
@@ -61,12 +64,26 @@ CREATE TABLE IF NOT EXISTS $tableRemisionLineas (
   descripcion TEXT NOT NULL DEFAULT '',
   cantidad INTEGER NOT NULL DEFAULT 0,
   cant_articulos INTEGER NOT NULL DEFAULT 0,
+  pieza INTEGER NOT NULL DEFAULT 1,
   articulos TEXT NOT NULL DEFAULT '',
   porcentaje_instalacion REAL NOT NULL DEFAULT 0,
   alto REAL,
   ancho REAL,
   vidrio TEXT,
   color TEXT,
+  synced_at TEXT NOT NULL
+)
+''';
+
+  /// Fix: cache de GET /remisiones?identificacion_conductor=; separada de
+  /// $tableRemisiones (esa es por obra) porque agrupa remisiones de varias obras.
+  static const String createRemisionesConductor =
+      '''
+CREATE TABLE IF NOT EXISTS $tableRemisionesConductor (
+  consecutivo TEXT PRIMARY KEY NOT NULL,
+  identificacion_conductor TEXT NOT NULL,
+  fecha TEXT NOT NULL,
+  estado TEXT NOT NULL,
   synced_at TEXT NOT NULL
 )
 ''';
@@ -97,6 +114,7 @@ CREATE TABLE IF NOT EXISTS $tableEtiquetas (
   static Future<void> createAll(dynamic db) async {
     await db.execute(createObras);
     await db.execute(createRemisiones);
+    await db.execute(createRemisionesConductor);
     await db.execute(createRemisionEncabezado);
     await db.execute(createRemisionLineas);
     await db.execute(createEtiquetas);
