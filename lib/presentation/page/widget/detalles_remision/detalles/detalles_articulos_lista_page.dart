@@ -59,21 +59,22 @@ class ArticulosLista extends StatelessWidget {
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
                               Text(
-                                'OP:',
+                                'OP: ${detalle.op}',
                                 style: TextStyle(
                                   fontSize: 14 * fontScale,
                                   fontWeight: FontWeight.w700,
                                   color: AppColors.textGrey,
                                 ),
                               ),
-                              Text(
+                              /* Text(
                                 detalle.op,
                                 style: TextStyle(
                                   fontSize: 14 * fontScale,
                                   fontWeight: FontWeight.w700,
                                   color: AppColors.textBlack,
                                 ),
-                              ),
+                              ),*/
+                              Text('Pieza: ${detalle.pieza}'),
                             ],
                           ),
                           const SizedBox(height: 4),

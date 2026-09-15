@@ -54,6 +54,7 @@ abstract final class RemisionDetalleLocalMapper {
       'descripcion': d.descripcion,
       'cantidad': d.cantidad,
       'cant_articulos': d.cantArticulos,
+      'pieza': d.pieza,
       'articulos': d.articulos,
       // Fix: antes se descartaban aquí (solo vivían en la entidad en memoria);
       // ahora se cachean para que offline muestre lo mismo que online.
@@ -73,14 +74,14 @@ abstract final class RemisionDetalleLocalMapper {
       descripcion: (row['descripcion'] as String?) ?? '',
       cantidad: (row['cantidad'] as int?) ?? 0,
       cantArticulos: (row['cant_articulos'] as int?) ?? 0,
+      pieza: (row['pieza'] as int?) ?? 1,
       articulos: (row['articulos'] as String?) ?? '',
       // Fix: NC/estado no vienen del API de detalle; offline igual que online.
       noconformidad: null,
       estado: null,
       // Fix: ahora sí persistidos (ver lineaToRow); offline igual que online.
-      porcentajeInstalacion: (row['porcentaje_instalacion'] as num?)
-              ?.toDouble() ??
-          0,
+      porcentajeInstalacion:
+          (row['porcentaje_instalacion'] as num?)?.toDouble() ?? 0,
       alto: (row['alto'] as num?)?.toDouble(),
       ancho: (row['ancho'] as num?)?.toDouble(),
       vidrio: row['vidrio'] as String?,

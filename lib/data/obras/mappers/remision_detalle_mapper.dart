@@ -79,7 +79,7 @@ class RemisionDetalleMapper {
   static DetallesRemisionDetalles detalleFromJson(Map<String, dynamic> json) {
     // Fix: Instalar/listado muestran codigo_producto (no orden_produccion).
     final codigoProducto = _asString(
-      json['codigo_producto'] ?? json['op'] ?? json['orden_produccion'],
+      json['orden_produccion'] ?? json['op'] ?? json['orden_produccion'],
     );
     final pieza = _asInt(json['pieza'], fallback: 1);
     final cantidad = _asInt(json['cantidad'], fallback: 1);
@@ -90,10 +90,10 @@ class RemisionDetalleMapper {
 
     return DetallesRemisionDetalles(
       op: codigoProducto,
-      // Fix: subtítulo del header Instalar (tipo_etiqueta / descripción API).
+      pieza: pieza,
       descripcion: _asString(json['tipo_etiqueta'] ?? json['descripcion']),
       cantidad: cantidad,
-      cantArticulos: pieza,
+      cantArticulos: cantidad,
       articulos: codigoProducto,
       noconformidad: null,
       estado: null,

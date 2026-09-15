@@ -3,6 +3,7 @@ import 'package:skala/core/text/display_text_normalizer.dart';
 class DetallesRemisionDetalles {
   // Fix: en Instalar el título usa codigo_producto (mapeado a op).
   final String op;
+  final int pieza;
   final String descripcion;
   final int cantidad;
   final int cantArticulos;
@@ -22,6 +23,7 @@ class DetallesRemisionDetalles {
 
   const DetallesRemisionDetalles._({
     required this.op,
+    required this.pieza,
     required this.descripcion,
     required this.cantidad,
     required this.cantArticulos,
@@ -38,6 +40,7 @@ class DetallesRemisionDetalles {
 
   factory DetallesRemisionDetalles({
     required String op,
+    required int pieza,
     required String descripcion,
     required int cantidad,
     required int cantArticulos,
@@ -53,6 +56,7 @@ class DetallesRemisionDetalles {
   }) {
     return DetallesRemisionDetalles._(
       op: normalizeDisplayText(op),
+      pieza: pieza,
       descripcion: normalizeDisplayText(descripcion),
       cantidad: cantidad,
       cantArticulos: cantArticulos,
