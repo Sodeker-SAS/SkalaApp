@@ -14,7 +14,6 @@ class MenuHeroTile extends StatelessWidget {
   Widget build(BuildContext context) {
     final fontScale = context.fontScale;
     final gradientStart = item.gradientStart ?? AppColors.primary;
-    final gradientEnd = item.gradientEnd ?? AppColors.secondary;
     final accentColor = item.accentColor ?? AppColors.success;
 
     return Material(
@@ -31,55 +30,15 @@ class MenuHeroTile extends StatelessWidget {
           child: Ink(
             width: double.infinity,
             decoration: BoxDecoration(
-              gradient: LinearGradient(
-                begin: Alignment.centerLeft,
-                end: Alignment.centerRight,
-                colors: [gradientStart, gradientEnd],
+              image: const DecorationImage(
+                image: AssetImage('assets/fondo_azul.png'),
+                fit: BoxFit.cover,
               ),
               borderRadius: AppBorderRadius.circular,
             ),
             child: Stack(
               clipBehavior: Clip.none,
               children: [
-                Positioned(
-                  left: -30,
-                  bottom: -30,
-                  child: Container(
-                    width: 120,
-                    height: 120,
-                    decoration: BoxDecoration(
-                      shape: BoxShape.circle,
-                      color: Colors.white.withValues(alpha: 0.06),
-                    ),
-                  ),
-                ),
-                Positioned(
-                  right: 8,
-                  bottom: 0,
-                  top: 0,
-                  child: Row(
-                    crossAxisAlignment: CrossAxisAlignment.end,
-                    children: [
-                      _BuildingSilhouette(
-                        icon: item.icon,
-                        height: 90,
-                        opacity: 0.07,
-                      ),
-                      const SizedBox(width: 4),
-                      _BuildingSilhouette(
-                        icon: item.icon,
-                        height: 120,
-                        opacity: 0.1,
-                      ),
-                      const SizedBox(width: 4),
-                      _BuildingSilhouette(
-                        icon: item.icon,
-                        height: 75,
-                        opacity: 0.06,
-                      ),
-                    ],
-                  ),
-                ),
                 Padding(
                   padding: const EdgeInsets.all(22),
                   child: Column(
@@ -172,27 +131,6 @@ class _MenuHeroIcon extends StatelessWidget {
         shape: BoxShape.circle,
       ),
       child: Icon(icon, color: Colors.white, size: 24),
-    );
-  }
-}
-
-class _BuildingSilhouette extends StatelessWidget {
-  const _BuildingSilhouette({
-    required this.icon,
-    required this.height,
-    required this.opacity,
-  });
-
-  final IconData icon;
-  final double height;
-  final double opacity;
-
-  @override
-  Widget build(BuildContext context) {
-    return Icon(
-      icon,
-      size: height,
-      color: Colors.white.withValues(alpha: opacity),
     );
   }
 }

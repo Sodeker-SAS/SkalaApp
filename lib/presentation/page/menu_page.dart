@@ -3,39 +3,50 @@ import 'package:flutter/services.dart';
 import 'package:go_router/go_router.dart';
 import 'package:skala/core/build_context_extension.dart';
 import 'package:skala/presentation/theme/app_color.dart';
+import 'package:skala/presentation/utils/accion_escaneo.dart';
 import 'package:skala/presentation/utils/menu_hero_item.dart';
-import 'package:skala/presentation/widgets/app_alert_dialog.dart';
-import 'package:skala/presentation/widgets/menu_background_decor.dart';
+import 'package:skala/presentation/widgets/menu_bottom_actions.dart';
+import 'package:skala/presentation/widgets/menu_drawer.dart';
 import 'package:skala/presentation/widgets/menu_hero_tile.dart';
+import 'package:skala/presentation/widgets/opciones_escaneo_sheet.dart';
 
 // Refactor: page solo UI; sync y logout viven en MenuScope.
 class MenuPage extends StatelessWidget {
-  MenuPage({super.key, required this.onCerrarSesion, this.rol});
+  MenuPage({
+    super.key,
+    required this.onCerrarSesion,
+    this.rol,
+    this.nombreUsuario,
+  });
 
   final Future<void> Function() onCerrarSesion;
   // Fix: rol conductor ve "Remisiones" en vez de "Obras" (aún no hay instaladores).
   final String? rol;
+  final String? nombreUsuario;
 
   final _titleColor = AppColors.textBlack;
   final _subtitleColor = AppColors.textGrey;
 
-  // Fix: BuildContext como parámetro; StatelessWidget no tiene context ni mounted.
-  Future<void> _confirmarCerrarSesion(BuildContext context) async {
-    final confirmado = await AppAlertDialog.showConfirmacion(
+  // Fix: elegir Recibir/Instalar antes de abrir la cámara (ya no se pregunta tras leer el QR).
+  Future<void> _abrirEscaner(BuildContext context) async {
+    final recibir = await showModalBottomSheet<bool>(
       context: context,
-      titulo: '¿Cerrar sesión?',
-      mensaje: '¿Desea cerrar sesión?',
-      cancelarTexto: 'Cancelar',
-      confirmarTexto: 'Cerrar sesión',
-      iconAsset: 'assets/icons/alerta.svg',
+      isDismissible: false,
+      enableDrag: false,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
+      ),
+      builder: (sheetContext) => OpcionesEscaneoSheet(
+        onRecibir: () => Navigator.of(sheetContext).pop(true),
+        onInstalar: () => Navigator.of(sheetContext).pop(false),
+      ),
     );
-    if (!context.mounted) return;
-    if (confirmado != true) return;
+    if (recibir == null || !context.mounted) return;
 
-    await onCerrarSesion();
-    if (context.mounted) {
-      context.go('/login');
-    }
+    context.push(
+      '/scaner',
+      extra: recibir ? AccionEscaneo.recibir : AccionEscaneo.instalar,
+    );
   }
 
   @override
@@ -51,9 +62,23 @@ class MenuPage extends StatelessWidget {
       ),
       child: Scaffold(
         backgroundColor: AppColors.background,
+        drawer: MenuDrawer(
+          nombreUsuario: nombreUsuario,
+          rol: rol,
+          item: _menuItems(context, rol).first,
+          onCerrarSesion: onCerrarSesion,
+        ),
         body: Stack(
           children: [
-            const Positioned.fill(child: MenuBackgroundDecor()),
+            Positioned.fill(
+              child: Image.asset(
+                'assets/fondo_blanco.png',
+                // Fix: cover forzaba a llenar alto+ancho y "hacía zoom"; fitWidth
+                // respeta la escala natural del ancho, sin recortar de más.
+                fit: BoxFit.fitWidth,
+                alignment: Alignment.topCenter,
+              ),
+            ),
             LayoutBuilder(
               builder: (context, constraints) {
                 return SingleChildScrollView(
@@ -90,7 +115,7 @@ class MenuPage extends StatelessWidget {
                                 child: Column(
                                   children: [
                                     Text(
-                                      'Bienvenido',
+                                      '¡Bienvenido!',
                                       textAlign: TextAlign.center,
                                       style: TextStyle(
                                         fontSize: 28 * context.fontScale,
@@ -139,17 +164,7 @@ class MenuPage extends StatelessWidget {
                               ),
                             ),
                           ),
-                          Padding(
-                            padding: const EdgeInsets.fromLTRB(24, 0, 24, 20),
-                            child: Center(
-                              child: ConstrainedBox(
-                                constraints: BoxConstraints(maxWidth: maxW),
-                                child: _LogoutBar(
-                                  onTap: () => _confirmarCerrarSesion(context),
-                                ),
-                              ),
-                            ),
-                          ),
+                          const SizedBox(height: 20),
                         ],
                       ),
                     ),
@@ -157,8 +172,30 @@ class MenuPage extends StatelessWidget {
                 );
               },
             ),
+            // Fix: al final del Stack para quedar arriba y recibir el toque antes
+            // que el SingleChildScrollView (opaco en toda su área para el drag).
+            SafeArea(
+              child: Align(
+                alignment: Alignment.topLeft,
+                child: Padding(
+                  padding: const EdgeInsets.only(left: 12, top: 8),
+                  child: Builder(
+                    builder: (context) => IconButton(
+                      onPressed: () => Scaffold.of(context).openDrawer(),
+                      icon: Icon(
+                        Icons.menu_rounded,
+                        color: AppColors.textBlack,
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+            ),
           ],
         ),
+        floatingActionButton: _esConductor(rol)
+            ? null
+            : MenuScanerButton(onTap: () => _abrirEscaner(context)),
       ),
     );
   }
@@ -196,51 +233,10 @@ List<MenuHeroItem> _menuItems(BuildContext context, String? rol) {
   return [
     MenuHeroItem(
       title: 'Obras',
-      subtitle: 'Ver y administrar proyectos',
+      subtitle: 'Ver y administrar proyectos de construcción',
       icon: Icons.apartment_rounded,
       onTap: () => context.push('/listado_obras'),
     ),
   ];
 }
 
-class _LogoutBar extends StatelessWidget {
-  const _LogoutBar({required this.onTap});
-
-  final Future<void> Function() onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    return Material(
-      color: Colors.white,
-      elevation: 2,
-      shadowColor: Colors.black.withValues(alpha: 0.08),
-      borderRadius: BorderRadius.circular(0),
-      clipBehavior: Clip.antiAlias,
-      child: InkWell(
-        onTap: () => onTap(),
-        child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 18),
-          child: Row(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              Icon(
-                Icons.logout_rounded,
-                size: 20 * context.fontScale,
-                color: AppColors.danger,
-              ),
-              const SizedBox(width: 10),
-              Text(
-                'Cerrar sesión',
-                style: TextStyle(
-                  fontSize: 15 * context.fontScale,
-                  fontWeight: FontWeight.w600,
-                  color: AppColors.danger,
-                ),
-              ),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
-}

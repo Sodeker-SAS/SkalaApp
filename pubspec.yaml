@@ -60,6 +60,8 @@ flutter:
     - .env
     - assets/logo_blanco_skala.png
     - assets/logo_blanco_skala_transparente.png
+    - assets/fondo_blanco.png
+    - assets/fondo_azul.png
     - assets/logo_blanco_skala_iconoapp.png
     - assets/logo_blanco_skala_iconoapp_foreground.png
     - assets/icons/icon_recibido.png
