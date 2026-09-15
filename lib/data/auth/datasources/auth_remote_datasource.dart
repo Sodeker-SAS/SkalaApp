@@ -15,7 +15,7 @@ class AuthRemoteDatasource {
   Future<Sesion> iniciarSesion(Credenciales credenciales) async {
     // Fix: login no requiere token y su 401 es credencial inválida (mensaje
     // sale del body), por eso no usa ApiClient.ensureAuthorized aquí.
-    return _apiClient.send(
+    final loginResult = await _apiClient.send(
       request: () => _apiClient.post(
         _apiClient.resolve('/api/v1/auth/login'),
         body: {
@@ -57,17 +57,57 @@ class AuthRemoteDatasource {
         final expiraRaw = data['expira_en']?.toString();
         final vigencia = data['vigencia_minutos'];
 
-        return Sesion(
-          usuario: credenciales.usuario,
+        return (
           token: token,
-          nombre: data['nombre']?.toString() ?? '',
-          rol: data['rol']?.toString() ?? '',
-          identificacion:
-              data['identificacion']?.toString() ?? credenciales.usuario,
           expiraEn: expiraRaw != null ? DateTime.tryParse(expiraRaw) : null,
           vigenciaMinutos: vigencia is int
               ? vigencia
               : int.tryParse(vigencia?.toString() ?? ''),
+        );
+      },
+    );
+
+    // Fix: identificación/rol/nombre siempre vienen de /auth/usuario, nunca
+    // se improvisan a partir de las credenciales tecleadas.
+    final usuarioActual = await _obtenerUsuarioActual(loginResult.token);
+
+    return Sesion(
+      usuario: credenciales.usuario,
+      token: loginResult.token,
+      nombre: usuarioActual.nombre,
+      rol: usuarioActual.rol,
+      identificacion: usuarioActual.identificacion,
+      expiraEn: loginResult.expiraEn,
+      vigenciaMinutos: loginResult.vigenciaMinutos,
+    );
+  }
+
+  Future<({String identificacion, String nombre, String rol})>
+  _obtenerUsuarioActual(String token) {
+    return _apiClient.send(
+      request: () =>
+          _apiClient.get(_apiClient.resolve('/api/v1/auth/usuario'), token: token),
+      logTag: 'Auth',
+      logMessage: 'Error de red obteniendo datos del usuario',
+      onResponse: (response) {
+        ApiClient.ensureAuthorized(response);
+
+        if (response.statusCode < 200 || response.statusCode >= 300) {
+          throw NetworkException(
+            'No fue posible obtener los datos del usuario (${response.statusCode})',
+          );
+        }
+
+        final decoded = _decodeMap(response.body);
+        final data = decoded?['data'];
+        if (data is! Map<String, dynamic>) {
+          throw const NetworkException('Respuesta de usuario sin data');
+        }
+
+        return (
+          identificacion: data['identificacion']?.toString() ?? '',
+          nombre: data['nombre']?.toString() ?? '',
+          rol: data['rol']?.toString() ?? '',
         );
       },
     );

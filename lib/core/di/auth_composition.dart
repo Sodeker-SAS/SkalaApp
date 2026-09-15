@@ -3,6 +3,7 @@ import 'package:skala/application/auth/iniciar_sesion.dart';
 import 'package:skala/application/auth/obtener_sesion_guardada.dart';
 import 'package:skala/application/auth/restaurar_sesion.dart';
 import 'package:skala/core/di/core_singletons_composition.dart';
+import 'package:skala/domain/entities/sesion.dart';
 import 'package:skala/presentation/controller/login_controller.dart';
 
 LoginController createLoginController() {
@@ -17,3 +18,6 @@ CerrarSesionUseCase createCerrarSesionUseCase() =>
 
 RestaurarSesionUseCase createRestaurarSesionUseCase() =>
     RestaurarSesionUseCase(authRepository);
+
+// Fix: expone la sesión (rol, identificación) a presentation sin instanciar datasources.
+Sesion? sesionActual() => authSessionStore.sesion;
