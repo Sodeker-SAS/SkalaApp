@@ -37,14 +37,20 @@ FlushPendingSync createFlushPendingSync({
   required AuthSessionStore sessionStore,
   required EnsureRemoteSession ensureSession,
 }) {
-  final recepcionRemote = RecepcionRemoteDatasource(sessionStore: sessionStore);
+  final recepcionRemote = RecepcionRemoteDatasource(
+    sessionStore: sessionStore,
+    ensureRemoteSession: ensureSession,
+  );
   final recepcion = RecepcionRemisionRepositoryImpl(
     recepcionRemote,
     local: recepcionLocalDatasource,
   );
   final etiquetaRemote = EtiquetaRemoteDatasource(sessionStore: sessionStore);
   final etiqueta = EtiquetaRepositoryImpl(etiquetaRemote, ensureSession);
-  final firmaRemote = FirmaRemoteDatasource(sessionStore: sessionStore);
+  final firmaRemote = FirmaRemoteDatasource(
+    sessionStore: sessionStore,
+    ensureRemoteSession: ensureSession,
+  );
   final firma = FirmaRepositoryImpl(FirmaLocalDatasource(), firmaRemote);
   final instalacion = InstalacionRepositoryImpl(InstalacionLocalDatasource());
   final seguimientoRemote = SeguimientoRemoteDatasource(

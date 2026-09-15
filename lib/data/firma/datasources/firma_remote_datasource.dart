@@ -2,6 +2,7 @@ import 'dart:convert';
 
 import 'package:intl/intl.dart';
 import 'package:skala/core/auth/auth_session_store.dart';
+import 'package:skala/core/auth/ensure_remote_session.dart';
 import 'package:skala/core/error/app_exception.dart';
 import 'package:skala/core/network/api_client.dart';
 import 'package:skala/domain/entities/tipo_firma_remision.dart';
@@ -11,11 +12,14 @@ import 'package:skala/domain/entities/tipo_firma_remision.dart';
 class FirmaRemoteDatasource {
   FirmaRemoteDatasource({
     required AuthSessionStore sessionStore,
+    required EnsureRemoteSession ensureRemoteSession,
     ApiClient? apiClient,
   }) : _sessionStore = sessionStore,
+       _ensureRemoteSession = ensureRemoteSession,
        _apiClient = apiClient ?? ApiClient();
 
   final AuthSessionStore _sessionStore;
+  final EnsureRemoteSession _ensureRemoteSession;
   final ApiClient _apiClient;
 
   static String _bodyKey(TipoFirmaRemision tipo) => switch (tipo) {
@@ -38,8 +42,6 @@ class FirmaRemoteDatasource {
     // Fix: observación del tab DETALLES viaja junto a firma_transportador.
     String observacion = '',
   }) async {
-    final token = ApiClient.requireToken(_sessionStore);
-
     final codigo = codigoRemision.trim();
     if (codigo.isEmpty) {
       throw const ValidationException('Código de remisión obligatorio');
@@ -55,7 +57,7 @@ class FirmaRemoteDatasource {
         'observacion_transportador': observacion.trim(),
     };
 
-    await _apiClient.send(
+    Future<void> intentarEnvio(String token) => _apiClient.send(
       request: () => _apiClient.post(
         uri,
         token: token,
@@ -75,6 +77,17 @@ class FirmaRemoteDatasource {
         }
       },
     );
+
+    try {
+      await intentarEnvio(ApiClient.requireToken(_sessionStore));
+    } on AuthException {
+      // Fix: 401 con token "vigente" localmente → el backend invalidó la
+      // sesión (p.ej. se limpió la DB); reautenticar y reintentar una sola
+      // vez antes de dejar que la firma quede pendiente para el próximo flush.
+      final renovado = await _ensureRemoteSession.forzarRenovacion();
+      if (!renovado) rethrow;
+      await intentarEnvio(ApiClient.requireToken(_sessionStore));
+    }
   }
 
   // Fix: el API responde {"message": "..."} en errores de validación (422).

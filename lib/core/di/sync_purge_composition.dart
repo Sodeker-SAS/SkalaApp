@@ -2,6 +2,7 @@ import 'package:skala/application/detalle_remision/purgar_recepciones_completada
 import 'package:skala/application/firma/purgar_firmas_completadas.dart';
 import 'package:skala/application/seguimiento/purgar_publicaciones_completadas.dart';
 import 'package:skala/core/auth/auth_session_store.dart';
+import 'package:skala/core/auth/ensure_remote_session.dart';
 import 'package:skala/core/di/network_composition.dart';
 import 'package:skala/data/firma/datasources/firma_local_datasource.dart';
 import 'package:skala/data/firma/datasources/firma_remote_datasource.dart';
@@ -14,10 +15,14 @@ import 'package:skala/data/seguimiento/repositories/seguimiento_repository_impl.
 
 PurgarFirmasCompletadasUseCase createPurgarFirmasCompletadasWired({
   required AuthSessionStore sessionStore,
+  required EnsureRemoteSession ensureSession,
 }) {
   final repository = FirmaRepositoryImpl(
     FirmaLocalDatasource(),
-    FirmaRemoteDatasource(sessionStore: sessionStore),
+    FirmaRemoteDatasource(
+      sessionStore: sessionStore,
+      ensureRemoteSession: ensureSession,
+    ),
     syncLocal: FirmaSyncLocalDatasource(),
   );
   return PurgarFirmasCompletadasUseCase(repository, pendingSyncRepository);
@@ -25,9 +30,13 @@ PurgarFirmasCompletadasUseCase createPurgarFirmasCompletadasWired({
 
 PurgarRecepcionesCompletadasUseCase createPurgarRecepcionesCompletadasWired({
   required AuthSessionStore sessionStore,
+  required EnsureRemoteSession ensureSession,
 }) {
   final repository = RecepcionRemisionRepositoryImpl(
-    RecepcionRemoteDatasource(sessionStore: sessionStore),
+    RecepcionRemoteDatasource(
+      sessionStore: sessionStore,
+      ensureRemoteSession: ensureSession,
+    ),
     local: recepcionLocalDatasource,
     network: networkStatus,
     pending: pendingSyncRepository,

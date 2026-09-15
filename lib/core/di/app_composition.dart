@@ -51,10 +51,16 @@ PurgarInstalacionesCompletadasUseCase createPurgarInstalacionesCompletadas() =>
 // Fix: auditoría 2026-09-11 (P1) — mismos wrappers que instalación pero para
 // firma/recepción, antes inexistentes (ver sync_purge_composition.dart).
 PurgarFirmasCompletadasUseCase createPurgarFirmasCompletadas() =>
-    createPurgarFirmasCompletadasWired(sessionStore: authSessionStore);
+    createPurgarFirmasCompletadasWired(
+      sessionStore: authSessionStore,
+      ensureSession: ensureRemoteSession,
+    );
 
 PurgarRecepcionesCompletadasUseCase createPurgarRecepcionesCompletadas() =>
-    createPurgarRecepcionesCompletadasWired(sessionStore: authSessionStore);
+    createPurgarRecepcionesCompletadasWired(
+      sessionStore: authSessionStore,
+      ensureSession: ensureRemoteSession,
+    );
 
 FirmaController createFirmaController({
   required TipoFirmaRemision tipo,

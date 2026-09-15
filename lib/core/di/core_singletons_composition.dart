@@ -47,7 +47,10 @@ final instalacionRepository = InstalacionRepositoryImpl(
 
 final firmaRepository = FirmaRepositoryImpl(
   FirmaLocalDatasource(),
-  FirmaRemoteDatasource(sessionStore: authSessionStore),
+  FirmaRemoteDatasource(
+    sessionStore: authSessionStore,
+    ensureRemoteSession: ensureRemoteSession,
+  ),
   syncLocal: FirmaSyncLocalDatasource(),
 );
 
@@ -66,7 +69,10 @@ RemisionRepositoryImpl createRemisionRepository() => RemisionRepositoryImpl(
 
 // Fix: local durable para recepción offline (antes el repo no tenía datasource).
 final recepcionRemisionRepository = RecepcionRemisionRepositoryImpl(
-  RecepcionRemoteDatasource(sessionStore: authSessionStore),
+  RecepcionRemoteDatasource(
+    sessionStore: authSessionStore,
+    ensureRemoteSession: ensureRemoteSession,
+  ),
   local: recepcionLocalDatasource,
   network: networkStatus,
   pending: pendingSyncRepository,
