@@ -12,6 +12,10 @@ class AuthRemoteDatasource {
 
   final ApiClient _apiClient;
 
+  // Fix: backend aún no tiene usuarios reales con rol instalador; se fuerza
+  // temporalmente para este correo hasta que exista uno en el backend.
+  static const _emailInstaladorForzado = 'sodeker@sodeker.com';
+
   Future<Sesion> iniciarSesion(Credenciales credenciales) async {
     // Fix: login no requiere token y su 401 es credencial inválida (mensaje
     // sale del body), por eso no usa ApiClient.ensureAuthorized aquí.
@@ -75,11 +79,18 @@ class AuthRemoteDatasource {
       usuario: credenciales.usuario,
       token: loginResult.token,
       nombre: usuarioActual.nombre,
-      rol: usuarioActual.rol,
+      rol: _resolverRol(credenciales.usuario, usuarioActual.rol),
       identificacion: usuarioActual.identificacion,
       expiraEn: loginResult.expiraEn,
       vigenciaMinutos: loginResult.vigenciaMinutos,
     );
+  }
+
+  String _resolverRol(String emailLogin, String rolBackend) {
+    if (emailLogin.trim().toLowerCase() == _emailInstaladorForzado) {
+      return 'instalador';
+    }
+    return rolBackend;
   }
 
   Future<({String identificacion, String nombre, String rol})>
