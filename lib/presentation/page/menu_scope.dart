@@ -121,6 +121,7 @@ class _MenuScopeState extends State<MenuScope> {
   @override
   Widget build(BuildContext context) {
     final cerrarSesion = createCerrarSesionUseCase();
-    return MenuPage(onCerrarSesion: cerrarSesion.call);
+    final rol = sesionActual()?.rol;
+    return MenuPage(onCerrarSesion: cerrarSesion.call, rol: rol);
   }
 }

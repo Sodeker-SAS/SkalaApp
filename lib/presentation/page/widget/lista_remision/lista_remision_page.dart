@@ -20,9 +20,15 @@ const _listaRemisionTopPadding = 155.0;
 // Fix: al volver de info_estructura GoRouter recreaba el controller en el builder
 // y remisiones quedaba null sin recargar; el scope conserva el controller en State.
 class ListadoRemisionScope extends StatefulWidget {
-  const ListadoRemisionScope({super.key, required this.obra});
+  // Fix: rol conductor no tiene una Obra fija; lista "Mis remisiones" por identificación.
+  const ListadoRemisionScope({super.key, this.obra, this.identificacionConductor})
+    : assert(
+        obra != null || identificacionConductor != null,
+        'Se requiere obra o identificacionConductor',
+      );
 
-  final Obra obra;
+  final Obra? obra;
+  final String? identificacionConductor;
   @override
   State<ListadoRemisionScope> createState() => _ListadoRemisionScopeState();
 }
@@ -39,7 +45,11 @@ class _ListadoRemisionScopeState extends State<ListadoRemisionScope> {
 
   @override
   Widget build(BuildContext context) {
-    return ListadoRemisionPage(controller: _controller, obra: widget.obra);
+    return ListadoRemisionPage(
+      controller: _controller,
+      obra: widget.obra,
+      identificacionConductor: widget.identificacionConductor,
+    );
   }
 }
 
@@ -47,12 +57,15 @@ class ListadoRemisionPage extends StatefulWidget {
   const ListadoRemisionPage({
     super.key,
     required this.controller,
-    required this.obra,
+    this.obra,
+    this.identificacionConductor,
   });
 
   final ListadoRemisionController controller;
-  // Fix: Obra completa para header y DetalleRemisionRouteArgs (General exige Obra).
-  final Obra obra;
+  // Fix: Obra completa para header y DetalleRemisionRouteArgs (General exige Obra);
+  // null cuando el listado es "Mis remisiones" del conductor (varias obras).
+  final Obra? obra;
+  final String? identificacionConductor;
   @override
   State<ListadoRemisionPage> createState() => _ListadoRemisionPageState();
 }
@@ -63,7 +76,12 @@ class _ListadoRemisionPageState extends State<ListadoRemisionPage> {
   @override
   void initState() {
     super.initState();
-    _controller.cargarRemisiones(consecutivoObra: widget.obra.referencia);
+    final identificacion = widget.identificacionConductor;
+    if (identificacion != null) {
+      _controller.cargarRemisionesPorConductor(identificacion: identificacion);
+    } else {
+      _controller.cargarRemisiones(consecutivoObra: widget.obra!.referencia);
+    }
   }
 
   // Fix: el icono de calendario no filtraba; mismo flujo que lista_obras_page.
@@ -104,9 +122,9 @@ class _ListadoRemisionPageState extends State<ListadoRemisionPage> {
                 RemisionHeader(
                   height: headerTotal,
                   onBack: () => context.pop(),
-                  title: widget.obra.nombreobra,
-                  subtitle: widget.obra.direccion,
-                  showLocationIcon: true,
+                  title: widget.obra?.nombreobra ?? 'Mis remisiones',
+                  subtitle: widget.obra?.direccion ?? 'Todas tus remisiones asignadas',
+                  showLocationIcon: widget.obra != null,
                 ),
                 Expanded(
                   child: RemisionLista(

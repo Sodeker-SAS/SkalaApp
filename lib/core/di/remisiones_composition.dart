@@ -1,6 +1,7 @@
 import 'package:skala/application/lista_obras/cargar_listas_obras.dart';
 import 'package:skala/application/obras/cargar_obras.dart';
 import 'package:skala/application/remisiones/cargar_remisiones.dart';
+import 'package:skala/application/remisiones/cargar_remisiones_por_conductor.dart';
 import 'package:skala/application/remisiones/contar_remisiones_pendientes.dart';
 import 'package:skala/application/remisiones/precargar_detalles_remisiones.dart';
 import 'package:skala/core/di/core_singletons_composition.dart';
@@ -55,6 +56,9 @@ ListaObrasController createListaObrasController() {
 ListadoRemisionController createListadoRemisionController() {
   final repository = createRemisionRepository();
   final cargarRemisiones = CargarRemisionesUseCase(repository);
+  final cargarRemisionesPorConductor = CargarRemisionesPorConductorUseCase(
+    repository,
+  );
   final detalleRepo = DetalleRemisionGeneralRepositoryImpl(
     remisionDetalleFetchCache,
   );
@@ -63,5 +67,9 @@ ListadoRemisionController createListadoRemisionController() {
     detalleRepo,
     networkStatus,
   );
-  return ListadoRemisionController(cargarRemisiones, precargarDetalles);
+  return ListadoRemisionController(
+    cargarRemisiones,
+    precargarDetalles,
+    cargarRemisionesPorConductor: cargarRemisionesPorConductor,
+  );
 }

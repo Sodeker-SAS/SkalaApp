@@ -20,22 +20,45 @@ class RemisionesRemoteDatasource {
   Future<List<Remision>> fetchRemisiones({
     required String consecutivoObra,
   }) async {
-    final token = ApiClient.requireToken(_sessionStore);
-
     final codigo = consecutivoObra.trim();
     if (codigo.isEmpty) {
       throw const ValidationException('Contrato sin consecutivo');
     }
+    return _fetchPorFiltro(
+      queryParameters: {'consecutivo_obra': codigo},
+      logMessage: 'Error de red cargando remisiones',
+    );
+  }
+
+  // Fix: /auth/usuario ya expone identificacion real; filtra remisiones del conductor logueado.
+  Future<List<Remision>> fetchRemisionesPorConductor({
+    required String identificacion,
+  }) async {
+    final id = identificacion.trim();
+    if (id.isEmpty) {
+      throw const ValidationException('Identificación de conductor vacía');
+    }
+    return _fetchPorFiltro(
+      queryParameters: {'identificacion_conductor': id},
+      logMessage: 'Error de red cargando remisiones del conductor',
+    );
+  }
+
+  Future<List<Remision>> _fetchPorFiltro({
+    required Map<String, String> queryParameters,
+    required String logMessage,
+  }) async {
+    final token = ApiClient.requireToken(_sessionStore);
 
     final uri = _apiClient.resolve(
       '/api/v1/remisiones',
-      queryParameters: {'consecutivo_obra': codigo},
+      queryParameters: queryParameters,
     );
 
     return _apiClient.send(
       request: () => _apiClient.get(uri, token: token),
       logTag: 'Remisiones',
-      logMessage: 'Error de red cargando remisiones',
+      logMessage: logMessage,
       onResponse: (response) {
         ApiClient.ensureAuthorized(response);
         if (response.statusCode < 200 || response.statusCode >= 300) {

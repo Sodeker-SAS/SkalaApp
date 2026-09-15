@@ -10,9 +10,11 @@ import 'package:skala/presentation/widgets/menu_hero_tile.dart';
 
 // Refactor: page solo UI; sync y logout viven en MenuScope.
 class MenuPage extends StatelessWidget {
-  MenuPage({super.key, required this.onCerrarSesion});
+  MenuPage({super.key, required this.onCerrarSesion, this.rol});
 
   final Future<void> Function() onCerrarSesion;
+  // Fix: rol conductor ve "Remisiones" en vez de "Obras" (aún no hay instaladores).
+  final String? rol;
 
   final _titleColor = AppColors.textBlack;
   final _subtitleColor = AppColors.textGrey;
@@ -119,7 +121,7 @@ class MenuPage extends StatelessWidget {
                                 constraints: BoxConstraints(maxWidth: maxW),
                                 child: Builder(
                                   builder: (context) {
-                                    final items = _menuItems(context);
+                                    final items = _menuItems(context, rol);
                                     return Column(
                                       children: [
                                         for (
@@ -177,14 +179,29 @@ class _MenuLogo extends StatelessWidget {
   }
 }
 
-List<MenuHeroItem> _menuItems(BuildContext context) => [
-  MenuHeroItem(
-    title: 'Obras',
-    subtitle: 'Ver y administrar proyectos',
-    icon: Icons.apartment_rounded,
-    onTap: () => context.push('/listado_obras'),
-  ),
-];
+// Fix: comparación normalizada; el rol viene tal cual lo envía el backend.
+bool _esConductor(String? rol) => rol?.trim().toLowerCase() == 'conductor';
+
+List<MenuHeroItem> _menuItems(BuildContext context, String? rol) {
+  if (_esConductor(rol)) {
+    return [
+      MenuHeroItem(
+        title: 'Remisiones',
+        subtitle: 'Ver tus remisiones asignadas',
+        icon: Icons.receipt_long_rounded,
+        onTap: () => context.push('/mis_remisiones'),
+      ),
+    ];
+  }
+  return [
+    MenuHeroItem(
+      title: 'Obras',
+      subtitle: 'Ver y administrar proyectos',
+      icon: Icons.apartment_rounded,
+      onTap: () => context.push('/listado_obras'),
+    ),
+  ];
+}
 
 class _LogoutBar extends StatelessWidget {
   const _LogoutBar({required this.onTap});

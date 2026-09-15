@@ -23,8 +23,8 @@ class RemisionLista extends StatelessWidget {
   });
 
   final ListadoRemisionController controller;
-  // Fix: pasar Obra a /info_estructura; String no cumple DetalleRemisionGeneralPage.
-  final Obra obra;
+  // Fix: pasar Obra a /info_estructura; null en "Mis remisiones" (conductor, sin obra fija).
+  final Obra? obra;
   final Color subtitleGrey;
   final Future<void> Function() onAbrirCalendario;
   final double topPadding;
@@ -105,12 +105,16 @@ class RemisionLista extends StatelessWidget {
                           child: _RemisionItem(
                             remision: item,
                             onTap: () {
+                              final obraActual = obra;
                               context.push(
                                 '/info_estructura',
-                                extra: DetalleRemisionRouteArgs(
-                                  remision: item,
-                                  obra: obra,
-                                ),
+                                // Fix: sin obra (conductor), la ruta arma un placeholder (ver app_go.dart).
+                                extra: obraActual != null
+                                    ? DetalleRemisionRouteArgs(
+                                        remision: item,
+                                        obra: obraActual,
+                                      )
+                                    : item,
                               );
                               FocusManager.instance.primaryFocus?.unfocus();
                             },

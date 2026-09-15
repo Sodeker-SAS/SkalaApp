@@ -99,4 +99,80 @@ class RemisionRepositoryImpl implements RemisionRepository {
     _offline.markCached();
     return cached;
   }
+
+  @override
+  Future<List<Remision>> fetchRemisionesPorConductor({
+    required String identificacion,
+  }) async {
+    if (!await _network.isOnline) {
+      _logger.info(
+        'Sin red; remisiones por conductor desde SQLite',
+        tag: 'RemisionesRepo',
+      );
+      return _fromCacheConductorOrThrow(
+        identificacion,
+        const NetworkException('Sin conexión; usando datos locales'),
+      );
+    }
+
+    if (!await _ensureSession.ensureVigenteIfNeeded()) {
+      return _fromCacheConductorOrThrow(
+        identificacion,
+        const AuthException('Sesión no vigente; usando datos locales'),
+      );
+    }
+
+    try {
+      final remisiones = await _remote.fetchRemisionesPorConductor(
+        identificacion: identificacion,
+      );
+      if (remisiones.isEmpty) {
+        final cached = await _local.fetchByConductor(identificacion);
+        if (cached.isNotEmpty) {
+          _offline.markCached();
+          return cached;
+        }
+      }
+      try {
+        await _local.replaceForConductor(identificacion, remisiones);
+      } on StorageException catch (e, st) {
+        _logger.warning(
+          'Remisiones por conductor remotas OK pero cache local falló: $e',
+          tag: 'RemisionesRepo',
+        );
+        _logger.error(
+          'Cache remisiones por conductor',
+          error: e,
+          stackTrace: st,
+          tag: 'RemisionesRepo',
+        );
+      }
+      _offline.markOnline();
+      return remisiones;
+    } on NetworkException catch (e) {
+      return _fromCacheConductorOrThrow(identificacion, e);
+    } on AuthException catch (e) {
+      return _fromCacheConductorOrThrow(identificacion, e);
+    }
+  }
+
+  Future<List<Remision>> _fromCacheConductorOrThrow(
+    String identificacion,
+    AppException cause,
+  ) async {
+    _logger.info(
+      'Leyendo remisiones de SQLite por conductor ($cause)',
+      tag: 'RemisionesRepo',
+    );
+    final cached = await _local.fetchByConductor(identificacion);
+    if (cached.isEmpty) {
+      throw NetworkException(
+        'Sin conexión y no hay remisiones guardadas para este conductor. '
+        'Conéctate y abre el listado una vez para sincronizar.',
+        cause: cause,
+      );
+    }
+    _offline.markCached();
+    return cached;
+  }
 }

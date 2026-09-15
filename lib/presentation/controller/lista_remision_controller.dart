@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:skala/application/remisiones/cargar_remisiones.dart';
+import 'package:skala/application/remisiones/cargar_remisiones_por_conductor.dart';
 import 'package:skala/application/remisiones/precargar_detalles_remisiones.dart';
 import 'package:skala/core/error/app_exception.dart';
 import 'package:skala/core/error/error_mapper.dart';
@@ -28,18 +29,38 @@ class ListadoRemisionController extends ChangeNotifier {
   EstadoRemision? estadoRemisionSeleccionado;
 
   final CargarRemisionesUseCase _cargarRemisiones;
+  final CargarRemisionesPorConductorUseCase? _cargarRemisionesPorConductor;
   final PrecargarDetallesRemisionesUseCase _precargarDetalles;
 
   // Fix: cancela precarga previa al recargar o dispose (no deja cola HTTP).
   int _precargaGeneration = 0;
 
-  Future<void> cargarRemisiones({required String consecutivoObra}) async {
+  Future<void> cargarRemisiones({required String consecutivoObra}) {
+    // Fix: listado filtrado por contrato (referencia = consecutivo API).
+    return _ejecutarCarga(
+      () => _cargarRemisiones(consecutivoObra: consecutivoObra),
+    );
+  }
+
+  // Fix: listado "Mis remisiones" del conductor logueado (rol conductor).
+  Future<void> cargarRemisionesPorConductor({required String identificacion}) {
+    final useCase = _cargarRemisionesPorConductor;
+    if (useCase == null) {
+      throw StateError(
+        'Controller no configurado para listar remisiones por conductor',
+      );
+    }
+    return _ejecutarCarga(() => useCase(identificacion: identificacion));
+  }
+
+  Future<void> _ejecutarCarga(
+    Future<List<Remision>> Function() cargar,
+  ) async {
     busy = true;
     errorMessage = null;
     notifyListeners();
     try {
-      // Fix: listado filtrado por contrato (referencia = consecutivo API).
-      remisiones = await _cargarRemisiones(consecutivoObra: consecutivoObra);
+      remisiones = await cargar();
       final lista = remisiones;
       if (lista != null && lista.isNotEmpty) {
         // Fix: UI no espera; solo GET si falta en SQLite + throttle (protege API).
@@ -139,7 +160,11 @@ class ListadoRemisionController extends ChangeNotifier {
     super.dispose();
   }
 
-  ListadoRemisionController(this._cargarRemisiones, this._precargarDetalles) {
+  ListadoRemisionController(
+    this._cargarRemisiones,
+    this._precargarDetalles, {
+    CargarRemisionesPorConductorUseCase? cargarRemisionesPorConductor,
+  }) : _cargarRemisionesPorConductor = cargarRemisionesPorConductor {
     buscarremisioncontroller.addListener(notifyListeners);
   }
 

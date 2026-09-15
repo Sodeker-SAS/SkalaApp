@@ -101,6 +101,13 @@ class _MainAppState extends State<MainApp> {
           },
         ),
         GoRoute(
+          path: '/mis_remisiones',
+          // Fix: rol conductor; lista todas sus remisiones por identificación (sin Obra fija).
+          builder: (_, _) => ListadoRemisionScope(
+            identificacionConductor: sesionActual()?.identificacion ?? '',
+          ),
+        ),
+        GoRoute(
           path: '/scaner',
           builder: (context, state) {
             // Fix: ?modo=codigo → devolver String al caller (lista NC).
