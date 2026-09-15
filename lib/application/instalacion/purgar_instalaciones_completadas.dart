@@ -1,3 +1,4 @@
+import 'package:skala/core/config/retention_config.dart';
 import 'package:skala/core/logging/app_logger.dart';
 import 'package:skala/domain/repositories/instalacion_repository.dart';
 import 'package:skala/domain/repositories/pending_sync_repository.dart';
@@ -10,7 +11,7 @@ class PurgarInstalacionesCompletadasUseCase {
   PurgarInstalacionesCompletadasUseCase(
     this._instalacion,
     this._pending, {
-    this.retencion = const Duration(seconds: 7),
+    this.retencion = purgeRetention,
     AppLogger? logger,
   }) : _logger = logger ?? AppLogger.instance;
 
