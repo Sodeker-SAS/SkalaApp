@@ -49,6 +49,9 @@ class ListaObrasListPage extends StatelessWidget {
             queryTrim.isNotEmpty ||
             controller.fechaSeleccionada != null ||
             controller.estadoSeleccionado != null;
+        // Fix: sin esto, el último ítem quedaba tapado por la barra de
+        // navegación de 3 botones en algunos dispositivos (sin FAB aquí).
+        final safeBottom = MediaQuery.paddingOf(context).bottom;
 
         // Fix: scroll infinito de a 20; al acercarse al final pide otra página al controller.
         return Stack(
@@ -120,6 +123,9 @@ class ListaObrasListPage extends StatelessWidget {
                           ),
                         ),
                     ],
+                    SliverPadding(
+                      padding: EdgeInsets.only(bottom: 16 + safeBottom),
+                    ),
                   ],
                 ),
               ),

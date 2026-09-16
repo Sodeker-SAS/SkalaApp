@@ -189,45 +189,53 @@ class _InfoEstructuraContent extends StatelessWidget {
                         ? detallesTabBarWithSearchTopPadding
                         : detallesTabBarOnlyTopPadding;
 
-                    return Stack(
-                      clipBehavior: Clip.none,
-                      children: [
-                        Column(
-                          children: [
-                            RemisionHeader(
-                              height: headerTotal,
-                              backgroundAsset: 'assets/icons/oficina.png',
-                              backgroundImageHeight: 160,
-                              onBack: () => context.pop(),
-                              title: 'REMISIÓN DE DESPACHO',
-                              subtitle: 'Nº ${remision.codigoRemision}',
-                              compactTypography: true,
-                            ),
-                            Expanded(
-                              child: _TabInfo(
-                                topPadding: topPadding,
-                                controller: controller,
-                                detallesController: detallesController,
-                                seguimientoController: seguimientoController,
-                                obra: obra,
-                                remision: remision,
-                                detalleRemisionGeneral: detalleRemisionGeneral,
+                    // Fix: top ya se maneja a mano con topInset; sin SafeArea
+                    // bottom, la barra de navegación de 3 botones tapaba el
+                    // último artículo del tab DETALLES en algunos dispositivos.
+                    return SafeArea(
+                      top: false,
+                      child: Stack(
+                        clipBehavior: Clip.none,
+                        children: [
+                          Column(
+                            children: [
+                              RemisionHeader(
+                                height: headerTotal,
+                                backgroundAsset: 'assets/icons/oficina.png',
+                                backgroundImageHeight: 160,
+                                onBack: () => context.pop(),
+                                title: 'REMISIÓN DE DESPACHO',
+                                subtitle: 'Nº ${remision.codigoRemision}',
+                                compactTypography: true,
                               ),
-                            ),
-                          ],
-                        ),
-                        Positioned(
-                          top: headerTotal - remisionSearchCardOverlap,
-                          left: 10,
-                          right: 10,
-                          child: DetallesTabBarCardPage(
-                            detallesController: detallesController,
-                            articleCount: detallesController.countBlankRecibido(
-                              controller.detallesRemisionDetalles ?? const [],
+                              Expanded(
+                                child: _TabInfo(
+                                  topPadding: topPadding,
+                                  controller: controller,
+                                  detallesController: detallesController,
+                                  seguimientoController: seguimientoController,
+                                  obra: obra,
+                                  remision: remision,
+                                  detalleRemisionGeneral: detalleRemisionGeneral,
+                                ),
+                              ),
+                            ],
+                          ),
+                          Positioned(
+                            top: headerTotal - remisionSearchCardOverlap,
+                            left: 10,
+                            right: 10,
+                            child: DetallesTabBarCardPage(
+                              detallesController: detallesController,
+                              articleCount: detallesController
+                                  .countBlankRecibido(
+                                    controller.detallesRemisionDetalles ??
+                                        const [],
+                                  ),
                             ),
                           ),
-                        ),
-                      ],
+                        ],
+                      ),
                     );
                   },
                 );

@@ -56,6 +56,9 @@ class InstalarPage extends StatelessWidget {
   Widget build(BuildContext context) {
     final topInset = MediaQuery.paddingOf(context).top;
     final headerTotal = topInset + remisionHeaderHeight;
+    // Fix: sin esto, el contenido quedaba tapado por la barra de navegación
+    // de 3 botones en algunos dispositivos (Positioned llega hasta bottom: 0).
+    final safeBottom = MediaQuery.paddingOf(context).bottom;
     return AnnotatedRegion<SystemUiOverlayStyle>(
       value: const SystemUiOverlayStyle(
         statusBarColor: Colors.transparent,
@@ -88,7 +91,7 @@ class InstalarPage extends StatelessWidget {
               right: 10,
               bottom: 0,
               child: SingleChildScrollView(
-                padding: const EdgeInsets.only(bottom: 20),
+                padding: EdgeInsets.only(bottom: 20 + safeBottom),
                 child: InstalarInformacionInstalacionCardPage(
                   estructura: estructura,
                   controller: controller,
