@@ -110,12 +110,18 @@ class ListaRemisionCardPage extends StatelessWidget {
                 );
               },
             ),
-            ListenableBuilder(
-              listenable: controller,
-              // Fix: Filtroboton de obras (EstadoObra), no el de remisiones.
-              builder: (context, _) => Filtroboton(
-                estadoseleccionado: controller.estadoSeleccionado,
-                onEstadosSeleccionados: controller.setEstadosSeleccionados,
+            // Fix: botones de filtro por estado ocultos a pedido; se conservan
+            // en el árbol (sin borrar) por si se reactivan más adelante.
+            Visibility(
+              visible: false,
+              maintainState: true,
+              child: ListenableBuilder(
+                listenable: controller,
+                // Fix: Filtroboton de obras (EstadoObra), no el de remisiones.
+                builder: (context, _) => Filtroboton(
+                  estadoseleccionado: controller.estadoSeleccionado,
+                  onEstadosSeleccionados: controller.setEstadosSeleccionados,
+                ),
               ),
             ),
           ],

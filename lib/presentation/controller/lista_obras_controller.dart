@@ -43,7 +43,14 @@ class ListaObrasController extends ChangeNotifier {
     }
 
     Iterable<Obra> resultado = todas;
-    if (termino.isNotEmpty) {
+    // Fix: anuladas/finalizadas quedan ocultas salvo que se busquen por texto.
+    if (termino.isEmpty) {
+      resultado = resultado.where(
+        (obra) =>
+            obra.estado.toUpperCase() != EstadoObra.anulado.code &&
+            obra.estado.toUpperCase() != EstadoObra.finalizado.code,
+      );
+    } else {
       resultado = resultado.where(
         (obra) =>
             obra.nombreobra.contains(termino) ||
