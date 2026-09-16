@@ -70,7 +70,7 @@ class MenuPage extends StatelessWidget {
         ),
         body: Stack(
           children: [
-            Positioned.fill(
+            /*Positioned.fill(
               child: Image.asset(
                 'assets/fondo_blanco.png',
                 // Fix: cover forzaba a llenar alto+ancho y "hacía zoom"; fitWidth
@@ -78,7 +78,7 @@ class MenuPage extends StatelessWidget {
                 fit: BoxFit.fitWidth,
                 alignment: Alignment.topCenter,
               ),
-            ),
+            ),*/
             LayoutBuilder(
               builder: (context, constraints) {
                 return SingleChildScrollView(
@@ -184,6 +184,7 @@ class MenuPage extends StatelessWidget {
                       onPressed: () => Scaffold.of(context).openDrawer(),
                       icon: Icon(
                         Icons.menu_rounded,
+                        size: 25 * context.fontScale,
                         color: AppColors.textBlack,
                       ),
                     ),
@@ -239,4 +240,3 @@ List<MenuHeroItem> _menuItems(BuildContext context, String? rol) {
     ),
   ];
 }
-

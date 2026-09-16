@@ -27,13 +27,15 @@ class MenuHeroTile extends StatelessWidget {
         // desbordaba ~22px cuando los textos escalaban en pantallas estrechas.
         child: ConstrainedBox(
           constraints: const BoxConstraints(minHeight: 210),
+
           child: Ink(
             width: double.infinity,
             decoration: BoxDecoration(
-              image: const DecorationImage(
+              color: AppColors.primary,
+              /*image: const DecorationImage(
                 image: AssetImage('assets/fondo_azul.png'),
                 fit: BoxFit.cover,
-              ),
+              ),*/
               borderRadius: AppBorderRadius.circular,
             ),
             child: Stack(

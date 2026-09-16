@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:skala/core/di/app_composition.dart';
 import 'package:skala/core/logging/app_logger.dart';
-import 'package:skala/presentation/page/menu_page.dart';
+import 'package:skala/presentation/page/widget/menu/menu_page.dart';
 
 // Fix: scope de sync + logout separado de la UI del menú (≤300 líneas).
 class MenuScope extends StatefulWidget {
