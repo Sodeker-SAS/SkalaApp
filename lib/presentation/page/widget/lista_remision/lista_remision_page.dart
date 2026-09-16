@@ -21,11 +21,14 @@ const _listaRemisionTopPadding = 155.0;
 // y remisiones quedaba null sin recargar; el scope conserva el controller en State.
 class ListadoRemisionScope extends StatefulWidget {
   // Fix: rol conductor no tiene una Obra fija; lista "Mis remisiones" por identificación.
-  const ListadoRemisionScope({super.key, this.obra, this.identificacionConductor})
-    : assert(
-        obra != null || identificacionConductor != null,
-        'Se requiere obra o identificacionConductor',
-      );
+  const ListadoRemisionScope({
+    super.key,
+    this.obra,
+    this.identificacionConductor,
+  }) : assert(
+         obra != null || identificacionConductor != null,
+         'Se requiere obra o identificacionConductor',
+       );
 
   final Obra? obra;
   final String? identificacionConductor;
@@ -122,8 +125,9 @@ class _ListadoRemisionPageState extends State<ListadoRemisionPage> {
                 RemisionHeader(
                   height: headerTotal,
                   onBack: () => context.pop(),
-                  title: widget.obra?.nombreobra ?? 'Mis remisiones',
-                  subtitle: widget.obra?.direccion ?? 'Todas tus remisiones asignadas',
+                  title: widget.obra?.nombreobra ?? 'Remisiones',
+
+                  ///subtitle: widget.obra?.direccion ?? 'Todas tus remisiones asignadas',
                   showLocationIcon: widget.obra != null,
                 ),
                 Expanded(

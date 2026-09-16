@@ -43,6 +43,9 @@ class RemisionMapper {
       codigoRemision: _asString(json['consecutivo']),
       fechaRemision: _parseDate(json['fecha']),
       estadoRemision: _asEstadoCode(json['estado']),
+      // Fix: nombre_obra viene en /remisiones?identificacion_conductor=; el
+      // tab GENERAL lo necesita cuando no hay Obra real (ver app_go.dart).
+      nombreObra: _asString(json['nombre_obra']),
     );
   }
 

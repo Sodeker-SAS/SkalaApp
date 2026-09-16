@@ -223,6 +223,8 @@ class _RemisionItem extends StatelessWidget {
                                 color: AppColors.textBlack,
                               ),
                             ),
+                            SizedBox(height: 4),
+                            Text('Obra: ${remision.nombreObra}'),
                             const SizedBox(height: 4),
                             Row(
                               children: [

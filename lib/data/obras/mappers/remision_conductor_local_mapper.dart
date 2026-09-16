@@ -15,6 +15,7 @@ abstract final class RemisionConductorLocalMapper {
       'identificacion_conductor': identificacionConductor,
       'fecha': remision.fechaRemision.toIso8601String(),
       'estado': remision.estadoRemision.toString(),
+      'nombre_obra': remision.nombreObra,
       'synced_at': syncedAt,
     };
   }
@@ -29,6 +30,7 @@ abstract final class RemisionConductorLocalMapper {
       codigoRemision: (row['consecutivo'] as String?) ?? '',
       fechaRemision: fecha,
       estadoRemision: estado,
+      nombreObra: (row['nombre_obra'] as String?) ?? '',
     );
   }
 }
