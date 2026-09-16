@@ -17,7 +17,7 @@ import 'package:skala/presentation/page/widget/recibir_etiqueta/recibir_etiqueta
 import 'package:skala/presentation/page/widget/listado_estructura/listado_estructuras.dart'
     hide ListadoEstructuras;
 import 'package:skala/presentation/page/widget/login/login_page.dart';
-import 'package:skala/presentation/page/menu_scope.dart';
+import 'package:skala/presentation/page/widget/menu/menu_scope.dart';
 import 'package:skala/domain/entities/noconformidad/noconformidad.dart';
 import 'package:skala/presentation/page/widget/no_conformidades/noconformidades_page.dart';
 import 'package:skala/presentation/page/widget/registrar_no_conformidades/registrar_noconformidad_page.dart';
@@ -79,6 +79,12 @@ class _MainAppState extends State<MainApp> {
       // silenciosos en POST (firma/recepción) que solo se resolvían al reintentar.
       redirect: (context, state) async {
         await ensureRemoteSession.ensureVigenteIfNeeded();
+        // Fix: antes solo se decidía sesión sí/no en el arranque frío; tras
+        // cerrar sesión seguía siendo posible navegar a rutas privadas.
+        final haySesion = authSessionStore.hasSesion;
+        final enLogin = state.matchedLocation == '/login';
+        if (!haySesion && !enLogin) return '/login';
+        if (haySesion && enLogin) return '/menu';
         return null;
       },
       routes: [
@@ -147,12 +153,13 @@ class _MainAppState extends State<MainApp> {
                 obra: extra.obra,
               );
             }
-            // Fix: el escáner aún envía solo Remision; Obra placeholder hasta enlazar contexto.
+            // Fix: el escáner y "Mis remisiones" (conductor) envían solo Remision;
+            // Obra placeholder con el nombre de la remisión (dirección no viene del backend).
             final remision = extra as Remision;
             return InfoEstructuraScope(
               remision: remision,
               obra: Obra(
-                nombreobra: '',
+                nombreobra: remision.nombreObra,
                 fechaCreacion: DateTime.fromMillisecondsSinceEpoch(0),
                 direccion: '',
                 referencia: '',

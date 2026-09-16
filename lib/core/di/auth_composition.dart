@@ -13,8 +13,18 @@ LoginController createLoginController() {
   return LoginController(iniciarSesion, obtenerSesion, authSessionStore);
 }
 
-CerrarSesionUseCase createCerrarSesionUseCase() =>
-    CerrarSesionUseCase(authRepository);
+// Fix: logout también limpia cache local (SQLite + memoria) para no filtrar
+// datos del usuario anterior a otro que inicie sesión en el mismo dispositivo.
+// La cola de sync pendiente (pendingSyncRepository) no se toca aquí a propósito:
+// borrarla perdería trabajo offline del usuario que aún no se sincronizó.
+Future<void> Function() createCerrarSesionUseCase() {
+  final cerrarSesion = CerrarSesionUseCase(authRepository);
+  return () async {
+    await cerrarSesion();
+    await appDatabase.limpiarTodo();
+    remisionDetalleFetchCache.clear();
+  };
+}
 
 RestaurarSesionUseCase createRestaurarSesionUseCase() =>
     RestaurarSesionUseCase(authRepository);

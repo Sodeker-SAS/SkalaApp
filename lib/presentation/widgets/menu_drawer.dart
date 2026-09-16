@@ -44,7 +44,7 @@ class MenuDrawer extends StatelessWidget {
       backgroundColor: AppColors.background,
       child: Stack(
         children: [
-          Positioned(
+          /*Positioned(
             top: 0,
             left: 0,
             right: 0,
@@ -58,7 +58,7 @@ class MenuDrawer extends StatelessWidget {
                 alignment: Alignment.bottomCenter,
               ),
             ),
-          ),
+          ),*/
           SafeArea(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -132,9 +132,15 @@ class MenuDrawer extends StatelessWidget {
                     icon: Icons.logout_rounded,
                     label: 'Salir',
                     color: AppColors.danger,
+                    // Fix: cerrar el drawer antes de mostrar el diálogo dejaba el
+                    // context desmontado cuando terminaba onCerrarSesion(), y
+                    // context.go('/login') nunca se ejecutaba (no cerraba sesión).
                     onTap: () {
-                      Navigator.of(context).pop();
-                      confirmarCerrarSesion(context, onCerrarSesion);
+                      confirmarCerrarSesion(
+                        context,
+                        onCerrarSesion,
+                        onCancelar: () => Navigator.of(context).pop(),
+                      );
                     },
                   ),
                 ),
