@@ -43,6 +43,18 @@ class AppDatabase {
     }
   }
 
+  // Fix: logout debe borrar la cache de lectura (obras/remisiones/etiquetas);
+  // antes quedaba intacta y el siguiente usuario del dispositivo la veía.
+  Future<void> limpiarTodo() async {
+    final db = await database;
+    await db.transaction((txn) async {
+      for (final tabla in AppDatabaseSchema.allTables) {
+        await txn.delete(tabla);
+      }
+    });
+    _logger.info('Cache local SQLite limpiada (logout)', tag: 'AppDatabase');
+  }
+
   Future<void> close() async {
     final db = _db;
     if (db == null) return;
@@ -101,6 +113,17 @@ class AppDatabase {
       await db.execute(AppDatabaseSchema.createRemisionesConductor);
       _logger.info(
         'Tabla remisiones_conductor creada (v$oldVersion → v$newVersion)',
+        tag: 'AppDatabase',
+      );
+    }
+    // Fix: v8 agrega nombre_obra a remisiones_conductor (tab GENERAL sin Obra real).
+    if (oldVersion < 8) {
+      await db.execute(
+        'DROP TABLE IF EXISTS ${AppDatabaseSchema.tableRemisionesConductor}',
+      );
+      await db.execute(AppDatabaseSchema.createRemisionesConductor);
+      _logger.info(
+        'remisiones_conductor recreada con columna nombre_obra (v$oldVersion → v$newVersion)',
         tag: 'AppDatabase',
       );
     }

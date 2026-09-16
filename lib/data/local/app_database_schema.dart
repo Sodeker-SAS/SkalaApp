@@ -4,7 +4,8 @@ abstract final class AppDatabaseSchema {
   // (antes se descartaban/no se cacheaban campos que sí llegan del API).
   // Fix: v6 agrega columna pieza a remision_lineas (distinta de cant_articulos).
   // Fix: v7 agrega tabla remisiones_conductor (cache offline del listado "Mis remisiones").
-  static const int version = 7;
+  // Fix: v8 agrega columna nombre_obra a remisiones_conductor (tab GENERAL sin Obra real).
+  static const int version = 8;
 
   static const String tableObras = 'obras';
   static const String tableRemisiones = 'remisiones';
@@ -84,6 +85,7 @@ CREATE TABLE IF NOT EXISTS $tableRemisionesConductor (
   identificacion_conductor TEXT NOT NULL,
   fecha TEXT NOT NULL,
   estado TEXT NOT NULL,
+  nombre_obra TEXT NOT NULL DEFAULT '',
   synced_at TEXT NOT NULL
 )
 ''';
@@ -110,6 +112,17 @@ CREATE TABLE IF NOT EXISTS $tableEtiquetas (
   synced_at TEXT NOT NULL
 )
 ''';
+
+  // Fix: logout limpia todas las tablas de cache; lista única evita repetir
+  // los nombres en app_database.dart y desincronizarse si se agrega una tabla.
+  static const List<String> allTables = [
+    tableObras,
+    tableRemisiones,
+    tableRemisionesConductor,
+    tableRemisionEncabezado,
+    tableRemisionLineas,
+    tableEtiquetas,
+  ];
 
   static Future<void> createAll(dynamic db) async {
     await db.execute(createObras);
