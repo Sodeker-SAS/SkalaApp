@@ -35,8 +35,6 @@ class MenuHeroTile extends StatelessWidget {
             child: Stack(
               clipBehavior: Clip.none,
               children: [
-                // Fix: imagen con ancho fijo (120) pegada a la derecha, en vez
-                // de cubrir toda la tarjeta vía BoxDecoration.image.
                 Positioned(
                   top: 0,
                   right: 0,

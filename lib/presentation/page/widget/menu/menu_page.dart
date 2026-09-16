@@ -234,7 +234,7 @@ List<MenuHeroItem> _menuItems(BuildContext context, String? rol) {
   return [
     MenuHeroItem(
       title: 'Obras',
-      subtitle: 'Ver y administrar proyectos de construcción',
+      subtitle: 'Ver tus obras asignadas',
       icon: Icons.apartment_rounded,
       onTap: () => context.push('/listado_obras'),
     ),

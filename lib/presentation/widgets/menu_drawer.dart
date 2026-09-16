@@ -141,7 +141,7 @@ class MenuDrawer extends StatelessWidget {
                     },
                   ),
                 ),
-                Padding(
+                /*Padding(
                   padding: const EdgeInsets.fromLTRB(20, 4, 20, 16),
                   child: Text(
                     'v${AppVersion.value}',
@@ -149,6 +149,20 @@ class MenuDrawer extends StatelessWidget {
                       fontSize: 12 * context.fontScale,
                       color: AppColors.textGrey,
                     ),
+                  ),
+                ),*/
+                Text.rich(
+                  TextSpan(
+                    children: const [
+                      TextSpan(text: 'Desarrollado por '),
+                      TextSpan(
+                        text: 'SODEKER',
+                        style: TextStyle(
+                          fontWeight: FontWeight.bold,
+                          letterSpacing: 0.5,
+                        ),
+                      ),
+                    ],
                   ),
                 ),
               ],
