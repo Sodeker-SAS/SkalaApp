@@ -23,8 +23,6 @@ class MenuHeroTile extends StatelessWidget {
       clipBehavior: Clip.antiAlias,
       child: InkWell(
         onTap: item.onTap,
-        // Fix: Column con mainAxisSize.min crece con fontScale; antes height fija + Spacer
-        // desbordaba ~22px cuando los textos escalaban en pantallas estrechas.
         child: ConstrainedBox(
           constraints: const BoxConstraints(minHeight: 210),
 
@@ -32,15 +30,23 @@ class MenuHeroTile extends StatelessWidget {
             width: double.infinity,
             decoration: BoxDecoration(
               color: AppColors.primary,
-              /*image: const DecorationImage(
-                image: AssetImage('assets/fondo_azul.png'),
-                fit: BoxFit.cover,
-              ),*/
               borderRadius: AppBorderRadius.circular,
             ),
             child: Stack(
               clipBehavior: Clip.none,
               children: [
+                // Fix: imagen con ancho fijo (120) pegada a la derecha, en vez
+                // de cubrir toda la tarjeta vía BoxDecoration.image.
+                Positioned(
+                  top: 0,
+                  right: 0,
+                  bottom: 0,
+                  width: 190,
+                  child: Image.asset(
+                    'assets/fondo_azul.png',
+                    fit: BoxFit.cover,
+                  ),
+                ),
                 Padding(
                   padding: const EdgeInsets.all(22),
                   child: Column(

@@ -64,7 +64,7 @@ class MenuDrawer extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 Padding(
-                  padding: const EdgeInsets.fromLTRB(20, 20, 20, 4),
+                  padding: const EdgeInsets.fromLTRB(20, 45, 20, 45),
                   child: Image.asset(
                     'assets/logo_blanco_skala.png',
                     height: 48,
@@ -73,7 +73,7 @@ class MenuDrawer extends StatelessWidget {
                   ),
                 ),
                 Padding(
-                  padding: const EdgeInsets.fromLTRB(20, 20, 20, 16),
+                  padding: const EdgeInsets.fromLTRB(20, 20, 20, 30),
                   child: Row(
                     children: [
                       CircleAvatar(
@@ -132,9 +132,6 @@ class MenuDrawer extends StatelessWidget {
                     icon: Icons.logout_rounded,
                     label: 'Salir',
                     color: AppColors.danger,
-                    // Fix: cerrar el drawer antes de mostrar el diálogo dejaba el
-                    // context desmontado cuando terminaba onCerrarSesion(), y
-                    // context.go('/login') nunca se ejecutaba (no cerraba sesión).
                     onTap: () {
                       confirmarCerrarSesion(
                         context,
@@ -163,7 +160,6 @@ class MenuDrawer extends StatelessWidget {
   }
 }
 
-// Fix: sin package_info_plus en el proyecto; valor fijo igual a pubspec.yaml (actualizar junto con esa versión).
 abstract final class AppVersion {
   static const String value = '0.1.0';
 }
