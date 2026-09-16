@@ -8,6 +8,9 @@ import 'package:skala/presentation/theme/app_color.dart';
 const detallesTabBarOnlyTopPadding = 55.0;
 const detallesTabBarWithSearchTopPadding = 120.0;
 const detallesTabDetallesIndex = 1;
+// Fix: fuente única de verdad; cambia a true junto con descomentar el tab
+// DETALLES (TabBar, TabBarView y DefaultTabController.length) para reactivarlo.
+const detallesTabHabilitado = false;
 
 // Fix: buscador dentro de la tarjeta del TabBar (fijo); solo visible en pestaña DETALLES.
 class DetallesTabBarCardPage extends StatelessWidget {
@@ -28,7 +31,9 @@ class DetallesTabBarCardPage extends StatelessWidget {
     return ListenableBuilder(
       listenable: tabController,
       builder: (context, _) {
-        final showSearch = tabController.index == detallesTabDetallesIndex;
+        final showSearch =
+            detallesTabHabilitado &&
+            tabController.index == detallesTabDetallesIndex;
 
         return Material(
           elevation: 6,
@@ -54,7 +59,9 @@ class DetallesTabBarCardPage extends StatelessWidget {
                   unselectedLabelColor: AppColors.textGrey,
                   labelPadding: EdgeInsets.zero,
                   padding: const EdgeInsets.all(4),
-                  overlayColor: const WidgetStatePropertyAll(Colors.transparent),
+                  overlayColor: const WidgetStatePropertyAll(
+                    Colors.transparent,
+                  ),
                   splashFactory: NoSplash.splashFactory,
                   tabs: [
                     const _TabLabel(
@@ -66,10 +73,7 @@ class DetallesTabBarCardPage extends StatelessWidget {
                       label: 'DETALLES',
                       badgeCount: articleCount > 0 ? articleCount : null,
                     ),
-                    const _TabLabel(
-                      icon: Icons.message,
-                      label: 'SEGUIMIENTO',
-                    ),
+                    const _TabLabel(icon: Icons.message, label: 'SEGUIMIENTO'),
                   ],
                 ),
                 if (showSearch)
@@ -86,11 +90,7 @@ class DetallesTabBarCardPage extends StatelessWidget {
 }
 
 class _TabLabel extends StatelessWidget {
-  const _TabLabel({
-    required this.icon,
-    required this.label,
-    this.badgeCount,
-  });
+  const _TabLabel({required this.icon, required this.label, this.badgeCount});
 
   final IconData icon;
   final String label;

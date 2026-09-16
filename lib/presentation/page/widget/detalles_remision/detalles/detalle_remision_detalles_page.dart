@@ -11,6 +11,13 @@ import 'package:skala/presentation/page/widget/detalles_remision/detalles/detall
 import 'package:skala/presentation/page/widget/detalles_remision/detalles/detalles_observaciones_page.dart';
 import 'package:skala/presentation/theme/app_color.dart';
 
+// Fix: banderas temporales para esconder UI de Detalles a pedido; cambiar a
+// true para restaurarlas.
+const _mostrarBotonesRecibidoMasivo = false;
+const _mostrarObservaciones = false;
+// Fix: botón FIRMAR escondido (no solo deshabilitado) mientras esté en false.
+const _mostrarBotonFirma = false;
+
 class DetalleRemisionDetallesPage extends StatelessWidget {
   const DetalleRemisionDetallesPage({
     super.key,
@@ -116,7 +123,7 @@ class DetalleRemisionDetallesPage extends StatelessWidget {
                 ),
               ),
             ),
-            if (mostrarBotonFlotante)
+            if (mostrarBotonFlotante && _mostrarBotonFirma)
               Positioned(
                 left: 16,
                 right: 16,
@@ -153,19 +160,21 @@ class DetalleRemisionDetallesPage extends StatelessWidget {
             ),
           ),
         ),
-        SliverToBoxAdapter(
-          child: DetallesObservacionesPage(
-            detallesController: detallesController,
-            detalles: const [],
+        if (_mostrarObservaciones)
+          SliverToBoxAdapter(
+            child: DetallesObservacionesPage(
+              detallesController: detallesController,
+              detalles: const [],
+            ),
           ),
-        ),
       ];
     }
 
     if (filteredDetalles.isEmpty) {
       return [
         // Fix: botones visibles también con filtro vacío; actúan sobre allDetalles.
-        SliverToBoxAdapter(child: _botonesRecibidoMasivo(allDetalles)),
+        if (_mostrarBotonesRecibidoMasivo)
+          SliverToBoxAdapter(child: _botonesRecibidoMasivo(allDetalles)),
         SliverFillRemaining(
           hasScrollBody: false,
           child: Center(
@@ -175,18 +184,20 @@ class DetalleRemisionDetallesPage extends StatelessWidget {
             ),
           ),
         ),
-        SliverToBoxAdapter(
-          child: DetallesObservacionesPage(
-            detallesController: detallesController,
-            detalles: allDetalles,
+        if (_mostrarObservaciones)
+          SliverToBoxAdapter(
+            child: DetallesObservacionesPage(
+              detallesController: detallesController,
+              detalles: allDetalles,
+            ),
           ),
-        ),
       ];
     }
 
     return [
       // Fix: botones al inicio de la lista con artículos (antes solo en rama isEmpty).
-      SliverToBoxAdapter(child: _botonesRecibidoMasivo(allDetalles)),
+      if (_mostrarBotonesRecibidoMasivo)
+        SliverToBoxAdapter(child: _botonesRecibidoMasivo(allDetalles)),
       SliverPadding(
         padding: const EdgeInsets.only(left: 12, right: 12, top: 3),
         sliver: SliverList.separated(
@@ -198,12 +209,13 @@ class DetalleRemisionDetallesPage extends StatelessWidget {
           ),
         ),
       ),
-      SliverToBoxAdapter(
-        child: DetallesObservacionesPage(
-          detallesController: detallesController,
-          detalles: allDetalles,
+      if (_mostrarObservaciones)
+        SliverToBoxAdapter(
+          child: DetallesObservacionesPage(
+            detallesController: detallesController,
+            detalles: allDetalles,
+          ),
         ),
-      ),
     ];
   }
 }

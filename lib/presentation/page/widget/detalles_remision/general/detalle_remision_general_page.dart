@@ -40,12 +40,12 @@ class _DetalleRemisionGeneralPageState
             icon: Icons.info,
             title: 'INFORMACION GENERAL',
             rows: [
-              _InfoRow(
+              /* _InfoRow(
                 icon: Icons.numbers,
                 text: 'CÓDIGO OBRA',
                 value: widget.obra.referencia.toString(),
                 color: AppColors.secondary,
-              ),
+              ),*/
               _InfoRow(
                 icon: Icons.location_city,
                 text: 'OBRA',

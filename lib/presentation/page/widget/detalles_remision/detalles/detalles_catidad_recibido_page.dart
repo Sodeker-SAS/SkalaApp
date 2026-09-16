@@ -4,6 +4,11 @@ import 'package:skala/presentation/controller/detalles_remision_detalles_control
 import 'package:skala/presentation/theme/app_border_radius.dart';
 import 'package:skala/presentation/theme/app_color.dart';
 
+// Fix: bandera temporal para esconder columna RECIBIDO (texto + campo) a pedido.
+const _mostrarRecibido = false;
+// Fix: bandera temporal para desactivar el botón CANTIDAD (no oprimible) a pedido.
+const _cantidadHabilitado = false;
+
 class DetallesCatidadRecibidoPage extends StatefulWidget {
   const DetallesCatidadRecibidoPage({
     super.key,
@@ -78,15 +83,17 @@ class _DetallesCatidadRecibidoPageState
                 style: _labelStyle,
               ),
             ),
-            const SizedBox(width: 8),
-            SizedBox(
-              width: widget.columnaAncho,
-              child: Text(
-                'RECIBIDO',
-                textAlign: TextAlign.center,
-                style: _labelStyle,
+            if (_mostrarRecibido) ...[
+              const SizedBox(width: 8),
+              SizedBox(
+                width: widget.columnaAncho,
+                child: Text(
+                  'RECIBIDO',
+                  textAlign: TextAlign.center,
+                  style: _labelStyle,
+                ),
               ),
-            ),
+            ],
           ],
         ),
         const SizedBox(height: 10),
@@ -103,6 +110,11 @@ class _DetallesCatidadRecibidoPageState
                       backgroundColor: widget.detallesController
                           .colorCantidadButton(widget.op, widget.cantidad),
                       foregroundColor: AppColors.textWhite,
+                      // Fix: sin esto, al deshabilitar (_cantidadHabilitado)
+                      // el tema pinta el botón gris; debe conservar su color.
+                      disabledBackgroundColor: widget.detallesController
+                          .colorCantidadButton(widget.op, widget.cantidad),
+                      disabledForegroundColor: AppColors.textWhite,
                       minimumSize: Size(
                         widget.columnaAncho,
                         widget.controlAlto,
@@ -111,47 +123,51 @@ class _DetallesCatidadRecibidoPageState
                         borderRadius: AppBorderRadius.circular,
                       ),
                     ),
-                    onPressed: widget.detallesController.recepcionLocked
-                        ? null
-                        : () {
+                    onPressed:
+                        _cantidadHabilitado &&
+                            !widget.detallesController.recepcionLocked
+                        ? () {
                             final value = widget.cantidad.toString();
                             _recibidoController.text = value;
                             widget.detallesController.actualizarRecibido(
                               widget.op,
                               value,
                             );
-                          },
+                          }
+                        : null,
                     child: Text(widget.cantidad.toString()),
                   ),
                 );
               },
             ),
-            const SizedBox(width: 8),
-            SizedBox(
-              width: widget.columnaAncho,
-              height: widget.controlAlto,
-              child: TextField(
-                keyboardType: TextInputType.number,
-                inputFormatters: [FilteringTextInputFormatter.digitsOnly],
-                textAlign: TextAlign.center,
-                controller: _recibidoController,
-                // Fix: recepción locked → no editar RECIBIDO.
-                readOnly: widget.detallesController.recepcionLocked,
-                enabled: true,
-                onChanged: widget.detallesController.recepcionLocked
-                    ? null
-                    : (value) => widget.detallesController
-                        .actualizarRecibido(widget.op, value),
-                decoration: const InputDecoration(
-                  isDense: true,
-                  contentPadding: EdgeInsets.symmetric(
-                    horizontal: 8,
-                    vertical: 10,
+            if (_mostrarRecibido) ...[
+              const SizedBox(width: 8),
+              SizedBox(
+                width: widget.columnaAncho,
+                height: widget.controlAlto,
+                child: TextField(
+                  keyboardType: TextInputType.number,
+                  inputFormatters: [FilteringTextInputFormatter.digitsOnly],
+                  textAlign: TextAlign.center,
+                  controller: _recibidoController,
+                  // Fix: recepción locked → no editar RECIBIDO.
+                  readOnly: widget.detallesController.recepcionLocked,
+                  enabled: true,
+                  onChanged: widget.detallesController.recepcionLocked
+                      ? null
+                      : (value) => widget.detallesController
+                          .actualizarRecibido(widget.op, value),
+                  decoration: const InputDecoration(
+                    isDense: true,
+                    contentPadding: EdgeInsets.symmetric(
+                      horizontal: 8,
+                      vertical: 10,
+                    ),
+                    border: OutlineInputBorder(),
                   ),
-                  border: OutlineInputBorder(),
                 ),
               ),
-            ),
+            ],
           ],
         ),
       ],

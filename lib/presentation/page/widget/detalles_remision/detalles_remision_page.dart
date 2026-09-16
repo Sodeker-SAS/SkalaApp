@@ -8,8 +8,8 @@ import 'package:skala/domain/entities/remision.dart';
 import 'package:skala/presentation/controller/detalles_remision_detalles_controller.dart';
 import 'package:skala/presentation/controller/detalles_remision_controller.dart';
 import 'package:skala/presentation/controller/seguimiento_controller.dart';
-import 'package:skala/presentation/page/widget/seguimiento/seguimiento_page.dart';
 import 'package:skala/presentation/page/widget/detalles_remision/detalles/detalle_remision_detalles_page.dart';
+import 'package:skala/presentation/page/widget/seguimiento/seguimiento_page.dart';
 import 'package:skala/presentation/page/widget/detalles_remision/detalles_tab_bar_card_page.dart';
 import 'package:skala/presentation/page/widget/detalles_remision/general/detalle_remision_general_page.dart';
 import 'package:skala/presentation/widgets/remision_header.dart';
@@ -107,8 +107,8 @@ class InfoEstructuraPage extends StatelessWidget {
         final detalle = controller.detalleRemisionGeneral;
 
         if (detalle == null) {
-          // Fix: spinner solo mientras busy; si terminó con error, mostrar mensaje.
-          if (controller.busy) {
+          // Fix: spinner solo mientras busyGeneral; si terminó con error, mostrar mensaje.
+          if (controller.busyGeneral) {
             return const Scaffold(
               body: Center(child: CircularProgressIndicator()),
             );
@@ -184,7 +184,8 @@ class _InfoEstructuraContent extends StatelessWidget {
                   ]),
                   builder: (context, _) {
                     final topPadding =
-                        tabController.index == detallesTabDetallesIndex
+                        detallesTabHabilitado &&
+                            tabController.index == detallesTabDetallesIndex
                         ? detallesTabBarWithSearchTopPadding
                         : detallesTabBarOnlyTopPadding;
 

@@ -17,7 +17,11 @@ class InfoEstucturaController extends ChangeNotifier {
     this._cargarDetallesRemisionDetalles,
     this._obtenerFirma,
   );
-  bool busy = false;
+  // Fix: banderas separadas; compartir una sola "busy" entre cargarInfoEstructura
+  // y cargarDetallesRemisionDetalles causaba que la más rápida apagara el
+  // spinner y se mostrara el mensaje de error mientras la otra seguía en curso.
+  bool busyGeneral = false;
+  bool busyDetalles = false;
   // Fix: mensaje cuando falla carga / no hay detalle en SQLite.
   String? errorMessage;
 
@@ -39,7 +43,7 @@ class InfoEstucturaController extends ChangeNotifier {
       );
 
   Future<void> cargarInfoEstructura({required String consecutivo}) async {
-    busy = true;
+    busyGeneral = true;
     errorMessage = null;
     notifyListeners();
     try {
@@ -64,7 +68,7 @@ class InfoEstucturaController extends ChangeNotifier {
       );
       errorMessage = ErrorMapper.fromObject(e);
     } finally {
-      busy = false;
+      busyGeneral = false;
       notifyListeners();
     }
   }
@@ -72,7 +76,7 @@ class InfoEstucturaController extends ChangeNotifier {
   Future<void> cargarDetallesRemisionDetalles({
     required String consecutivo,
   }) async {
-    busy = true;
+    busyDetalles = true;
     notifyListeners();
     try {
       detallesRemisionDetalles = await _cargarDetallesRemisionDetalles(
@@ -86,7 +90,7 @@ class InfoEstucturaController extends ChangeNotifier {
         tag: 'DetalleRemision',
       );
     } finally {
-      busy = false;
+      busyDetalles = false;
       notifyListeners();
     }
   }
