@@ -51,10 +51,10 @@ class TabObrasPage extends StatelessWidget {
                         child: Padding(
                           padding: const EdgeInsets.only(top: 55),
                           // Fix: contenido pendiente por pestaña; placeholder mientras se arma.
-                          child: const TabBarView(
+                          child: TabBarView(
                             children: [
-                              TabFaltatantes(),
-                              Center(child: Text('Instalar')),
+                              TabFaltatantes(obra: obra),
+                              const Center(child: Text('Instalar')),
                             ],
                           ),
                         ),
