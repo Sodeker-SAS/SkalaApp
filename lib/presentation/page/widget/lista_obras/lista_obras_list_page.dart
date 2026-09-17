@@ -30,7 +30,7 @@ class ListaObrasListPage extends StatelessWidget {
           final error = controller.errorMessage;
           return Center(
             child: Padding(
-              padding: const EdgeInsets.all(24),
+              padding: const EdgeInsets.all(20),
               child: Text(
                 error ?? 'No se pudieron cargar las obras',
                 textAlign: TextAlign.center,

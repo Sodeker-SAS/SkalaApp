@@ -94,7 +94,8 @@ class _ListaObrasPageState extends State<ListaObrasPage> {
                   child: ListaObrasListPage(
                     controller: _controller,
                     // Fix: la lista debe empezar bajo la tarjeta de búsqueda flotante, no bajo el status bar.
-                    topPadding: _listaObrasTopPadding,
+                    //topPadding: _listaObrasTopPadding,
+                    topPadding: 70,
                   ),
                 ),
               ],
