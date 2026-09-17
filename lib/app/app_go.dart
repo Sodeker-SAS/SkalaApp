@@ -6,6 +6,7 @@ import 'package:skala/core/di/core_singletons_composition.dart';
 import 'package:skala/domain/entities/etiqueta.dart';
 import 'package:skala/domain/entities/obra.dart';
 import 'package:skala/domain/entities/remision.dart';
+import 'package:skala/presentation/page/widget/tab_obras/tab_obras_page.dart';
 import 'package:skala/presentation/utils/accion_escaneo.dart';
 import 'package:skala/presentation/page/widget/detalles_remision/detalles_remision_page.dart';
 import 'package:skala/presentation/page/firma_page.dart';
@@ -251,6 +252,10 @@ class _MainAppState extends State<MainApp> {
             }
             return RegistrarNoconformidadPage(borrador: borrador);
           },
+        ),
+        GoRoute(
+          path: '/tab_list_obras',
+          builder: (context, state) => const TabObrasPage(),
         ),
       ],
     );

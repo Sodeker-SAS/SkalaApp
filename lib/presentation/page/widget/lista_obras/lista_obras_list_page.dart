@@ -99,10 +99,11 @@ class ListaObrasListPage extends StatelessWidget {
                             ),
                             child: ListObrasItemPage(
                               obra: item,
-                              onTap: () {
+                              /*onTap: () {
                                 context.push('/submennu_obra', extra: item);
                                 FocusManager.instance.primaryFocus?.unfocus();
-                              },
+                              },*/
+                              onTap: () => context.push('/tab_list_obras'),
                             ),
                           );
                         }, childCount: filtradas.length),
