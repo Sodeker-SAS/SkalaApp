@@ -255,7 +255,13 @@ class _MainAppState extends State<MainApp> {
         ),
         GoRoute(
           path: '/tab_list_obras',
-          builder: (context, state) => const TabObrasPage(),
+          builder: (context, state) {
+            final obra = state.extra as Obra;
+            return DefaultTabController(
+              length: 2,
+              child: TabObrasPage(obra: obra),
+            );
+          },
         ),
       ],
     );
@@ -292,6 +298,10 @@ class _MainAppState extends State<MainApp> {
         GlobalCupertinoLocalizations.delegate,
       ],
       supportedLocales: const [Locale('es', '')],
+      // Fix: declarar el locale explícito (no solo supportedLocales) para
+      // que no dependa de resolver 'es-US' del sistema contra 'es' — evita
+      // ambigüedad que podía dejar el hint de idioma del teclado sin definir.
+      locale: const Locale('es'),
     );
   }
 }
