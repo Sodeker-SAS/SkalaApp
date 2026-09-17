@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:skala/core/build_context_extension.dart';
 import 'package:skala/presentation/theme/app_color.dart';
 
 // Fix: FAB circular del menú principal.
@@ -17,12 +18,12 @@ class MenuScanerButton extends StatelessWidget {
         customBorder: const CircleBorder(),
         onTap: onTap,
         child: SizedBox(
-          width: 64,
-          height: 64,
+          width: 75,
+          height: 75,
           child: Icon(
             Icons.qr_code_scanner,
             color: AppColors.textWhite,
-            size: 28,
+            size: 28 * context.fontScale,
           ),
         ),
       ),
