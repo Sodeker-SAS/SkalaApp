@@ -9,11 +9,31 @@ import 'package:skala/presentation/utils/estado_color_utils.dart';
 import 'package:skala/presentation/utils/estado_obra_iu.dart';
 import 'package:skala/presentation/utils/fecha_format_utils.dart';
 
-class ListObrasItemPage extends StatelessWidget {
-  const ListObrasItemPage({super.key, required this.obra, required this.onTap});
+class ListObrasItemPage extends StatefulWidget {
+  const ListObrasItemPage({
+    super.key,
+    required this.obra,
+    required this.onTap,
+    this.pendientes,
+    this.onVisible,
+  });
 
   final Obra obra;
   final VoidCallback onTap;
+  // Fix: null = aún no se consultó; el conteo se pide una sola vez al hacerse visible.
+  final int? pendientes;
+  final VoidCallback? onVisible;
+
+  @override
+  State<ListObrasItemPage> createState() => _ListObrasItemPageState();
+}
+
+class _ListObrasItemPageState extends State<ListObrasItemPage> {
+  @override
+  void initState() {
+    super.initState();
+    widget.onVisible?.call();
+  }
 
   IconData _iconEstadoObra(EstadoObra estado) => switch (estado) {
     EstadoObra.todos => Icons.apps_rounded,
@@ -25,6 +45,8 @@ class ListObrasItemPage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final obra = widget.obra;
+    final pendientes = widget.pendientes;
     final fontScale = context.fontScale;
     final estadoObra = EstadoObra.fromString(obra.estado.toString());
     final color = EstadoObraColorUtils.colorEstadosObra(
@@ -38,7 +60,7 @@ class ListObrasItemPage extends StatelessWidget {
       clipBehavior: Clip.antiAlias,
       color: Colors.white,
       child: InkWell(
-        onTap: onTap,
+        onTap: widget.onTap,
         child: IntrinsicHeight(
           child: Row(
             crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -113,6 +135,28 @@ class ListObrasItemPage extends StatelessWidget {
                                 ),
                               ],
                             ),
+                            if (pendientes != null && pendientes > 0) ...[
+                              const SizedBox(height: 4),
+                              Row(
+                                children: [
+                                  Icon(
+                                    Icons.inventory_2_outlined,
+                                    size: 14,
+                                    color: AppColors.warning,
+                                  ),
+                                  const SizedBox(width: 4),
+                                  Text(
+                                    '$pendientes por recibir',
+                                    style: TextStyle(
+                                      fontSize:
+                                          AppFontSizes.caption * fontScale,
+                                      color: AppColors.warning,
+                                      fontWeight: FontWeight.w600,
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ],
                           ],
                         ),
                       ),
