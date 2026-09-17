@@ -99,11 +99,15 @@ class ListaObrasListPage extends StatelessWidget {
                             ),
                             child: ListObrasItemPage(
                               obra: item,
+                              pendientes: controller.pendientesDe(item),
+                              onVisible: () =>
+                                  controller.cargarPendientes(item),
                               /*onTap: () {
                                 context.push('/submennu_obra', extra: item);
                                 FocusManager.instance.primaryFocus?.unfocus();
                               },*/
-                              onTap: () => context.push('/tab_list_obras'),
+                              onTap: () =>
+                                  context.push('/tab_list_obras', extra: item),
                             ),
                           );
                         }, childCount: filtradas.length),

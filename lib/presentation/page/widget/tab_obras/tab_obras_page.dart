@@ -1,52 +1,114 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'package:go_router/go_router.dart';
+import 'package:skala/domain/entities/obra.dart';
+import 'package:skala/presentation/page/widget/tab_obras/tab_faltatantes.dart';
 import 'package:skala/presentation/theme/app_border_radius.dart';
 import 'package:skala/presentation/theme/app_color.dart';
 import 'package:skala/presentation/theme/app_text_style.dart';
+import 'package:skala/presentation/widgets/remision_header.dart';
 
 class TabObrasPage extends StatelessWidget {
-  const TabObrasPage({super.key});
+  const TabObrasPage({super.key, required this.obra});
+
+  final Obra obra;
 
   @override
   Widget build(BuildContext context) {
+    final topInset = MediaQuery.paddingOf(context).top;
+    final headerTotal = topInset + remisionHeaderHeight;
     final tabController = DefaultTabController.of(context);
-    return ListenableBuilder(
-      listenable: tabController,
-      builder: (context, _) {
-        return Material(
-          elevation: 6,
-          shadowColor: AppColors.secondary.withValues(alpha: 0.15),
-          borderRadius: AppBorderRadius.circular,
-          color: Colors.white,
-          child: Padding(
-            padding: EdgeInsetsGeometry.fromLTRB(10, 5, 10, 5),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                TabBar(
-                  onTap: (_) => FocusManager.instance.primaryFocus?.unfocus(),
-                  dividerColor: Colors.transparent,
-                  indicator: BoxDecoration(
-                    color: AppColors.textWhite,
-                    borderRadius: BorderRadius.circular(8),
+    return AnnotatedRegion<SystemUiOverlayStyle>(
+      value: const SystemUiOverlayStyle(
+        statusBarColor: Colors.transparent,
+        statusBarIconBrightness: Brightness.light,
+        statusBarBrightness: Brightness.light,
+      ),
+      child: Scaffold(
+        body: ListenableBuilder(
+          listenable: tabController,
+          builder: (context, _) {
+            // Fix: misma estructura que detalles de remisión — header +
+            // contenido en Column, tarjeta del TabBar flotando encima en un
+            // Positioned que se monta sobre el borde inferior del header.
+            return SafeArea(
+              top: false,
+              child: Stack(
+                clipBehavior: Clip.none,
+                children: [
+                  Column(
+                    children: [
+                      RemisionHeader(
+                        height: headerTotal,
+                        backgroundAsset: 'assets/icons/oficina.png',
+                        backgroundImageHeight: 160,
+                        onBack: () => context.pop(),
+                        title: obra.nombreobra,
+                        subtitle: obra.direccion,
+                        compactTypography: true,
+                      ),
+                      Expanded(
+                        child: Padding(
+                          padding: const EdgeInsets.only(top: 55),
+                          // Fix: contenido pendiente por pestaña; placeholder mientras se arma.
+                          child: const TabBarView(
+                            children: [
+                              TabFaltatantes(),
+                              Center(child: Text('Instalar')),
+                            ],
+                          ),
+                        ),
+                      ),
+                    ],
                   ),
-                  labelColor: AppColors.textWhite,
-                  unselectedLabelColor: AppColors.textGrey,
-                  labelPadding: EdgeInsets.all(4),
-                  overlayColor: WidgetStatePropertyAll(Colors.transparent),
-                  splashFactory: NoSplash.splashFactory,
-                  tabs: [
-                    _TabLabel(
-                      icon: Icons.move_to_inbox_outlined,
-                      label: 'Recibir',
+                  Positioned(
+                    top: headerTotal - remisionSearchCardOverlap,
+                    left: 10,
+                    right: 10,
+                    child: Material(
+                      elevation: 6,
+                      shadowColor: AppColors.secondary.withValues(alpha: 0.15),
+                      borderRadius: AppBorderRadius.circular,
+                      color: Colors.white,
+                      child: Padding(
+                        padding: const EdgeInsets.fromLTRB(10, 5, 10, 5),
+                        child: TabBar(
+                          onTap: (_) =>
+                              FocusManager.instance.primaryFocus?.unfocus(),
+                          dividerColor: Colors.transparent,
+                          indicatorSize: TabBarIndicatorSize.tab,
+                          indicator: BoxDecoration(
+                            color: AppColors.primary,
+                            borderRadius: BorderRadius.circular(8),
+                          ),
+                          labelColor: AppColors.textWhite,
+                          unselectedLabelColor: AppColors.textGrey,
+                          labelPadding: EdgeInsets.zero,
+                          padding: const EdgeInsets.all(4),
+                          overlayColor: const WidgetStatePropertyAll(
+                            Colors.transparent,
+                          ),
+                          splashFactory: NoSplash.splashFactory,
+                          tabs: [
+                            _TabLabel(
+                              icon: Icons.move_to_inbox_outlined,
+                              label: 'Recibir',
+                            ),
+                            _TabLabel(
+                              icon: Icons.build_outlined,
+                              label: 'Instalar',
+                            ),
+                          ],
+                        ),
+                      ),
                     ),
-                    _TabLabel(icon: Icons.build_outlined, label: 'Instalar'),
-                  ],
-                ),
-              ],
-            ),
-          ),
-        );
-      },
+                  ),
+                ],
+              ),
+            );
+          },
+        ),
+      ),
     );
   }
 }
