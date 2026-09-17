@@ -5,12 +5,9 @@ import 'package:skala/presentation/theme/app_border_radius.dart';
 import 'package:skala/presentation/theme/app_color.dart';
 import 'package:skala/presentation/theme/app_text_style.dart';
 
-// Fix: padding bajo la tarjeta de tabs; con buscador en DETALLES hace falta más espacio.
 const detallesTabBarOnlyTopPadding = 55.0;
 const detallesTabBarWithSearchTopPadding = 120.0;
 const detallesTabDetallesIndex = 1;
-// Fix: fuente única de verdad; cambia a true junto con descomentar el tab
-// DETALLES (TabBar, TabBarView y DefaultTabController.length) para reactivarlo.
 const detallesTabHabilitado = false;
 
 // Fix: buscador dentro de la tarjeta del TabBar (fijo); solo visible en pestaña DETALLES.
