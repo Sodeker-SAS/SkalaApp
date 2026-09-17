@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:skala/core/build_context_extension.dart';
+import 'package:skala/core/config/app_version.dart';
 import 'package:skala/presentation/theme/app_border_radius.dart';
 import 'package:skala/presentation/theme/app_color.dart';
+import 'package:skala/presentation/theme/app_text_style.dart';
 import 'package:skala/presentation/utils/confirmar_cerrar_sesion.dart';
 import 'package:skala/presentation/utils/menu_hero_item.dart';
 
@@ -93,7 +95,8 @@ class MenuDrawer extends StatelessWidget {
                             Text(
                               _nombreMostrado,
                               style: TextStyle(
-                                fontSize: 16 * context.fontScale,
+                                fontSize:
+                                    AppFontSizes.subtitle * context.fontScale,
                                 fontWeight: FontWeight.w700,
                                 color: AppColors.textBlack,
                               ),
@@ -101,7 +104,8 @@ class MenuDrawer extends StatelessWidget {
                             Text(
                               _rolMostrado,
                               style: TextStyle(
-                                fontSize: 13 * context.fontScale,
+                                fontSize:
+                                    AppFontSizes.caption * context.fontScale,
                                 color: AppColors.textGrey,
                               ),
                             ),
@@ -151,18 +155,38 @@ class MenuDrawer extends StatelessWidget {
                     ),
                   ),
                 ),*/
-                Text.rich(
-                  TextSpan(
-                    children: const [
-                      TextSpan(text: 'Desarrollado por '),
-                      TextSpan(
-                        text: 'SODEKER',
-                        style: TextStyle(
-                          fontWeight: FontWeight.bold,
-                          letterSpacing: 0.5,
+                Padding(
+                  padding: const EdgeInsets.symmetric(
+                    vertical: 16,
+                    horizontal: 20,
+                  ),
+                  child: Text.rich(
+                    TextSpan(
+                      children: [
+                        TextSpan(
+                          text: 'Desarrollado por ',
+                          style: TextStyle(
+                            fontSize: AppFontSizes.caption * context.fontScale,
+                          ),
                         ),
-                      ),
-                    ],
+                        TextSpan(
+                          text: 'SODEKER \n',
+                          style: TextStyle(
+                            fontWeight: FontWeight.bold,
+                            letterSpacing: 0.5,
+                            color: AppColors.textGrey,
+                            fontSize: AppFontSizes.caption * context.fontScale,
+                          ),
+                        ),
+                        TextSpan(
+                          text:
+                              'Version ${AppVersion.value} - Fecha: 09/17/2026',
+                          style: TextStyle(
+                            fontSize: AppFontSizes.caption * context.fontScale,
+                          ),
+                        ),
+                      ],
+                    ),
                   ),
                 ),
               ],
@@ -172,10 +196,6 @@ class MenuDrawer extends StatelessWidget {
       ),
     );
   }
-}
-
-abstract final class AppVersion {
-  static const String value = '0.1.0';
 }
 
 class _DrawerTile extends StatelessWidget {
@@ -214,7 +234,7 @@ class _DrawerTile extends StatelessWidget {
               Text(
                 label,
                 style: TextStyle(
-                  fontSize: 15 * context.fontScale,
+                  fontSize: AppFontSizes.subtitle * context.fontScale,
                   fontWeight: selected ? FontWeight.w700 : FontWeight.w600,
                   color: tileColor,
                 ),
