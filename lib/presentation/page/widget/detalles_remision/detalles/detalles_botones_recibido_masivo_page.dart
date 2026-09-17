@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:skala/core/build_context_extension.dart';
 import 'package:skala/presentation/theme/app_border_radius.dart';
 import 'package:skala/presentation/theme/app_color.dart';
+import 'package:skala/presentation/theme/app_text_style.dart';
 
 class DetallesBotonesRecibidoMasivoPage extends StatelessWidget {
   const DetallesBotonesRecibidoMasivoPage({
@@ -32,10 +33,12 @@ class DetallesBotonesRecibidoMasivoPage extends StatelessWidget {
                 style: OutlinedButton.styleFrom(
                   foregroundColor: AppColors.textWhite,
                   backgroundColor: AppColors.danger,
-                  disabledForegroundColor:
-                      AppColors.textWhite.withValues(alpha: 0.6),
-                  disabledBackgroundColor:
-                      AppColors.danger.withValues(alpha: 0.45),
+                  disabledForegroundColor: AppColors.textWhite.withValues(
+                    alpha: 0.6,
+                  ),
+                  disabledBackgroundColor: AppColors.danger.withValues(
+                    alpha: 0.45,
+                  ),
                   side: BorderSide(color: AppColors.danger),
                   shape: RoundedRectangleBorder(
                     borderRadius: AppBorderRadius.circular,
@@ -45,7 +48,7 @@ class DetallesBotonesRecibidoMasivoPage extends StatelessWidget {
                 label: Text(
                   'LIMPIAR',
                   style: TextStyle(
-                    fontSize: 12 * fontScale,
+                    fontSize: AppFontSizes.caption * fontScale,
                     fontWeight: FontWeight.w700,
                   ),
                 ),
@@ -61,10 +64,12 @@ class DetallesBotonesRecibidoMasivoPage extends StatelessWidget {
                 style: ElevatedButton.styleFrom(
                   backgroundColor: AppColors.success,
                   foregroundColor: AppColors.textWhite,
-                  disabledBackgroundColor:
-                      AppColors.success.withValues(alpha: 0.45),
-                  disabledForegroundColor:
-                      AppColors.textWhite.withValues(alpha: 0.6),
+                  disabledBackgroundColor: AppColors.success.withValues(
+                    alpha: 0.45,
+                  ),
+                  disabledForegroundColor: AppColors.textWhite.withValues(
+                    alpha: 0.6,
+                  ),
                   elevation: 0,
                   shape: RoundedRectangleBorder(
                     borderRadius: AppBorderRadius.circular,
@@ -74,7 +79,7 @@ class DetallesBotonesRecibidoMasivoPage extends StatelessWidget {
                 label: Text(
                   'RELLENAR',
                   style: TextStyle(
-                    fontSize: 12 * fontScale,
+                    fontSize: AppFontSizes.caption * fontScale,
                     fontWeight: FontWeight.w700,
                   ),
                 ),

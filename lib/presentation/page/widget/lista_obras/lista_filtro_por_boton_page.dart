@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:skala/core/build_context_extension.dart';
 import 'package:skala/presentation/theme/app_border_radius.dart';
+import 'package:skala/presentation/theme/app_text_style.dart';
 
 class ListaFiltroPorBotonPage extends StatelessWidget {
   const ListaFiltroPorBotonPage({
@@ -47,7 +48,7 @@ class ListaFiltroPorBotonPage extends StatelessWidget {
               color: seleccionado
                   ? (textseleccionado ? Colors.black : color)
                   : Colors.black,
-              fontSize: 12 * fontScale,
+              fontSize: AppFontSizes.caption * fontScale,
             ),
           ),
         ),

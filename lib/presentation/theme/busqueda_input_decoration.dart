@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:skala/core/build_context_extension.dart';
 import 'package:skala/presentation/theme/app_border_radius.dart';
 import 'package:skala/presentation/theme/app_color.dart';
+import 'package:skala/presentation/theme/app_text_style.dart';
 
 // Refactor: decoración compartida de campos de búsqueda (lista obras, remisiones, etc.).
 InputDecoration busquedaInputDecoration(
@@ -17,7 +18,7 @@ InputDecoration busquedaInputDecoration(
     hintText: hintText,
     hintStyle: TextStyle(
       color: AppColors.textGrey,
-      fontSize: 14 * context.fontScale,
+      fontSize: AppFontSizes.body * context.fontScale,
     ),
     prefixIcon: prefixIcon,
     suffixIcon: suffixIcon,
@@ -48,7 +49,7 @@ InputDecoration observacionesInputDecoration(
     fillColor: fillColor,
     hintStyle: TextStyle(
       color: AppColors.textGrey,
-      fontSize: 14 * context.fontScale,
+      fontSize: AppFontSizes.body * context.fontScale,
     ),
     filled: true, // ← activa el fondo
     border: OutlineInputBorder(borderRadius: AppBorderRadius.circular),

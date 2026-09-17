@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:skala/presentation/theme/app_border_radius.dart';
 import 'package:skala/presentation/theme/app_color.dart';
+import 'package:skala/presentation/theme/app_text_style.dart';
 
 /// Refactor: estilos y paddings compartidos por los diálogos de
 /// AppAlertDialog, extraídos para bajar app_alert_dialog.dart de las 300 líneas.
@@ -10,13 +11,13 @@ class AppAlertDialogStyles {
   static const Color fondoBlanco = Colors.white;
 
   /// Tamaño base de todos los títulos. Con escala: `tituloFontSize * fontScale`.
-  static const double tituloFontSize = 20;
+  static const double tituloFontSize = AppFontSizes.title;
 
   /// Tamaño base de todos los mensajes/contenido. Con escala: `contenidoFontSize * fontScale`.
-  static const double contenidoFontSize = 14;
+  static const double contenidoFontSize = AppFontSizes.body;
 
   /// Tamaño base de los botones en diálogos con escala responsive.
-  static const double botonFontSize = 12;
+  static const double botonFontSize = AppFontSizes.caption;
 
   /// Color por defecto del botón cancelar en diálogos de confirmación.
   static const Color cancelarColorDefault = Color(0xFFf06548);

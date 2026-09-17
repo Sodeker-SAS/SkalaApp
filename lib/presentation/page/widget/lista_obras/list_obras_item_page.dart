@@ -4,6 +4,7 @@ import 'package:skala/domain/entities/estado_obra.dart';
 import 'package:skala/domain/entities/obra.dart';
 import 'package:skala/presentation/theme/app_border_radius.dart';
 import 'package:skala/presentation/theme/app_color.dart';
+import 'package:skala/presentation/theme/app_text_style.dart';
 import 'package:skala/presentation/utils/estado_color_utils.dart';
 import 'package:skala/presentation/utils/estado_obra_iu.dart';
 import 'package:skala/presentation/utils/fecha_format_utils.dart';
@@ -82,7 +83,7 @@ class ListObrasItemPage extends StatelessWidget {
                             Text(
                               obra.nombreobra,
                               style: TextStyle(
-                                fontSize: 15 * fontScale,
+                                fontSize: AppFontSizes.subtitle * fontScale,
                                 fontWeight: FontWeight.w700,
                                 color: AppColors.textBlack,
                               ),
@@ -90,7 +91,7 @@ class ListObrasItemPage extends StatelessWidget {
                             Text(
                               obra.direccion,
                               style: TextStyle(
-                                fontSize: 12 * fontScale,
+                                fontSize: AppFontSizes.caption * fontScale,
                                 color: AppColors.textGrey,
                               ),
                             ),
@@ -106,7 +107,7 @@ class ListObrasItemPage extends StatelessWidget {
                                 Text(
                                   formatearFechaSinHora(obra.fechaCreacion),
                                   style: TextStyle(
-                                    fontSize: 12 * fontScale,
+                                    fontSize: AppFontSizes.caption * fontScale,
                                     color: AppColors.textGrey,
                                   ),
                                 ),
@@ -126,7 +127,7 @@ class ListObrasItemPage extends StatelessWidget {
                         child: Text(
                           estadoObraLabel(estadoObra),
                           style: TextStyle(
-                            fontSize: 11 * fontScale,
+                            fontSize: AppFontSizes.caption * fontScale,
                             fontWeight: FontWeight.w600,
                             color: color,
                           ),

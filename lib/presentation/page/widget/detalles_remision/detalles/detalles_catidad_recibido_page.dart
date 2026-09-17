@@ -3,6 +3,7 @@ import 'package:flutter/services.dart';
 import 'package:skala/presentation/controller/detalles_remision_detalles_controller.dart';
 import 'package:skala/presentation/theme/app_border_radius.dart';
 import 'package:skala/presentation/theme/app_color.dart';
+import 'package:skala/presentation/theme/app_text_style.dart';
 
 // Fix: bandera temporal para esconder columna RECIBIDO (texto + campo) a pedido.
 const _mostrarRecibido = false;
@@ -62,7 +63,7 @@ class _DetallesCatidadRecibidoPageState
   }
 
   TextStyle get _labelStyle => TextStyle(
-    fontSize: 11 * widget.fontScale,
+    fontSize: AppFontSizes.caption * widget.fontScale - 2,
     fontWeight: FontWeight.bold,
     color: AppColors.textGrey,
   );
@@ -155,8 +156,10 @@ class _DetallesCatidadRecibidoPageState
                   enabled: true,
                   onChanged: widget.detallesController.recepcionLocked
                       ? null
-                      : (value) => widget.detallesController
-                          .actualizarRecibido(widget.op, value),
+                      : (value) => widget.detallesController.actualizarRecibido(
+                          widget.op,
+                          value,
+                        ),
                   decoration: const InputDecoration(
                     isDense: true,
                     contentPadding: EdgeInsets.symmetric(

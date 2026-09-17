@@ -3,6 +3,7 @@ import 'package:skala/presentation/controller/detalles_remision_detalles_control
 import 'package:skala/presentation/page/widget/detalles_remision/detalles/detalles_busqueda_articulos_page.dart';
 import 'package:skala/presentation/theme/app_border_radius.dart';
 import 'package:skala/presentation/theme/app_color.dart';
+import 'package:skala/presentation/theme/app_text_style.dart';
 
 // Fix: padding bajo la tarjeta de tabs; con buscador en DETALLES hace falta más espacio.
 const detallesTabBarOnlyTopPadding = 55.0;
@@ -106,7 +107,7 @@ class _TabLabel extends StatelessWidget {
         children: [
           Icon(icon, size: 15),
           const SizedBox(width: 6),
-          Text(label, style: TextStyle(fontSize: 12)),
+          Text(label, style: const TextStyle(fontSize: AppFontSizes.caption)),
           if (badgeCount != null) ...[
             const SizedBox(width: 6),
             // Fix: contador tipo badge en tab DETALLES (referencia UI remisión).
@@ -120,7 +121,7 @@ class _TabLabel extends StatelessWidget {
                 '$badgeCount',
                 style: const TextStyle(
                   color: Colors.white,
-                  fontSize: 10,
+                  fontSize: AppFontSizes.caption,
                   fontWeight: FontWeight.w700,
                 ),
               ),

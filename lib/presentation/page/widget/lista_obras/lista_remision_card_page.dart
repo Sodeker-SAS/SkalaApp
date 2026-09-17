@@ -4,6 +4,7 @@ import 'package:skala/presentation/controller/lista_obras_controller.dart';
 import 'package:skala/presentation/page/widget/lista_obras/lista_filtro_boton_page.dart';
 import 'package:skala/presentation/theme/app_border_radius.dart';
 import 'package:skala/presentation/theme/app_color.dart';
+import 'package:skala/presentation/theme/app_text_style.dart';
 import 'package:skala/presentation/theme/busqueda_input_decoration.dart';
 
 class ListaRemisionCardPage extends StatelessWidget {
@@ -47,7 +48,7 @@ class ListaRemisionCardPage extends StatelessWidget {
                       style: TextStyle(
                         color: AppColors.primary,
                         fontWeight: FontWeight.w600,
-                        fontSize: 14 * context.fontScale,
+                        fontSize: AppFontSizes.body * context.fontScale,
                       ),
                       decoration: busquedaInputDecoration(
                         context,

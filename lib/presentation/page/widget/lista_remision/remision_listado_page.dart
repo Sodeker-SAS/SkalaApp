@@ -8,6 +8,7 @@ import 'package:skala/presentation/controller/lista_remision_controller.dart';
 import 'package:skala/presentation/page/widget/detalles_remision/detalles_remision_page.dart';
 import 'package:skala/presentation/theme/app_border_radius.dart';
 import 'package:skala/presentation/theme/app_color.dart';
+import 'package:skala/presentation/theme/app_text_style.dart';
 import 'package:skala/presentation/utils/estado_color_utils.dart';
 import 'package:skala/presentation/utils/estado_remision_ui.dart';
 import 'package:skala/presentation/utils/fecha_format_utils.dart';
@@ -57,7 +58,7 @@ class RemisionLista extends StatelessWidget {
                 error ?? 'No se pudieron cargar las remisiones',
                 textAlign: TextAlign.center,
                 style: TextStyle(
-                  fontSize: 14 * context.fontScale,
+                  fontSize: AppFontSizes.body * context.fontScale,
                   color: AppColors.textGrey,
                 ),
               ),
@@ -86,7 +87,7 @@ class RemisionLista extends StatelessWidget {
                               ? 'No hay resultados'
                               : 'No hay remisiones',
                           style: TextStyle(
-                            fontSize: 14 * context.fontScale,
+                            fontSize: AppFontSizes.body * context.fontScale,
                             color: AppColors.textGrey,
                           ),
                         ),
@@ -218,7 +219,7 @@ class _RemisionItem extends StatelessWidget {
                             Text(
                               'Nº ${remision.codigoRemision.toString()}',
                               style: TextStyle(
-                                fontSize: 14 * fontScale,
+                                fontSize: AppFontSizes.body * fontScale,
                                 fontWeight: FontWeight.w700,
                                 color: AppColors.textBlack,
                               ),
@@ -237,7 +238,7 @@ class _RemisionItem extends StatelessWidget {
                                 Text(
                                   formatearFechaSinHora(remision.fechaRemision),
                                   style: TextStyle(
-                                    fontSize: 12 * fontScale,
+                                    fontSize: AppFontSizes.caption * fontScale,
                                     color: AppColors.textGrey,
                                   ),
                                 ),
@@ -257,7 +258,7 @@ class _RemisionItem extends StatelessWidget {
                         child: Text(
                           estadoRemisionLabel(estado),
                           style: TextStyle(
-                            fontSize: 11 * fontScale,
+                            fontSize: AppFontSizes.caption * fontScale,
                             fontWeight: FontWeight.w600,
                             color: color,
                           ),

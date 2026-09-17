@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_svg/svg.dart';
 import 'package:skala/core/build_context_extension.dart';
 import 'package:skala/presentation/theme/app_color.dart';
+import 'package:skala/presentation/theme/app_text_style.dart';
 import 'package:skala/presentation/widgets/app_alert_dialog_styles.dart';
 
 /// Refactor: diálogos de mensaje/confirmación/error de AppAlertDialog,
@@ -74,7 +75,10 @@ class AppAlertDialogMensajes {
                       : AppColors.colortextofondo,
                 ),
                 onPressed: () => Navigator.of(dialogContext).pop(),
-                child: Text(botonTexto, style: const TextStyle(fontSize: 16)),
+                child: Text(
+                  botonTexto,
+                  style: const TextStyle(fontSize: AppFontSizes.subtitle),
+                ),
               ),
             ),
           ),

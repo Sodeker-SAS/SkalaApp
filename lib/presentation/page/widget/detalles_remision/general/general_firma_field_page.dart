@@ -6,6 +6,7 @@ import 'package:skala/core/build_context_extension.dart';
 import 'package:skala/domain/entities/firma_digital.dart';
 import 'package:skala/presentation/theme/app_border_radius.dart';
 import 'package:skala/presentation/theme/app_color.dart';
+import 'package:skala/presentation/theme/app_text_style.dart';
 import 'package:skala/presentation/utils/fecha_format_utils.dart';
 
 class GeneralFirmaFieldPage extends StatelessWidget {
@@ -58,7 +59,7 @@ class GeneralFirmaFieldPage extends StatelessWidget {
                         Text(
                           'SIN FIRMA',
                           style: TextStyle(
-                            fontSize: 14 * fontScale,
+                            fontSize: AppFontSizes.body * fontScale,
                             fontWeight: FontWeight.bold,
                             color: AppColors.textGrey,
                           ),
@@ -70,7 +71,7 @@ class GeneralFirmaFieldPage extends StatelessWidget {
               label,
               textAlign: TextAlign.center,
               style: TextStyle(
-                fontSize: 14 * fontScale,
+                fontSize: AppFontSizes.body * fontScale,
                 color: AppColors.textBlack,
               ),
             ),
@@ -80,7 +81,7 @@ class GeneralFirmaFieldPage extends StatelessWidget {
                 formatearFechaHoraFirma(fechaFirma),
                 textAlign: TextAlign.center,
                 style: TextStyle(
-                  fontSize: 12 * fontScale,
+                  fontSize: AppFontSizes.caption * fontScale,
                   color: AppColors.textGrey,
                 ),
               ),

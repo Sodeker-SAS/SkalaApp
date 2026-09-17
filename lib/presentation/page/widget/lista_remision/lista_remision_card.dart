@@ -4,6 +4,7 @@ import 'package:skala/presentation/controller/lista_remision_controller.dart';
 import 'package:skala/presentation/page/widget/lista_remision/remision_filtro_por_boton_landscape_page.dart';
 import 'package:skala/presentation/theme/app_border_radius.dart';
 import 'package:skala/presentation/theme/app_color.dart';
+import 'package:skala/presentation/theme/app_text_style.dart';
 import 'package:skala/presentation/theme/busqueda_input_decoration.dart';
 
 class RemisionSearchCard extends StatelessWidget {
@@ -34,7 +35,7 @@ class RemisionSearchCard extends StatelessWidget {
               child: Text(
                 'Remisiones',
                 style: TextStyle(
-                  fontSize: 18 * context.fontScale,
+                  fontSize: AppFontSizes.subtitle * context.fontScale,
                   fontWeight: FontWeight.bold,
                   color: AppColors.textBlack,
                 ),
@@ -60,7 +61,7 @@ class RemisionSearchCard extends StatelessWidget {
                       readOnly: true,
                       style: TextStyle(
                         fontWeight: FontWeight.w600,
-                        fontSize: 14 * context.fontScale,
+                        fontSize: AppFontSizes.body * context.fontScale,
                       ),
                       decoration: busquedaInputDecoration(
                         context,

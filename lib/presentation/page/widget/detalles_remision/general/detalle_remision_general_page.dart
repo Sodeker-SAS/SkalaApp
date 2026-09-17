@@ -7,6 +7,7 @@ import 'package:skala/domain/entities/remision.dart';
 import 'package:skala/presentation/page/widget/detalles_remision/general/general_firma_field_page.dart';
 import 'package:skala/presentation/theme/app_border_radius.dart';
 import 'package:skala/presentation/theme/app_color.dart';
+import 'package:skala/presentation/theme/app_text_style.dart';
 import 'package:skala/presentation/utils/fecha_format_utils.dart';
 import 'package:skala/presentation/utils/moneda_format_utils.dart';
 
@@ -164,7 +165,7 @@ class _InfoRow extends StatelessWidget {
               Text(
                 text,
                 style: TextStyle(
-                  fontSize: 12 * fontScale,
+                  fontSize: AppFontSizes.caption * fontScale,
                   color: Colors.grey[600],
                   fontWeight: FontWeight.bold,
                 ),
@@ -173,7 +174,7 @@ class _InfoRow extends StatelessWidget {
               Text(
                 valueText,
                 style: TextStyle(
-                  fontSize: 12 * fontScale,
+                  fontSize: AppFontSizes.caption * fontScale,
                   fontWeight: FontWeight.bold,
                   color: textColor,
                 ),
@@ -256,7 +257,7 @@ class _InfoCard extends StatelessWidget {
                     Text(
                       title,
                       style: TextStyle(
-                        fontSize: 16,
+                        fontSize: AppFontSizes.subtitle,
                         fontWeight: FontWeight.bold,
                         color: AppColors.textBlack,
                       ),

@@ -7,6 +7,7 @@ import 'package:skala/presentation/controller/seguimiento_controller.dart';
 import 'package:skala/presentation/page/seguimiento_imagen_viewer_page.dart';
 import 'package:skala/presentation/theme/app_border_radius.dart';
 import 'package:skala/presentation/theme/app_color.dart';
+import 'package:skala/presentation/theme/app_text_style.dart';
 import 'package:skala/presentation/utils/fecha_format_utils.dart';
 import 'package:skala/presentation/widgets/adjuntar_seguimiento_sheet.dart';
 import 'package:skala/presentation/widgets/seguimiento_imagenes_grid.dart';
@@ -129,7 +130,7 @@ class SeguimientoComposerPage extends StatelessWidget {
                       hintText: 'Añadir una novedad...',
                       hintStyle: TextStyle(
                         color: AppColors.textGrey,
-                        fontSize: 14 * context.fontScale,
+                        fontSize: AppFontSizes.body * context.fontScale,
                       ),
                       filled: true,
                       fillColor: AppColors.background,
@@ -211,14 +212,14 @@ class SeguimientoObservacionPostCard extends StatelessWidget {
                       Text(
                         'Nombre del usuario',
                         style: TextStyle(
-                          fontSize: 14 * context.fontScale,
+                          fontSize: AppFontSizes.body * context.fontScale,
                           fontWeight: FontWeight.w700,
                         ),
                       ),
                       Text(
                         formatearFechaSeguimiento(publicacion.fecha),
                         style: TextStyle(
-                          fontSize: 12 * context.fontScale,
+                          fontSize: AppFontSizes.caption * context.fontScale,
                           color: Colors.black54,
                         ),
                       ),
@@ -229,7 +230,12 @@ class SeguimientoObservacionPostCard extends StatelessWidget {
             ),
             if (texto.isNotEmpty) ...[
               const SizedBox(height: 12),
-              Text(texto, style: TextStyle(fontSize: 14 * context.fontScale)),
+              Text(
+                texto,
+                style: TextStyle(
+                  fontSize: AppFontSizes.body * context.fontScale,
+                ),
+              ),
             ],
             if (publicacion.tieneImagenes) ...[
               const SizedBox(height: 10),
@@ -247,7 +253,9 @@ class SeguimientoObservacionPostCard extends StatelessWidget {
                       visualDensity: VisualDensity.compact,
                       label: Text(
                         'Nº $codigo',
-                        style: TextStyle(fontSize: 11 * context.fontScale),
+                        style: TextStyle(
+                          fontSize: AppFontSizes.caption * context.fontScale,
+                        ),
                       ),
                     ),
                 ],

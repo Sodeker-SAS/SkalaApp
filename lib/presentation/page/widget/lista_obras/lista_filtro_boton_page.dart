@@ -3,6 +3,7 @@ import 'package:skala/core/build_context_extension.dart';
 import 'package:skala/domain/entities/estado_obra.dart';
 import 'package:skala/presentation/page/widget/lista_obras/lista_filtrado_por_boton_land_scope_page.dart';
 import 'package:skala/presentation/page/widget/lista_obras/lista_filtro_por_boton_page.dart';
+import 'package:skala/presentation/theme/app_text_style.dart';
 import 'package:skala/presentation/utils/estado_color_utils.dart';
 import 'package:skala/presentation/utils/estado_obra_iu.dart';
 
@@ -79,7 +80,7 @@ class _FiltrobotonState extends State<Filtroboton> {
 
   Widget _buildLandscapeFilters(BuildContext context) {
     final buttonHeight = 40.0 * context.fontScale;
-    final buttonFontSize = 12.0 * context.fontScale;
+    final buttonFontSize = AppFontSizes.caption * context.fontScale;
 
     return Padding(
       padding: const EdgeInsets.fromLTRB(8, 0, 8, 6),

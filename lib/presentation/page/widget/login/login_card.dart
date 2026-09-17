@@ -3,6 +3,7 @@ import 'package:skala/core/build_context_extension.dart';
 import 'package:skala/presentation/controller/login_controller.dart';
 import 'package:skala/presentation/theme/app_border_radius.dart';
 import 'package:skala/presentation/theme/app_color.dart';
+import 'package:skala/presentation/theme/app_text_style.dart';
 
 final _loginHeaderBlue = AppColors.primary;
 
@@ -48,7 +49,7 @@ class LoginCard extends StatelessWidget {
           Text(
             'Iniciar sesión',
             style: TextStyle(
-              fontSize: 22 * fontScale,
+              fontSize: AppFontSizes.title * fontScale,
               fontWeight: FontWeight.w700,
               color: const Color(0xFF2D3340),
             ),
@@ -87,7 +88,7 @@ class LoginCard extends StatelessWidget {
             Text(
               controller.errorMessage!,
               style: TextStyle(
-                fontSize: 12 * fontScale,
+                fontSize: AppFontSizes.caption * fontScale,
                 color: AppColors.danger,
                 fontWeight: FontWeight.w500,
               ),
@@ -119,7 +120,7 @@ class LoginCard extends StatelessWidget {
                   : Text(
                       'INGRESAR',
                       style: TextStyle(
-                        fontSize: 15 * fontScale,
+                        fontSize: AppFontSizes.subtitle * fontScale,
                         fontWeight: FontWeight.w700,
                         letterSpacing: 1,
                       ),
@@ -135,7 +136,7 @@ class LoginCard extends StatelessWidget {
     return Text(
       text,
       style: TextStyle(
-        fontSize: 13 * fontScale,
+        fontSize: AppFontSizes.caption * fontScale,
         color: _labelColor,
         fontWeight: FontWeight.w500,
       ),
@@ -159,7 +160,7 @@ class LoginCard extends StatelessWidget {
       textInputAction: textInputAction,
       decoration: InputDecoration(
         hintText: hint,
-        hintStyle: TextStyle(color: _hintColor, fontSize: 14),
+        hintStyle: TextStyle(color: _hintColor, fontSize: AppFontSizes.body),
         filled: true,
         fillColor: Colors.white,
         contentPadding: const EdgeInsets.symmetric(

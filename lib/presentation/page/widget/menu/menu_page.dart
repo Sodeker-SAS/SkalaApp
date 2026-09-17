@@ -3,6 +3,7 @@ import 'package:flutter/services.dart';
 import 'package:go_router/go_router.dart';
 import 'package:skala/core/build_context_extension.dart';
 import 'package:skala/presentation/theme/app_color.dart';
+import 'package:skala/presentation/theme/app_text_style.dart';
 import 'package:skala/presentation/utils/accion_escaneo.dart';
 import 'package:skala/presentation/utils/menu_hero_item.dart';
 import 'package:skala/presentation/widgets/menu_bottom_actions.dart';
@@ -118,7 +119,9 @@ class MenuPage extends StatelessWidget {
                                       '¡Bienvenido!',
                                       textAlign: TextAlign.center,
                                       style: TextStyle(
-                                        fontSize: 28 * context.fontScale,
+                                        fontSize:
+                                            AppFontSizes.display *
+                                            context.fontScale,
                                         fontWeight: FontWeight.w700,
                                         color: _titleColor,
                                         height: 1.15,
@@ -129,7 +132,9 @@ class MenuPage extends StatelessWidget {
                                       'Accede al módulo principal del sistema',
                                       textAlign: TextAlign.center,
                                       style: TextStyle(
-                                        fontSize: 14 * context.fontScale,
+                                        fontSize:
+                                            AppFontSizes.body *
+                                            context.fontScale,
                                         color: _subtitleColor,
                                         height: 1.4,
                                       ),

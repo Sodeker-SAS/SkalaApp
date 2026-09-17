@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:skala/core/build_context_extension.dart';
 import 'package:skala/presentation/theme/app_border_radius.dart';
 import 'package:skala/presentation/theme/app_color.dart';
+import 'package:skala/presentation/theme/app_text_style.dart';
 import 'package:skala/presentation/utils/menu_hero_item.dart';
 
 /// Tarjeta hero reutilizable del menú; solo cambia [MenuHeroItem] para nuevas opciones.
@@ -56,7 +57,7 @@ class MenuHeroTile extends StatelessWidget {
                       Text(
                         item.title,
                         style: TextStyle(
-                          fontSize: 26 * fontScale,
+                          fontSize: AppFontSizes.display * fontScale,
                           fontWeight: FontWeight.w700,
                           color: Colors.white,
                           height: 1.2,
@@ -75,7 +76,7 @@ class MenuHeroTile extends StatelessWidget {
                       Text(
                         item.subtitle,
                         style: TextStyle(
-                          fontSize: 13 * fontScale,
+                          fontSize: AppFontSizes.caption * fontScale,
                           color: Colors.white.withValues(alpha: 0.9),
                           height: 1.3,
                         ),
@@ -96,7 +97,7 @@ class MenuHeroTile extends StatelessWidget {
                             Text(
                               item.buttonLabel,
                               style: TextStyle(
-                                fontSize: 14 * fontScale,
+                                fontSize: AppFontSizes.body * fontScale,
                                 fontWeight: FontWeight.w600,
                                 color: gradientStart,
                               ),

@@ -6,6 +6,7 @@ import 'package:skala/core/di/app_composition.dart';
 import 'package:skala/presentation/controller/seguimiento_controller.dart';
 import 'package:skala/presentation/page/widget/seguimiento/seguimiento_composer_page.dart';
 import 'package:skala/presentation/theme/app_color.dart';
+import 'package:skala/presentation/theme/app_text_style.dart';
 import 'package:skala/presentation/widgets/remision_header.dart';
 
 // Fix: scope crea/dispose el controller; la ruta y la page no lo instanician a mano.
@@ -163,7 +164,7 @@ class _SeguimientoPageState extends State<SeguimientoPage> {
           Text(
             'Sin seguimiento',
             style: TextStyle(
-              fontSize: 16 * context.fontScale,
+              fontSize: AppFontSizes.subtitle * context.fontScale,
               fontWeight: FontWeight.w500,
               color: AppColors.textBlack,
             ),

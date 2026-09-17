@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:skala/core/build_context_extension.dart';
 import 'package:skala/presentation/theme/app_border_radius.dart';
 import 'package:skala/presentation/theme/app_color.dart';
+import 'package:skala/presentation/theme/app_text_style.dart';
 
 class DetallesBotonFirma extends StatelessWidget {
   const DetallesBotonFirma({super.key, required this.onPressed});
@@ -33,7 +34,7 @@ class DetallesBotonFirma extends StatelessWidget {
           child: Text(
             'FIRMAR',
             style: TextStyle(
-              fontSize: 16 * context.fontScale,
+              fontSize: AppFontSizes.subtitle * context.fontScale,
               fontWeight: FontWeight.bold,
             ),
           ),

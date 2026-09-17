@@ -5,6 +5,7 @@ import 'package:skala/presentation/controller/detalles_remision_detalles_control
 import 'package:skala/presentation/page/widget/detalles_remision/detalles/detalles_catidad_recibido_page.dart';
 import 'package:skala/presentation/theme/app_border_radius.dart';
 import 'package:skala/presentation/theme/app_color.dart';
+import 'package:skala/presentation/theme/app_text_style.dart';
 
 class ArticulosLista extends StatelessWidget {
   const ArticulosLista({
@@ -61,7 +62,7 @@ class ArticulosLista extends StatelessWidget {
                               Text(
                                 'OP: ${detalle.op}',
                                 style: TextStyle(
-                                  fontSize: 14 * fontScale,
+                                  fontSize: AppFontSizes.body * fontScale,
                                   fontWeight: FontWeight.w700,
                                   color: AppColors.textGrey,
                                 ),
@@ -81,7 +82,7 @@ class ArticulosLista extends StatelessWidget {
                           Text(
                             detalle.descripcion,
                             style: TextStyle(
-                              fontSize: 13 * fontScale,
+                              fontSize: AppFontSizes.caption * fontScale,
                               fontWeight: FontWeight.w600,
                               color: AppColors.textBlack,
                             ),
