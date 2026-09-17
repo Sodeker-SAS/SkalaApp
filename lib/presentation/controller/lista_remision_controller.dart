@@ -118,6 +118,13 @@ class ListadoRemisionController extends ChangeNotifier {
         (remision) =>
             EstadoRemision.fromCode(remision.estadoRemision) == estadoFiltro,
       );
+    } else if (termino.isEmpty) {
+      // Fix: sin filtro de estado ni búsqueda, mostrar solo Despachado/En tránsito por defecto.
+      resultado = resultado.where((remision) {
+        final estado = EstadoRemision.fromCode(remision.estadoRemision);
+        return estado == EstadoRemision.despachado ||
+            estado == EstadoRemision.enTransito;
+      });
     }
     if (fechaseleccionadaremision != null) {
       resultado = resultado.where(

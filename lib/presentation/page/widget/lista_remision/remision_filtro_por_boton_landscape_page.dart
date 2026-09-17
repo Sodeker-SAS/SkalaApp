@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:skala/core/build_context_extension.dart';
 import 'package:skala/domain/entities/estado_remision.dart';
 import 'package:skala/presentation/theme/app_border_radius.dart';
+import 'package:skala/presentation/theme/app_text_style.dart';
 import 'package:skala/presentation/utils/estado_color_utils.dart';
 import 'package:skala/presentation/utils/estado_remision_ui.dart';
 
@@ -20,15 +21,12 @@ class Filtroboton extends StatefulWidget {
 }
 
 class _FiltrobotonState extends State<Filtroboton> {
-  // Fix: chips alineados al enum ampliado; finalizado → recibidoobra + borrador/despachado.
+  // Fix: chips limitados a los estados que el listado realmente muestra por defecto
+  // (despachado/en tránsito); el resto de estados ya no aparece como opción de filtro.
   static const _filtroEstados = [
     EstadoRemision.todos,
-    EstadoRemision.borrador,
-    EstadoRemision.creado,
     EstadoRemision.despachado,
     EstadoRemision.enTransito,
-    EstadoRemision.recibidoobra,
-    EstadoRemision.anulado,
   ];
 
   bool _estaSeleccionado(EstadoRemision estado) {
@@ -81,7 +79,7 @@ class _FiltrobotonState extends State<Filtroboton> {
 
   Widget _buildLandscapeFilters(BuildContext context) {
     final buttonHeight = 40.0 * context.fontScale;
-    final buttonFontSize = 12.0 * context.fontScale;
+    final buttonFontSize = AppFontSizes.caption * context.fontScale;
 
     return Padding(
       padding: const EdgeInsets.fromLTRB(8, 0, 8, 6),
@@ -220,7 +218,7 @@ class FiltroporBoton extends StatelessWidget {
               color: seleccionado
                   ? (textseleccionado ? Colors.black : color)
                   : Colors.black,
-              fontSize: 12 * fontScale,
+              fontSize: AppFontSizes.caption * fontScale,
             ),
           ),
         ),
