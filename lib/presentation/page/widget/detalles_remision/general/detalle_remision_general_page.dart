@@ -19,12 +19,15 @@ class DetalleRemisionGeneralPage extends StatefulWidget {
     required this.detalleRemisionGeneral,
     this.firmaTransportado,
     this.firmaRecibida,
+    this.onFirmarTransportado,
   });
   final Obra obra;
   final Remision remision;
   final DetalleRemisionGeneral detalleRemisionGeneral;
   final FirmaDigital? firmaTransportado;
   final FirmaDigital? firmaRecibida;
+  // Fix: abre la captura de firma; solo aplica al campo "TRANSPORTADO POR".
+  final Future<void> Function()? onFirmarTransportado;
   @override
   State<DetalleRemisionGeneralPage> createState() =>
       _DetalleRemisionGeneralPageState();
@@ -114,6 +117,7 @@ class _DetalleRemisionGeneralPageState
               GeneralFirmaFieldPage(
                 label: 'TRANSPORTADO POR',
                 firma: widget.firmaTransportado,
+                onFirmar: widget.onFirmarTransportado,
               ),
               const SizedBox(height: 10),
               // Fix: 2.ª firma del mismo botón → RECIBIDO POR.

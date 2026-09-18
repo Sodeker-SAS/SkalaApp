@@ -12,10 +12,12 @@ class ArticulosLista extends StatelessWidget {
     super.key,
     required this.detalle,
     required this.detallesController,
+    required this.esInstalador,
   });
 
   final DetallesRemisionDetalles detalle;
   final DetallesRemisionDetallesController detallesController;
+  final bool esInstalador;
 
   static const _columnaAncho = 70.0;
   static const _controlAlto = 42.0;
@@ -98,6 +100,7 @@ class ArticulosLista extends StatelessWidget {
                       controlAlto: _controlAlto,
                       fontScale: fontScale,
                       detallesController: detallesController,
+                      mostrarRecibido: esInstalador,
                     ),
                     const SizedBox(width: 12),
                   ],

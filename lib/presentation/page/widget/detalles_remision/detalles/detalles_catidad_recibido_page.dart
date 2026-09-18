@@ -5,10 +5,7 @@ import 'package:skala/presentation/theme/app_border_radius.dart';
 import 'package:skala/presentation/theme/app_color.dart';
 import 'package:skala/presentation/theme/app_text_style.dart';
 
-// Fix: bandera temporal para esconder columna RECIBIDO (texto + campo) a pedido.
-const _mostrarRecibido = false;
-// Fix: bandera temporal para desactivar el botón CANTIDAD (no oprimible) a pedido.
-const _cantidadHabilitado = false;
+const _cantidadHabilitado = true;
 
 class DetallesCatidadRecibidoPage extends StatefulWidget {
   const DetallesCatidadRecibidoPage({
@@ -19,6 +16,7 @@ class DetallesCatidadRecibidoPage extends StatefulWidget {
     required this.controlAlto,
     required this.fontScale,
     required this.detallesController,
+    required this.mostrarRecibido,
   });
 
   final String op;
@@ -27,6 +25,8 @@ class DetallesCatidadRecibidoPage extends StatefulWidget {
   final double controlAlto;
   final double fontScale;
   final DetallesRemisionDetallesController detallesController;
+  // Fix: columna RECIBIDO (texto + campo) solo para el rol instalador.
+  final bool mostrarRecibido;
 
   @override
   State<DetallesCatidadRecibidoPage> createState() =>
@@ -84,7 +84,7 @@ class _DetallesCatidadRecibidoPageState
                 style: _labelStyle,
               ),
             ),
-            if (_mostrarRecibido) ...[
+            if (widget.mostrarRecibido) ...[
               const SizedBox(width: 8),
               SizedBox(
                 width: widget.columnaAncho,
@@ -141,7 +141,7 @@ class _DetallesCatidadRecibidoPageState
                 );
               },
             ),
-            if (_mostrarRecibido) ...[
+            if (widget.mostrarRecibido) ...[
               const SizedBox(width: 8),
               SizedBox(
                 width: widget.columnaAncho,

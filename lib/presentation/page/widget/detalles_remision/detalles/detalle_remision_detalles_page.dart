@@ -15,8 +15,6 @@ import 'package:skala/presentation/theme/app_color.dart';
 // true para restaurarlas.
 const _mostrarBotonesRecibidoMasivo = false;
 const _mostrarObservaciones = false;
-// Fix: botón FIRMAR escondido (no solo deshabilitado) mientras esté en false.
-const _mostrarBotonFirma = false;
 
 class DetalleRemisionDetallesPage extends StatelessWidget {
   const DetalleRemisionDetallesPage({
@@ -24,12 +22,15 @@ class DetalleRemisionDetallesPage extends StatelessWidget {
     required this.controller,
     required this.detallesController,
     required this.codigoRemision,
+    required this.esInstalador,
   });
 
   final InfoEstucturaController controller;
   final DetallesRemisionDetallesController detallesController;
   // Fix: id de remisión para el POST /remision/{codigoRemision}/firmas.
   final String codigoRemision;
+  // Fix: RECIBIDO + botón FIRMAR solo visibles para el rol instalador.
+  final bool esInstalador;
 
   @override
   Widget build(BuildContext context) {
@@ -59,16 +60,26 @@ class DetalleRemisionDetallesPage extends StatelessWidget {
         // Fix: firma/observaciones con lista completa; la UI solo muestra filtrados.
         final filtered = detallesController.articulosFiltrados(detalles);
         final mostrarFirma = detallesController.activarFirma(detalles);
-        final siguienteTipo = controller.siguienteTipoFirma;
+        // Fix: instalador solo firma RECIBIDO POR (firma_recibe_obra); nunca transportado.
+        TipoFirmaRemision? tipoFirmaBoton() {
+          if (esInstalador) {
+            return controller.firmaRecibida == null
+                ? TipoFirmaRemision.recibidoPor
+                : null;
+          }
+          return controller.siguienteTipoFirma;
+        }
+
+        final siguienteTipo = tipoFirmaBoton();
         // Fix: mismo botón; se oculta cuando ya hay transportado y recibido.
         final mostrarBotonFlotante =
             mostrarFirma && siguienteTipo != null && keyboardInset == 0;
         const reservaBotonFlotante = 71.0;
 
-        // Fix: 1.ª vez → TRANSPORTADO POR; 2.ª → RECIBIDO POR.
-        // Fix: FIRMAR solo navega; recepción (cantidades) tras guardar la 1.ª firma.
+        // Fix: 1.ª vez → TRANSPORTADO POR; 2.ª → RECIBIDO POR (conductor).
+        // Fix: FIRMAR solo navega; recepción (cantidades) tras guardar la firma que corresponda.
         Future<void> abrirFirma() async {
-          final tipo = controller.siguienteTipoFirma;
+          final tipo = tipoFirmaBoton();
           if (tipo == null || detallesController.busy) return;
           FocusManager.instance.primaryFocus?.unfocus();
 
@@ -86,7 +97,11 @@ class DetalleRemisionDetallesPage extends StatelessWidget {
 
           await controller.cargarFirmaLocal();
 
-          if (tipo != TipoFirmaRemision.transportadoPor) return;
+          // Fix: instalador envía recepción al firmar RECIBIDO POR; conductor al firmar TRANSPORTADO POR.
+          final debeEnviarRecepcion = esInstalador
+              ? tipo == TipoFirmaRemision.recibidoPor
+              : tipo == TipoFirmaRemision.transportadoPor;
+          if (!debeEnviarRecepcion) return;
 
           final detallesActuales = controller.detallesRemisionDetalles;
           if (detallesActuales == null) return;
@@ -123,7 +138,7 @@ class DetalleRemisionDetallesPage extends StatelessWidget {
                 ),
               ),
             ),
-            if (mostrarBotonFlotante && _mostrarBotonFirma)
+            if (mostrarBotonFlotante && esInstalador)
               Positioned(
                 left: 16,
                 right: 16,
@@ -206,6 +221,7 @@ class DetalleRemisionDetallesPage extends StatelessWidget {
           itemBuilder: (context, index) => ArticulosLista(
             detalle: filteredDetalles[index],
             detallesController: detallesController,
+            esInstalador: esInstalador,
           ),
         ),
       ),

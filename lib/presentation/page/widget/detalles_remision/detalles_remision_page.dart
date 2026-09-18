@@ -5,9 +5,11 @@ import 'package:skala/core/di/app_composition.dart';
 import 'package:skala/domain/entities/detalles_remision/detalles_remision_general.dart';
 import 'package:skala/domain/entities/obra.dart';
 import 'package:skala/domain/entities/remision.dart';
+import 'package:skala/domain/entities/tipo_firma_remision.dart';
 import 'package:skala/presentation/controller/detalles_remision_detalles_controller.dart';
 import 'package:skala/presentation/controller/detalles_remision_controller.dart';
 import 'package:skala/presentation/controller/seguimiento_controller.dart';
+import 'package:skala/presentation/page/firma_page.dart';
 import 'package:skala/presentation/page/widget/detalles_remision/detalles/detalle_remision_detalles_page.dart';
 import 'package:skala/presentation/page/widget/seguimiento/seguimiento_page.dart';
 import 'package:skala/presentation/page/widget/detalles_remision/detalles_tab_bar_card_page.dart';
@@ -28,10 +30,13 @@ class InfoEstructuraScope extends StatefulWidget {
     super.key,
     required this.remision,
     required this.obra,
+    required this.esInstalador,
   });
 
   final Remision remision;
   final Obra obra;
+  // Fix: solo el rol instalador ve RECIBIDO + botón FIRMAR en el tab Detalles.
+  final bool esInstalador;
 
   @override
   State<InfoEstructuraScope> createState() => _InfoEstructuraScopeState();
@@ -79,6 +84,7 @@ class _InfoEstructuraScopeState extends State<InfoEstructuraScope> {
       seguimientoController: _seguimientoController,
       remision: widget.remision,
       obra: widget.obra,
+      esInstalador: widget.esInstalador,
     );
   }
 }
@@ -91,6 +97,7 @@ class InfoEstructuraPage extends StatelessWidget {
     required this.seguimientoController,
     required this.remision,
     required this.obra,
+    required this.esInstalador,
   });
 
   final InfoEstucturaController controller;
@@ -98,6 +105,7 @@ class InfoEstructuraPage extends StatelessWidget {
   final SeguimientoController seguimientoController;
   final Remision remision;
   final Obra obra;
+  final bool esInstalador;
 
   @override
   Widget build(BuildContext context) {
@@ -134,6 +142,7 @@ class InfoEstructuraPage extends StatelessWidget {
           remision: remision,
           obra: obra,
           detalleRemisionGeneral: detalle,
+          esInstalador: esInstalador,
         );
       },
     );
@@ -148,6 +157,7 @@ class _InfoEstructuraContent extends StatelessWidget {
     required this.remision,
     required this.obra,
     required this.detalleRemisionGeneral,
+    required this.esInstalador,
   });
 
   final InfoEstucturaController controller;
@@ -156,6 +166,7 @@ class _InfoEstructuraContent extends StatelessWidget {
   final Remision remision;
   final Obra obra;
   final DetalleRemisionGeneral detalleRemisionGeneral;
+  final bool esInstalador;
 
   @override
   Widget build(BuildContext context) {
@@ -217,6 +228,7 @@ class _InfoEstructuraContent extends StatelessWidget {
                                   obra: obra,
                                   remision: remision,
                                   detalleRemisionGeneral: detalleRemisionGeneral,
+                                  esInstalador: esInstalador,
                                 ),
                               ),
                             ],
@@ -257,6 +269,7 @@ class _TabInfo extends StatelessWidget {
     required this.obra,
     required this.remision,
     required this.detalleRemisionGeneral,
+    required this.esInstalador,
   });
 
   final double topPadding;
@@ -266,6 +279,27 @@ class _TabInfo extends StatelessWidget {
   final Obra obra;
   final Remision remision;
   final DetalleRemisionGeneral detalleRemisionGeneral;
+  final bool esInstalador;
+
+  // Fix: mismo patrón de navegación que abrirFirma() del tab Detalles, sin
+  // el paso de enviarRecepcion (propio de ese tab).
+  Future<void> _abrirFirmaConductor(BuildContext context) async {
+    final tipo = controller.siguienteTipoFirma;
+    if (tipo == null || tipo != TipoFirmaRemision.transportadoPor) return;
+    FocusManager.instance.primaryFocus?.unfocus();
+
+    final guardado = await context.push<bool>(
+      '/firma',
+      extra: FirmaRouteArgs(
+        tipo: tipo,
+        codigoRemision: remision.codigoRemision,
+        observacion: detalleRemisionGeneral.observacion,
+      ),
+    );
+    if (!context.mounted || guardado != true) return;
+
+    await controller.cargarFirmaLocal();
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -279,11 +313,13 @@ class _TabInfo extends StatelessWidget {
             detalleRemisionGeneral: detalleRemisionGeneral,
             firmaTransportado: controller.firmaTransportado,
             firmaRecibida: controller.firmaRecibida,
+            onFirmarTransportado: () => _abrirFirmaConductor(context),
           ),
           DetalleRemisionDetallesPage(
             controller: controller,
             detallesController: detallesController,
             codigoRemision: remision.codigoRemision,
+            esInstalador: esInstalador,
           ),
           SeguimientoPage(
             showHeader: false,
