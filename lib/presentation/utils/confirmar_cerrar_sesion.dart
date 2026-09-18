@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
+import 'package:skala/core/error/error_mapper.dart';
 import 'package:skala/presentation/widgets/app_alert_dialog.dart';
 
 // Fix: compartido entre MenuPage (ícono superior) y MenuDrawer ("Salir").
@@ -23,7 +24,20 @@ Future<void> confirmarCerrarSesion(
   if (!context.mounted) return;
   if (confirmado != true) return;
 
-  await onCerrarSesion();
+  // Fix: el logout puede rechazarse (envíos pendientes); antes cualquier
+  // excepción escapaba sin aviso. Si falla no se navega a /login: la sesión
+  // sigue abierta y el usuario ve el motivo.
+  try {
+    await onCerrarSesion();
+  } catch (e) {
+    if (!context.mounted) return;
+    await AppAlertDialog.showMensaje(
+      context: context,
+      titulo: 'No se puede cerrar sesión',
+      mensaje: ErrorMapper.fromObject(e),
+    );
+    return;
+  }
   if (context.mounted) {
     context.go('/login');
   }
