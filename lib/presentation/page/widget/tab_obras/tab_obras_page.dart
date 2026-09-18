@@ -1,20 +1,52 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:go_router/go_router.dart';
+import 'package:skala/core/di/remisiones_composition.dart';
+import 'package:skala/domain/entities/estado_remision.dart';
 import 'package:skala/domain/entities/obra.dart';
+import 'package:skala/presentation/controller/lista_remision_controller.dart';
 import 'package:skala/presentation/page/widget/tab_obras/tab_faltatantes.dart';
 import 'package:skala/presentation/theme/app_border_radius.dart';
 import 'package:skala/presentation/theme/app_color.dart';
 import 'package:skala/presentation/theme/app_text_style.dart';
+import 'package:skala/presentation/theme/busqueda_input_decoration.dart';
 import 'package:skala/presentation/widgets/remision_header.dart';
 
-class TabObrasPage extends StatelessWidget {
+// Fix: padding del contenido bajo la tarjeta TabBar+buscador (más alta que solo el TabBar).
+const _tabObrasContentTopPadding = 120.0;
+
+class TabObrasPage extends StatefulWidget {
   const TabObrasPage({super.key, required this.obra});
 
   final Obra obra;
 
   @override
+  State<TabObrasPage> createState() => _TabObrasPageState();
+}
+
+class _TabObrasPageState extends State<TabObrasPage> {
+  // Fix: controller vive acá para que el badge del tab "Recibir" use el
+  // mismo dato (en tránsito) que ve TabFaltatantes, sin cargar dos veces.
+  late final ListadoRemisionController _controller =
+      createListadoRemisionController();
+
+  @override
+  void initState() {
+    super.initState();
+    // Fix: default (sin búsqueda) = en tránsito; buscando, ignora el estado.
+    _controller.configurarEstadosPorDefecto({EstadoRemision.enTransito});
+    _controller.cargarRemisiones(consecutivoObra: widget.obra.referencia);
+  }
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  @override
   Widget build(BuildContext context) {
+    final obra = widget.obra;
     final topInset = MediaQuery.paddingOf(context).top;
     final headerTotal = topInset + remisionHeaderHeight;
     final tabController = DefaultTabController.of(context);
@@ -26,8 +58,10 @@ class TabObrasPage extends StatelessWidget {
       ),
       child: Scaffold(
         body: ListenableBuilder(
-          listenable: tabController,
+          listenable: Listenable.merge([tabController, _controller]),
           builder: (context, _) {
+            final badgeCount = _controller.remisionesFiltradas.length;
+            final queryTrim = _controller.buscarremisioncontroller.text.trim();
             // Fix: misma estructura que detalles de remisión — header +
             // contenido en Column, tarjeta del TabBar flotando encima en un
             // Positioned que se monta sobre el borde inferior del header.
@@ -49,11 +83,13 @@ class TabObrasPage extends StatelessWidget {
                       ),
                       Expanded(
                         child: Padding(
-                          padding: const EdgeInsets.only(top: 55),
+                          padding: const EdgeInsets.only(
+                            top: _tabObrasContentTopPadding,
+                          ),
                           // Fix: contenido pendiente por pestaña; placeholder mientras se arma.
                           child: TabBarView(
                             children: [
-                              TabFaltatantes(obra: obra),
+                              TabFaltatantes(obra: obra, controller: _controller),
                               const Center(child: Text('Instalar')),
                             ],
                           ),
@@ -72,31 +108,71 @@ class TabObrasPage extends StatelessWidget {
                       color: Colors.white,
                       child: Padding(
                         padding: const EdgeInsets.fromLTRB(10, 5, 10, 5),
-                        child: TabBar(
-                          onTap: (_) =>
-                              FocusManager.instance.primaryFocus?.unfocus(),
-                          dividerColor: Colors.transparent,
-                          indicatorSize: TabBarIndicatorSize.tab,
-                          indicator: BoxDecoration(
-                            color: AppColors.primary,
-                            borderRadius: BorderRadius.circular(8),
-                          ),
-                          labelColor: AppColors.textWhite,
-                          unselectedLabelColor: AppColors.textGrey,
-                          labelPadding: EdgeInsets.zero,
-                          padding: const EdgeInsets.all(4),
-                          overlayColor: const WidgetStatePropertyAll(
-                            Colors.transparent,
-                          ),
-                          splashFactory: NoSplash.splashFactory,
-                          tabs: [
-                            _TabLabel(
-                              icon: Icons.move_to_inbox_outlined,
-                              label: 'Recibir',
+                        child: Column(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            TabBar(
+                              onTap: (_) => FocusManager.instance.primaryFocus
+                                  ?.unfocus(),
+                              dividerColor: Colors.transparent,
+                              indicatorSize: TabBarIndicatorSize.tab,
+                              indicator: BoxDecoration(
+                                color: AppColors.primary,
+                                borderRadius: BorderRadius.circular(8),
+                              ),
+                              labelColor: AppColors.textWhite,
+                              unselectedLabelColor: AppColors.textGrey,
+                              labelPadding: EdgeInsets.zero,
+                              padding: const EdgeInsets.all(4),
+                              overlayColor: const WidgetStatePropertyAll(
+                                Colors.transparent,
+                              ),
+                              splashFactory: NoSplash.splashFactory,
+                              tabs: [
+                                _TabLabel(
+                                  icon: Icons.move_to_inbox_outlined,
+                                  label: 'Recibir',
+                                  badgeCount: badgeCount > 0
+                                      ? badgeCount
+                                      : null,
+                                ),
+                                _TabLabel(
+                                  icon: Icons.build_outlined,
+                                  label: 'Instalar',
+                                ),
+                              ],
                             ),
-                            _TabLabel(
-                              icon: Icons.build_outlined,
-                              label: 'Instalar',
+                            const SizedBox(height: 8),
+                            // Fix: buscador dentro del mismo card del TabBar (Recibir/Instalar).
+                            Padding(
+                              padding: const EdgeInsets.only(top: 2),
+                              child: TextField(
+                                controller:
+                                    _controller.buscarremisioncontroller,
+                                decoration: busquedaInputDecoration(
+                                  context,
+                                  hintText: 'Buscar remisión',
+                                  prefixIcon: Icon(
+                                    Icons.search_rounded,
+                                    color: AppColors.textGrey,
+                                    size: 22,
+                                  ),
+                                  suffixIcon: queryTrim.isNotEmpty
+                                      ? IconButton(
+                                          onPressed: () {
+                                            _controller.clearSearch();
+                                            FocusManager
+                                                .instance
+                                                .primaryFocus
+                                                ?.unfocus();
+                                          },
+                                          icon: const Icon(
+                                            Icons.close_rounded,
+                                          ),
+                                        )
+                                      : null,
+                                ),
+                              ),
                             ),
                           ],
                         ),

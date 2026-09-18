@@ -147,11 +147,15 @@ class _MainAppState extends State<MainApp> {
         GoRoute(
           path: '/info_estructura',
           builder: (context, state) {
+            // Fix: solo el rol instalador ve RECIBIDO + botón FIRMAR en el tab Detalles.
+            final esInstalador =
+                sesionActual()?.rol.trim().toLowerCase() == 'instalador';
             final extra = state.extra;
             if (extra is DetalleRemisionRouteArgs) {
               return InfoEstructuraScope(
                 remision: extra.remision,
                 obra: extra.obra,
+                esInstalador: esInstalador,
               );
             }
             // Fix: el escáner y "Mis remisiones" (conductor) envían solo Remision;
@@ -166,6 +170,7 @@ class _MainAppState extends State<MainApp> {
                 referencia: '',
                 estado: '',
               ),
+              esInstalador: esInstalador,
             );
           },
         ),
