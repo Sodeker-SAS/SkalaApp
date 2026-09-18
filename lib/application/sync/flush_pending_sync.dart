@@ -43,7 +43,21 @@ class FlushPendingSync {
   final AppLogger _logger;
   final NoconformidadRepository _noconformidad;
 
-  Future<int> call() async {
+  // Fix: el flush se dispara desde resume, monitor de conectividad y WorkManager;
+  // cada uno crea su propia instancia, así que el guard es estático. Si ya hay
+  // un flush en curso se reutiliza su resultado en vez de reenviar los mismos
+  // pendientes (envíos duplicados). No cubre el isolate de WorkManager.
+  static Future<int>? _inFlight;
+
+  Future<int> call() {
+    final running = _inFlight;
+    if (running != null) return running;
+    final run = _flushAll().whenComplete(() => _inFlight = null);
+    _inFlight = run;
+    return run;
+  }
+
+  Future<int> _flushAll() async {
     final items = await _pending.listPending();
     if (items.isEmpty) return 0;
 
@@ -87,18 +101,21 @@ class FlushPendingSync {
       case PendingSyncEntry.typeNoconformidad:
         await _flushNoconformidad(item.payload);
       default:
-        _logger.warning(
-          'Tipo pending desconocido: ${item.type}',
-          tag: 'PendingSync',
-        );
-        await _pending.remove(item.id);
+        // Fix: antes se borraba la entrada; un tipo desconocido (p. ej. de otra
+        // versión de la app) es trabajo del usuario, se conserva en la cola.
+        throw SyncException('Tipo pending desconocido: ${item.type}');
     }
   }
 
   Future<void> _flushRecepcion(Map<String, dynamic> payload) async {
     final codigo = (payload['codigoRemision'] as String? ?? '').trim();
     final raw = payload['etiquetas'];
-    if (codigo.isEmpty || raw is! List) return;
+    // Fix: los payloads inválidos hacían `return` y `call()` los daba por
+    // enviados y los borraba de la cola (pérdida silenciosa). Ahora lanzan
+    // y quedan en cola, con warning en el log.
+    if (codigo.isEmpty || raw is! List) {
+      throw const ValidationException('Payload de recepción inválido');
+    }
     final etiquetas = raw
         .whereType<Map>()
         .map(
@@ -109,7 +126,9 @@ class FlushPendingSync {
         )
         .where((e) => e.codigoProducto.isNotEmpty)
         .toList();
-    if (etiquetas.isEmpty) return;
+    if (etiquetas.isEmpty) {
+      throw const ValidationException('Recepción sin etiquetas válidas');
+    }
     // Fix: reenviar observación encolada junto a las cantidades RECIBIDO.
     final observacion = (payload['observacion'] as String? ?? '').trim();
     await _recepcion.enviarRecepcion(
@@ -122,7 +141,9 @@ class FlushPendingSync {
   Future<void> _flushPorcentaje(Map<String, dynamic> payload) async {
     final codigo = (payload['codigo'] as String? ?? '').trim();
     final porcentaje = (payload['porcentaje'] as num?)?.toDouble();
-    if (codigo.isEmpty || porcentaje == null) return;
+    if (codigo.isEmpty || porcentaje == null) {
+      throw const ValidationException('Payload de porcentaje inválido');
+    }
     await _etiqueta.actualizarPorcentajeInstalacion(
       codigo: codigo,
       porcentaje: porcentaje,
@@ -148,10 +169,14 @@ class FlushPendingSync {
   Future<void> _flushFirma(Map<String, dynamic> payload) async {
     final codigo = (payload['codigoRemision'] as String? ?? '').trim();
     final firmaB64 = payload['firmaB64'] as String?;
-    if (codigo.isEmpty || firmaB64 == null || firmaB64.isEmpty) return;
+    if (codigo.isEmpty || firmaB64 == null || firmaB64.isEmpty) {
+      throw const ValidationException('Payload de firma inválido');
+    }
 
     final tipo = _tipoFromName(payload['tipo'] as String?);
-    if (tipo == null) return;
+    if (tipo == null) {
+      throw const ValidationException('Tipo de firma desconocido');
+    }
 
     final fechaIso = payload['fechaIso'] as String?;
     final fecha =
@@ -170,7 +195,9 @@ class FlushPendingSync {
 
   Future<void> _flushSeguimiento(Map<String, dynamic> payload) async {
     final id = (payload['id'] as String? ?? '').trim();
-    if (id.isEmpty) return;
+    if (id.isEmpty) {
+      throw const ValidationException('Payload de seguimiento inválido');
+    }
 
     final fechaIso = payload['fechaIso'] as String?;
     final fecha =
@@ -202,7 +229,9 @@ class FlushPendingSync {
 
   Future<void> _flushNoconformidad(Map<String, dynamic> payload) async {
     final op = (payload['op'] as String? ?? '').trim();
-    if (op.isEmpty) return;
+    if (op.isEmpty) {
+      throw const ValidationException('Payload de no conformidad inválido');
+    }
     final item = Noconformidad(
       id: 'nc-$op',
       referencia: (payload['referencia'] as String?) ?? '',

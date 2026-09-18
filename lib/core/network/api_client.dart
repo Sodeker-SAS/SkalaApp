@@ -11,6 +11,11 @@ class ApiClient {
 
   final http.Client _client;
 
+  // Fix: sin timeout una petición colgada bloqueaba el flush (y el banner de
+  // "Sincronizando"). El POST admite más tiempo porque envía imágenes base64.
+  static const _getTimeout = Duration(seconds: 30);
+  static const _postTimeout = Duration(seconds: 60);
+
   Uri resolve(String path, {Map<String, String>? queryParameters}) {
     return Uri.parse(
       '${AppEnv.hostApp}$path',
@@ -32,15 +37,19 @@ class ApiClient {
   }
 
   Future<http.Response> get(Uri uri, {String? token}) {
-    return _client.get(uri, headers: _headers(token: token));
+    return _client
+        .get(uri, headers: _headers(token: token))
+        .timeout(_getTimeout);
   }
 
   Future<http.Response> post(Uri uri, {String? token, Object? body}) {
-    return _client.post(
-      uri,
-      headers: _headers(token: token, hasBody: body != null),
-      body: body != null ? jsonEncode(body) : null,
-    );
+    return _client
+        .post(
+          uri,
+          headers: _headers(token: token, hasBody: body != null),
+          body: body != null ? jsonEncode(body) : null,
+        )
+        .timeout(_postTimeout);
   }
 
   Map<String, String> _headers({String? token, bool hasBody = false}) => {
