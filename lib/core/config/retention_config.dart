@@ -1,1 +1,1 @@
-const purgeRetention = Duration(seconds: 7);
+const purgeRetention = Duration(days: 7);
