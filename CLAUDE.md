@@ -17,7 +17,7 @@ There is no test suite yet (`test/` doesn't exist), so `flutter test` currently 
 
 ## Architecture
 
-Skala is a Flutter app (offline-first) for managing construction-site material deliveries. It talks to a FileMaker backend over HTTP.
+Skala is a Flutter app (offline-first) for managing construction-site material deliveries. It talks to a backend over HTTP (the backend's stack and database are not documented/known from this repo).
 
 ### Layers
 
@@ -50,7 +50,7 @@ No DI framework — manual composition roots under `lib/core/di/`, one file per 
 
 ### Offline-first sync
 
-Data is saved to SQLite first (with pending flags) and drained to the FileMaker backend when there's session + connectivity. There is no single bidirectional "sync everything" — each domain has its own queue/service:
+Data is saved to SQLite first (with pending flags) and drained to the backend when there's session + connectivity. There is no single bidirectional "sync everything" — each domain has its own queue/service:
 
 - Push: `FlushPendingSync` (built in `network_composition.dart`) fans out to per-domain repos: recepción/remisión, etiqueta, firma, instalación, seguimiento.
 - Pull: separate from push — screens (obras list, remisión detail) fetch from the backend when online and cache into SQLite; no push/pull orchestration in common.
@@ -62,12 +62,12 @@ Triggers for push (no fixed polling interval — reactive to events or checked o
 
 ### Backend access
 
-`lib/core/network/api_client.dart` wraps `http` for calls to the FileMaker backend; base host comes from `.env` (`AppEnv.hostApp`). Session/token comes from `AuthSessionStore` (`core/auth/`); `EnsureRemoteSession` renews it before privileged calls. Auth failures (`401`) raise `AuthException` from `core/error/app_exception.dart`, mapped to user-facing messages via `ErrorMapper`.
+`lib/core/network/api_client.dart` wraps `http` for calls to the backend; base host comes from `.env` (`AppEnv.hostApp`). Session/token comes from `AuthSessionStore` (`core/auth/`); `EnsureRemoteSession` renews it before privileged calls. Auth failures (`401`) raise `AuthException` from `core/error/app_exception.dart`, mapped to user-facing messages via `ErrorMapper`.
 
 ## Project conventions (enforced by `.claude`/`.cursor` skills — apply to every code change)
 
 - Max 300 lines per application `.dart` file (excludes generated code). Extract in the same change if a diff would exceed it.
-- One responsibility per file — never mix UI, HTTP/FileMaker calls, image handling, and business rules in the same file.
+- One responsibility per file — never mix UI, HTTP/backend calls, image handling, and business rules in the same file.
 - New/touched variable, parameter, and field names must be in English; UI copy and comments may stay in Spanish.
 - Use `AppLogger.instance` (with a stable `tag`) for logging — no bare `debugPrint()` outside `core/logging/`.
 - Minimal, surgical diffs that preserve existing behavior unless the fix explicitly requires a behavior change.
