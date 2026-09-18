@@ -25,7 +25,7 @@ class _FiltrobotonState extends State<Filtroboton> {
   // (despachado/en tránsito); el resto de estados ya no aparece como opción de filtro.
   static const _filtroEstados = [
     EstadoRemision.todos,
-    EstadoRemision.despachado,
+    EstadoRemision.creado,
     EstadoRemision.enTransito,
   ];
 

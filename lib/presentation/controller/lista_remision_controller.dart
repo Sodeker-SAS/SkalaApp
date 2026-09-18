@@ -20,6 +20,16 @@ class ListadoRemisionController extends ChangeNotifier {
 
   DateTime? fechaseleccionadaremision;
 
+  // Fix: default configurable por pantalla; solo aplica sin búsqueda ni filtro explícito.
+  Set<EstadoRemision> _estadosPorDefecto = {
+    EstadoRemision.creado,
+    EstadoRemision.enTransito,
+  };
+
+  void configurarEstadosPorDefecto(Set<EstadoRemision> estados) {
+    _estadosPorDefecto = estados;
+  }
+
   List<Remision>? remisiones;
 
   bool busy = false;
@@ -53,9 +63,7 @@ class ListadoRemisionController extends ChangeNotifier {
     return _ejecutarCarga(() => useCase(identificacion: identificacion));
   }
 
-  Future<void> _ejecutarCarga(
-    Future<List<Remision>> Function() cargar,
-  ) async {
+  Future<void> _ejecutarCarga(Future<List<Remision>> Function() cargar) async {
     busy = true;
     errorMessage = null;
     notifyListeners();
@@ -107,8 +115,11 @@ class ListadoRemisionController extends ChangeNotifier {
 
     Iterable<Remision> resultado = todas;
     if (termino.isNotEmpty) {
+      // Fix: buscador también matchea por nombre de obra, no solo por código.
       resultado = resultado.where(
-        (remision) => remision.codigoRemision.toString().contains(termino),
+        (remision) =>
+            remision.codigoRemision.toString().contains(termino) ||
+            remision.nombreObra.contains(termino),
       );
     }
     // Fix: TODOS no filtra; null o todos equivalen a mostrar todas las remisiones.
@@ -119,11 +130,10 @@ class ListadoRemisionController extends ChangeNotifier {
             EstadoRemision.fromCode(remision.estadoRemision) == estadoFiltro,
       );
     } else if (termino.isEmpty) {
-      // Fix: sin filtro de estado ni búsqueda, mostrar solo Despachado/En tránsito por defecto.
+      // Fix: sin filtro de estado ni búsqueda, mostrar el default de esta pantalla.
       resultado = resultado.where((remision) {
         final estado = EstadoRemision.fromCode(remision.estadoRemision);
-        return estado == EstadoRemision.despachado ||
-            estado == EstadoRemision.enTransito;
+        return _estadosPorDefecto.contains(estado);
       });
     }
     if (fechaseleccionadaremision != null) {
