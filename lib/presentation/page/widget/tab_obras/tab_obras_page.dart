@@ -14,6 +14,7 @@ import 'package:skala/presentation/widgets/remision_header.dart';
 
 // Fix: padding del contenido bajo la tarjeta TabBar+buscador (más alta que solo el TabBar).
 const _tabObrasContentTopPadding = 120.0;
+const _tabObrasInstalarIndex = 1;
 
 class TabObrasPage extends StatefulWidget {
   const TabObrasPage({super.key, required this.obra});
@@ -29,6 +30,7 @@ class _TabObrasPageState extends State<TabObrasPage> {
   // mismo dato (en tránsito) que ve TabFaltatantes, sin cargar dos veces.
   late final ListadoRemisionController _controller =
       createListadoRemisionController();
+  TabController? _tabController;
 
   @override
   void initState() {
@@ -39,7 +41,26 @@ class _TabObrasPageState extends State<TabObrasPage> {
   }
 
   @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    final tabController = DefaultTabController.of(context);
+    if (_tabController != tabController) {
+      _tabController?.removeListener(_onTabChanged);
+      _tabController = tabController;
+      _tabController?.addListener(_onTabChanged);
+    }
+  }
+
+  // Fix: al pasar a Instalar, limpiar el buscador de Recibir.
+  void _onTabChanged() {
+    if (_tabController?.index == _tabObrasInstalarIndex) {
+      _controller.clearSearch();
+    }
+  }
+
+  @override
   void dispose() {
+    _tabController?.removeListener(_onTabChanged);
     _controller.dispose();
     super.dispose();
   }
