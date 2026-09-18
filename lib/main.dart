@@ -4,6 +4,7 @@ import 'package:skala/app/app_go.dart';
 import 'package:skala/core/config/app_env.dart';
 import 'package:skala/core/config/app_version.dart';
 import 'package:skala/core/di/background_sync_composition.dart';
+import 'package:skala/core/di/push_composition.dart';
 import 'package:skala/core/logging/app_logger.dart';
 
 Future<void> main() async {
@@ -13,5 +14,7 @@ Future<void> main() async {
   await initializeDateFormatting('es');
   registerAppLogger(createAppLogger());
   await initBackgroundSync();
+  await initBackgroundSync();
+  await createInitPushUseCase()();
   runApp(MainApp());
 }

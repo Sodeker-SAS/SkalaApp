@@ -17,4 +17,7 @@ class AppEnv {
     // Fix: sin slash final para concatenar paths tipo /api/v1/...
     return value.endsWith('/') ? value.substring(0, value.length - 1) : value;
   }
+
+  static String get oneSignalAppId =>
+      dotenv.env['ONESIGNAL_APP_ID']?.trim() ?? '';
 }
