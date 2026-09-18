@@ -1,4 +1,7 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <!-- Fix: INTERNET solo estaba en los manifests debug/profile; sin esto un build
+         release no puede abrir conexiones (login, sync y descargas fallarían). -->
+    <uses-permission android:name="android.permission.INTERNET" />
     <!-- Fix: cámara in-app (package camera) para Seguimiento sin salir de Flutter. -->
     <uses-permission android:name="android.permission.CAMERA" />
     <!-- Fix: galería (image_picker) en Android 12 e inferiores. -->
