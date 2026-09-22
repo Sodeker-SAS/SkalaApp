@@ -29,6 +29,7 @@ import 'package:skala/presentation/page/widget/sub_menu/sub_menu_page.dart';
 import 'package:skala/presentation/theme/app_color.dart';
 import 'package:skala/presentation/theme/fecha_qx_date_picker_theme.dart';
 import 'package:skala/presentation/utils/app_lifecycle_sync_observer.dart';
+import 'package:skala/presentation/widgets/connectivity_status_overlay.dart';
 import 'package:skala/presentation/widgets/sync_banner.dart';
 
 class MainApp extends StatefulWidget {
@@ -290,8 +291,11 @@ class _MainAppState extends State<MainApp> {
     return MaterialApp.router(
       routerConfig: router,
       debugShowCheckedModeBanner: false,
-      builder: (context, child) =>
-          SyncBanner(child: child ?? const SizedBox.shrink()),
+      builder: (context, child) => SyncBanner(
+        child: ConnectivityStatusOverlay(
+          child: child ?? const SizedBox.shrink(),
+        ),
+      ),
       theme: ThemeData(
         useMaterial3: true,
         colorScheme: ColorScheme.fromSeed(
