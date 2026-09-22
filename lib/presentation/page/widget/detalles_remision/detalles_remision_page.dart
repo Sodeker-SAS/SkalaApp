@@ -5,15 +5,11 @@ import 'package:skala/core/di/app_composition.dart';
 import 'package:skala/domain/entities/detalles_remision/detalles_remision_general.dart';
 import 'package:skala/domain/entities/obra.dart';
 import 'package:skala/domain/entities/remision.dart';
-import 'package:skala/domain/entities/tipo_firma_remision.dart';
 import 'package:skala/presentation/controller/detalles_remision_detalles_controller.dart';
 import 'package:skala/presentation/controller/detalles_remision_controller.dart';
 import 'package:skala/presentation/controller/seguimiento_controller.dart';
-import 'package:skala/presentation/page/firma_page.dart';
-import 'package:skala/presentation/page/widget/detalles_remision/detalles/detalle_remision_detalles_page.dart';
-import 'package:skala/presentation/page/widget/seguimiento/seguimiento_page.dart';
+import 'package:skala/presentation/page/widget/detalles_remision/detalles_tab_info.dart';
 import 'package:skala/presentation/page/widget/detalles_remision/detalles_tab_bar_card_page.dart';
-import 'package:skala/presentation/page/widget/detalles_remision/general/detalle_remision_general_page.dart';
 import 'package:skala/presentation/widgets/remision_header.dart';
 
 // Fix: GoRouter extra lleva Remision + Obra; DetalleRemisionGeneralPage exige Obra (no String).
@@ -220,14 +216,15 @@ class _InfoEstructuraContent extends StatelessWidget {
                                 compactTypography: true,
                               ),
                               Expanded(
-                                child: _TabInfo(
+                                child: TabInfo(
                                   topPadding: topPadding,
                                   controller: controller,
                                   detallesController: detallesController,
                                   seguimientoController: seguimientoController,
                                   obra: obra,
                                   remision: remision,
-                                  detalleRemisionGeneral: detalleRemisionGeneral,
+                                  detalleRemisionGeneral:
+                                      detalleRemisionGeneral,
                                   esInstalador: esInstalador,
                                 ),
                               ),
@@ -255,77 +252,6 @@ class _InfoEstructuraContent extends StatelessWidget {
             ),
           ),
         ),
-      ),
-    );
-  }
-}
-
-class _TabInfo extends StatelessWidget {
-  const _TabInfo({
-    required this.topPadding,
-    required this.controller,
-    required this.detallesController,
-    required this.seguimientoController,
-    required this.obra,
-    required this.remision,
-    required this.detalleRemisionGeneral,
-    required this.esInstalador,
-  });
-
-  final double topPadding;
-  final InfoEstucturaController controller;
-  final DetallesRemisionDetallesController detallesController;
-  final SeguimientoController seguimientoController;
-  final Obra obra;
-  final Remision remision;
-  final DetalleRemisionGeneral detalleRemisionGeneral;
-  final bool esInstalador;
-
-  // Fix: mismo patrón de navegación que abrirFirma() del tab Detalles, sin
-  // el paso de enviarRecepcion (propio de ese tab).
-  Future<void> _abrirFirmaConductor(BuildContext context) async {
-    final tipo = controller.siguienteTipoFirma;
-    if (tipo == null || tipo != TipoFirmaRemision.transportadoPor) return;
-    FocusManager.instance.primaryFocus?.unfocus();
-
-    final guardado = await context.push<bool>(
-      '/firma',
-      extra: FirmaRouteArgs(
-        tipo: tipo,
-        codigoRemision: remision.codigoRemision,
-        observacion: detalleRemisionGeneral.observacion,
-      ),
-    );
-    if (!context.mounted || guardado != true) return;
-
-    await controller.cargarFirmaLocal();
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    return Padding(
-      padding: EdgeInsets.only(top: topPadding),
-      child: TabBarView(
-        children: [
-          DetalleRemisionGeneralPage(
-            obra: obra,
-            remision: remision,
-            detalleRemisionGeneral: detalleRemisionGeneral,
-            firmaTransportado: controller.firmaTransportado,
-            firmaRecibida: controller.firmaRecibida,
-            onFirmarTransportado: () => _abrirFirmaConductor(context),
-          ),
-          DetalleRemisionDetallesPage(
-            controller: controller,
-            detallesController: detallesController,
-            codigoRemision: remision.codigoRemision,
-            esInstalador: esInstalador,
-          ),
-          SeguimientoPage(
-            showHeader: false,
-            seguimientoController: seguimientoController,
-          ),
-        ],
       ),
     );
   }

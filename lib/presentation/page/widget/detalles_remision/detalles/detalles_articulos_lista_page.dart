@@ -69,14 +69,6 @@ class ArticulosLista extends StatelessWidget {
                                   color: AppColors.textGrey,
                                 ),
                               ),
-                              /* Text(
-                                detalle.op,
-                                style: TextStyle(
-                                  fontSize: 14 * fontScale,
-                                  fontWeight: FontWeight.w700,
-                                  color: AppColors.textBlack,
-                                ),
-                              ),*/
                               Text('Pieza: ${detalle.pieza}'),
                             ],
                           ),

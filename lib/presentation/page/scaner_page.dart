@@ -15,17 +15,13 @@ import 'package:skala/presentation/widgets/opciones_escaneo_sheet.dart';
 import 'package:skala/presentation/widgets/scaner_overlay.dart';
 import 'package:flutter/services.dart';
 
-// Refactor: scope conserva el controller; la ruta no instancia use cases (mismo patrón que listados).
 class ScanerScope extends StatefulWidget {
   const ScanerScope({
     super.key,
     this.soloDevolverCodigo = false,
     this.accionPreseleccionada,
   });
-
-  // Fix: NC solo necesita el código; remisiones siguen buscando Remision.
   final bool soloDevolverCodigo;
-  // Fix: elegida en el menú antes de abrir la cámara; null = preguntar tras leer el QR.
   final AccionEscaneo? accionPreseleccionada;
 
   @override
@@ -47,13 +43,11 @@ class _ScanerScopeState extends State<ScanerScope> {
   @override
   void initState() {
     super.initState();
-    // Fix: solo portrait en escáner; evita que cámara y overlay roten en horizontal.
     SystemChrome.setPreferredOrientations(_orientacionesEscanner);
   }
 
   @override
   void dispose() {
-    // Fix: al salir del escáner, restaurar orientaciones del resto de la app.
     SystemChrome.setPreferredOrientations(_orientacionesRestoApp);
     _controller.dispose();
     super.dispose();
@@ -103,7 +97,6 @@ class _ScanerPageState extends State<ScanerPage> {
   void _onControllerChanged() {
     if (!mounted) return;
 
-    // Fix: en modo NC no esperamos remisión; el pop ya ocurrió al escanear.
     if (widget.soloDevolverCodigo) return;
 
     if (_controller.errorMessage != null) {
@@ -122,7 +115,6 @@ class _ScanerPageState extends State<ScanerPage> {
       _controller.resetProcessing();
       final accion = widget.accionPreseleccionada;
       if (accion != null) {
-        // Fix: la acción ya se eligió en el menú antes de abrir la cámara.
         _navegarSegunAccion(accion == AccionEscaneo.recibir, etiqueta);
       } else {
         unawaited(_mostrarOpciones(etiqueta));
@@ -146,7 +138,6 @@ class _ScanerPageState extends State<ScanerPage> {
     if (!mounted) return;
 
     if (recibir == null) {
-      // Fix: diálogo cerrado sin elegir; seguir escaneando en la misma pantalla.
       _controller.scannerController.start();
       return;
     }
@@ -169,13 +160,10 @@ class _ScanerPageState extends State<ScanerPage> {
     _controller.tryCaptureBarcode(capture, (code) async {
       await _controller.scannerController.stop();
       if (!mounted) return;
-
-      // Fix: NC pide el raw del QR; no mezclar con búsqueda de remisión.
       if (widget.soloDevolverCodigo) {
         context.pop(code);
         return;
       }
-
       await _controller.procesarCodigo(code);
     });
   }
@@ -200,9 +188,7 @@ class _ScanerPageState extends State<ScanerPage> {
                   color: Color(0x66000000),
                   child: Center(child: CircularProgressIndicator()),
                 ),
-              // Refactor: overlay con agujero central; fuera oscuro, dentro sigue viéndose la cámara.
               const ScanerOverlay(),
-              // Refactor: cabecera tipo escáner QR (X Salir + título); sin logo ni linterna por ahora.
               Positioned(
                 top: topPadding + 20,
                 left: 20,
