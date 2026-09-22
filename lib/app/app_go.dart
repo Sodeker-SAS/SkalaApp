@@ -3,6 +3,7 @@ import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:go_router/go_router.dart';
 import 'package:skala/core/di/app_composition.dart';
 import 'package:skala/core/di/core_singletons_composition.dart';
+import 'package:skala/core/di/push_composition.dart';
 import 'package:skala/domain/entities/etiqueta.dart';
 import 'package:skala/domain/entities/obra.dart';
 import 'package:skala/domain/entities/remision.dart';
@@ -65,6 +66,9 @@ class _MainAppState extends State<MainApp> {
   Future<void> _bootstrapSesion() async {
     await startAppConnectivity();
     final sesion = await createRestaurarSesionUseCase()();
+    if (sesion != null) {
+      await createLinkPushUserUseCase()(sesion); // nuevo
+    }
     if (!mounted) return;
     setState(() {
       _router = _createRouter(
