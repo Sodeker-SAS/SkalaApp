@@ -5,6 +5,8 @@ abstract class PushNotificationRepository {
 
   Future<void> linkUser(String externalId);
 
+  Future<void> updateUserTags(Map<String, String> tags);
+
   Future<void> unlinkUser();
 
   Stream<PushOpenedEvent> get onNotificationOpened;

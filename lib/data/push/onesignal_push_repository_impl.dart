@@ -3,7 +3,6 @@ import 'dart:async';
 import 'package:onesignal_flutter/onesignal_flutter.dart';
 import 'package:skala/core/logging/app_logger.dart';
 import 'package:skala/domain/entities/push_opened_event.dart';
-import 'package:skala/domain/entities/push_user.dart';
 import 'package:skala/domain/repositories/push_notification_repository.dart';
 
 class OneSignalPushRepositoryImpl implements PushNotificationRepository {
@@ -36,17 +35,30 @@ class OneSignalPushRepositoryImpl implements PushNotificationRepository {
   }
 
   @override
-  Future<void> linkUser(PushUser user) async {
-    if (!_initialized || user.externalId.isEmpty) return;
+  Future<void> linkUser(String externalId) async {
+    if (!_initialized || externalId.isEmpty) return;
     try {
       await OneSignal.consentGiven(true);
-      await OneSignal.login(user.externalId);
-      await OneSignal.User.addTags(user.tags);
+      await OneSignal.login(externalId);
       await OneSignal.User.pushSubscription.optIn();
-      await OneSignal.consentGiven(true);
     } catch (error, stackTrace) {
       AppLogger.instance.error(
         'No se pudo asociar el usuario a OneSignal',
+        error: error,
+        stackTrace: stackTrace,
+        tag: _tag,
+      );
+    }
+  }
+
+  @override
+  Future<void> updateUserTags(Map<String, String> tags) async {
+    if (!_initialized) return;
+    try {
+      await OneSignal.User.addTags(tags);
+    } catch (error, stackTrace) {
+      AppLogger.instance.error(
+        'No se pudieron actualizar los tags de OneSignal',
         error: error,
         stackTrace: stackTrace,
         tag: _tag,
