@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:go_router/go_router.dart';
@@ -6,6 +8,7 @@ import 'package:skala/core/di/core_singletons_composition.dart';
 import 'package:skala/core/di/push_composition.dart';
 import 'package:skala/domain/entities/etiqueta.dart';
 import 'package:skala/domain/entities/obra.dart';
+import 'package:skala/domain/entities/push_opened_event.dart';
 import 'package:skala/domain/entities/remision.dart';
 import 'package:skala/presentation/page/widget/tab_obras/tab_obras_page.dart';
 import 'package:skala/presentation/utils/accion_escaneo.dart';
@@ -42,6 +45,8 @@ class MainApp extends StatefulWidget {
 class _MainAppState extends State<MainApp> {
   GoRouter? _router;
   late final AppLifecycleSyncObserver _lifecycleObserver;
+  StreamSubscription<PushOpenedEvent>? _pushOpenedSub;
+  Remision? _remisionPendiente;
 
   @override
   void initState() {
@@ -55,12 +60,36 @@ class _MainAppState extends State<MainApp> {
       },
     );
     WidgetsBinding.instance.addObserver(_lifecycleObserver);
+    _pushOpenedSub = pushOpenedStream().listen(_onPushOpened);
     _bootstrapSesion();
+  }
+
+  void _onPushOpened(PushOpenedEvent event) {
+    final codigo = event.data['codigo_remision']?.toString().trim();
+    if (codigo == null || codigo.isEmpty) return;
+
+    final fechaRaw = event.data['fecha_remision']?.toString();
+    final fecha = fechaRaw != null ? DateTime.tryParse(fechaRaw) : null;
+
+    final remision = Remision(
+      codigoRemision: codigo,
+      fechaRemision: fecha ?? DateTime.now(),
+      estadoRemision: 0,
+      nombreObra: event.data['nombre_obra']?.toString() ?? '',
+    );
+
+    final router = _router;
+    if (router == null) {
+      _remisionPendiente = remision;
+      return;
+    }
+    router.push('/info_estructura', extra: remision);
   }
 
   @override
   void dispose() {
     WidgetsBinding.instance.removeObserver(_lifecycleObserver);
+    _pushOpenedSub?.cancel();
     super.dispose();
   }
 
@@ -76,6 +105,11 @@ class _MainAppState extends State<MainApp> {
         initialLocation: sesion != null ? '/menu' : '/login',
       );
     });
+    final pendiente = _remisionPendiente;
+    if (pendiente != null) {
+      _remisionPendiente = null;
+      _router!.push('/info_estructura', extra: pendiente);
+    }
   }
 
   GoRouter _createRouter({required String initialLocation}) {
