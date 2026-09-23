@@ -2,16 +2,21 @@ import 'dart:async';
 
 import 'package:onesignal_flutter/onesignal_flutter.dart';
 import 'package:skala/core/logging/app_logger.dart';
+import 'package:skala/domain/entities/app_notificaciones.dart';
 import 'package:skala/domain/entities/push_opened_event.dart';
 import 'package:skala/domain/repositories/push_notification_repository.dart';
 
 class OneSignalPushRepositoryImpl implements PushNotificationRepository {
   static const _tag = 'OneSignalPush';
 
-  // Fix: stream de una sola suscripción; bufferiza el toque que abre la app
-  // en frío hasta que el router empiece a escuchar.
   final _openedController = StreamController<PushOpenedEvent>();
   bool _initialized = false;
+
+  final _receivedController = StreamController<AppNotificaciones>();
+
+  @override
+  Stream<AppNotificaciones> get onNotificationReceived =>
+      _receivedController.stream;
 
   @override
   Stream<PushOpenedEvent> get onNotificationOpened => _openedController.stream;
@@ -23,6 +28,7 @@ class OneSignalPushRepositoryImpl implements PushNotificationRepository {
       await OneSignal.consentRequired(true);
       OneSignal.initialize(appId);
       OneSignal.Notifications.addClickListener(_onClick);
+      OneSignal.Notifications.addForegroundWillDisplayListener(_onForeground);
       _initialized = true;
     } catch (error, stackTrace) {
       AppLogger.instance.error(
@@ -83,6 +89,27 @@ class OneSignalPushRepositoryImpl implements PushNotificationRepository {
 
   void _onClick(OSNotificationClickEvent event) {
     final data = event.notification.additionalData ?? const <String, dynamic>{};
+    // Fix: tocarla = leerla; la bandeja arranca los 7 días desde aquí.
+    _receivedController.add(
+      _toInbox(event.notification, readAt: DateTime.now()),
+    );
     _openedController.add(PushOpenedEvent(data: data));
+  }
+
+  // Fix: sin preventDefault la push se sigue mostrando en la barra.
+  void _onForeground(OSNotificationWillDisplayEvent event) {
+    _receivedController.add(_toInbox(event.notification));
+  }
+
+  static AppNotificaciones _toInbox(OSNotification n, {DateTime? readAt}) {
+    final raw = n.additionalData ?? const <String, dynamic>{};
+    return AppNotificaciones(
+      id: n.notificationId,
+      title: n.title ?? '',
+      body: n.body ?? '',
+      receivedAt: DateTime.now(),
+      data: raw.map((k, v) => MapEntry(k, v?.toString() ?? '')),
+      readAt: readAt,
+    );
   }
 }

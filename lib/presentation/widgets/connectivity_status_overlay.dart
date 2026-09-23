@@ -1,10 +1,19 @@
 import 'package:flutter/material.dart';
+import 'package:skala/presentation/theme/app_color.dart';
 import 'package:skala/presentation/widgets/connectivity_status_icon.dart';
+import 'package:skala/presentation/widgets/notification_bell_button.dart';
 
 class ConnectivityStatusOverlay extends StatelessWidget {
-  const ConnectivityStatusOverlay({super.key, required this.child});
+  const ConnectivityStatusOverlay({
+    super.key,
+    required this.child,
+    this.showNotificationBell = true,
+    this.onTap,
+  });
 
+  final bool showNotificationBell;
   final Widget child;
+  final VoidCallback? onTap;
 
   @override
   Widget build(BuildContext context) {
@@ -16,7 +25,31 @@ class ConnectivityStatusOverlay extends StatelessWidget {
             alignment: Alignment.topRight,
             child: Padding(
               padding: const EdgeInsetsGeometry.only(right: 16, left: 8),
-              child: ConnectivityStatusIcon(),
+              // Fix: un solo contenedor (píldora) para wifi + campana.
+              child: Material(
+                color: AppColors.textWhite,
+                shape: const StadiumBorder(),
+                child: InkWell(
+                  customBorder: const StadiumBorder(),
+                  onTap: showNotificationBell ? onTap : null,
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 10,
+                      vertical: 6,
+                    ),
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        ConnectivityStatusIcon(),
+                        if (showNotificationBell) ...const [
+                          SizedBox(width: 10),
+                          NotificationBellButton(),
+                        ],
+                      ],
+                    ),
+                  ),
+                ),
+              ),
             ),
           ),
         ),

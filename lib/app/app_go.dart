@@ -5,11 +5,13 @@ import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:go_router/go_router.dart';
 import 'package:skala/core/di/app_composition.dart';
 import 'package:skala/core/di/core_singletons_composition.dart';
+import 'package:skala/core/di/notificaciones_composition.dart';
 import 'package:skala/core/di/push_composition.dart';
 import 'package:skala/domain/entities/etiqueta.dart';
 import 'package:skala/domain/entities/obra.dart';
 import 'package:skala/domain/entities/push_opened_event.dart';
 import 'package:skala/domain/entities/remision.dart';
+import 'package:skala/presentation/page/widget/lista_notificaciones/lista_notificaciones.dart';
 import 'package:skala/presentation/page/widget/tab_obras/tab_obras_page.dart';
 import 'package:skala/presentation/utils/accion_escaneo.dart';
 import 'package:skala/presentation/page/widget/detalles_remision/detalles_remision_page.dart';
@@ -32,6 +34,7 @@ import 'package:skala/presentation/page/widget/sub_menu/sub_menu_page.dart';
 import 'package:skala/presentation/theme/app_color.dart';
 import 'package:skala/presentation/theme/fecha_qx_date_picker_theme.dart';
 import 'package:skala/presentation/utils/app_lifecycle_sync_observer.dart';
+import 'package:skala/presentation/utils/remision_from_push_data.dart';
 import 'package:skala/presentation/widgets/connectivity_status_overlay.dart';
 import 'package:skala/presentation/widgets/sync_banner.dart';
 
@@ -65,18 +68,8 @@ class _MainAppState extends State<MainApp> {
   }
 
   void _onPushOpened(PushOpenedEvent event) {
-    final codigo = event.data['codigo_remision']?.toString().trim();
-    if (codigo == null || codigo.isEmpty) return;
-
-    final fechaRaw = event.data['fecha_remision']?.toString();
-    final fecha = fechaRaw != null ? DateTime.tryParse(fechaRaw) : null;
-
-    final remision = Remision(
-      codigoRemision: codigo,
-      fechaRemision: fecha ?? DateTime.now(),
-      estadoRemision: 0,
-      nombreObra: event.data['nombre_obra']?.toString() ?? '',
-    );
+    final remision = remisionFromPushData(event.data);
+    if (remision == null) return;
 
     final router = _router;
     if (router == null) {
@@ -99,6 +92,8 @@ class _MainAppState extends State<MainApp> {
     if (sesion != null) {
       await createLinkPushUserUseCase()(sesion); // nuevo
     }
+    // Fix: después de restaurar la sesión, para guardar en la bandeja del usuario.
+    await startNotificationInbox();
     if (!mounted) return;
     setState(() {
       _router = _createRouter(
@@ -307,6 +302,10 @@ class _MainAppState extends State<MainApp> {
             );
           },
         ),
+        GoRoute(
+          path: '/lista_notificaciones',
+          builder: (_, _) => const ListaNotificaciones(),
+        ),
       ],
     );
   }
@@ -314,7 +313,6 @@ class _MainAppState extends State<MainApp> {
   @override
   Widget build(BuildContext context) {
     final router = _router;
-    // Fix: splash mientras se restaura/renueva la sesión guardada.
     if (router == null) {
       return const MaterialApp(
         debugShowCheckedModeBanner: false,
@@ -326,8 +324,21 @@ class _MainAppState extends State<MainApp> {
       routerConfig: router,
       debugShowCheckedModeBanner: false,
       builder: (context, child) => SyncBanner(
-        child: ConnectivityStatusOverlay(
-          child: child ?? const SizedBox.shrink(),
+        // Fix: escucha la navegación para ocultar la campana en /login.
+        child: ListenableBuilder(
+          listenable: router.routerDelegate,
+
+          builder: (context, _) {
+            final path = router.routerDelegate.currentConfiguration.uri.path;
+            return ConnectivityStatusOverlay(
+              showNotificationBell: path != '/login',
+              // Fix: no apilar la lista si ya está abierta.
+              onTap: path == '/lista_notificaciones'
+                  ? null
+                  : () => router.push('/lista_notificaciones'),
+              child: child ?? const SizedBox.shrink(),
+            );
+          },
         ),
       ),
       theme: ThemeData(
@@ -336,7 +347,6 @@ class _MainAppState extends State<MainApp> {
           seedColor: AppColors.primary,
           brightness: Brightness.light,
         ),
-        // Refactor: estilos globales del CalendarDatePicker usados por FechaQxPicker.
         datePickerTheme: buildFechaQxDatePickerTheme(),
       ),
       localizationsDelegates: const [
@@ -345,9 +355,6 @@ class _MainAppState extends State<MainApp> {
         GlobalCupertinoLocalizations.delegate,
       ],
       supportedLocales: const [Locale('es', '')],
-      // Fix: declarar el locale explícito (no solo supportedLocales) para
-      // que no dependa de resolver 'es-US' del sistema contra 'es' — evita
-      // ambigüedad que podía dejar el hint de idioma del teclado sin definir.
       locale: const Locale('es'),
     );
   }
