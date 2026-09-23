@@ -1,4 +1,3 @@
-import 'package:skala/application/lista_obras/cargar_listas_obras.dart';
 import 'package:skala/application/obras/cargar_obras.dart';
 import 'package:skala/application/remisiones/cargar_remisiones.dart';
 import 'package:skala/application/remisiones/cargar_remisiones_por_conductor.dart';
@@ -9,11 +8,8 @@ import 'package:skala/core/di/listado_remisiones_obra_composition.dart';
 import 'package:skala/core/di/network_composition.dart';
 import 'package:skala/data/obras/datasources/obras_local_datasource.dart';
 import 'package:skala/data/obras/datasources/obras_remote_datasource.dart';
-import 'package:skala/data/obras/listados_estructuras_mock_datasource.dart';
 import 'package:skala/data/obras/repositories/detalle_remision_general_repository_impl.dart';
-import 'package:skala/data/obras/repositories/listados_estructura_repository_impl.dart';
 import 'package:skala/data/obras/repositories/obra_repository_impl.dart';
-import 'package:skala/presentation/controller/listado_estructura_controller.dart';
 import 'package:skala/presentation/controller/listado_remisiones_obra_controller.dart';
 import 'package:skala/presentation/controller/lista_obras_controller.dart';
 import 'package:skala/presentation/controller/lista_remision_controller.dart';
@@ -23,13 +19,6 @@ SubMenuController createSubMenuController() {
   final repository = createRemisionRepository();
   final contarPendientes = ContarRemisionesPendientesUseCase(repository);
   return SubMenuController(contarPendientes);
-}
-
-ListadoEstructurasController createListadoEstructurasController() {
-  final datasource = ListadosEstructurasMockDatasource();
-  final repository = ListadosEstructuraRepositoryImpl(datasource);
-  final cargarListado = CargarListasObras(repository, instalacionRepository);
-  return ListadoEstructurasController(cargarListado);
 }
 
 ListadoRemisionesObraController createListadoRemisionesObraController() {

@@ -8,9 +8,6 @@ import 'package:skala/presentation/theme/app_border_radius.dart';
 import 'package:skala/presentation/theme/app_color.dart';
 import 'package:skala/presentation/utils/porcentaje_format_utils.dart';
 
-// Fix: extraído de remisiones_obra_listado_page.dart para respetar el límite
-// de 300 líneas por archivo. Detalles (OPs) de la remisión expandida, en la
-// misma pantalla (sin navegar); mismo diseño de card que EstructuraListadoItemPage.
 class DetalleOpInlineList extends StatelessWidget {
   const DetalleOpInlineList({
     super.key,
