@@ -1,5 +1,6 @@
 import 'dart:convert';
 
+import 'package:skala/application/push/notify_driver_signed.dart';
 import 'package:skala/core/error/app_exception.dart';
 import 'package:skala/core/logging/app_logger.dart';
 import 'package:skala/domain/entities/firma_digital.dart';
@@ -11,13 +12,16 @@ class EnviarFirimaRemision {
   EnviarFirimaRemision(
     this._repository, {
     PendingSyncRepository? pending,
+    NotifyDriverSignedUseCase? notifyDriverSigned,
     AppLogger? logger,
   }) : _pending = pending,
+       _notifyDriverSigned = notifyDriverSigned,
        _logger = logger ?? AppLogger.instance;
 
   final FirmaRepository _repository;
   final PendingSyncRepository? _pending;
   final AppLogger _logger;
+  final NotifyDriverSignedUseCase? _notifyDriverSigned;
 
   Future<void> call({
     required String codigoRemision,
@@ -44,6 +48,9 @@ class EnviarFirimaRemision {
         tipo: tipo,
         observacion: observacion,
       );
+      if (tipo == TipoFirmaRemision.transportadoPor) {
+        await _notifyDriverSigned?.call(codigoRemision: codigo);
+      }
     } on AppException catch (e) {
       final pending = _pending;
       // Fix: mismo patrón que instalación (P1-2 auditoría) — sin red la firma
@@ -62,7 +69,8 @@ class EnviarFirimaRemision {
             'tipo': tipo.name,
             'firmaB64': firma.firmaB64,
             'fechaIso': fecha.toIso8601String(),
-            if (observacion.trim().isNotEmpty) 'observacion': observacion.trim(),
+            if (observacion.trim().isNotEmpty)
+              'observacion': observacion.trim(),
           },
           createdAtIso: fecha.toIso8601String(),
         ),

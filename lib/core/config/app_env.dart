@@ -20,4 +20,7 @@ class AppEnv {
 
   static String get oneSignalAppId =>
       dotenv.env['ONESIGNAL_APP_ID']?.trim() ?? '';
+
+  static String get oneSignalRestApiKey =>
+      dotenv.env['ONESIGNAL_REST_API_KEY']?.trim() ?? '';
 }

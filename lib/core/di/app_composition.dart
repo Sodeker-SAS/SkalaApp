@@ -6,6 +6,7 @@ import 'package:skala/application/instalacion/purgar_instalaciones_completadas.d
 import 'package:skala/core/di/core_singletons_composition.dart';
 import 'package:skala/core/di/instalar_composition.dart';
 import 'package:skala/core/di/network_composition.dart';
+import 'package:skala/core/di/push_composition.dart';
 import 'package:skala/core/di/scaner_composition.dart';
 import 'package:skala/core/di/sync_purge_composition.dart';
 import 'package:skala/domain/entities/tipo_firma_remision.dart';
@@ -74,7 +75,9 @@ FirmaController createFirmaController({
   final enviarFirmaRemision = EnviarFirimaRemision(
     firmaRepository,
     pending: pendingSyncRepository,
+    notifyDriverSigned: createNotifyDriverSignedUseCase(),
   );
+
   return FirmaController(
     guardarFirma,
     enviarFirmaRemision,

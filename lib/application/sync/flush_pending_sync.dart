@@ -1,3 +1,4 @@
+import 'package:skala/application/push/notify_driver_signed.dart';
 import 'package:skala/core/error/app_exception.dart';
 import 'package:skala/core/logging/app_logger.dart';
 import 'package:skala/domain/entities/estado_noconformidad.dart';
@@ -24,6 +25,7 @@ class FlushPendingSync {
     required InstalacionRepository instalacion,
     required SeguimientoRepository seguimiento,
     required NoconformidadRepository noconformidad,
+    NotifyDriverSignedUseCase? notifyDriverSigned,
     AppLogger? logger,
   }) : _pending = pending,
        _recepcion = recepcion,
@@ -32,6 +34,7 @@ class FlushPendingSync {
        _instalacion = instalacion,
        _seguimiento = seguimiento,
        _noconformidad = noconformidad,
+       _notifyDriverSigned = notifyDriverSigned,
        _logger = logger ?? AppLogger.instance;
 
   final PendingSyncRepository _pending;
@@ -42,11 +45,8 @@ class FlushPendingSync {
   final SeguimientoRepository _seguimiento;
   final AppLogger _logger;
   final NoconformidadRepository _noconformidad;
+  final NotifyDriverSignedUseCase? _notifyDriverSigned;
 
-  // Fix: el flush se dispara desde resume, monitor de conectividad y WorkManager;
-  // cada uno crea su propia instancia, así que el guard es estático. Si ya hay
-  // un flush en curso se reutiliza su resultado en vez de reenviar los mismos
-  // pendientes (envíos duplicados). No cubre el isolate de WorkManager.
   static Future<int>? _inFlight;
 
   Future<int> call() {
@@ -191,6 +191,9 @@ class FlushPendingSync {
       tipo: tipo,
       observacion: observacion,
     );
+    if (tipo == TipoFirmaRemision.transportadoPor) {
+      await _notifyDriverSigned?.call(codigoRemision: codigo);
+    }
   }
 
   Future<void> _flushSeguimiento(Map<String, dynamic> payload) async {
