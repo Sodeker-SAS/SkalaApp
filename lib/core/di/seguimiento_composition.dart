@@ -1,10 +1,25 @@
 import 'package:skala/application/remisiones/cargar_remisiones.dart';
+import 'package:skala/application/seguimiento/cargar_adjuntos_seguimiento.dart';
 import 'package:skala/application/seguimiento/cargar_publicaciones_seguimiento.dart';
+import 'package:skala/application/seguimiento/cargar_seguimientos_obra.dart';
 import 'package:skala/application/seguimiento/guardar_publicacion_seguimiento.dart';
 import 'package:skala/application/seguimiento/purgar_publicaciones_completadas.dart';
 import 'package:skala/core/di/core_singletons_composition.dart';
+import 'package:skala/core/di/network_composition.dart';
 import 'package:skala/core/di/sync_purge_composition.dart';
+import 'package:skala/data/seguimiento/datasources/seguimiento_obra_local_datasource.dart';
+import 'package:skala/data/seguimiento/datasources/seguimiento_obra_remote_datasource.dart';
+import 'package:skala/data/seguimiento/repositories/seguimiento_obra_repository_impl.dart';
 import 'package:skala/presentation/controller/seguimiento_controller.dart';
+
+// Fix: listado de seguimientos de la obra desde el backend (con cache local).
+final _seguimientoObraRepository = SeguimientoObraRepositoryImpl(
+  SeguimientoObraRemoteDatasource(sessionStore: authSessionStore),
+  SeguimientoObraLocalDatasource(),
+  offlineModeStore,
+  networkStatus,
+  ensureRemoteSession,
+);
 
 SeguimientoController createSeguimientoController({
   String? codigoRemisionContexto,
@@ -22,6 +37,12 @@ SeguimientoController createSeguimientoController({
     cargarRemisiones: cargarRemisiones,
     cargarPublicaciones: cargarPublicaciones,
     guardarPublicacion: guardarPublicacion,
+    cargarSeguimientosObra: CargarSeguimientosObraUseCase(
+      _seguimientoObraRepository,
+    ),
+    cargarAdjuntosSeguimiento: CargarAdjuntosSeguimientoUseCase(
+      _seguimientoObraRepository,
+    ),
     codigoRemisionContexto: codigoRemisionContexto,
     consecutivoObra: consecutivoObra,
   );

@@ -59,7 +59,7 @@ class _DetalleRemisionGeneralPageState
               _InfoRow(
                 icon: Icons.location_on_outlined,
                 text: 'DIRECCIÓN',
-                value: widget.obra.direccion,
+                value: widget.remision.direccionObra,
                 color: AppColors.secondary,
               ),
               _InfoRow(

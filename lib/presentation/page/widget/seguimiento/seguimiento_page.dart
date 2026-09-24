@@ -3,8 +3,10 @@ import 'package:flutter/services.dart';
 import 'package:go_router/go_router.dart';
 import 'package:skala/core/build_context_extension.dart';
 import 'package:skala/core/di/app_composition.dart';
+import 'package:skala/domain/entities/seguimiento/seguimiento_obra.dart';
 import 'package:skala/presentation/controller/seguimiento_controller.dart';
 import 'package:skala/presentation/page/widget/seguimiento/seguimiento_composer_page.dart';
+import 'package:skala/presentation/page/widget/seguimiento/seguimiento_obra_card.dart';
 import 'package:skala/presentation/theme/app_color.dart';
 import 'package:skala/presentation/theme/app_text_style.dart';
 import 'package:skala/presentation/widgets/remision_header.dart';
@@ -133,7 +135,11 @@ class _SeguimientoPageState extends State<SeguimientoPage> {
     }
 
     final publicaciones = _controller.publicaciones;
-    if (publicaciones.isEmpty) {
+    // Fix: en obra, arriba las locales pendientes de envío y luego las del backend.
+    final seguimientosObra = _controller.usaSeguimientosObra
+        ? _controller.seguimientosObra
+        : const <SeguimientoObra>[];
+    if (publicaciones.isEmpty && seguimientosObra.isEmpty) {
       return _buildEmptyState(context);
     }
 
@@ -141,12 +147,22 @@ class _SeguimientoPageState extends State<SeguimientoPage> {
       controller: _controller.listScrollController,
       keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
       padding: const EdgeInsets.fromLTRB(12, 12, 12, 12),
-      itemCount: publicaciones.length,
+      itemCount: publicaciones.length + seguimientosObra.length,
       separatorBuilder: (_, _) => const SizedBox(height: 12),
-      itemBuilder: (context, index) => SeguimientoObservacionPostCard(
-        controller: _controller,
-        publicacion: publicaciones[index],
-      ),
+      itemBuilder: (context, index) {
+        if (index < publicaciones.length) {
+          return SeguimientoObservacionPostCard(
+            controller: _controller,
+            publicacion: publicaciones[index],
+          );
+        }
+        final seguimiento = seguimientosObra[index - publicaciones.length];
+        return SeguimientoObraCard(
+          key: ValueKey('seguimiento_obra_${seguimiento.code}'),
+          controller: _controller,
+          seguimiento: seguimiento,
+        );
+      },
     );
   }
 

@@ -1,8 +1,7 @@
-import 'dart:io';
-
 import 'package:flutter/material.dart';
 import 'package:skala/presentation/page/seguimiento_imagen_viewer_page.dart';
 import 'package:skala/presentation/theme/app_border_radius.dart';
+import 'package:skala/presentation/widgets/seguimiento_imagen.dart';
 
 /// Fix: collage de fotos al estilo del mock Novedades (cover + proporciones).
 class SeguimientoImagenesGrid extends StatelessWidget {
@@ -146,8 +145,8 @@ class _CeldaImagen extends StatelessWidget {
             fit: StackFit.expand,
             children: [
               // Fix: cover como en el mock — la celda se llena sin bandas grises.
-              Image.file(
-                File(ruta),
+              SeguimientoImagen(
+                source: ruta,
                 fit: BoxFit.cover,
                 width: double.infinity,
                 height: double.infinity,

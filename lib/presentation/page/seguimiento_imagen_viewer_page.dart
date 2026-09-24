@@ -1,6 +1,5 @@
-import 'dart:io';
-
 import 'package:flutter/material.dart';
+import 'package:skala/presentation/widgets/seguimiento_imagen.dart';
 import 'package:flutter/services.dart';
 
 /// Fix: visor a pantalla completa con zoom y swipe entre fotos del post.
@@ -89,8 +88,8 @@ class _SeguimientoImagenViewerPageState
                   minScale: 1,
                   maxScale: 4,
                   child: Center(
-                    child: Image.file(
-                      File(widget.rutas[index]),
+                    child: SeguimientoImagen(
+                      source: widget.rutas[index],
                       fit: BoxFit.contain,
                       errorBuilder: (_, _, _) => const Icon(
                         Icons.broken_image_outlined,
