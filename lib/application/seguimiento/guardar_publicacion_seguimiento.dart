@@ -1,9 +1,11 @@
 import 'dart:convert';
 
+import 'package:skala/application/seguimiento/seguimiento_attachment_name.dart';
 import 'package:skala/core/error/app_exception.dart';
 import 'package:skala/core/logging/app_logger.dart';
 import 'package:skala/core/media/seguimiento_image_compressor.dart';
 import 'package:skala/domain/entities/seguimiento/publicacion_seguimiento.dart';
+import 'package:skala/domain/entities/seguimiento/seguimiento_attachment.dart';
 import 'package:skala/domain/repositories/pending_sync_repository.dart';
 import 'package:skala/domain/repositories/seguimiento_repository.dart';
 
@@ -22,14 +24,19 @@ class GuardarPublicacionSeguimientoUseCase {
   Future<PublicacionSeguimiento> call(
     PublicacionSeguimiento publicacion,
   ) async {
+    // Fix: sin obra el backend la rechaza; no guardar algo que nunca se enviará.
+    if (publicacion.projectCode.trim().isEmpty) {
+      throw const ValidationException('La publicación no tiene obra asociada');
+    }
+
     // Fix: se guarda local primero para que la publicación aparezca ya en
     // la UI aunque el envío remoto falle o tarde.
     final guardada = await _repository.guardarPublicacion(publicacion);
 
-    final imagenesBase64 = await _comprimirImagenes(guardada.rutasImagen);
+    final attachments = await _buildAttachments(guardada);
 
     try {
-      await _repository.enviarPublicacion(guardada, imagenesBase64);
+      await _repository.enviarPublicacion(guardada, attachments);
     } on AppException catch (e) {
       final pending = _pending;
 
@@ -48,7 +55,15 @@ class GuardarPublicacionSeguimientoUseCase {
             'texto': guardada.texto,
             'codigosRemision': guardada.codigosRemision,
             'fechaIso': guardada.fecha.toIso8601String(),
-            'imagenesBase64': imagenesBase64,
+            // Fix: codigo_obra y adjuntos con nombre para el flush (paso 5).
+            'projectCode': guardada.projectCode,
+            'attachments': [
+              for (final attachment in attachments)
+                {
+                  'fileName': attachment.fileName,
+                  'base64Content': attachment.base64Content,
+                },
+            ],
           },
           createdAtIso: DateTime.now().toIso8601String(),
         ),
@@ -58,17 +73,27 @@ class GuardarPublicacionSeguimientoUseCase {
     return guardada;
   }
 
-  Future<List<String>> _comprimirImagenes(List<String> rutas) async {
-    final resultado = <String>[];
-    for (final ruta in rutas) {
+  // Fix: comprime, codifica en base64 y asigna nombre automático por imagen.
+  Future<List<SeguimientoAttachment>> _buildAttachments(
+    PublicacionSeguimiento publicacion,
+  ) async {
+    final result = <SeguimientoAttachment>[];
+    final paths = publicacion.rutasImagen;
+    for (var index = 0; index < paths.length; index++) {
+      final path = paths[index];
       try {
-        final bytes = await _repository.leerImagenLocal(ruta);
-        final comprimida = SeguimientoImageCompressor.comprimir(bytes);
-        resultado.add(base64Encode(comprimida));
+        final bytes = await _repository.leerImagenLocal(path);
+        final compressed = SeguimientoImageCompressor.comprimir(bytes);
+        result.add(
+          SeguimientoAttachment(
+            fileName: buildSeguimientoAttachmentName(publicacion.id, index),
+            base64Content: base64Encode(compressed),
+          ),
+        );
       } catch (e, st) {
         // Fix: si una imagen falla, se omite en vez de bloquear toda la publicación.
         _logger.warning(
-          'No se pudo procesar imagen de seguimiento: $ruta ($e)',
+          'No se pudo procesar imagen de seguimiento: $path ($e)',
           tag: 'Seguimiento',
         );
         _logger.error(
@@ -79,6 +104,6 @@ class GuardarPublicacionSeguimientoUseCase {
         );
       }
     }
-    return resultado;
+    return result;
   }
 }

@@ -1,4 +1,5 @@
 import 'package:skala/application/push/notify_driver_signed.dart';
+import 'package:skala/application/seguimiento/seguimiento_pending_attachments.dart';
 import 'package:skala/core/error/app_exception.dart';
 import 'package:skala/core/logging/app_logger.dart';
 import 'package:skala/domain/entities/estado_noconformidad.dart';
@@ -214,12 +215,12 @@ class FlushPendingSync {
           (payload['codigosRemision'] as List?)?.whereType<String>().toList() ??
           const [],
       fecha: fecha,
+      // Fix: codigo_obra guardado al encolar (paso 4).
+      projectCode: (payload['projectCode'] as String? ?? '').trim(),
     );
-    final imagenesBase64 =
-        (payload['imagenesBase64'] as List?)?.whereType<String>().toList() ??
-        const [];
+    final attachments = parseSeguimientoPendingAttachments(id, payload);
 
-    await _seguimiento.enviarPublicacion(publicacion, imagenesBase64);
+    await _seguimiento.enviarPublicacion(publicacion, attachments);
   }
 
   // Fix: sin extensión byName para no depender de que el nombre exista.

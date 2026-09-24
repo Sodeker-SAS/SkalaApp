@@ -7,6 +7,7 @@ class PublicacionSeguimiento {
     required this.fecha,
     this.rutasImagen = const [],
     this.syncedAt,
+    this.projectCode = '',
   });
 
   final String id;
@@ -15,6 +16,7 @@ class PublicacionSeguimiento {
   final DateTime fecha;
   final List<String> rutasImagen;
   final DateTime? syncedAt;
+  final String projectCode;
 
   bool perteneceARemision(String codigoRemision) {
     return codigosRemision.contains(codigoRemision);

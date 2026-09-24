@@ -1,6 +1,7 @@
 import 'dart:typed_data';
 
 import 'package:skala/domain/entities/seguimiento/publicacion_seguimiento.dart';
+import 'package:skala/domain/entities/seguimiento/seguimiento_attachment.dart';
 
 abstract class SeguimientoRepository {
   Future<List<PublicacionSeguimiento>> fetchPublicaciones();
@@ -14,7 +15,7 @@ abstract class SeguimientoRepository {
   );
   Future<void> enviarPublicacion(
     PublicacionSeguimiento publicacion,
-    List<String> imagenesBase64,
+    List<SeguimientoAttachment> attachments,
   );
 
   Future<void> marcarSincronizado(String id);

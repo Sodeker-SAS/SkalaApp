@@ -54,6 +54,7 @@ class SeguimientoLocalDatasource {
         fecha: actual.fecha,
         rutasImagen: actual.rutasImagen,
         syncedAt: DateTime.now(),
+        projectCode: actual.projectCode,
       );
       await _guardarTodas(actuales);
     } catch (e) {
@@ -106,6 +107,7 @@ class SeguimientoLocalDatasource {
     // Fix: faltaba persistir syncedAt — se perdía apenas se releía la lista,
     // dejando la purga sin nada que borrar aunque marcarSincronizado corriera.
     'syncedAtIso': p.syncedAt?.toIso8601String(),
+    'projectCode': p.projectCode,
   };
 
   PublicacionSeguimiento _fromJson(Map<String, dynamic> json) {
@@ -122,6 +124,7 @@ class SeguimientoLocalDatasource {
           (json['rutasImagen'] as List?)?.whereType<String>().toList() ??
           const [],
       syncedAt: syncedIso != null ? DateTime.tryParse(syncedIso) : null,
+      projectCode: (json['projectCode'] as String?) ?? '',
     );
   }
 

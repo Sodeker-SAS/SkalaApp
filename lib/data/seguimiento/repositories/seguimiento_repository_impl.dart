@@ -3,6 +3,7 @@ import 'dart:typed_data';
 import 'package:skala/data/seguimiento/datasources/seguimiento_local_datasource.dart';
 import 'package:skala/data/seguimiento/datasources/seguimiento_remote_datasource.dart';
 import 'package:skala/domain/entities/seguimiento/publicacion_seguimiento.dart';
+import 'package:skala/domain/entities/seguimiento/seguimiento_attachment.dart';
 import 'package:skala/domain/repositories/seguimiento_repository.dart';
 
 class SeguimientoRepositoryImpl implements SeguimientoRepository {
@@ -32,14 +33,12 @@ class SeguimientoRepositoryImpl implements SeguimientoRepository {
   @override
   Future<void> enviarPublicacion(
     PublicacionSeguimiento publicacion,
-    List<String> imagenesBase64,
+    List<SeguimientoAttachment> attachments,
   ) async {
     await _remote.enviarPublicacion(
-      id: publicacion.id,
-      texto: publicacion.texto,
-      codigosRemision: publicacion.codigosRemision,
-      fecha: publicacion.fecha,
-      imagenesBase64: imagenesBase64,
+      projectCode: publicacion.projectCode,
+      description: publicacion.texto,
+      attachments: attachments,
     );
     await _local.marcarSincronizado(publicacion.id);
   }
