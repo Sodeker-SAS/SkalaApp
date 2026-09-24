@@ -21,14 +21,15 @@ class RemisionLista extends StatelessWidget {
     required this.subtitleGrey,
     required this.onAbrirCalendario,
     required this.topPadding,
+    required this.onReturnFromDetail,
   });
 
   final ListadoRemisionController controller;
-  // Fix: pasar Obra a /info_estructura; null en "Mis remisiones" (conductor, sin obra fija).
   final Obra? obra;
   final Color subtitleGrey;
   final Future<void> Function() onAbrirCalendario;
   final double topPadding;
+  final Future<void> Function() onReturnFromDetail;
 
   @override
   Widget build(BuildContext context) {
@@ -105,11 +106,11 @@ class RemisionLista extends StatelessWidget {
                           ),
                           child: _RemisionItem(
                             remision: item,
-                            onTap: () {
+                            onTap: () async {
+                              FocusManager.instance.primaryFocus?.unfocus();
                               final obraActual = obra;
-                              context.push(
+                              await context.push(
                                 '/info_estructura',
-                                // Fix: sin obra (conductor), la ruta arma un placeholder (ver app_go.dart).
                                 extra: obraActual != null
                                     ? DetalleRemisionRouteArgs(
                                         remision: item,
@@ -117,7 +118,8 @@ class RemisionLista extends StatelessWidget {
                                       )
                                     : item,
                               );
-                              FocusManager.instance.primaryFocus?.unfocus();
+                              if (!context.mounted) return;
+                              await onReturnFromDetail();
                             },
                           ),
                         );

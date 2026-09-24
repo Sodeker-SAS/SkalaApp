@@ -76,12 +76,19 @@ class _ListadoRemisionPageState extends State<ListadoRemisionPage> {
   @override
   void initState() {
     super.initState();
+    _loadRemisiones();
+  }
+
+  Future<void> _loadRemisiones() {
     final identificacion = widget.identificacionConductor;
     if (identificacion != null) {
-      _controller.cargarRemisionesPorConductor(identificacion: identificacion);
-    } else {
-      _controller.cargarRemisiones(consecutivoObra: widget.obra!.referencia);
+      return _controller.cargarRemisionesPorConductor(
+        identificacion: identificacion,
+      );
     }
+    return _controller.cargarRemisiones(
+      consecutivoObra: widget.obra!.referencia,
+    );
   }
 
   // Fix: el icono de calendario no filtraba; mismo flujo que lista_obras_page.
@@ -123,8 +130,6 @@ class _ListadoRemisionPageState extends State<ListadoRemisionPage> {
                   height: headerTotal,
                   onBack: () => context.pop(),
                   title: widget.obra?.nombreobra ?? 'Remisiones',
-
-                  ///subtitle: widget.obra?.direccion ?? 'Todas tus remisiones asignadas',
                   showLocationIcon: widget.obra != null,
                 ),
                 Expanded(
@@ -134,6 +139,7 @@ class _ListadoRemisionPageState extends State<ListadoRemisionPage> {
                     subtitleGrey: _subtitleGrey,
                     onAbrirCalendario: () => _abrirCalendario(context),
                     topPadding: _listaRemisionTopPadding,
+                    onReturnFromDetail: _loadRemisiones,
                   ),
                 ),
               ],

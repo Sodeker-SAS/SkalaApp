@@ -297,7 +297,7 @@ class _MainAppState extends State<MainApp> {
           builder: (context, state) {
             final obra = state.extra as Obra;
             return DefaultTabController(
-              length: 2,
+              length: 3,
               child: TabObrasPage(obra: obra),
             );
           },
