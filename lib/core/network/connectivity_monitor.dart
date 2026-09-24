@@ -11,18 +11,24 @@ class ConnectivityMonitor {
     required NetworkStatus network,
     required OfflineModeStore offlineStore,
     required Future<void> Function() onBecameOnline,
+    Duration recheckInterval = const Duration(seconds: 20),
     AppLogger? logger,
   })  : _network = network,
         _offlineStore = offlineStore,
         _onBecameOnline = onBecameOnline,
+        _recheckInterval = recheckInterval,
         _logger = logger ?? AppLogger.instance;
 
   final NetworkStatus _network;
   final OfflineModeStore _offlineStore;
   final Future<void> Function() _onBecameOnline;
+  // Fix: si la SIM/Wi‑Fi recupera internet sin cambiar de interfaz no llega
+  // evento de connectivity_plus; se reverifica periódicamente mientras offline.
+  final Duration _recheckInterval;
   final AppLogger _logger;
 
   StreamSubscription<bool>? _subscription;
+  Timer? _recheckTimer;
   // Fix: arrancaba en true, así que si la app abría ya conectada nunca veía
   // la transición offline→online y el flush inicial no se disparaba. Al
   // nacer en false, el primer _apply(true) de start() cuenta como "recuperó
@@ -32,7 +38,7 @@ class ConnectivityMonitor {
 
   Future<void> start() async {
     await _subscription?.cancel();
-    final online = await _network.isOnline;
+    final online = await _network.recheckOnline();
     _apply(online);
     _subscription = _network.onOnlineChanged.listen(_apply);
     _logger.info('ConnectivityMonitor iniciado', tag: 'Connectivity');
@@ -41,6 +47,7 @@ class ConnectivityMonitor {
   Future<void> stop() async {
     await _subscription?.cancel();
     _subscription = null;
+    _stopRecheck();
   }
 
   void _apply(bool online) {
@@ -51,6 +58,26 @@ class ConnectivityMonitor {
       unawaited(_flushSafe());
     }
     _wasOnline = online;
+    if (online) {
+      _stopRecheck();
+    } else {
+      _startRecheck();
+    }
+  }
+
+  void _startRecheck() {
+    if (_recheckTimer != null) return;
+    _recheckTimer = Timer.periodic(_recheckInterval, (_) async {
+      final online = await _network.recheckOnline();
+      // Fix: stop() pudo cancelar el timer mientras se verificaba.
+      if (_recheckTimer == null) return;
+      if (online) _apply(true);
+    });
+  }
+
+  void _stopRecheck() {
+    _recheckTimer?.cancel();
+    _recheckTimer = null;
   }
 
   Future<void> _flushSafe() async {
