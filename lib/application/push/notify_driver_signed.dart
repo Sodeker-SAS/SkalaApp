@@ -28,10 +28,10 @@ class NotifyDriverSignedUseCase {
     final obra = nombreObra.trim();
 
     final push = OutgoingPush(
-      title: 'Remision firmada por el conductor',
+      title: 'Remisión #$codigo en tránsito',
       message: obra.isEmpty
-          ? 'La remisión $codigo fue firmada por el conductor.'
-          : 'La remisión $codigo de la obra $obra fue firmada por el conductor.',
+          ? 'La remisión #$codigo de la obra $obra ha sido firmada por el conductor y se encuentra en tránsito.'
+          : 'La remisión #$codigo de la obra $obra ha sido firmada por el conductor y se encuentra en tránsito.',
       data: {
         'codigo_remision': codigo,
         if (obra.isNotEmpty) 'nombre_obra': obra,
