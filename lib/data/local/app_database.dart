@@ -127,6 +127,17 @@ class AppDatabase {
         tag: 'AppDatabase',
       );
     }
+    // Fix: v9 agrega total_remisiones a obras; cache se rellena en el próximo sync.
+    if (oldVersion < 9) {
+      await db.execute(
+        'ALTER TABLE ${AppDatabaseSchema.tableObras} '
+        'ADD COLUMN total_remisiones INTEGER NOT NULL DEFAULT 0',
+      );
+      _logger.info(
+        'obras con columna total_remisiones (v$oldVersion → v$newVersion)',
+        tag: 'AppDatabase',
+      );
+    }
     _logger.info(
       'Upgrade SQLite $oldVersion → $newVersion',
       tag: 'AppDatabase',

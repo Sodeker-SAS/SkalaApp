@@ -9,6 +9,8 @@ class Obra {
   // Fix: el API la manda aparte de direccion; se conserva sola para no
   // depender de volver a separarla del string ya fusionado para mostrar.
   final String ciudad;
+  // Fix: viene del API (total_remisiones); el listado solo muestra obras con > 0.
+  final int totalRemisiones;
 
   const Obra._({
     required this.nombreobra,
@@ -17,6 +19,7 @@ class Obra {
     required this.referencia,
     required this.estado,
     required this.ciudad,
+    required this.totalRemisiones,
   });
 
   // Fix: nombres y direcciones en mayúsculas al crear la entidad (mock, API o DB).
@@ -27,6 +30,7 @@ class Obra {
     required String referencia,
     required String estado,
     String ciudad = '',
+    int totalRemisiones = 0,
   }) {
     return Obra._(
       nombreobra: normalizeDisplayText(nombreobra),
@@ -35,6 +39,7 @@ class Obra {
       referencia: normalizeDisplayText(referencia),
       estado: estado,
       ciudad: normalizeDisplayText(ciudad),
+      totalRemisiones: totalRemisiones,
     );
   }
 }

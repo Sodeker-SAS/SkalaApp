@@ -29,6 +29,7 @@ abstract final class ObraLocalMapper {
       'ciudad': obra.ciudad,
       'fecha': obra.fechaCreacion.toIso8601String(),
       'estado': obra.estado,
+      'total_remisiones': obra.totalRemisiones,
       'synced_at': syncedAt,
     };
   }
@@ -48,6 +49,7 @@ abstract final class ObraLocalMapper {
       fechaCreacion: fecha,
       estado: (row['estado'] as String?) ?? '',
       ciudad: (row['ciudad'] as String?) ?? '',
+      totalRemisiones: (row['total_remisiones'] as int?) ?? 0,
     );
   }
 }

@@ -13,8 +13,13 @@ class CargarObrasUseCase {
   static const int pageSize = 20;
 
   Future<List<Obra>> call() async {
-    final obras = await _repository.fetchObras();
-    _logger.info('Obras cargadas: ${obras.length}', tag: 'Obras');
+    final allObras = await _repository.fetchObras();
+    // Fix: solo obras con remisiones asignadas (total_remisiones > 0).
+    final obras = allObras.where((obra) => obra.totalRemisiones > 0).toList();
+    _logger.info(
+      'Obras cargadas: ${obras.length} con remisiones (de ${allObras.length})',
+      tag: 'Obras',
+    );
     return obras;
   }
 }

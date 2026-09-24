@@ -86,6 +86,8 @@ class ContratoObraMapper {
       // Fix: antes solo quedaba embebida en direccionCompleta; ahora también
       // se conserva sola para persistirla en su propia columna SQLite.
       ciudad: ciudad,
+      // Fix: se conserva para filtrar obras sin remisiones asignadas.
+      totalRemisiones: _asInt(json['total_remisiones']),
     );
   }
 
@@ -102,6 +104,12 @@ class ContratoObraMapper {
   static String _asString(Object? value) {
     if (value == null) return '';
     return value.toString().trim();
+  }
+
+  static int _asInt(Object? value) {
+    if (value is int) return value;
+    if (value is num) return value.toInt();
+    return int.tryParse(_asString(value)) ?? 0;
   }
 
   static DateTime _parseDate(Object? value) {
