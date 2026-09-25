@@ -1,4 +1,3 @@
-// Fix: cada publicación queda asociada a una o más remisiones para filtrar por tab.
 class PublicacionSeguimiento {
   const PublicacionSeguimiento({
     required this.id,
@@ -8,6 +7,7 @@ class PublicacionSeguimiento {
     this.rutasImagen = const [],
     this.syncedAt,
     this.projectCode = '',
+    this.remisionCode,
   });
 
   final String id;
@@ -17,10 +17,13 @@ class PublicacionSeguimiento {
   final List<String> rutasImagen;
   final DateTime? syncedAt;
   final String projectCode;
+  final String? remisionCode;
 
   bool perteneceARemision(String codigoRemision) {
     return codigosRemision.contains(codigoRemision);
   }
 
   bool get tieneImagenes => rutasImagen.isNotEmpty;
+
+  bool get isFromRemision => remisionCode != null && remisionCode!.isNotEmpty;
 }

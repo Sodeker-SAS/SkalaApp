@@ -3,6 +3,7 @@ import 'package:skala/application/remisiones/cargar_remisiones.dart';
 import 'package:skala/application/seguimiento/cargar_adjuntos_seguimiento.dart';
 import 'package:skala/application/seguimiento/cargar_publicaciones_seguimiento.dart';
 import 'package:skala/application/seguimiento/cargar_seguimientos_obra.dart';
+import 'package:skala/application/seguimiento/cargar_seguimientos_remision.dart';
 import 'package:skala/application/seguimiento/guardar_publicacion_seguimiento.dart';
 import 'package:skala/core/error/app_exception.dart';
 import 'package:skala/core/logging/app_logger.dart';
@@ -10,6 +11,7 @@ import 'package:skala/domain/entities/remision.dart';
 import 'package:skala/domain/entities/seguimiento/publicacion_seguimiento.dart';
 import 'package:skala/domain/entities/seguimiento/seguimiento_adjunto.dart';
 import 'package:skala/domain/entities/seguimiento/seguimiento_obra.dart';
+import 'package:skala/presentation/controller/seguimiento_remoto_feed.dart';
 
 class SeguimientoController extends ChangeNotifier {
   SeguimientoController({
@@ -17,6 +19,7 @@ class SeguimientoController extends ChangeNotifier {
     required CargarPublicacionesSeguimientoUseCase cargarPublicaciones,
     required GuardarPublicacionSeguimientoUseCase guardarPublicacion,
     required CargarSeguimientosObraUseCase cargarSeguimientosObra,
+    required CargarSeguimientosRemisionUseCase cargarSeguimientosRemision,
     required CargarAdjuntosSeguimientoUseCase cargarAdjuntosSeguimiento,
     // Fix: en tab Detalles filtra por esta remisión; null = feed standalone (todas).
     this.codigoRemisionContexto,
@@ -25,16 +28,16 @@ class SeguimientoController extends ChangeNotifier {
   }) : _cargarRemisiones = cargarRemisiones,
        _cargarPublicaciones = cargarPublicaciones,
        _guardarPublicacion = guardarPublicacion,
-       _cargarSeguimientosObra = cargarSeguimientosObra,
-       _cargarAdjuntosSeguimiento = cargarAdjuntosSeguimiento;
+       _remoteFeed = SeguimientoRemotoFeed(
+         cargarPorObra: cargarSeguimientosObra,
+         cargarPorRemision: cargarSeguimientosRemision,
+         cargarAdjuntos: cargarAdjuntosSeguimiento,
+       );
 
   final CargarRemisionesUseCase _cargarRemisiones;
   final CargarPublicacionesSeguimientoUseCase _cargarPublicaciones;
   final GuardarPublicacionSeguimientoUseCase _guardarPublicacion;
-  final CargarSeguimientosObraUseCase _cargarSeguimientosObra;
-  final CargarAdjuntosSeguimientoUseCase _cargarAdjuntosSeguimiento;
-  // Fix: una sola petición de adjuntos por seguimiento aunque se reconstruya la card.
-  final Map<int, Future<List<SeguimientoAdjunto>>> _adjuntosPorSeguimiento = {};
+  final SeguimientoRemotoFeed _remoteFeed;
 
   final String? codigoRemisionContexto;
   final String? consecutivoObra;
@@ -43,8 +46,8 @@ class SeguimientoController extends ChangeNotifier {
   final ScrollController listScrollController = ScrollController();
 
   List<PublicacionSeguimiento> publicaciones = const [];
-  // Fix: seguimientos del backend para la obra abierta (todos los usuarios).
-  List<SeguimientoObra> seguimientosObra = const [];
+  // Fix: seguimientos del backend de la obra o de la remisión abierta.
+  List<SeguimientoObra> seguimientosRemotos = const [];
   List<Remision> remisionesParaAdjuntar = const [];
   final List<Remision> remisionesAdjuntas = [];
 
@@ -62,9 +65,12 @@ class SeguimientoController extends ChangeNotifier {
 
   String get _projectCode => consecutivoObra?.trim() ?? '';
 
-  // Fix: dentro de una obra (sin remisión) se muestra el listado del backend.
-  bool get usaSeguimientosObra =>
-      !esContextoRemision && _projectCode.isNotEmpty;
+  String get _remisionCode =>
+      esContextoRemision ? codigoRemisionContexto!.trim() : '';
+
+  // Fix: obra (sin remisión) o remisión → se muestra el listado del backend.
+  bool get usaSeguimientosRemotos =>
+      esContextoRemision || _projectCode.isNotEmpty;
 
   Future<void> cargarPublicaciones() async {
     cargandoPublicaciones = true;
@@ -75,16 +81,32 @@ class SeguimientoController extends ChangeNotifier {
       final locales = await _cargarPublicaciones(
         codigoRemision: codigoRemisionContexto,
       );
-      if (usaSeguimientosObra) {
-        // Fix: solo las locales aún no enviadas de esta obra; las enviadas
-        // ya vienen del backend y se duplicarían.
+      if (esContextoRemision) {
+        // Fix: solo pendientes publicadas en esta remisión; las enviadas ya
+        // vienen del backend (?codigo_remision=) y se duplicarían.
         publicaciones = locales
-            .where((p) => p.syncedAt == null && p.projectCode == _projectCode)
+            .where(
+              (p) => p.syncedAt == null && p.remisionCode == _remisionCode,
+            )
             .toList();
-        await _cargarSeguimientosDeObra();
+      } else if (usaSeguimientosRemotos) {
+        publicaciones = locales
+            .where(
+              (p) =>
+                  p.syncedAt == null &&
+                  p.projectCode == _projectCode &&
+                  !p.isFromRemision,
+            )
+            .toList();
       } else {
         publicaciones = locales;
       }
+      seguimientosRemotos = usaSeguimientosRemotos
+          ? await _remoteFeed.load(
+              projectCode: _projectCode,
+              remisionCode: _remisionCode,
+            )
+          : const [];
     } on AppException catch (e, st) {
       AppLogger.instance.error(
         'Error cargando publicaciones de seguimiento',
@@ -113,7 +135,7 @@ class SeguimientoController extends ChangeNotifier {
     final texto = borradorController.text.trim();
     final codigos = _resolverCodigosRemision();
     final imagenes = List<String>.from(imagenesAdjuntas);
-    if (texto.isEmpty && codigos.isEmpty && imagenes.isEmpty) return;
+    if (texto.isEmpty && imagenes.isEmpty) return;
 
     publicando = true;
     notifyListeners();
@@ -121,14 +143,13 @@ class SeguimientoController extends ChangeNotifier {
     try {
       final publicacion = PublicacionSeguimiento(
         id: DateTime.now().microsecondsSinceEpoch.toString(),
-        texto: texto.isEmpty && imagenes.isNotEmpty
-            ? ''
-            : (texto.isEmpty ? 'Remisiones: ${codigos.join(', ')}' : texto),
+        texto: texto,
         codigosRemision: codigos,
         fecha: DateTime.now(),
         rutasImagen: imagenes,
         // Fix: codigo_obra = obra abierta (obra.referencia).
-        projectCode: consecutivoObra?.trim() ?? '',
+        projectCode: _projectCode,
+        remisionCode: esContextoRemision ? _remisionCode : null,
       );
       await _guardarPublicacion(publicacion);
       borradorController.clear();
@@ -155,41 +176,8 @@ class SeguimientoController extends ChangeNotifier {
     }
   }
 
-  Future<void> _cargarSeguimientosDeObra() async {
-    try {
-      seguimientosObra = await _cargarSeguimientosObra(_projectCode);
-      _adjuntosPorSeguimiento.clear();
-    } on AppException catch (e, st) {
-      // Fix: sin red y sin cache no se bloquean las publicaciones locales.
-      AppLogger.instance.error(
-        'Error cargando seguimientos de la obra',
-        error: e,
-        stackTrace: st,
-        tag: 'Seguimiento',
-      );
-      seguimientosObra = const [];
-    }
-  }
-
-  Future<List<SeguimientoAdjunto>> cargarAdjuntos(int trackingCode) {
-    return _adjuntosPorSeguimiento.putIfAbsent(
-      trackingCode,
-      () => _cargarAdjuntosSeguimiento(trackingCode).catchError((
-        Object e,
-        StackTrace st,
-      ) {
-        // Fix: si falla, se quita del mapa para reintentar en el próximo build.
-        _adjuntosPorSeguimiento.remove(trackingCode);
-        AppLogger.instance.error(
-          'Error cargando adjuntos del seguimiento $trackingCode',
-          error: e,
-          stackTrace: st,
-          tag: 'Seguimiento',
-        );
-        return const <SeguimientoAdjunto>[];
-      }),
-    );
-  }
+  Future<List<SeguimientoAdjunto>> cargarAdjuntos(int trackingCode) =>
+      _remoteFeed.cargarAdjuntos(trackingCode);
 
   List<String> _resolverCodigosRemision() {
     if (remisionesAdjuntas.isNotEmpty) {

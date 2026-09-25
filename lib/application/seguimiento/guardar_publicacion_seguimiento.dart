@@ -21,17 +21,20 @@ class GuardarPublicacionSeguimientoUseCase {
   final PendingSyncRepository? _pending;
   final AppLogger _logger;
 
+  static const String defaultPhotoDescription = 'Registro fotográfico';
+
   Future<PublicacionSeguimiento> call(
     PublicacionSeguimiento publicacion,
   ) async {
-    // Fix: sin obra el backend la rechaza; no guardar algo que nunca se enviará.
-    if (publicacion.projectCode.trim().isEmpty) {
-      throw const ValidationException('La publicación no tiene obra asociada');
+    if (!publicacion.isFromRemision && publicacion.projectCode.trim().isEmpty) {
+      throw const ValidationException(
+        'La publicación no tiene obra ni remisión asociada',
+      );
     }
 
-    // Fix: se guarda local primero para que la publicación aparezca ya en
-    // la UI aunque el envío remoto falle o tarde.
-    final guardada = await _repository.guardarPublicacion(publicacion);
+    final guardada = await _repository.guardarPublicacion(
+      _withDefaultDescription(publicacion),
+    );
 
     final attachments = await _buildAttachments(guardada);
 
@@ -57,6 +60,7 @@ class GuardarPublicacionSeguimientoUseCase {
             'fechaIso': guardada.fecha.toIso8601String(),
             // Fix: codigo_obra y adjuntos con nombre para el flush (paso 5).
             'projectCode': guardada.projectCode,
+            'remisionCode': guardada.remisionCode,
             'attachments': [
               for (final attachment in attachments)
                 {
@@ -105,5 +109,21 @@ class GuardarPublicacionSeguimientoUseCase {
       }
     }
     return result;
+  }
+
+  PublicacionSeguimiento _withDefaultDescription(
+    PublicacionSeguimiento publicacion,
+  ) {
+    if (publicacion.texto.trim().isNotEmpty) return publicacion;
+    return PublicacionSeguimiento(
+      id: publicacion.id,
+      texto: defaultPhotoDescription,
+      codigosRemision: publicacion.codigosRemision,
+      fecha: publicacion.fecha,
+      rutasImagen: publicacion.rutasImagen,
+      syncedAt: publicacion.syncedAt,
+      projectCode: publicacion.projectCode,
+      remisionCode: publicacion.remisionCode,
+    );
   }
 }

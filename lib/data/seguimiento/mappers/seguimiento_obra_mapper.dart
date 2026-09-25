@@ -13,6 +13,7 @@ class SeguimientoObraMapper {
       createdByName: (json['nombre_usuario_crea'] as String?)?.trim() ?? '',
       typeName: (json['nombre_tipo_seguimiento'] as String?)?.trim() ?? '',
       attachmentCount: _toInt(json['cantidad_adjuntos']),
+      remisionCode: _toNullableString(json['codigo_remision']),
     );
   }
 
@@ -24,6 +25,7 @@ class SeguimientoObraMapper {
     'nombre_usuario_crea': item.createdByName,
     'nombre_tipo_seguimiento': item.typeName,
     'cantidad_adjuntos': item.attachmentCount,
+    'codigo_remision': item.remisionCode,
   };
 
   static SeguimientoAdjunto attachmentFromJson(Map<String, dynamic> json) {
@@ -38,5 +40,11 @@ class SeguimientoObraMapper {
     if (value is int) return value;
     if (value is num) return value.toInt();
     return int.tryParse('${value ?? ''}') ?? 0;
+  }
+
+  static String? _toNullableString(Object? value) {
+    if (value == null) return null;
+    final text = '$value'.trim();
+    return text.isEmpty ? null : text;
   }
 }

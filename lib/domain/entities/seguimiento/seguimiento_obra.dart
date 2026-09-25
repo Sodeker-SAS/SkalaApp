@@ -7,6 +7,7 @@ class SeguimientoObra {
     required this.createdByName,
     required this.typeName,
     required this.attachmentCount,
+    this.remisionCode,
   });
 
   final int code;
@@ -16,6 +17,9 @@ class SeguimientoObra {
   final String createdByName;
   final String typeName;
   final int attachmentCount;
+  final String? remisionCode;
 
   bool get hasAttachments => attachmentCount > 0;
+
+  bool get isFromRemision => remisionCode != null && remisionCode!.isNotEmpty;
 }

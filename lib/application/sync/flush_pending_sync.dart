@@ -215,15 +215,14 @@ class FlushPendingSync {
           (payload['codigosRemision'] as List?)?.whereType<String>().toList() ??
           const [],
       fecha: fecha,
-      // Fix: codigo_obra guardado al encolar (paso 4).
       projectCode: (payload['projectCode'] as String? ?? '').trim(),
+      remisionCode: payload['remisionCode'] as String?,
     );
     final attachments = parseSeguimientoPendingAttachments(id, payload);
 
     await _seguimiento.enviarPublicacion(publicacion, attachments);
   }
 
-  // Fix: sin extensión byName para no depender de que el nombre exista.
   TipoFirmaRemision? _tipoFromName(String? name) {
     for (final tipo in TipoFirmaRemision.values) {
       if (tipo.name == name) return tipo;

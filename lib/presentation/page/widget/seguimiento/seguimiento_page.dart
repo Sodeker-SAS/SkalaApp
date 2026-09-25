@@ -121,8 +121,9 @@ class _SeguimientoPageState extends State<SeguimientoPage> {
           top: false,
           child: SeguimientoComposerPage(
             controller: _controller,
-            // Fix: pasa showHeader; en StatelessWidget no existe `widget`.
-            mostrarOpcionRemisiones: widget.showHeader,
+            // Fix: seguimientos de remisión se publican desde su tab; en la
+            // obra ya no se adjuntan remisiones (se registran como de la obra).
+            mostrarOpcionRemisiones: false,
           ),
         ),
       ],
@@ -135,9 +136,9 @@ class _SeguimientoPageState extends State<SeguimientoPage> {
     }
 
     final publicaciones = _controller.publicaciones;
-    // Fix: en obra, arriba las locales pendientes de envío y luego las del backend.
-    final seguimientosObra = _controller.usaSeguimientosObra
-        ? _controller.seguimientosObra
+    // Fix: arriba las locales y luego las del backend (obra o remisión).
+    final seguimientosObra = _controller.usaSeguimientosRemotos
+        ? _controller.seguimientosRemotos
         : const <SeguimientoObra>[];
     if (publicaciones.isEmpty && seguimientosObra.isEmpty) {
       return _buildEmptyState(context);

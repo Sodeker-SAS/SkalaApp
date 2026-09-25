@@ -55,6 +55,7 @@ class SeguimientoLocalDatasource {
         rutasImagen: actual.rutasImagen,
         syncedAt: DateTime.now(),
         projectCode: actual.projectCode,
+        remisionCode: actual.remisionCode,
       );
       await _guardarTodas(actuales);
     } catch (e) {
@@ -108,6 +109,7 @@ class SeguimientoLocalDatasource {
     // dejando la purga sin nada que borrar aunque marcarSincronizado corriera.
     'syncedAtIso': p.syncedAt?.toIso8601String(),
     'projectCode': p.projectCode,
+    'remisionCode': p.remisionCode,
   };
 
   PublicacionSeguimiento _fromJson(Map<String, dynamic> json) {
@@ -125,6 +127,7 @@ class SeguimientoLocalDatasource {
           const [],
       syncedAt: syncedIso != null ? DateTime.tryParse(syncedIso) : null,
       projectCode: (json['projectCode'] as String?) ?? '',
+      remisionCode: json['remisionCode'] as String?,
     );
   }
 

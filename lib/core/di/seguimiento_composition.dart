@@ -2,6 +2,7 @@ import 'package:skala/application/remisiones/cargar_remisiones.dart';
 import 'package:skala/application/seguimiento/cargar_adjuntos_seguimiento.dart';
 import 'package:skala/application/seguimiento/cargar_publicaciones_seguimiento.dart';
 import 'package:skala/application/seguimiento/cargar_seguimientos_obra.dart';
+import 'package:skala/application/seguimiento/cargar_seguimientos_remision.dart';
 import 'package:skala/application/seguimiento/guardar_publicacion_seguimiento.dart';
 import 'package:skala/application/seguimiento/purgar_publicaciones_completadas.dart';
 import 'package:skala/core/di/core_singletons_composition.dart';
@@ -38,6 +39,9 @@ SeguimientoController createSeguimientoController({
     cargarPublicaciones: cargarPublicaciones,
     guardarPublicacion: guardarPublicacion,
     cargarSeguimientosObra: CargarSeguimientosObraUseCase(
+      _seguimientoObraRepository,
+    ),
+    cargarSeguimientosRemision: CargarSeguimientosRemisionUseCase(
       _seguimientoObraRepository,
     ),
     cargarAdjuntosSeguimiento: CargarAdjuntosSeguimientoUseCase(

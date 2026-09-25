@@ -12,7 +12,6 @@ class SeguimientoRemoteDatasource {
   }) : _sessionStore = sessionStore,
        _apiClient = apiClient ?? ApiClient();
 
-  // Fix: el backend solo maneja comentarios (tipo 1) en este endpoint.
   static const int _trackingTypeComment = 1;
   static const String _imageDataUriPrefix = 'data:image/jpeg;base64,';
 
@@ -23,16 +22,21 @@ class SeguimientoRemoteDatasource {
     required String projectCode,
     required String description,
     required List<SeguimientoAttachment> attachments,
+    // Fix: si viene, el seguimiento se registra en la remisión (no en la obra).
+    String? remisionCode,
   }) async {
     final token = ApiClient.requireToken(_sessionStore);
+    final remision = remisionCode?.trim() ?? '';
+    final obra = projectCode.trim();
 
-    if (projectCode.trim().isEmpty) {
-      throw const ValidationException('La publicación no tiene obra asociada');
-    }
-    if (description.trim().isEmpty && attachments.isEmpty) {
+    if (remision.isEmpty && obra.isEmpty) {
       throw const ValidationException(
-        'La publicación debe tener texto o al menos una imagen',
+        'La publicación no tiene obra ni remisión asociada',
       );
+    }
+    // Fix: el backend exige descripcion aunque haya adjuntos.
+    if (description.trim().isEmpty) {
+      throw const ValidationException('La descripción es obligatoria');
     }
 
     // Fix: contrato real del backend para subir seguimientos.
@@ -43,7 +47,11 @@ class SeguimientoRemoteDatasource {
         uri,
         token: token,
         body: {
-          'codigo_obra': projectCode.trim(),
+          // Fix: el backend pide código de obra O de remisión, no ambos.
+          if (remision.isNotEmpty)
+            'codigo_remision': remision
+          else
+            'codigo_obra': obra,
           'tipo_seguimiento': _trackingTypeComment,
           'descripcion': description,
           'adjuntos': [
@@ -75,12 +83,19 @@ class SeguimientoRemoteDatasource {
     try {
       final decoded = jsonDecode(body);
       if (decoded is Map<String, dynamic>) {
+        final errors = decoded['errors'];
+        if (errors is Map) {
+          for (final messages in errors.values) {
+            if (messages is List && messages.isNotEmpty) {
+              final first = '${messages.first}'.trim();
+              if (first.isNotEmpty) return first;
+            }
+          }
+        }
         final message = decoded['message'];
         if (message is String && message.isNotEmpty) return message;
       }
-    } catch (_) {
-      // Cuerpo no era JSON válido; se usa el mensaje genérico de abajo.
-    }
+    } catch (_) {}
     return 'Error de validación al enviar la publicación';
   }
 }

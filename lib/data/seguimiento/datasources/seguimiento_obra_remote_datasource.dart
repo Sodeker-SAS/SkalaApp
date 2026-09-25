@@ -19,17 +19,35 @@ class SeguimientoObraRemoteDatasource {
   final AuthSessionStore _sessionStore;
   final ApiClient _apiClient;
 
-  Future<List<SeguimientoObra>> fetchByProject(String projectCode) async {
+  Future<List<SeguimientoObra>> fetchByProject(String projectCode) {
+    return _fetchList({
+      'codigo_obra': projectCode,
+      'origen': 'obra',
+    }, 'Error de red cargando seguimientos de la obra');
+  }
+
+  // Fix: seguimientos de una remisión (?codigo_remision=).
+  Future<List<SeguimientoObra>> fetchByRemision(String remisionCode) {
+    return _fetchList({
+      'codigo_remision': remisionCode,
+    }, 'Error de red cargando seguimientos de la remisión');
+  }
+
+  // Fix: obra y remisión usan el mismo endpoint; solo cambia el filtro.
+  Future<List<SeguimientoObra>> _fetchList(
+    Map<String, String> queryParameters,
+    String logMessage,
+  ) async {
     final token = ApiClient.requireToken(_sessionStore);
     final uri = _apiClient.resolve(
       '/api/v1/seguimientos/instalacion',
-      queryParameters: {'codigo_obra': projectCode},
+      queryParameters: queryParameters,
     );
 
     return _apiClient.send(
       request: () => _apiClient.get(uri, token: token),
       logTag: 'Seguimiento',
-      logMessage: 'Error de red cargando seguimientos de la obra',
+      logMessage: logMessage,
       onResponse: (response) => _readData(
         response,
         'seguimientos',

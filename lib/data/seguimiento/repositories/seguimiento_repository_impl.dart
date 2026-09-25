@@ -39,6 +39,7 @@ class SeguimientoRepositoryImpl implements SeguimientoRepository {
       projectCode: publicacion.projectCode,
       description: publicacion.texto,
       attachments: attachments,
+      remisionCode: publicacion.remisionCode,
     );
     await _local.marcarSincronizado(publicacion.id);
   }

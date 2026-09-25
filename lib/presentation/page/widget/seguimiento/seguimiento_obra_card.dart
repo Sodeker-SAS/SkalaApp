@@ -114,6 +114,24 @@ class _SeguimientoObraCardState extends State<SeguimientoObraCard> {
               const SizedBox(height: 10),
               _AdjuntosSeguimiento(future: adjuntos),
             ],
+            if (seguimiento.isFromRemision &&
+                !widget.controller.esContextoRemision) ...[
+              const SizedBox(height: 8),
+              Chip(
+                visualDensity: VisualDensity.compact,
+                avatar: Icon(
+                  Icons.description_outlined,
+                  size: 16,
+                  color: AppColors.secondary,
+                ),
+                label: Text(
+                  'Remisión Nº ${seguimiento.remisionCode}',
+                  style: TextStyle(
+                    fontSize: AppFontSizes.caption * context.fontScale,
+                  ),
+                ),
+              ),
+            ],
           ],
         ),
       ),
