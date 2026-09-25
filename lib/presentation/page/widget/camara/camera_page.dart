@@ -4,6 +4,7 @@ import 'package:flutter/services.dart';
 import 'package:skala/core/logging/app_logger.dart';
 import 'package:skala/presentation/page/widget/camara/camara_cinculo_conrtol.dart';
 import 'package:skala/presentation/page/widget/camara/camara_shutter_button.dart';
+import 'package:skala/presentation/widgets/status_overlay_visibility.dart';
 
 /// Fix: cámara embebida en Flutter; no usa la cámara del sistema (evita salir/reiniciar la app).
 Future<String?> openSeguimientoCamera(BuildContext context) {
@@ -37,6 +38,8 @@ class _SeguimientoCameraPageState extends State<SeguimientoCameraPage> {
     super.initState();
     // Fix: UI full-bleed como el mock; barras del sistema claras sobre el preview.
     SystemChrome.setEnabledSystemUIMode(SystemUiMode.edgeToEdge);
+    // Fix: sin píldora wifi + campana sobre el preview de la cámara.
+    StatusOverlayVisibility.instance.requestHide();
     _inicializarCamara();
   }
 
@@ -159,6 +162,7 @@ class _SeguimientoCameraPageState extends State<SeguimientoCameraPage> {
 
   @override
   void dispose() {
+    StatusOverlayVisibility.instance.releaseHide();
     _controller?.dispose();
     super.dispose();
   }

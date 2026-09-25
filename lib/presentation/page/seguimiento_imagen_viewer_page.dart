@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:skala/presentation/widgets/seguimiento_imagen.dart';
 import 'package:flutter/services.dart';
+import 'package:skala/presentation/widgets/status_overlay_visibility.dart';
 
 /// Fix: visor a pantalla completa con zoom y swipe entre fotos del post.
 Future<void> openSeguimientoImagenViewer(
@@ -47,10 +48,12 @@ class _SeguimientoImagenViewerPageState
     super.initState();
     _indice = widget.indiceInicial.clamp(0, widget.rutas.length - 1);
     _pageController = PageController(initialPage: _indice);
+    StatusOverlayVisibility.instance.requestHide();
   }
 
   @override
   void dispose() {
+    StatusOverlayVisibility.instance.releaseHide();
     _pageController.dispose();
     super.dispose();
   }
@@ -104,9 +107,9 @@ class _SeguimientoImagenViewerPageState
             // Fix: X circular arriba a la derecha como en el mock de Novedades.
             SafeArea(
               child: Align(
-                alignment: Alignment.topRight,
+                alignment: Alignment.topLeft,
                 child: Padding(
-                  padding: const EdgeInsets.all(12),
+                  padding: const EdgeInsets.only(left: 8, top: 48),
                   child: _CirculoControl(
                     icon: Icons.close,
                     onTap: () => Navigator.of(context).pop(),
