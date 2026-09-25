@@ -10,6 +10,7 @@ import 'package:skala/core/logging/app_logger.dart';
 import 'package:skala/domain/entities/remision.dart';
 import 'package:skala/domain/entities/seguimiento/publicacion_seguimiento.dart';
 import 'package:skala/domain/entities/seguimiento/seguimiento_adjunto.dart';
+import 'package:skala/domain/entities/seguimiento/seguimiento_image_source.dart';
 import 'package:skala/domain/entities/seguimiento/seguimiento_obra.dart';
 import 'package:skala/presentation/controller/seguimiento_remoto_feed.dart';
 
@@ -54,6 +55,8 @@ class SeguimientoController extends ChangeNotifier {
   // Fix: varias fotos pendientes; la cámara in-app agrega a la lista.
   final List<String> imagenesAdjuntas = [];
 
+  final Map<String, SeguimientoImageSource> _imageSourceByPath = {};
+
   bool cargandoPublicaciones = false;
   bool cargandoRemisiones = false;
   bool publicando = false;
@@ -85,9 +88,7 @@ class SeguimientoController extends ChangeNotifier {
         // Fix: solo pendientes publicadas en esta remisión; las enviadas ya
         // vienen del backend (?codigo_remision=) y se duplicarían.
         publicaciones = locales
-            .where(
-              (p) => p.syncedAt == null && p.remisionCode == _remisionCode,
-            )
+            .where((p) => p.syncedAt == null && p.remisionCode == _remisionCode)
             .toList();
       } else if (usaSeguimientosRemotos) {
         publicaciones = locales
@@ -147,7 +148,10 @@ class SeguimientoController extends ChangeNotifier {
         codigosRemision: codigos,
         fecha: DateTime.now(),
         rutasImagen: imagenes,
-        // Fix: codigo_obra = obra abierta (obra.referencia).
+        imageSources: [
+          for (final ruta in imagenes)
+            _imageSourceByPath[ruta] ?? SeguimientoImageSource.gallery,
+        ],
         projectCode: _projectCode,
         remisionCode: esContextoRemision ? _remisionCode : null,
       );
@@ -155,6 +159,8 @@ class SeguimientoController extends ChangeNotifier {
       borradorController.clear();
       remisionesAdjuntas.clear();
       imagenesAdjuntas.clear();
+      _imageSourceByPath.clear();
+      await cargarPublicaciones();
       await cargarPublicaciones();
     } on AppException catch (e, st) {
       AppLogger.instance.error(
@@ -190,19 +196,24 @@ class SeguimientoController extends ChangeNotifier {
     return const [];
   }
 
-  // Fix: acumulá fotos para grilla 2x2; no reemplazar la anterior.
-  void asignarImagenAdjunta(String rutaLocal) {
+  void asignarImagenAdjunta(
+    String rutaLocal, {
+    SeguimientoImageSource source = SeguimientoImageSource.gallery,
+  }) {
     imagenesAdjuntas.add(rutaLocal);
+    _imageSourceByPath[rutaLocal] = source;
     notifyListeners();
   }
 
   void quitarImagenAdjunta(String rutaLocal) {
     imagenesAdjuntas.remove(rutaLocal);
+    _imageSourceByPath.remove(rutaLocal);
     notifyListeners();
   }
 
   void quitarTodasImagenesAdjuntas() {
     imagenesAdjuntas.clear();
+    _imageSourceByPath.clear();
     notifyListeners();
   }
 

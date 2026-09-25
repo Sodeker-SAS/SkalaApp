@@ -83,6 +83,10 @@ class GuardarPublicacionSeguimientoUseCase {
   ) async {
     final result = <SeguimientoAttachment>[];
     final paths = publicacion.rutasImagen;
+    // Fix: código del nombre = remisión donde se publicó; si no, la obra.
+    final code = publicacion.isFromRemision
+        ? publicacion.remisionCode!.trim()
+        : publicacion.projectCode.trim();
     for (var index = 0; index < paths.length; index++) {
       final path = paths[index];
       try {
@@ -90,7 +94,12 @@ class GuardarPublicacionSeguimientoUseCase {
         final compressed = SeguimientoImageCompressor.comprimir(bytes);
         result.add(
           SeguimientoAttachment(
-            fileName: buildSeguimientoAttachmentName(publicacion.id, index),
+            fileName: buildSeguimientoAttachmentName(
+              code: code,
+              source: publicacion.imageSourceAt(index),
+              publicacionId: publicacion.id,
+              index: index,
+            ),
             base64Content: base64Encode(compressed),
           ),
         );
@@ -124,6 +133,8 @@ class GuardarPublicacionSeguimientoUseCase {
       syncedAt: publicacion.syncedAt,
       projectCode: publicacion.projectCode,
       remisionCode: publicacion.remisionCode,
+      // Fix: sin esto, publicaciones solo con fotos perdían el origen (todo "galeria").
+      imageSources: publicacion.imageSources,
     );
   }
 }

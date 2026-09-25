@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:skala/core/build_context_extension.dart';
+import 'package:skala/domain/entities/seguimiento/seguimiento_image_source.dart';
 import 'package:skala/presentation/controller/seguimiento_controller.dart';
 import 'package:skala/presentation/page/widget/camara/camera_page.dart';
 import 'package:skala/presentation/theme/app_color.dart';
@@ -98,7 +99,10 @@ class AdjuntarSeguimientoSheet extends StatelessWidget {
                   final rutas = await pickSeguimientoImagenesDesdeGaleria();
                   if (rutas.isEmpty || !hostContext.mounted) return;
                   for (final ruta in rutas) {
-                    controller.asignarImagenAdjunta(ruta);
+                    controller.asignarImagenAdjunta(
+                      ruta,
+                      source: SeguimientoImageSource.gallery,
+                    );
                   }
                 },
               ),
@@ -112,7 +116,10 @@ class AdjuntarSeguimientoSheet extends StatelessWidget {
                   // Fix: cámara in-app (package camera); evita Activity del sistema que cierra la app.
                   final ruta = await openSeguimientoCamera(hostContext);
                   if (ruta == null || !hostContext.mounted) return;
-                  controller.asignarImagenAdjunta(ruta);
+                  controller.asignarImagenAdjunta(
+                    ruta,
+                    source: SeguimientoImageSource.camera,
+                  );
                 },
               ),
               if (mostrarOpcionRemisiones)

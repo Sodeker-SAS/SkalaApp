@@ -153,7 +153,11 @@ class SeguimientoComposerPage extends StatelessWidget {
                 IconButton(
                   onPressed: controller.publicando
                       ? null
-                      : controller.publicarSeguimiento,
+                      : () {
+                          // Fix: ocultar el teclado al enviar el seguimiento.
+                          FocusManager.instance.primaryFocus?.unfocus();
+                          controller.publicarSeguimiento();
+                        },
                   icon: Icon(Icons.send, color: AppColors.secondary),
                   tooltip: 'Enviar',
                 ),

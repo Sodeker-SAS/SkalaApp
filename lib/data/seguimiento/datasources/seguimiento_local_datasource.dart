@@ -5,6 +5,7 @@ import 'dart:typed_data';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:skala/core/error/app_exception.dart';
 import 'package:skala/domain/entities/seguimiento/publicacion_seguimiento.dart';
+import 'package:skala/domain/entities/seguimiento/seguimiento_image_source.dart';
 
 class SeguimientoLocalDatasource {
   static const String _key = 'seguimiento_publicaciones';
@@ -56,6 +57,7 @@ class SeguimientoLocalDatasource {
         syncedAt: DateTime.now(),
         projectCode: actual.projectCode,
         remisionCode: actual.remisionCode,
+        imageSources: actual.imageSources,
       );
       await _guardarTodas(actuales);
     } catch (e) {
@@ -110,6 +112,8 @@ class SeguimientoLocalDatasource {
     'syncedAtIso': p.syncedAt?.toIso8601String(),
     'projectCode': p.projectCode,
     'remisionCode': p.remisionCode,
+    // Fix: origen de cada foto (gallery/camera) alineado con rutasImagen.
+    'imageSources': p.imageSources.map((source) => source.name).toList(),
   };
 
   PublicacionSeguimiento _fromJson(Map<String, dynamic> json) {
@@ -128,6 +132,11 @@ class SeguimientoLocalDatasource {
       syncedAt: syncedIso != null ? DateTime.tryParse(syncedIso) : null,
       projectCode: (json['projectCode'] as String?) ?? '',
       remisionCode: json['remisionCode'] as String?,
+      imageSources:
+          (json['imageSources'] as List?)
+              ?.map((name) => SeguimientoImageSource.fromName('$name'))
+              .toList() ??
+          const [],
     );
   }
 

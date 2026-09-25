@@ -1,3 +1,5 @@
+import 'package:skala/domain/entities/seguimiento/seguimiento_image_source.dart';
+
 class PublicacionSeguimiento {
   const PublicacionSeguimiento({
     required this.id,
@@ -8,6 +10,7 @@ class PublicacionSeguimiento {
     this.syncedAt,
     this.projectCode = '',
     this.remisionCode,
+    this.imageSources = const [],
   });
 
   final String id;
@@ -18,6 +21,7 @@ class PublicacionSeguimiento {
   final DateTime? syncedAt;
   final String projectCode;
   final String? remisionCode;
+  final List<SeguimientoImageSource> imageSources;
 
   bool perteneceARemision(String codigoRemision) {
     return codigosRemision.contains(codigoRemision);
@@ -26,4 +30,10 @@ class PublicacionSeguimiento {
   bool get tieneImagenes => rutasImagen.isNotEmpty;
 
   bool get isFromRemision => remisionCode != null && remisionCode!.isNotEmpty;
+
+  SeguimientoImageSource imageSourceAt(int index) {
+    return index < imageSources.length
+        ? imageSources[index]
+        : SeguimientoImageSource.gallery;
+  }
 }
