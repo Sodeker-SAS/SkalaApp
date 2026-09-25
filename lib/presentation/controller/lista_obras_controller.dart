@@ -10,20 +10,17 @@ import 'package:skala/domain/entities/estado_obra.dart';
 
 class ListaObrasController extends ChangeNotifier {
   final TextEditingController buscarcontroller = TextEditingController();
-  // Fix: controller dedicado para mostrar la fecha como texto del campo.
   final TextEditingController fechaController = TextEditingController();
 
   List<Obra>? obras;
 
   bool busy = false;
-  // Fix: filtro por estado API (CREADO/RADICADO), ya no int.
   String? _estadoObraFiltro;
   EstadoObra? get estadoSeleccionado => _estadoObraFiltro == null
       ? null
       : EstadoObra.fromApiEstado(_estadoObraFiltro!);
   String? errorMessage;
 
-  // Fix: scroll infinito de a pageSize; filtra sobre todas y solo expone la ventana visible.
   int _visibleCount = CargarObrasUseCase.pageSize;
   bool _loadMoreLocked = false;
 
@@ -33,9 +30,6 @@ class ListaObrasController extends ChangeNotifier {
   final CargarObrasUseCase _cargarObras;
   final ContarRemisionesPendientesUseCase _contarPendientes;
 
-  // Fix: indicador "N por recibir" bajo demanda por card visible; no filtra
-  // la lista ni bloquea nada, solo decora una vez resuelto (o queda sin
-  // badge si la consulta falla, sin reintentos ni impacto en el listado).
   final Map<String, int> _pendientesPorObra = {};
   final Set<String> _cargandoPendientes = {};
 
@@ -43,6 +37,13 @@ class ListaObrasController extends ChangeNotifier {
 
   Future<void> cargarPendientes(Obra obra) async {
     final referencia = obra.referencia;
+    if (obra.totalRemisiones == 0) {
+      if (_pendientesPorObra[referencia] != 0) {
+        _pendientesPorObra[referencia] = 0;
+        notifyListeners();
+      }
+      return;
+    }
     if (referencia.isEmpty ||
         _pendientesPorObra.containsKey(referencia) ||
         _cargandoPendientes.contains(referencia)) {
@@ -69,7 +70,6 @@ class ListaObrasController extends ChangeNotifier {
 
   List<Obra> get _filtradasCompletas {
     final todas = obras ?? [];
-    // Fix: el hint dice "Buscar obra" pero solo filtraba dirección/referencia, no el nombre.
     final termino = normalizeDisplayText(buscarcontroller.text);
 
     bool mismaFecha(DateTime a, DateTime b) {
@@ -77,10 +77,10 @@ class ListaObrasController extends ChangeNotifier {
     }
 
     Iterable<Obra> resultado = todas;
-    // Fix: anuladas/finalizadas quedan ocultas salvo que se busquen por texto.
     if (termino.isEmpty) {
       resultado = resultado.where(
         (obra) =>
+            obra.totalRemisiones > 0 &&
             obra.estado.toUpperCase() != EstadoObra.anulado.code &&
             obra.estado.toUpperCase() != EstadoObra.finalizado.code,
       );
@@ -133,7 +133,6 @@ class ListaObrasController extends ChangeNotifier {
     );
     if (_visibleCount == antes) return;
 
-    // Fix: un burst de ScrollNotification no debe volcar todas las páginas de una.
     _loadMoreLocked = true;
     AppLogger.instance.info(
       'Obras loadMore: visible=$_visibleCount / $totalFiltradas',
@@ -145,9 +144,7 @@ class ListaObrasController extends ChangeNotifier {
     });
   }
 
-  // Fix: filtro por estado en capa presentation/controller; la UI solo delega el toggle.
   void setEstadosSeleccionados(EstadoObra? estados) {
-    // Fix: null o TODAS = sin filtro; resto guarda apiValue string.
     final valor = estados?.code;
     _estadoObraFiltro = (valor == null || valor.isEmpty)
         ? null
@@ -162,7 +159,6 @@ class ListaObrasController extends ChangeNotifier {
 
   Future<void> cargarObras() async {
     busy = true;
-    // Fix: limpia error previo; si falla, obras null + errorMessage (no spinner eterno).
     errorMessage = null;
     _resetPagina();
     notifyListeners();
