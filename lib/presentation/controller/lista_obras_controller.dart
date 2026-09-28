@@ -1,6 +1,5 @@
-import 'package:flutter/material.dart';
+import 'package:flutter/widgets.dart';
 import 'package:skala/application/obras/cargar_obras.dart';
-import 'package:skala/application/remisiones/contar_remisiones_pendientes.dart';
 import 'package:skala/core/error/app_exception.dart';
 import 'package:skala/core/error/error_mapper.dart';
 import 'package:skala/core/logging/app_logger.dart';
@@ -24,47 +23,14 @@ class ListaObrasController extends ChangeNotifier {
   int _visibleCount = CargarObrasUseCase.pageSize;
   bool _loadMoreLocked = false;
 
-  ListaObrasController(this._cargarObras, this._contarPendientes) {
+  ListaObrasController(this._cargarObras) {
     buscarcontroller.addListener(_onBusquedaChanged);
   }
   final CargarObrasUseCase _cargarObras;
-  final ContarRemisionesPendientesUseCase _contarPendientes;
 
-  final Map<String, int> _pendientesPorObra = {};
-  final Set<String> _cargandoPendientes = {};
-
-  int? pendientesDe(Obra obra) => _pendientesPorObra[obra.referencia];
-
-  Future<void> cargarPendientes(Obra obra) async {
-    final referencia = obra.referencia;
-    if (obra.totalRemisiones == 0) {
-      if (_pendientesPorObra[referencia] != 0) {
-        _pendientesPorObra[referencia] = 0;
-        notifyListeners();
-      }
-      return;
-    }
-    if (referencia.isEmpty ||
-        _pendientesPorObra.containsKey(referencia) ||
-        _cargandoPendientes.contains(referencia)) {
-      return;
-    }
-    _cargandoPendientes.add(referencia);
-    try {
-      final total = await _contarPendientes(consecutivoObra: referencia);
-      _pendientesPorObra[referencia] = total;
-      notifyListeners();
-    } catch (e, st) {
-      AppLogger.instance.error(
-        'Error al contar pendientes de la obra $referencia',
-        error: e,
-        stackTrace: st,
-        tag: 'Obras',
-      );
-    } finally {
-      _cargandoPendientes.remove(referencia);
-    }
-  }
+  // Fix: el endpoint de obras ya trae los pendientes en total_remisiones;
+  // antes se descargaban las remisiones de cada obra solo para contarlas.
+  int pendientesDe(Obra obra) => obra.totalRemisiones;
 
   int get totalObras => obras?.length ?? 0;
 

@@ -39,10 +39,7 @@ ListaObrasController createListaObrasController() {
     ensureRemoteSession,
   );
   final cargarObras = CargarObrasUseCase(repository);
-  final contarPendientes = ContarRemisionesPendientesUseCase(
-    createRemisionRepository(),
-  );
-  return ListaObrasController(cargarObras, contarPendientes);
+  return ListaObrasController(cargarObras);
 }
 
 ListadoRemisionController createListadoRemisionController() {
