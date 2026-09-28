@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:go_router/go_router.dart';
-import 'package:skala/core/di/remisiones_composition.dart';
 import 'package:skala/domain/entities/estado_remision.dart';
 import 'package:skala/domain/entities/obra.dart';
 import 'package:skala/presentation/controller/lista_remision_controller.dart';
@@ -9,9 +8,9 @@ import 'package:skala/presentation/controller/listado_remisiones_obra_controller
 import 'package:skala/presentation/page/widget/seguimiento/seguimiento_page.dart';
 import 'package:skala/presentation/page/widget/tab_obras/tab_faltatantes.dart';
 import 'package:skala/presentation/page/widget/tab_obras/tab_instalar.dart';
+import 'package:skala/presentation/page/widget/tab_obras/tab_obras_name.dart';
 import 'package:skala/presentation/theme/app_border_radius.dart';
 import 'package:skala/presentation/theme/app_color.dart';
-import 'package:skala/presentation/theme/app_text_style.dart';
 import 'package:skala/presentation/theme/busqueda_input_decoration.dart';
 import 'package:skala/presentation/widgets/remision_header.dart';
 
@@ -23,22 +22,27 @@ const _tabObrasInstalarIndex = 1;
 const _tabObrasSeguimientoIndex = 2;
 
 class TabObrasPage extends StatefulWidget {
-  const TabObrasPage({super.key, required this.obra});
+  const TabObrasPage({
+    super.key,
+    required this.obra,
+    required this.controller,
+    required this.instalarController,
+  });
 
   final Obra obra;
+  // Refactor: P3-10 — los controllers llegan desde TabObrasScope.
+  final ListadoRemisionController controller;
+  final ListadoRemisionesObraController instalarController;
 
   @override
   State<TabObrasPage> createState() => _TabObrasPageState();
 }
 
 class _TabObrasPageState extends State<TabObrasPage> {
-  // Fix: controller vive acá para que el badge del tab "Recibir" use el
-  // mismo dato (en tránsito) que ve TabFaltatantes, sin cargar dos veces.
-  late final ListadoRemisionController _controller =
-      createListadoRemisionController();
+  ListadoRemisionController get _controller => widget.controller;
 
-  late final ListadoRemisionesObraController _instalarController =
-      createListadoRemisionesObraController();
+  ListadoRemisionesObraController get _instalarController =>
+      widget.instalarController;
 
   TabController? _tabController;
 
@@ -78,8 +82,6 @@ class _TabObrasPageState extends State<TabObrasPage> {
   @override
   void dispose() {
     _tabController?.removeListener(_onTabChanged);
-    _controller.dispose();
-    _instalarController.dispose();
     super.dispose();
   }
 
@@ -180,18 +182,18 @@ class _TabObrasPageState extends State<TabObrasPage> {
                               ),
                               splashFactory: NoSplash.splashFactory,
                               tabs: [
-                                _TabLabel(
+                                TabLabel(
                                   icon: Icons.move_to_inbox_outlined,
                                   label: 'Recibir',
                                   badgeCount: badgeCount > 0
                                       ? badgeCount
                                       : null,
                                 ),
-                                _TabLabel(
+                                TabLabel(
                                   icon: Icons.build_outlined,
                                   label: 'Instalar',
                                 ),
-                                _TabLabel(
+                                TabLabel(
                                   icon: Icons.message,
                                   label: 'Seguimientos',
                                 ),
@@ -229,8 +231,6 @@ class _TabObrasPageState extends State<TabObrasPage> {
                                 ),
                               ),
                             ],
-                            // Fix: botones de filtro por avance ocultos en Instalar;
-                            // filtroAvance queda en null (TODOS).
                           ],
                         ),
                       ),
@@ -241,48 +241,6 @@ class _TabObrasPageState extends State<TabObrasPage> {
             );
           },
         ),
-      ),
-    );
-  }
-}
-
-class _TabLabel extends StatelessWidget {
-  const _TabLabel({required this.icon, required this.label, this.badgeCount});
-
-  final IconData icon;
-  final String label;
-  final int? badgeCount;
-
-  @override
-  Widget build(BuildContext context) {
-    return Tab(
-      height: 40,
-      child: Row(
-        mainAxisAlignment: MainAxisAlignment.center,
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Icon(icon, size: 15),
-          SizedBox(width: 6),
-          Text(label, style: TextStyle(fontSize: AppFontSizes.caption)),
-          if (badgeCount != null) ...[
-            const SizedBox(width: 6),
-            Container(
-              padding: EdgeInsets.symmetric(horizontal: 6, vertical: 2),
-              decoration: BoxDecoration(
-                color: AppColors.danger,
-                borderRadius: BorderRadius.circular(10),
-              ),
-              child: Text(
-                '$badgeCount',
-                style: TextStyle(
-                  color: Colors.white,
-                  fontSize: AppFontSizes.caption,
-                  fontWeight: FontWeight.w700,
-                ),
-              ),
-            ),
-          ],
-        ],
       ),
     );
   }
