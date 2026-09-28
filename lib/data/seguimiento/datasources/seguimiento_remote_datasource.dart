@@ -2,6 +2,7 @@ import 'dart:convert';
 
 import 'package:skala/core/auth/auth_session_store.dart';
 import 'package:skala/core/error/app_exception.dart';
+import 'package:skala/core/logging/app_logger.dart';
 import 'package:skala/core/network/api_client.dart';
 import 'package:skala/domain/entities/seguimiento/seguimiento_attachment.dart';
 
@@ -95,7 +96,12 @@ class SeguimientoRemoteDatasource {
         final message = decoded['message'];
         if (message is String && message.isNotEmpty) return message;
       }
-    } catch (_) {}
+    } catch (e) {
+      AppLogger.instance.warning(
+        'Cuerpo de error no parseable: $e',
+        tag: 'Seguimiento',
+      );
+    }
     return 'Error de validación al enviar la publicación';
   }
 }

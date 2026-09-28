@@ -2,6 +2,7 @@ import 'dart:convert';
 
 import 'package:skala/core/auth/auth_session_store.dart';
 import 'package:skala/core/error/app_exception.dart';
+import 'package:skala/core/logging/app_logger.dart';
 import 'package:skala/core/network/api_client.dart';
 
 class NoconformidadRemoteDatasource {
@@ -65,7 +66,12 @@ class NoconformidadRemoteDatasource {
         final message = decoded['message'];
         if (message is String && message.isNotEmpty) return message;
       }
-    } catch (_) {}
+    } catch (e) {
+      AppLogger.instance.warning(
+        'Cuerpo de error no parseable: $e',
+        tag: 'Noconformidad',
+      );
+    }
     return 'Error de validación al enviar la no conformidad';
   }
 }

@@ -84,7 +84,9 @@ class OnesignalPushSenderRemoteDatasource {
       if (decoded is Map<String, dynamic> && decoded['errors'] != null) {
         return decoded['errors'].toString();
       }
-    } catch (_) {}
+    } catch (e) {
+      AppLogger.instance.warning('Cuerpo de push no parseable: $e', tag: _tag);
+    }
     return '';
   }
 }
