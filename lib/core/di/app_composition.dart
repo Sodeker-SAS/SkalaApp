@@ -3,11 +3,15 @@ import 'package:skala/application/firma/enviar_firima_remision.dart';
 import 'package:skala/application/firma/guardar_firma.dart';
 import 'package:skala/application/firma/purgar_firmas_completadas.dart';
 import 'package:skala/application/instalacion/purgar_instalaciones_completadas.dart';
+import 'package:skala/application/sync/ejecutar_mantenimiento_local.dart';
 import 'package:skala/core/di/core_singletons_composition.dart';
 import 'package:skala/core/di/instalar_composition.dart';
 import 'package:skala/core/di/network_composition.dart';
+import 'package:skala/core/di/noconformidades_composition.dart';
 import 'package:skala/core/di/push_composition.dart';
 import 'package:skala/core/di/scaner_composition.dart';
+import 'package:skala/core/di/seguimiento_composition.dart';
+import 'package:skala/core/di/sync_composition.dart';
 import 'package:skala/core/di/sync_purge_composition.dart';
 import 'package:skala/domain/entities/tipo_firma_remision.dart';
 import 'package:skala/presentation/controller/firma_controller.dart';
@@ -62,6 +66,21 @@ PurgarRecepcionesCompletadasUseCase createPurgarRecepcionesCompletadas() =>
     createPurgarRecepcionesCompletadasWired(
       sessionStore: authSessionStore,
       ensureSession: ensureRemoteSession,
+    );
+
+// Refactor: auditoría 2026-09-25 (P2-2) — una sola entrada para el
+// mantenimiento local que dispara el menú.
+EjecutarMantenimientoLocalUseCase createEjecutarMantenimientoLocal() =>
+    EjecutarMantenimientoLocalUseCase(
+      syncCache: createSincronizarCacheLectura(),
+      purges: {
+        'instalación': createPurgarInstalacionesCompletadas().call,
+        'firma': createPurgarFirmasCompletadas().call,
+        'recepción': createPurgarRecepcionesCompletadas().call,
+        'seguimiento': createPurgarPublicacionesSeguimientoCompletadas().call,
+        // Fix: P2-1 — purga de NC, antes sin cablear.
+        'no conformidad': createPurgarNoconformidadesCompletadas().call,
+      },
     );
 
 FirmaController createFirmaController({

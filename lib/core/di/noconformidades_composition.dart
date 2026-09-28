@@ -2,6 +2,7 @@ import 'package:skala/application/detalle_remision/cargar_detalles_remision_deta
 import 'package:skala/application/noconformidades/buscar_noconformidad_por_codigo.dart';
 import 'package:skala/application/noconformidades/cargar_noconformidades.dart';
 import 'package:skala/application/noconformidades/guardar_noconformidad.dart';
+import 'package:skala/application/noconformidades/purgar_noconformidades_completadas.dart';
 import 'package:skala/application/remisiones/cargar_remisiones.dart';
 import 'package:skala/core/di/core_singletons_composition.dart';
 import 'package:skala/core/di/network_composition.dart';
@@ -12,15 +13,12 @@ import 'package:skala/data/noconformidades/datasources/noconformidad_local_datas
 import 'package:skala/data/noconformidades/datasources/noconformidad_remote_datasource.dart';
 import 'package:skala/data/noconformidades/repositories/noconformidad_repository_impl.dart';
 import 'package:skala/data/obras/repositories/detalles_remision_detalles_repository_impl.dart';
+import 'package:skala/domain/repositories/noconformidad_repository.dart';
 import 'package:skala/presentation/controller/noconformidades_controller.dart';
 
-NoconformidadesController createNoconformidadesController({
-  String? codigoRemision,
-  String? consecutivoObra,
-}) {
-  final detallesRepository = DetallesRemisionDetallesRepositoryImpl(
-    remisionDetalleFetchCache,
-  );
+// Refactor: auditoría 2026-09-25 (P2-1) — cableado de NC compartido entre
+// controller y purga.
+NoconformidadRepository _buildNoconformidadRepository() {
   final etiquetaRemote = EtiquetaRemoteDatasource(
     sessionStore: authSessionStore,
   );
@@ -32,13 +30,21 @@ NoconformidadesController createNoconformidadesController({
     offline: offlineModeStore,
     network: networkStatus,
   );
-  final ncLocal = NoconformidadLocalDatasource();
-  final ncRemote = NoconformidadRemoteDatasource(sessionStore: authSessionStore);
-  final ncRepository = NoconformidadRepositoryImpl(
+  return NoconformidadRepositoryImpl(
     etiquetaRepository,
-    ncLocal,
-    ncRemote,
+    NoconformidadLocalDatasource(),
+    NoconformidadRemoteDatasource(sessionStore: authSessionStore),
   );
+}
+
+NoconformidadesController createNoconformidadesController({
+  String? codigoRemision,
+  String? consecutivoObra,
+}) {
+  final detallesRepository = DetallesRemisionDetallesRepositoryImpl(
+    remisionDetalleFetchCache,
+  );
+  final ncRepository = _buildNoconformidadRepository();
   final cargar = CargarNoconformidadesUseCase(ncRepository);
   final buscar = BuscarNoconformidadPorCodigoUseCase(ncRepository);
   final cargarDetalles = CargarDetallesRemisionDetalles(detallesRepository);
@@ -55,3 +61,12 @@ NoconformidadesController createNoconformidadesController({
     consecutivoObra: consecutivoObra,
   );
 }
+
+// Fix: auditoría 2026-09-25 (P2-1) — la purga de NC existía sin cablear;
+// las NC resueltas y sincronizadas se acumulaban en SQLite.
+PurgarNoconformidadesCompletadasUseCase
+createPurgarNoconformidadesCompletadas() =>
+    PurgarNoconformidadesCompletadasUseCase(
+      _buildNoconformidadRepository(),
+      pendingSyncRepository,
+    );
