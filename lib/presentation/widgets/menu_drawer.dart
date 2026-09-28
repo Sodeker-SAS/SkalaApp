@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:skala/core/build_context_extension.dart';
 import 'package:skala/core/config/app_version.dart';
+import 'package:skala/domain/entities/user_role.dart';
 import 'package:skala/presentation/theme/app_border_radius.dart';
 import 'package:skala/presentation/theme/app_color.dart';
 import 'package:skala/presentation/theme/app_text_style.dart';
@@ -27,18 +28,12 @@ class MenuDrawer extends StatelessWidget {
       ? 'Usuario'
       : nombreUsuario!.trim();
 
-  String get _rolMostrado {
-    switch (rol?.trim().toLowerCase()) {
-      case 'admin':
-        return 'Administrador';
-      case 'instalador':
-        return 'Instalador';
-      case 'conductor':
-        return 'Conductor';
-      default:
-        return rol == null || rol!.trim().isEmpty ? 'Usuario' : rol!;
-    }
-  }
+  String get _rolMostrado => switch (UserRole.fromRaw(rol)) {
+    UserRole.admin => 'Administrador',
+    UserRole.installer => 'Instalador',
+    UserRole.driver => 'Conductor',
+    UserRole.unknown => rol == null || rol!.trim().isEmpty ? 'Usuario' : rol!,
+  };
 
   @override
   Widget build(BuildContext context) {
@@ -46,21 +41,6 @@ class MenuDrawer extends StatelessWidget {
       backgroundColor: AppColors.background,
       child: Stack(
         children: [
-          /*Positioned(
-            top: 0,
-            left: 0,
-            right: 0,
-            height: 230,
-            // Fix: cover + alignment bottom recorta el cielo vacío de la foto y
-            // deja visible la parte del edificio (antes fitWidth mostraba de más).
-            child: ClipRect(
-              child: Image.asset(
-                'assets/fondo_blanco.png',
-                fit: BoxFit.cover,
-                alignment: Alignment.bottomCenter,
-              ),
-            ),
-          ),*/
           SafeArea(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,

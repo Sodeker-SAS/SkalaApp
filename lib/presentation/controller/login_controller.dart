@@ -1,23 +1,20 @@
 import 'package:flutter/material.dart';
 import 'package:skala/application/auth/iniciar_sesion.dart';
-import 'package:skala/application/auth/obtener_sesion_guardada.dart';
+import 'package:skala/application/auth/reutilizar_sesion_vigente.dart';
 import 'package:skala/application/push/link_push_user.dart';
 import 'package:skala/core/error/app_exception.dart';
 import 'package:skala/core/error/error_mapper.dart';
 import 'package:skala/core/logging/app_logger.dart';
-import 'package:skala/core/auth/auth_session_store.dart';
 
 class LoginController extends ChangeNotifier {
   LoginController(
     this._iniciarSesion,
-    this._obtenerSesionGuardada,
-    this._sessionStore,
+    this._reuseValidSession,
     this._linkPushUser,
   );
 
   final IniciarSesionUseCase _iniciarSesion;
-  final ObtenerSesionGuardadaUseCase _obtenerSesionGuardada;
-  final AuthSessionStore _sessionStore;
+  final ReutilizarSesionVigenteUseCase _reuseValidSession;
   final LinkPushUserUseCase _linkPushUser;
 
   final TextEditingController usuarioController = TextEditingController();
@@ -48,13 +45,11 @@ class LoginController extends ChangeNotifier {
     notifyListeners();
 
     try {
-      // Fix: si el token sigue vigente, no pedir otro al API.
-      final guardada = await _obtenerSesionGuardada();
-      if (guardada != null && guardada.estaVigente) {
-        _sessionStore.setSesion(guardada);
-        await _linkPushUser(guardada);
+      final reused = await _reuseValidSession();
+      if (reused != null) {
+        await _linkPushUser(reused);
         AppLogger.instance.info(
-          'Login omitido; token vigente hasta ${guardada.expiraEn}',
+          'Login omitido; token vigente hasta ${reused.expiraEn}',
           tag: 'Auth',
         );
         return true;

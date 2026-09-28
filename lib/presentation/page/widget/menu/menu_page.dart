@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:go_router/go_router.dart';
 import 'package:skala/core/build_context_extension.dart';
+import 'package:skala/domain/entities/user_role.dart';
 import 'package:skala/presentation/theme/app_color.dart';
 import 'package:skala/presentation/theme/app_text_style.dart';
 import 'package:skala/presentation/utils/accion_escaneo.dart';
@@ -223,7 +224,7 @@ class _MenuLogo extends StatelessWidget {
 }
 
 // Fix: comparación normalizada; el rol viene tal cual lo envía el backend.
-bool _esConductor(String? rol) => rol?.trim().toLowerCase() == 'conductor';
+bool _esConductor(String? rol) => UserRole.fromRaw(rol) == UserRole.driver;
 
 List<MenuHeroItem> _menuItems(BuildContext context, String? rol) {
   if (_esConductor(rol)) {

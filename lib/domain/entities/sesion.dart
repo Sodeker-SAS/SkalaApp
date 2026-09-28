@@ -1,3 +1,5 @@
+import 'package:skala/domain/entities/user_role.dart';
+
 class Sesion {
   const Sesion({
     required this.usuario,
@@ -17,6 +19,7 @@ class Sesion {
   final String identificacion;
   final DateTime? expiraEn;
   final int? vigenciaMinutos;
+  UserRole get userRole => UserRole.fromRaw(rol);
 
   // Fix: margen 30s para renovar antes de que el Bearer falle en el API.
   bool get estaVigente {
