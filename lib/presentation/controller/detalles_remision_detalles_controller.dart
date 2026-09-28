@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:flutter/widgets.dart';
 import 'package:skala/application/detalle_remision/enviar_recepcion_remision.dart';
 import 'package:skala/application/detalle_remision/obtener_recepcion_local.dart';
 import 'package:skala/application/detalle_remision/validar_firma_remision.dart';
@@ -9,7 +9,6 @@ import 'package:skala/core/text/display_text_normalizer.dart';
 import 'package:skala/domain/entities/detalles_remision/detalles_remision_detalles.dart';
 import 'package:skala/domain/entities/recepcion_registrada.dart';
 import 'package:skala/domain/entities/recibido_estado.dart';
-import 'package:skala/presentation/utils/recibido_estado_color_utils.dart';
 
 class DetallesRemisionDetallesController extends ChangeNotifier {
   DetallesRemisionDetallesController(
@@ -237,12 +236,6 @@ class DetallesRemisionDetallesController extends ChangeNotifier {
     return _validarFirmaRemision.evaluarRecibido(
       recibidoDe(op),
       cantidadEsperada,
-    );
-  }
-
-  Color colorCantidadButton(String op, int cantidadEsperada) {
-    return RecibidoEstadoColorUtils.colorDe(
-      estadoRecibido(op, cantidadEsperada),
     );
   }
 

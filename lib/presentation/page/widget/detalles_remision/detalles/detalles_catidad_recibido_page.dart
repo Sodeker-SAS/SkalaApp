@@ -4,6 +4,7 @@ import 'package:skala/presentation/controller/detalles_remision_detalles_control
 import 'package:skala/presentation/theme/app_border_radius.dart';
 import 'package:skala/presentation/theme/app_color.dart';
 import 'package:skala/presentation/theme/app_text_style.dart';
+import 'package:skala/presentation/utils/recibido_estado_color_utils.dart';
 
 const _cantidadHabilitado = true;
 
@@ -103,18 +104,20 @@ class _DetallesCatidadRecibidoPageState
             ListenableBuilder(
               listenable: widget.detallesController,
               builder: (context, _) {
+                final estadoColor = RecibidoEstadoColorUtils.colorDe(
+                  widget.detallesController.estadoRecibido(
+                    widget.op,
+                    widget.cantidad,
+                  ),
+                );
                 return SizedBox(
                   width: widget.columnaAncho,
                   height: widget.controlAlto,
                   child: ElevatedButton(
                     style: ElevatedButton.styleFrom(
-                      backgroundColor: widget.detallesController
-                          .colorCantidadButton(widget.op, widget.cantidad),
+                      backgroundColor: estadoColor,
                       foregroundColor: AppColors.textWhite,
-                      // Fix: sin esto, al deshabilitar (_cantidadHabilitado)
-                      // el tema pinta el botón gris; debe conservar su color.
-                      disabledBackgroundColor: widget.detallesController
-                          .colorCantidadButton(widget.op, widget.cantidad),
+                      disabledBackgroundColor: estadoColor,
                       disabledForegroundColor: AppColors.textWhite,
                       minimumSize: Size(
                         widget.columnaAncho,
