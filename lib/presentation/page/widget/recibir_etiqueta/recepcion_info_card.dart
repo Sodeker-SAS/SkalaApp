@@ -156,10 +156,13 @@ class CantidadRecibidoRow extends StatelessWidget {
     super.key,
     required this.cantidad,
     required this.recibidoController,
+    required this.cantidadColor,
   });
 
   final int cantidad;
   final TextEditingController recibidoController;
+  // Fix: azul (vacío), verde (coincide), rojo (no coincide), igual que el detalle.
+  final Color cantidadColor;
 
   @override
   Widget build(BuildContext context) {
@@ -190,7 +193,7 @@ class CantidadRecibidoRow extends StatelessWidget {
                 height: 44,
                 child: ElevatedButton(
                   style: ElevatedButton.styleFrom(
-                    backgroundColor: AppColors.secondary,
+                    backgroundColor: cantidadColor,
                     foregroundColor: AppColors.textWhite,
                     shape: RoundedRectangleBorder(
                       borderRadius: AppBorderRadius.circular,

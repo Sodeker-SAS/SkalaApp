@@ -5,10 +5,9 @@ import 'package:skala/application/detalle_remision/validar_firma_remision.dart';
 import 'package:skala/core/error/app_exception.dart';
 import 'package:skala/core/error/error_mapper.dart';
 import 'package:skala/core/logging/app_logger.dart';
-import 'package:skala/core/text/display_text_normalizer.dart';
 import 'package:skala/domain/entities/detalles_remision/detalles_remision_detalles.dart';
-import 'package:skala/domain/entities/recepcion_registrada.dart';
 import 'package:skala/domain/entities/recibido_estado.dart';
+import 'package:skala/presentation/controller/detalles_recibido_seed.dart';
 
 class DetallesRemisionDetallesController extends ChangeNotifier {
   DetallesRemisionDetallesController(
@@ -41,7 +40,8 @@ class DetallesRemisionDetallesController extends ChangeNotifier {
 
   String recibidoDe(String op) => _recibidoPorOp[op] ?? '';
 
-  // Fix: prioriza local offline; si no hay, siembra desde GET.
+  // Fix: local solo si aún no se sincronizó (offline); si ya llegó al backend
+  // (p. ej. recepción desde la ventana de recibir), siembra desde el endpoint.
   Future<void> hydrate({
     required String codigoRemision,
     required List<DetallesRemisionDetalles> detalles,
@@ -52,11 +52,16 @@ class DetallesRemisionDetallesController extends ChangeNotifier {
 
     try {
       final local = await _obtenerRecepcionLocal(codigoRemision);
-      if (local != null && local.etiquetas.isNotEmpty) {
-        _applyRecepcionRegistrada(local);
+      final hasLocal = local != null && local.etiquetas.isNotEmpty;
+      if (hasLocal && local.syncedAt == null) {
+        final observacion = DetallesRecibidoSeed.applyRecepcion(
+          _recibidoPorOp,
+          local,
+        );
+        if (observacion != null) _observaciones = observacion;
         _recepcionLocked = true;
         AppLogger.instance.info(
-          'Recepción local cargada para $codigoRemision (locked)',
+          'Recepción local pendiente cargada para $codigoRemision (locked)',
           tag: 'Recepcion',
         );
       } else {
@@ -65,14 +70,11 @@ class DetallesRemisionDetallesController extends ChangeNotifier {
           observacionEncabezado: observacionEncabezado,
           hasTransportadorFirma: hasTransportadorFirma,
         );
+        _recepcionLocked =
+            hasLocal && DetallesRecibidoSeed.coversAllItems(local, detalles);
       }
     } on AppException catch (e, st) {
-      AppLogger.instance.error(
-        'Error leyendo recepción local',
-        error: e,
-        stackTrace: st,
-        tag: 'Recepcion',
-      );
+      _logError('Error leyendo recepción local', e, st);
       _seedFromApiDetalles(
         detalles: detalles,
         observacionEncabezado: observacionEncabezado,
@@ -84,29 +86,16 @@ class DetallesRemisionDetallesController extends ChangeNotifier {
     }
   }
 
-  void _applyRecepcionRegistrada(RecepcionRegistrada registrada) {
-    for (final etiqueta in registrada.etiquetas) {
-      final op = normalizeDisplayText(etiqueta.codigoProducto);
-      if (op.isEmpty) continue;
-      _recibidoPorOp[op] = etiqueta.cantidadRecibida.toString();
-    }
-    if (registrada.observacion.trim().isNotEmpty) {
-      _observaciones = registrada.observacion.trim();
-    }
-  }
-
   void _seedFromApiDetalles({
     required List<DetallesRemisionDetalles> detalles,
     String? observacionEncabezado,
     required bool hasTransportadorFirma,
   }) {
-    for (final item in detalles) {
-      final received = item.cantidadRecibida;
-      if (received == null) continue;
-      // Fix: 0 por defecto del API → vacío; con firma transportador mostrar 0.
-      if (received == 0 && !hasTransportadorFirma) continue;
-      _recibidoPorOp[item.op] = received.toString();
-    }
+    DetallesRecibidoSeed.seedFromApi(
+      _recibidoPorOp,
+      detalles,
+      hasTransportadorFirma: hasTransportadorFirma,
+    );
     if (observacionEncabezado != null &&
         observacionEncabezado.trim().isNotEmpty &&
         _observaciones.trim().isEmpty) {
@@ -145,21 +134,11 @@ class DetallesRemisionDetallesController extends ChangeNotifier {
       );
       return true;
     } on AppException catch (e, st) {
-      AppLogger.instance.error(
-        'Error enviando recepción',
-        error: e,
-        stackTrace: st,
-        tag: 'Recepcion',
-      );
+      _logError('Error enviando recepción', e, st);
       errorMessage = ErrorMapper.toUserMessage(e);
       return false;
     } catch (e, st) {
-      AppLogger.instance.error(
-        'Error inesperado enviando recepción',
-        error: e,
-        stackTrace: st,
-        tag: 'Recepcion',
-      );
+      _logError('Error inesperado enviando recepción', e, st);
       errorMessage = ErrorMapper.fromObject(e);
       return false;
     } finally {
@@ -244,6 +223,16 @@ class DetallesRemisionDetallesController extends ChangeNotifier {
       detalles: detalles,
       recibidoPorOp: _recibidoPorOp,
       observaciones: observaciones,
+    );
+  }
+
+  // Refactor: P3-11 — un solo punto de log de errores del controller.
+  void _logError(String message, Object error, StackTrace stackTrace) {
+    AppLogger.instance.error(
+      message,
+      error: error,
+      stackTrace: stackTrace,
+      tag: 'Recepcion',
     );
   }
 

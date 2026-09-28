@@ -7,12 +7,13 @@ import 'package:skala/presentation/controller/recibir_etiqueta_controller.dart';
 import 'package:skala/presentation/page/widget/recibir_etiqueta/recepcion_info_card.dart';
 import 'package:skala/presentation/theme/app_border_radius.dart';
 import 'package:skala/presentation/theme/app_color.dart';
-import 'package:skala/presentation/utils/etiqueta_estructura_mapper.dart';
+import 'package:skala/presentation/utils/recibido_estado_color_utils.dart';
+import 'package:skala/presentation/utils/remision_from_etiqueta.dart';
 import 'package:skala/presentation/widgets/remision_header.dart';
 
 // Fix: pantalla intermedia post-escaneo (opción "Recibir"): mismo lenguaje
 // visual del detalle de remisión (RemisionHeader + tarjetas), pero con
-// cantidad + recibido + Guardar; al guardar continúa a /instalar.
+// cantidad + recibido + Guardar; al guardar abre el detalle de la remisión.
 class RecibirEtiquetaScope extends StatefulWidget {
   const RecibirEtiquetaScope({super.key, required this.etiqueta});
 
@@ -48,9 +49,11 @@ class RecibirEtiquetaPage extends StatelessWidget {
     final ok = await controller.guardar();
     if (!context.mounted) return;
     if (ok) {
+      // Fix: recibir no implica instalar (puede tardar días); al guardar se
+      // abre el detalle de la remisión de la etiqueta.
       context.pushReplacement(
-        '/instalar',
-        extra: estructuraDesdeEtiqueta(controller.etiqueta),
+        '/info_estructura',
+        extra: remisionFromEtiqueta(controller.etiqueta),
       );
       return;
     }
@@ -119,6 +122,9 @@ class RecibirEtiquetaPage extends StatelessWidget {
                             CantidadRecibidoRow(
                               cantidad: etiqueta.cantidad,
                               recibidoController: controller.recibidoController,
+                              cantidadColor: RecibidoEstadoColorUtils.colorDe(
+                                controller.recibidoEstado,
+                              ),
                             ),
                             if (controller.errorMessage != null) ...[
                               const SizedBox(height: 12),

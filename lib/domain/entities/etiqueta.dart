@@ -71,4 +71,8 @@ class Etiqueta {
       fechaRecepcion: fechaRecepcion,
     );
   }
+
+  // Fix: fecha_recepcion puede venir aunque la cantidad sea 0; solo cuenta
+  // como recibida si ya tiene cantidad registrada.
+  bool get isReceived => (cantidadRecibida ?? 0) > 0;
 }

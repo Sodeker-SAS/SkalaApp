@@ -1,15 +1,21 @@
-import 'package:flutter/material.dart';
+import 'package:flutter/widgets.dart';
 import 'package:skala/application/etiquetas/enviar_recepcion_etiqueta.dart';
 import 'package:skala/core/error/app_exception.dart';
 import 'package:skala/core/error/error_mapper.dart';
 import 'package:skala/core/logging/app_logger.dart';
 import 'package:skala/domain/entities/etiqueta.dart';
+import 'package:skala/domain/entities/recibido_estado.dart';
+import 'package:skala/domain/services/recibido_remision_reglas.dart';
 
 class RecibirEtiquetaController extends ChangeNotifier {
+  // Fix: campo en blanco si aún no hay cantidad recibida (antes mostraba 0).
   RecibirEtiquetaController(this._enviarRecepcion, this.etiqueta)
     : recibidoController = TextEditingController(
-        text: (etiqueta.cantidadRecibida ?? etiqueta.cantidad).toString(),
-      );
+        text: etiqueta.isReceived ? etiqueta.cantidadRecibida.toString() : '',
+      ) {
+    // Fix: recalcula el color del botón CANTIDAD mientras se escribe.
+    recibidoController.addListener(notifyListeners);
+  }
 
   final EnviarRecepcionEtiquetaUseCase _enviarRecepcion;
   final Etiqueta etiqueta;
@@ -17,6 +23,11 @@ class RecibirEtiquetaController extends ChangeNotifier {
 
   bool busy = false;
   String? errorMessage;
+
+  RecibidoEstado get recibidoEstado => RecibidoRemisionReglas.evaluarRecibido(
+    recibidoController.text,
+    etiqueta.cantidad,
+  );
 
   Future<bool> guardar() async {
     final cantidad = int.tryParse(recibidoController.text.trim());

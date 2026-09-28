@@ -104,12 +104,16 @@ class _DetallesCatidadRecibidoPageState
             ListenableBuilder(
               listenable: widget.detallesController,
               builder: (context, _) {
-                final estadoColor = RecibidoEstadoColorUtils.colorDe(
-                  widget.detallesController.estadoRecibido(
-                    widget.op,
-                    widget.cantidad,
-                  ),
-                );
+                // Fix: sin columna RECIBIDO (conductor/transportador) el botón
+                // es solo informativo: color primario fijo y no se oprime.
+                final estadoColor = widget.mostrarRecibido
+                    ? RecibidoEstadoColorUtils.colorDe(
+                        widget.detallesController.estadoRecibido(
+                          widget.op,
+                          widget.cantidad,
+                        ),
+                      )
+                    : AppColors.primary;
                 return SizedBox(
                   width: widget.columnaAncho,
                   height: widget.controlAlto,
@@ -128,7 +132,8 @@ class _DetallesCatidadRecibidoPageState
                       ),
                     ),
                     onPressed:
-                        _cantidadHabilitado &&
+                        widget.mostrarRecibido &&
+                            _cantidadHabilitado &&
                             !widget.detallesController.recepcionLocked
                         ? () {
                             final value = widget.cantidad.toString();

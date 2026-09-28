@@ -8,6 +8,8 @@ import 'package:skala/presentation/controller/scaner_controller.dart';
 import 'package:skala/presentation/page/widget/scaner/scaner_scaffold.dart';
 import 'package:skala/presentation/utils/accion_escaneo.dart';
 import 'package:skala/presentation/utils/etiqueta_estructura_mapper.dart';
+import 'package:skala/presentation/utils/remision_from_etiqueta.dart';
+import 'package:skala/presentation/widgets/app_alert_dialog.dart';
 import 'package:skala/presentation/widgets/opciones_escaneo_sheet.dart';
 import 'package:flutter/services.dart';
 
@@ -142,6 +144,10 @@ class _ScanerPageState extends State<ScanerPage> {
   }
 
   void _navegarSegunAccion(bool recibir, Etiqueta etiqueta) {
+    if (recibir && etiqueta.isReceived) {
+      unawaited(_avisarYaRecibida(etiqueta));
+      return;
+    }
     if (recibir) {
       context.pushReplacement('/recibir_etiqueta', extra: etiqueta);
     } else {
@@ -150,6 +156,23 @@ class _ScanerPageState extends State<ScanerPage> {
         extra: estructuraDesdeEtiqueta(etiqueta),
       );
     }
+  }
+
+  // Fix: etiqueta ya recibida → avisar y abrir el detalle de su remisión.
+  Future<void> _avisarYaRecibida(Etiqueta etiqueta) async {
+    await AppAlertDialog.showMensaje(
+      context: context,
+      titulo: 'Etiqueta ya recibida',
+      mensaje:
+          'A esta etiqueta ya se le registró la cantidad recibida '
+          '(${etiqueta.cantidadRecibida ?? 0} de ${etiqueta.cantidad}).',
+      botonTexto: 'OK',
+    );
+    if (!mounted) return;
+    context.pushReplacement(
+      '/info_estructura',
+      extra: remisionFromEtiqueta(etiqueta),
+    );
   }
 
   @override
