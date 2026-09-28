@@ -5,7 +5,6 @@ import 'package:skala/application/firma/guardar_firma.dart';
 import 'package:skala/core/error/app_exception.dart';
 import 'package:skala/core/error/error_mapper.dart';
 import 'package:skala/core/logging/app_logger.dart';
-import 'package:skala/core/media/firma_image_compressor.dart';
 import 'package:skala/domain/entities/tipo_firma_remision.dart';
 
 class FirmaController extends ChangeNotifier {
@@ -48,10 +47,8 @@ class FirmaController extends ChangeNotifier {
       if (bytes == null || bytes.isEmpty) {
         throw const ValidationException('No se pudo exportar la firma');
       }
-      final comprimida = FirmaImageCompressor.comprimir(bytes);
-
-      await _guardarFirma(
-        pngBytes: comprimida,
+      final compressed = await _guardarFirma(
+        pngBytes: bytes,
         fecha: DateTime.now(),
         tipo: tipo,
       );
@@ -62,7 +59,7 @@ class FirmaController extends ChangeNotifier {
 
       await _enviarFirmaRemision.call(
         codigoRemision: codigoRemision,
-        pngBytes: comprimida,
+        pngBytes: compressed,
         tipo: tipo,
         observacion: observacion,
       );
