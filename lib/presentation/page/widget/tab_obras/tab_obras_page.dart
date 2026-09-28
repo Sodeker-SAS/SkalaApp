@@ -196,10 +196,6 @@ class _TabObrasPageState extends State<TabObrasPage> {
                                   icon: Icons.message,
                                   label: 'Seguimientos',
                                 ),
-                                TabLabel(
-                                  icon: Icons.message,
-                                  label: 'No Conformidades',
-                                ),
                               ],
                             ),
 

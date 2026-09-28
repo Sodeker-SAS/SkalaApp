@@ -15,10 +15,17 @@ import 'package:skala/presentation/widgets/seleccionar_op_noconformidad_sheet.da
 
 // Fix: Scope cablea controller vía DI; la page no instancia repos ni mocks.
 class NoconformidadesScope extends StatefulWidget {
-  const NoconformidadesScope({super.key, this.obra, this.codigoRemision});
+  const NoconformidadesScope({
+    super.key,
+    this.obra,
+    this.codigoRemision,
+    this.showHeader = true,
+  });
 
   final Obra? obra;
   final String? codigoRemision;
+  // Fix: false dentro del tab del detalle de remisión (ya tiene su header).
+  final bool showHeader;
   @override
   State<NoconformidadesScope> createState() => _NoconformidadesScopeState();
 }
@@ -44,15 +51,25 @@ class _NoconformidadesScopeState extends State<NoconformidadesScope> {
 
   @override
   Widget build(BuildContext context) {
-    return NoconformidadesPage(controller: _controller, obra: widget.obra);
+    return NoconformidadesPage(
+      controller: _controller,
+      obra: widget.obra,
+      showHeader: widget.showHeader,
+    );
   }
 }
 
 class NoconformidadesPage extends StatelessWidget {
-  const NoconformidadesPage({super.key, required this.controller, this.obra});
+  const NoconformidadesPage({
+    super.key,
+    required this.controller,
+    this.obra,
+    this.showHeader = true,
+  });
 
   final NoconformidadesController controller;
   final Obra? obra;
+  final bool showHeader;
 
   // Fix: tintes alineados con registrar_noconformidad_page (módulo NC coherente).
   static final _iconBg = AppColors.secondary.withValues(alpha: 0.12);
@@ -126,12 +143,13 @@ class NoconformidadesPage extends StatelessWidget {
         backgroundColor: AppColors.remisionBodyBackground,
         body: Column(
           children: [
-            RemisionHeader(
-              height: headerTotal,
-              onBack: () => context.pop(),
-              title: titulo,
-              compactTypography: true,
-            ),
+            if (showHeader)
+              RemisionHeader(
+                height: headerTotal,
+                onBack: () => context.pop(),
+                title: titulo,
+                compactTypography: true,
+              ),
             Expanded(
               child: ListenableBuilder(
                 listenable: controller,

@@ -45,7 +45,8 @@ class InfoEstructuraContent extends StatelessWidget {
         statusBarBrightness: Brightness.light,
       ),
       child: DefaultTabController(
-        length: 3,
+        // Fix: GENERAL, DETALLES, SEGUIMIENTO y NO CONFORMIDADES.
+        length: 4,
         child: DismissKeyboardOnTabChange(
           child: Scaffold(
             backgroundColor: remisionBodyBackground,

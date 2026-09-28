@@ -9,6 +9,7 @@ import 'package:skala/presentation/controller/detalles_remision_detalles_control
 import 'package:skala/presentation/controller/seguimiento_controller.dart';
 import 'package:skala/presentation/page/firma_page.dart';
 import 'package:skala/presentation/page/widget/detalles_remision/detalles/detalle_remision_detalles_page.dart';
+import 'package:skala/presentation/page/widget/no_conformidades/noconformidades_page.dart';
 import 'package:skala/presentation/page/widget/detalles_remision/general/detalle_remision_general_page.dart';
 import 'package:skala/presentation/page/widget/seguimiento/seguimiento_page.dart';
 
@@ -77,6 +78,11 @@ class TabInfo extends StatelessWidget {
           SeguimientoPage(
             showHeader: false,
             seguimientoController: seguimientoController,
+          ),
+          // Fix: NC de esta remisión dentro del detalle (sin header propio).
+          NoconformidadesScope(
+            codigoRemision: remision.codigoRemision,
+            showHeader: false,
           ),
         ],
       ),

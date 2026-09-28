@@ -43,36 +43,13 @@ class DetallesTabBarCardPage extends StatelessWidget {
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
-                TabBar(
-                  // Fix: quitar foco al tocar pestaña; el listener del TabController cubre el swipe.
-                  onTap: (_) => FocusManager.instance.primaryFocus?.unfocus(),
-                  // Fix: fondo del botón activo con indicator; icono/texto heredan labelColor del TabBar.
-                  dividerColor: Colors.transparent,
-                  indicatorSize: TabBarIndicatorSize.tab,
-                  indicator: BoxDecoration(
-                    color: AppColors.primary,
-                    borderRadius: BorderRadius.circular(8),
+                // Fix: 4 tabs con scroll horizontal; cada uno mide 1/3 de la
+                // barra, así siempre se ven 3 y al ir a NO CONFORMIDADES se
+                // esconde GENERAL a la izquierda.
+                LayoutBuilder(
+                  builder: (context, constraints) => _buildTabBar(
+                    (constraints.maxWidth - _tabBarPadding * 2) / _visibleTabs,
                   ),
-                  labelColor: AppColors.textWhite,
-                  unselectedLabelColor: AppColors.textGrey,
-                  labelPadding: EdgeInsets.zero,
-                  padding: const EdgeInsets.all(4),
-                  overlayColor: const WidgetStatePropertyAll(
-                    Colors.transparent,
-                  ),
-                  splashFactory: NoSplash.splashFactory,
-                  tabs: [
-                    const _TabLabel(
-                      icon: Icons.dashboard_rounded,
-                      label: 'GENERAL',
-                    ),
-                    _TabLabel(
-                      icon: Icons.list_alt_outlined,
-                      label: 'DETALLES',
-                      badgeCount: articleCount > 0 ? articleCount : null,
-                    ),
-                    const _TabLabel(icon: Icons.message, label: 'SEGUIMIENTO'),
-                  ],
                 ),
                 if (showSearch)
                   DetallesBusquedaArticulosPage(
@@ -85,11 +62,61 @@ class DetallesTabBarCardPage extends StatelessWidget {
       },
     );
   }
+
+  Widget _buildTabBar(double tabWidth) {
+    return TabBar(
+      isScrollable: true,
+      tabAlignment: TabAlignment.start,
+      // Fix: quitar foco al tocar pestaña; el listener del TabController cubre el swipe.
+      onTap: (_) => FocusManager.instance.primaryFocus?.unfocus(),
+      // Fix: fondo del botón activo con indicator; icono/texto heredan labelColor del TabBar.
+      dividerColor: Colors.transparent,
+      indicatorSize: TabBarIndicatorSize.tab,
+      indicator: BoxDecoration(
+        color: AppColors.primary,
+        borderRadius: BorderRadius.circular(8),
+      ),
+      labelColor: AppColors.textWhite,
+      unselectedLabelColor: AppColors.textGrey,
+      labelPadding: EdgeInsets.zero,
+      padding: const EdgeInsets.all(_tabBarPadding),
+      overlayColor: const WidgetStatePropertyAll(Colors.transparent),
+      splashFactory: NoSplash.splashFactory,
+      tabs: [
+        _TabLabel(
+          width: tabWidth,
+          icon: Icons.dashboard_rounded,
+          label: 'GENERAL',
+        ),
+        _TabLabel(
+          width: tabWidth,
+          icon: Icons.list_alt_outlined,
+          label: 'DETALLES',
+          badgeCount: articleCount > 0 ? articleCount : null,
+        ),
+        _TabLabel(width: tabWidth, icon: Icons.message, label: 'SEGUIMIENTO'),
+        _TabLabel(
+          width: tabWidth,
+          icon: Icons.report_problem_outlined,
+          label: 'NO CONFORMIDADES',
+        ),
+      ],
+    );
+  }
 }
 
-class _TabLabel extends StatelessWidget {
-  const _TabLabel({required this.icon, required this.label, this.badgeCount});
+const _visibleTabs = 3;
+const _tabBarPadding = 4.0;
 
+class _TabLabel extends StatelessWidget {
+  const _TabLabel({
+    required this.width,
+    required this.icon,
+    required this.label,
+    this.badgeCount,
+  });
+
+  final double width;
   final IconData icon;
   final String label;
   final int? badgeCount;
@@ -98,33 +125,44 @@ class _TabLabel extends StatelessWidget {
   Widget build(BuildContext context) {
     return Tab(
       height: 40,
-      child: Row(
-        mainAxisAlignment: MainAxisAlignment.center,
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Icon(icon, size: 15),
-          const SizedBox(width: 6),
-          Text(label, style: const TextStyle(fontSize: AppFontSizes.caption)),
-          if (badgeCount != null) ...[
+      child: SizedBox(
+        width: width,
+        child: Row(
+          mainAxisAlignment: MainAxisAlignment.center,
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Icon(icon, size: 15),
             const SizedBox(width: 6),
-            // Fix: contador tipo badge en tab DETALLES (referencia UI remisión).
-            Container(
-              padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
-              decoration: BoxDecoration(
-                color: AppColors.danger,
-                borderRadius: BorderRadius.circular(10),
-              ),
+            // Fix: textos largos en 1/3 del ancho → puntos suspensivos, no overflow.
+            Flexible(
               child: Text(
-                '$badgeCount',
-                style: const TextStyle(
-                  color: Colors.white,
-                  fontSize: AppFontSizes.caption,
-                  fontWeight: FontWeight.w700,
-                ),
+                label,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: const TextStyle(fontSize: AppFontSizes.caption),
               ),
             ),
+            if (badgeCount != null) ...[
+              const SizedBox(width: 6),
+              // Fix: contador tipo badge en tab DETALLES (referencia UI remisión).
+              Container(
+                padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                decoration: BoxDecoration(
+                  color: AppColors.danger,
+                  borderRadius: BorderRadius.circular(10),
+                ),
+                child: Text(
+                  '$badgeCount',
+                  style: const TextStyle(
+                    color: Colors.white,
+                    fontSize: AppFontSizes.caption,
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
+              ),
+            ],
           ],
-        ],
+        ),
       ),
     );
   }
