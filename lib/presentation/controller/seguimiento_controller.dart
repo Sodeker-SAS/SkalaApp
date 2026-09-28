@@ -12,6 +12,7 @@ import 'package:skala/domain/entities/seguimiento/publicacion_seguimiento.dart';
 import 'package:skala/domain/entities/seguimiento/seguimiento_adjunto.dart';
 import 'package:skala/domain/entities/seguimiento/seguimiento_image_source.dart';
 import 'package:skala/domain/entities/seguimiento/seguimiento_obra.dart';
+import 'package:skala/presentation/controller/seguimiento_draft_attachments.dart';
 import 'package:skala/presentation/controller/seguimiento_remoto_feed.dart';
 
 class SeguimientoController extends ChangeNotifier {
@@ -39,6 +40,7 @@ class SeguimientoController extends ChangeNotifier {
   final CargarPublicacionesSeguimientoUseCase _cargarPublicaciones;
   final GuardarPublicacionSeguimientoUseCase _guardarPublicacion;
   final SeguimientoRemotoFeed _remoteFeed;
+  final SeguimientoDraftAttachments _draft = SeguimientoDraftAttachments();
 
   final String? codigoRemisionContexto;
   final String? consecutivoObra;
@@ -50,12 +52,9 @@ class SeguimientoController extends ChangeNotifier {
   // Fix: seguimientos del backend de la obra o de la remisión abierta.
   List<SeguimientoObra> seguimientosRemotos = const [];
   List<Remision> remisionesParaAdjuntar = const [];
-  final List<Remision> remisionesAdjuntas = [];
 
-  // Fix: varias fotos pendientes; la cámara in-app agrega a la lista.
-  final List<String> imagenesAdjuntas = [];
-
-  final Map<String, SeguimientoImageSource> _imageSourceByPath = {};
+  List<Remision> get remisionesAdjuntas => _draft.remisiones;
+  List<String> get imagenesAdjuntas => _draft.images;
 
   bool cargandoPublicaciones = false;
   bool cargandoRemisiones = false;
@@ -109,21 +108,11 @@ class SeguimientoController extends ChangeNotifier {
             )
           : const [];
     } on AppException catch (e, st) {
-      AppLogger.instance.error(
-        'Error cargando publicaciones de seguimiento',
-        error: e,
-        stackTrace: st,
-        tag: 'Seguimiento',
-      );
+      _logError('Error cargando publicaciones de seguimiento', e, st);
       errorPublicaciones = 'No se pudo cargar el seguimiento';
       publicaciones = const [];
     } catch (e, st) {
-      AppLogger.instance.error(
-        'Error inesperado cargando publicaciones',
-        error: e,
-        stackTrace: st,
-        tag: 'Seguimiento',
-      );
+      _logError('Error inesperado cargando publicaciones', e, st);
       errorPublicaciones = 'No se pudo cargar el seguimiento';
       publicaciones = const [];
     } finally {
@@ -148,34 +137,19 @@ class SeguimientoController extends ChangeNotifier {
         codigosRemision: codigos,
         fecha: DateTime.now(),
         rutasImagen: imagenes,
-        imageSources: [
-          for (final ruta in imagenes)
-            _imageSourceByPath[ruta] ?? SeguimientoImageSource.gallery,
-        ],
+        imageSources: _draft.sourcesFor(imagenes),
         projectCode: _projectCode,
         remisionCode: esContextoRemision ? _remisionCode : null,
       );
       await _guardarPublicacion(publicacion);
       borradorController.clear();
-      remisionesAdjuntas.clear();
-      imagenesAdjuntas.clear();
-      _imageSourceByPath.clear();
+      _draft.clear();
       await cargarPublicaciones();
       await cargarPublicaciones();
     } on AppException catch (e, st) {
-      AppLogger.instance.error(
-        'Error guardando publicación de seguimiento',
-        error: e,
-        stackTrace: st,
-        tag: 'Seguimiento',
-      );
+      _logError('Error guardando publicación de seguimiento', e, st);
     } catch (e, st) {
-      AppLogger.instance.error(
-        'Error inesperado guardando publicación',
-        error: e,
-        stackTrace: st,
-        tag: 'Seguimiento',
-      );
+      _logError('Error inesperado guardando publicación', e, st);
     } finally {
       publicando = false;
       notifyListeners();
@@ -200,20 +174,17 @@ class SeguimientoController extends ChangeNotifier {
     String rutaLocal, {
     SeguimientoImageSource source = SeguimientoImageSource.gallery,
   }) {
-    imagenesAdjuntas.add(rutaLocal);
-    _imageSourceByPath[rutaLocal] = source;
+    _draft.addImage(rutaLocal, source);
     notifyListeners();
   }
 
   void quitarImagenAdjunta(String rutaLocal) {
-    imagenesAdjuntas.remove(rutaLocal);
-    _imageSourceByPath.remove(rutaLocal);
+    _draft.removeImage(rutaLocal);
     notifyListeners();
   }
 
   void quitarTodasImagenesAdjuntas() {
-    imagenesAdjuntas.clear();
-    _imageSourceByPath.clear();
+    _draft.clearImages();
     notifyListeners();
   }
 
@@ -234,21 +205,11 @@ class SeguimientoController extends ChangeNotifier {
         consecutivoObra: obraCodigo,
       );
     } on AppException catch (e, st) {
-      AppLogger.instance.error(
-        'Error cargando remisiones para adjuntar',
-        error: e,
-        stackTrace: st,
-        tag: 'Seguimiento',
-      );
+      _logError('Error cargando remisiones para adjuntar', e, st);
       errorRemisiones = 'No se pudieron cargar las remisiones';
       remisionesParaAdjuntar = const [];
     } catch (e, st) {
-      AppLogger.instance.error(
-        'Error inesperado cargando remisiones para adjuntar',
-        error: e,
-        stackTrace: st,
-        tag: 'Seguimiento',
-      );
+      _logError('Error inesperado cargando remisiones para adjuntar', e, st);
       errorRemisiones = 'No se pudieron cargar las remisiones';
       remisionesParaAdjuntar = const [];
     } finally {
@@ -257,21 +218,23 @@ class SeguimientoController extends ChangeNotifier {
     }
   }
 
-  // Fix: permitir varias remisiones adjuntas; al entrar a cada una se ve el mismo post.
   void seleccionarRemisionAdjunta(Remision remision) {
-    final yaEsta = remisionesAdjuntas.any(
-      (r) => r.codigoRemision == remision.codigoRemision,
-    );
-    if (yaEsta) return;
-    remisionesAdjuntas.add(remision);
-    notifyListeners();
+    if (_draft.addRemision(remision)) notifyListeners();
   }
 
   void quitarRemisionAdjunta(Remision remision) {
-    remisionesAdjuntas.removeWhere(
-      (r) => r.codigoRemision == remision.codigoRemision,
-    );
+    _draft.removeRemision(remision);
     notifyListeners();
+  }
+
+  // Refactor: P3-11 — un solo punto de log de errores del controller.
+  void _logError(String message, Object error, StackTrace stackTrace) {
+    AppLogger.instance.error(
+      message,
+      error: error,
+      stackTrace: stackTrace,
+      tag: 'Seguimiento',
+    );
   }
 
   @override

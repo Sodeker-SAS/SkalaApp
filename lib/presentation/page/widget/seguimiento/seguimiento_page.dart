@@ -6,6 +6,7 @@ import 'package:skala/core/di/app_composition.dart';
 import 'package:skala/domain/entities/seguimiento/seguimiento_obra.dart';
 import 'package:skala/presentation/controller/seguimiento_controller.dart';
 import 'package:skala/presentation/page/widget/seguimiento/seguimiento_composer_page.dart';
+import 'package:skala/presentation/page/widget/seguimiento/seguimiento_observacion_post_card.dart';
 import 'package:skala/presentation/page/widget/seguimiento/seguimiento_obra_card.dart';
 import 'package:skala/presentation/theme/app_color.dart';
 import 'package:skala/presentation/theme/app_text_style.dart';

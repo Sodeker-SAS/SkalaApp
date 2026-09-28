@@ -1,5 +1,3 @@
-import 'dart:io';
-
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:go_router/go_router.dart';
@@ -7,6 +5,7 @@ import 'package:skala/core/build_context_extension.dart';
 import 'package:skala/domain/entities/noconformidad/noconformidad.dart';
 import 'package:skala/presentation/page/widget/registrar_no_conformidades/registrar_accion_media_card.dart';
 import 'package:skala/presentation/page/widget/registrar_no_conformidades/registrar_btn_guardar_page.dart';
+import 'package:skala/presentation/page/widget/registrar_no_conformidades/registrar_imagenes_strip.dart';
 import 'package:skala/presentation/page/widget/registrar_no_conformidades/registrar_info_articuloscard.dart';
 import 'package:skala/presentation/page/widget/registrar_no_conformidades/registrar_seccion_titulo.dart';
 import 'package:skala/presentation/theme/app_border_radius.dart';
@@ -199,64 +198,11 @@ class _RegistrarNoconformidadPageState
                   ),
                   if (_imagenPaths.isNotEmpty) ...[
                     const SizedBox(height: 12),
-                    SizedBox(
-                      height: 88,
-                      child: ListView.separated(
-                        scrollDirection: Axis.horizontal,
-                        itemCount: _imagenPaths.length,
-                        separatorBuilder: (_, _) => const SizedBox(width: 8),
-                        itemBuilder: (context, index) {
-                          final path = _imagenPaths[index];
-                          return Stack(
-                            children: [
-                              // Fix: tap en miniatura → zoom a pantalla completa.
-                              GestureDetector(
-                                onTap: () => openNoconformidadImagenViewer(
-                                  context,
-                                  rutas: List<String>.from(_imagenPaths),
-                                  indiceInicial: index,
-                                ),
-                                child: ClipRRect(
-                                  borderRadius: _cardRadius,
-                                  child: Image.file(
-                                    File(path),
-                                    width: 88,
-                                    height: 88,
-                                    fit: BoxFit.cover,
-                                    errorBuilder: (_, _, _) => Container(
-                                      width: 88,
-                                      height: 88,
-                                      color: AppColors.remisionBodyBackground,
-                                      child: Icon(
-                                        Icons.broken_image_outlined,
-                                        color: AppColors.textGrey,
-                                      ),
-                                    ),
-                                  ),
-                                ),
-                              ),
-                              Positioned(
-                                top: 2,
-                                right: 2,
-                                child: InkWell(
-                                  onTap: () => setState(
-                                    () => _imagenPaths.removeAt(index),
-                                  ),
-                                  child: const CircleAvatar(
-                                    radius: 12,
-                                    backgroundColor: Colors.black54,
-                                    child: Icon(
-                                      Icons.close,
-                                      size: 14,
-                                      color: Colors.white,
-                                    ),
-                                  ),
-                                ),
-                              ),
-                            ],
-                          );
-                        },
-                      ),
+                    RegistrarImagenesStrip(
+                      imagenPaths: _imagenPaths,
+                      cardRadius: _cardRadius,
+                      onRemove: (index) =>
+                          setState(() => _imagenPaths.removeAt(index)),
                     ),
                   ],
                   const SizedBox(height: 28),

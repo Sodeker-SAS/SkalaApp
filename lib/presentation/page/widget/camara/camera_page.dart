@@ -2,8 +2,9 @@ import 'package:camera/camera.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:skala/core/logging/app_logger.dart';
+import 'package:skala/presentation/page/widget/camara/camara_bottom_controls.dart';
 import 'package:skala/presentation/page/widget/camara/camara_cinculo_conrtol.dart';
-import 'package:skala/presentation/page/widget/camara/camara_shutter_button.dart';
+import 'package:skala/presentation/page/widget/camara/camara_preview_body.dart';
 import 'package:skala/presentation/widgets/status_overlay_visibility.dart';
 
 /// Fix: cámara embebida en Flutter; no usa la cámara del sistema (evita salir/reiniciar la app).
@@ -167,25 +168,6 @@ class _SeguimientoCameraPageState extends State<SeguimientoCameraPage> {
     super.dispose();
   }
 
-  Widget _buildPreview() {
-    final controller = _controller;
-    if (controller == null || !controller.value.isInitialized) {
-      return const SizedBox.expand(child: ColoredBox(color: Colors.black));
-    }
-
-    // Fix: preview a pantalla completa (cover), como el mock de referencia.
-    return SizedBox.expand(
-      child: FittedBox(
-        fit: BoxFit.cover,
-        child: SizedBox(
-          width: controller.value.previewSize?.height ?? 1,
-          height: controller.value.previewSize?.width ?? 1,
-          child: CameraPreview(controller),
-        ),
-      ),
-    );
-  }
-
   @override
   Widget build(BuildContext context) {
     final topPad = MediaQuery.paddingOf(context).top;
@@ -202,23 +184,11 @@ class _SeguimientoCameraPageState extends State<SeguimientoCameraPage> {
         body: Stack(
           fit: StackFit.expand,
           children: [
-            if (_inicializando)
-              const Center(
-                child: CircularProgressIndicator(color: Colors.white),
-              )
-            else if (_error != null)
-              Center(
-                child: Padding(
-                  padding: const EdgeInsets.all(24),
-                  child: Text(
-                    _error!,
-                    textAlign: TextAlign.center,
-                    style: const TextStyle(color: Colors.white, fontSize: 16),
-                  ),
-                ),
-              )
-            else
-              _buildPreview(),
+            CamaraPreviewBody(
+              inicializando: _inicializando,
+              error: _error,
+              controller: _controller,
+            ),
 
             // Fix: UI del mock — X superior izquierda + flash / shutter / flip abajo.
             Positioned(
@@ -234,40 +204,13 @@ class _SeguimientoCameraPageState extends State<SeguimientoCameraPage> {
               left: 0,
               right: 0,
               bottom: bottomPad + 28,
-              child: Row(
-                mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-                children: [
-                  CamaraCinculoConrtol(
-                    size: 52,
-                    onTap: _alternarFlash,
-                    child: Icon(
-                      _flashMode == FlashMode.off
-                          ? Icons.flash_off_rounded
-                          : Icons.flash_on_rounded,
-                      color: Colors.black87,
-                      size: 24,
-                    ),
-                  ),
-                  CamaraShutterButton(
-                    cargando: _capturando,
-                    onTap: _capturando ? null : _capturar,
-                  ),
-                  CamaraCinculoConrtol(
-                    size: 52,
-                    onTap: _cambiandoCamara ? null : _cambiarCamara,
-                    child: _cambiandoCamara
-                        ? const SizedBox(
-                            width: 22,
-                            height: 22,
-                            child: CircularProgressIndicator(strokeWidth: 2),
-                          )
-                        : const Icon(
-                            Icons.cameraswitch_rounded,
-                            color: Colors.black87,
-                            size: 24,
-                          ),
-                  ),
-                ],
+              child: CamaraBottomControls(
+                flashOn: _flashMode != FlashMode.off,
+                capturando: _capturando,
+                cambiandoCamara: _cambiandoCamara,
+                onToggleFlash: _alternarFlash,
+                onCapture: _capturar,
+                onSwitchCamera: _cambiarCamara,
               ),
             ),
           ],

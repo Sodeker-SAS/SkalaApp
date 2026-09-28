@@ -3,6 +3,7 @@ import 'package:flutter_svg/svg.dart';
 import 'package:skala/core/build_context_extension.dart';
 import 'package:skala/presentation/theme/app_color.dart';
 import 'package:skala/presentation/theme/app_text_style.dart';
+import 'package:skala/presentation/widgets/app_alert_dialog_boton.dart';
 import 'package:skala/presentation/widgets/app_alert_dialog_styles.dart';
 
 /// Refactor: diálogos de mensaje/confirmación/error de AppAlertDialog,
@@ -126,6 +127,9 @@ class AppAlertDialogMensajes {
       builder: (dialogContext) {
         // Comportamiento preservado: ancho fijo 120 (params legacy no usados).
         final anchoBoton = buttonWidth ?? 120.0;
+        final botonFontSize = usarEscala
+            ? AppAlertDialogStyles.botonFontSize * fs
+            : AppAlertDialogStyles.botonFontSize + 2;
 
         return AlertDialog(
           backgroundColor: AppAlertDialogStyles.fondoBlanco,
@@ -165,49 +169,23 @@ class AppAlertDialogMensajes {
             Row(
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
-                SizedBox(
+                AppAlertDialogBoton(
+                  texto: cancelarTexto,
                   width: anchoBoton,
-                  height: 50,
-                  child: ElevatedButton(
-                    style: AppAlertDialogStyles.estiloBotonElevado(
-                      backgroundColor: cancelarColor,
-                    ),
-                    onPressed: () {
-                      onCancelExtra?.call();
-                      Navigator.of(dialogContext).pop(false);
-                    },
-                    child: Text(
-                      cancelarTexto,
-                      textAlign: TextAlign.center,
-                      style: TextStyle(
-                        fontSize: usarEscala
-                            ? AppAlertDialogStyles.botonFontSize * fs
-                            : AppAlertDialogStyles.botonFontSize + 2,
-                        color: AppColors.colortextofondo,
-                      ),
-                    ),
-                  ),
+                  backgroundColor: cancelarColor,
+                  fontSize: botonFontSize,
+                  onPressed: () {
+                    onCancelExtra?.call();
+                    Navigator.of(dialogContext).pop(false);
+                  },
                 ),
                 const SizedBox(width: AppAlertDialogStyles.espacioEntreBotones),
-                SizedBox(
+                AppAlertDialogBoton(
+                  texto: confirmarTexto,
                   width: anchoBoton,
-                  height: 50,
-                  child: ElevatedButton(
-                    style: AppAlertDialogStyles.estiloBotonElevado(
-                      backgroundColor: colorConfirmar,
-                    ),
-                    onPressed: () => Navigator.of(dialogContext).pop(true),
-                    child: Text(
-                      confirmarTexto,
-                      textAlign: TextAlign.center,
-                      style: TextStyle(
-                        fontSize: usarEscala
-                            ? AppAlertDialogStyles.botonFontSize * fs
-                            : AppAlertDialogStyles.botonFontSize + 2,
-                        color: AppColors.colortextofondo,
-                      ),
-                    ),
-                  ),
+                  backgroundColor: colorConfirmar,
+                  fontSize: botonFontSize,
+                  onPressed: () => Navigator.of(dialogContext).pop(true),
                 ),
               ],
             ),
