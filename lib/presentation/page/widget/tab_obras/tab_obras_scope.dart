@@ -5,8 +5,6 @@ import 'package:skala/presentation/controller/lista_remision_controller.dart';
 import 'package:skala/presentation/controller/listado_remisiones_obra_controller.dart';
 import 'package:skala/presentation/page/widget/tab_obras/tab_obras_page.dart';
 
-// Refactor: auditoría 2026-09-28 (P3-10) — el scope crea y libera los
-// controllers; TabObrasPage solo los consume (patrón del resto de scopes).
 class TabObrasScope extends StatefulWidget {
   const TabObrasScope({super.key, required this.obra});
 

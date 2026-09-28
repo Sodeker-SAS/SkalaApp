@@ -30,7 +30,6 @@ class TabObrasPage extends StatefulWidget {
   });
 
   final Obra obra;
-  // Refactor: P3-10 — los controllers llegan desde TabObrasScope.
   final ListadoRemisionController controller;
   final ListadoRemisionesObraController instalarController;
 
@@ -196,6 +195,10 @@ class _TabObrasPageState extends State<TabObrasPage> {
                                 TabLabel(
                                   icon: Icons.message,
                                   label: 'Seguimientos',
+                                ),
+                                TabLabel(
+                                  icon: Icons.message,
+                                  label: 'No Conformidades',
                                 ),
                               ],
                             ),
