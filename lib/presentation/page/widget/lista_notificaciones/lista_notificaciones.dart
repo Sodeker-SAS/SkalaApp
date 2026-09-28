@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
-import 'package:skala/core/di/notificaciones_composition.dart';
+import 'package:skala/core/di/app_composition.dart';
 import 'package:skala/domain/entities/app_notificaciones.dart';
 import 'package:skala/presentation/controller/notificaciones_controller.dart';
 import 'package:skala/presentation/page/widget/lista_notificaciones/notificacion_card.dart';

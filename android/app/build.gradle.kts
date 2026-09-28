@@ -71,3 +71,9 @@ android {
 flutter {
     source = "../.."
 }
+
+dependencies {
+    // Fix: interfaces de OneSignal para PushInboxServiceExtension; en runtime
+    // las provee onesignal_flutter (misma versión que su android/build.gradle).
+    compileOnly("com.onesignal:core:5.10.0")
+}

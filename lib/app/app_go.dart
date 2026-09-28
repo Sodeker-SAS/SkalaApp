@@ -35,6 +35,8 @@ class _MainAppState extends State<MainApp> {
     super.initState();
     _lifecycleObserver = AppLifecycleSyncObserver(
       onResumed: () async {
+        // Fix: al volver del segundo plano, traer las push guardadas por el nativo.
+        unawaited(notificacionesController.load());
         SyncBannerController.instance.mostrarSincronizando();
         final flushed = await flushPendingSyncNow();
         SyncBannerController.instance.ocultar();

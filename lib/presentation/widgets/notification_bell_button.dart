@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:skala/core/di/notificaciones_composition.dart';
+import 'package:skala/core/di/app_composition.dart';
 import 'package:skala/presentation/theme/app_color.dart';
 
 // Fix: solo el ícono + contador de no leídas; el toque lo maneja la píldora

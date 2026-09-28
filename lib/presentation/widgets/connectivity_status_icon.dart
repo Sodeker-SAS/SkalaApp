@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:skala/core/di/network_composition.dart';
+import 'package:skala/core/di/app_composition.dart';
 import 'package:skala/core/network/connection_link_status.dart';
 import 'package:skala/presentation/theme/app_color.dart';
 
