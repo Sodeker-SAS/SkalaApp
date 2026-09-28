@@ -183,7 +183,7 @@ class FlushPendingSync {
     final fecha =
         (fechaIso != null ? DateTime.tryParse(fechaIso) : null) ??
         DateTime.now();
-    // Fix: reenviar observación encolada junto a firma_transportador.
+    // Fix: reenviar observación encolada junto a su firma.
     final observacion = (payload['observacion'] as String? ?? '').trim();
 
     await _firma.enviarFirmaRemision(

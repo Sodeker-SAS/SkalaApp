@@ -46,7 +46,7 @@ class DetallesRemisionDetallesController extends ChangeNotifier {
     required String codigoRemision,
     required List<DetallesRemisionDetalles> detalles,
     String? observacionEncabezado,
-    required bool hasTransportadorFirma,
+    required bool hasRecibidoFirma,
   }) async {
     if (_hydrationDone) return;
 
@@ -68,7 +68,7 @@ class DetallesRemisionDetallesController extends ChangeNotifier {
         _seedFromApiDetalles(
           detalles: detalles,
           observacionEncabezado: observacionEncabezado,
-          hasTransportadorFirma: hasTransportadorFirma,
+          hasRecibidoFirma: hasRecibidoFirma,
         );
         _recepcionLocked =
             hasLocal && DetallesRecibidoSeed.coversAllItems(local, detalles);
@@ -78,7 +78,7 @@ class DetallesRemisionDetallesController extends ChangeNotifier {
       _seedFromApiDetalles(
         detalles: detalles,
         observacionEncabezado: observacionEncabezado,
-        hasTransportadorFirma: hasTransportadorFirma,
+        hasRecibidoFirma: hasRecibidoFirma,
       );
     } finally {
       _hydrationDone = true;
@@ -89,12 +89,12 @@ class DetallesRemisionDetallesController extends ChangeNotifier {
   void _seedFromApiDetalles({
     required List<DetallesRemisionDetalles> detalles,
     String? observacionEncabezado,
-    required bool hasTransportadorFirma,
+    required bool hasRecibidoFirma,
   }) {
     DetallesRecibidoSeed.seedFromApi(
       _recibidoPorOp,
       detalles,
-      hasTransportadorFirma: hasTransportadorFirma,
+      hasRecibidoFirma: hasRecibidoFirma,
     );
     if (observacionEncabezado != null &&
         observacionEncabezado.trim().isNotEmpty &&
@@ -103,7 +103,7 @@ class DetallesRemisionDetallesController extends ChangeNotifier {
     }
   }
 
-  // Fix: POST recepción tras la 1.ª firma; busy evita doble tap.
+  // Fix: POST recepción tras la firma RECIBIDO POR del instalador; busy evita doble tap.
   Future<bool> enviarRecepcion({
     required String codigoRemision,
     required List<DetallesRemisionDetalles> detalles,

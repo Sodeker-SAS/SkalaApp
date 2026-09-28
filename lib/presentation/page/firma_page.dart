@@ -21,7 +21,7 @@ class FirmaScope extends StatefulWidget {
 
   final TipoFirmaRemision tipo;
   final String codigoRemision;
-  // Fix: observación del tab DETALLES; viaja con firma_transportador.
+  // Fix: observación del tab DETALLES (instalador); viaja con firma_recibe_obra.
   final String observacion;
 
   @override
@@ -257,6 +257,6 @@ class FirmaRouteArgs {
 
   final TipoFirmaRemision tipo;
   final String codigoRemision;
-  // Fix: observación del tab DETALLES; viaja con firma_transportador.
+  // Fix: observación del tab DETALLES (instalador); viaja con firma_recibe_obra.
   final String observacion;
 }

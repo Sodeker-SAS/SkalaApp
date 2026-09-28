@@ -27,7 +27,7 @@ class EnviarFirimaRemision {
     required String codigoRemision,
     required List<int> pngBytes,
     required TipoFirmaRemision tipo,
-    // Fix: observación del tab DETALLES; viaja con firma_transportador.
+    // Fix: observación del tab DETALLES (instalador); viaja con firma_recibe_obra.
     String observacion = '',
   }) async {
     final codigo = codigoRemision.trim();

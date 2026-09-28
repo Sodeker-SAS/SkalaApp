@@ -32,6 +32,13 @@ class FirmaRemoteDatasource {
     TipoFirmaRemision.recibidoPor => 'fecha_firma_recibe_obra',
   };
 
+  // Fix: la observación del tab DETALLES es del instalador y viaja con
+  // firma_recibe_obra; la del transportador se conserva con su firma.
+  static String _observacionBodyKey(TipoFirmaRemision tipo) => switch (tipo) {
+    TipoFirmaRemision.transportadoPor => 'observacion_transportador',
+    TipoFirmaRemision.recibidoPor => 'observacion_recibe_obra',
+  };
+
   static final _fechaFormat = DateFormat('yyyy-MM-dd HH:mm:ss');
 
   Future<void> enviarFirma({
@@ -39,7 +46,6 @@ class FirmaRemoteDatasource {
     required String firmaB64,
     required DateTime fecha,
     required TipoFirmaRemision tipo,
-    // Fix: observación del tab DETALLES viaja junto a firma_transportador.
     String observacion = '',
   }) async {
     final codigo = codigoRemision.trim();
@@ -52,9 +58,8 @@ class FirmaRemoteDatasource {
     final body = <String, dynamic>{
       _bodyKey(tipo): firmaB64,
       _fechaBodyKey(tipo): _fechaFormat.format(fecha),
-      if (tipo == TipoFirmaRemision.transportadoPor &&
-          observacion.trim().isNotEmpty)
-        'observacion_transportador': observacion.trim(),
+      if (observacion.trim().isNotEmpty)
+        _observacionBodyKey(tipo): observacion.trim(),
     };
 
     Future<void> intentarEnvio(String token) => _apiClient.send(

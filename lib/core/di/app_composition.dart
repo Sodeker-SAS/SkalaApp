@@ -89,7 +89,7 @@ EjecutarMantenimientoLocalUseCase createEjecutarMantenimientoLocal() =>
 FirmaController createFirmaController({
   required TipoFirmaRemision tipo,
   required String codigoRemision,
-  // Fix: observación del tab DETALLES; viaja con firma_transportador.
+  // Fix: observación del tab DETALLES (instalador); viaja con firma_recibe_obra.
   String observacion = '',
 }) {
   final guardarFirma = GuardarFirmaUseCase(firmaRepository);

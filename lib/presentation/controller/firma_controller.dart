@@ -13,7 +13,7 @@ class FirmaController extends ChangeNotifier {
     this._enviarFirmaRemision, {
     required this.tipo,
     required this.codigoRemision,
-    // Fix: observación del tab DETALLES; viaja con firma_transportador.
+    // Fix: observación del tab DETALLES (instalador); viaja con firma_recibe_obra.
     this.observacion = '',
   }) : signatureController = SignatureController();
 

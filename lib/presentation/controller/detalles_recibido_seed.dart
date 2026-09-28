@@ -38,13 +38,13 @@ class DetallesRecibidoSeed {
   static void seedFromApi(
     Map<String, String> recibidoPorOp,
     List<DetallesRemisionDetalles> detalles, {
-    required bool hasTransportadorFirma,
+    required bool hasRecibidoFirma,
   }) {
     for (final item in detalles) {
       final received = item.cantidadRecibida;
       if (received == null) continue;
-      // Fix: 0 por defecto del API → vacío; con firma transportador mostrar 0.
-      if (received == 0 && !hasTransportadorFirma) continue;
+      // Fix: 0 por defecto del API → vacío; con firma del instalador (RECIBIDO POR) mostrar 0.
+      if (received == 0 && !hasRecibidoFirma) continue;
       recibidoPorOp[item.op] = received.toString();
     }
   }

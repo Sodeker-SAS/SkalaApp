@@ -35,7 +35,7 @@ class RecepcionRemoteDatasource {
 
     final uri = _apiClient.resolve('/api/v1/remision/$codigo/recepcion');
 
-    // Fix: la observación viaja con firma_transportador (POST /firmas), no aquí.
+    // Fix: la observación viaja con firma_recibe_obra (POST /firmas), no aquí.
     final body = <String, dynamic>{
       'etiquetas': etiquetas
           .map(

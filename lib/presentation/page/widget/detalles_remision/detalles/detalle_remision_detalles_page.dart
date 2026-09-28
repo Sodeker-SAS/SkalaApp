@@ -52,7 +52,7 @@ class DetalleRemisionDetallesPage extends StatelessWidget {
               detalles: detalles,
               observacionEncabezado:
                   controller.detalleRemisionGeneral?.observacion,
-              hasTransportadorFirma: controller.firmaTransportado != null,
+              hasRecibidoFirma: controller.firmaRecibida != null,
             );
           });
         }
@@ -76,8 +76,8 @@ class DetalleRemisionDetallesPage extends StatelessWidget {
             mostrarFirma && siguienteTipo != null && keyboardInset == 0;
         const reservaBotonFlotante = 71.0;
 
-        // Fix: 1.ª vez → TRANSPORTADO POR; 2.ª → RECIBIDO POR (conductor).
-        // Fix: FIRMAR solo navega; recepción (cantidades) tras guardar la firma que corresponda.
+        // Fix: FIRMAR solo navega; recepción (cantidades) tras guardar la
+        // firma RECIBIDO POR del instalador.
         Future<void> abrirFirma() async {
           final tipo = tipoFirmaBoton();
           if (tipo == null || detallesController.busy) return;
@@ -88,7 +88,7 @@ class DetalleRemisionDetallesPage extends StatelessWidget {
             extra: FirmaRouteArgs(
               tipo: tipo,
               codigoRemision: codigoRemision,
-              // Fix: observación viaja con firma_transportador (POST /firmas).
+              // Fix: observación del instalador viaja con firma_recibe_obra (POST /firmas).
               observacion: detallesController.observaciones,
             ),
           );
@@ -97,11 +97,9 @@ class DetalleRemisionDetallesPage extends StatelessWidget {
 
           await controller.cargarFirmaLocal();
 
-          // Fix: instalador envía recepción al firmar RECIBIDO POR; conductor al firmar TRANSPORTADO POR.
-          final debeEnviarRecepcion = esInstalador
-              ? tipo == TipoFirmaRemision.recibidoPor
-              : tipo == TipoFirmaRemision.transportadoPor;
-          if (!debeEnviarRecepcion) return;
+          // Fix: RECIBIDO se envía solo con la firma del instalador (RECIBIDO
+          // POR); ya no con la del conductor/transportador.
+          if (tipo != TipoFirmaRemision.recibidoPor) return;
 
           final detallesActuales = controller.detallesRemisionDetalles;
           if (detallesActuales == null) return;
