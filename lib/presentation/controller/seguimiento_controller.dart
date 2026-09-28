@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:flutter/widgets.dart';
 import 'package:skala/application/remisiones/cargar_remisiones.dart';
 import 'package:skala/application/seguimiento/cargar_adjuntos_seguimiento.dart';
 import 'package:skala/application/seguimiento/cargar_publicaciones_seguimiento.dart';
@@ -144,7 +144,6 @@ class SeguimientoController extends ChangeNotifier {
       await _guardarPublicacion(publicacion);
       borradorController.clear();
       _draft.clear();
-      await cargarPublicaciones();
       await cargarPublicaciones();
     } on AppException catch (e, st) {
       _logError('Error guardando publicación de seguimiento', e, st);

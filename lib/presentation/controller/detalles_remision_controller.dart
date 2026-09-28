@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:flutter/foundation.dart';
 import 'package:skala/application/detalle_remision/cargar_detalle_remision_general.dart';
 import 'package:skala/application/detalle_remision/cargar_detalles_remision_detalles.dart';
 import 'package:skala/application/firma/obtener_firma.dart';
