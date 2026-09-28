@@ -16,6 +16,18 @@ import 'package:skala/presentation/widgets/remision_header.dart';
 class DetalleRemisionRouteArgs {
   const DetalleRemisionRouteArgs({required this.remision, required this.obra});
 
+  factory DetalleRemisionRouteArgs.fromRemision(Remision remision) =>
+      DetalleRemisionRouteArgs(
+        remision: remision,
+        obra: Obra(
+          nombreobra: remision.nombreObra,
+          fechaCreacion: DateTime.fromMillisecondsSinceEpoch(0),
+          direccion: '',
+          referencia: '',
+          estado: '',
+        ),
+      );
+
   final Remision remision;
   final Obra obra;
 }
