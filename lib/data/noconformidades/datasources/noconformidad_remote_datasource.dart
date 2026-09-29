@@ -1,9 +1,11 @@
 import 'dart:convert';
 
+import 'package:intl/intl.dart';
 import 'package:skala/core/auth/auth_session_store.dart';
 import 'package:skala/core/error/app_exception.dart';
 import 'package:skala/core/logging/app_logger.dart';
 import 'package:skala/core/network/api_client.dart';
+import 'package:skala/domain/entities/seguimiento/seguimiento_attachment.dart';
 
 class NoconformidadRemoteDatasource {
   NoconformidadRemoteDatasource({
@@ -15,32 +17,36 @@ class NoconformidadRemoteDatasource {
   final AuthSessionStore _sessionStore;
   final ApiClient _apiClient;
 
+  static const String _imageDataUriPrefix = 'data:image/jpeg;base64,';
+  static final _fechaFormat = DateFormat('yyyy-MM-dd HH:mm');
+
+  // Fix: contrato real POST /novedades/instalacion (antes ruta provisional).
+  // Adjuntos con el mismo formato que seguimientos (nombre + data URI).
   Future<void> enviarNoconformidad({
-    required String op,
-    required String referencia,
+    required String productionOrder,
+    required DateTime fecha,
     required String descripcion,
-    required String detalle,
-    required String articulos,
-    required String observacion,
-    required int estadoCode,
-    required List<String> imagenesBase64,
+    required List<SeguimientoAttachment> attachments,
   }) async {
     final token = ApiClient.requireToken(_sessionStore);
-    // Fix: ruta provisional, pendiente de contrato real de backend.
-    final uri = _apiClient.resolve('/api/v1/noconformidades');
+    final uri = _apiClient.resolve('/api/v1/novedades/instalacion');
     await _apiClient.send(
       request: () => _apiClient.post(
         uri,
         token: token,
         body: {
-          'op': op,
-          'referencia': referencia,
+          'orden_produccion': productionOrder,
+          'fecha': _fechaFormat.format(fecha),
           'descripcion': descripcion,
-          'detalle': detalle,
-          'articulos': articulos,
-          'observacion': observacion,
-          'estado': estadoCode,
-          'imagenes_base64': imagenesBase64,
+          // Fix: 'piezas' no se envía por ahora (se agregará más adelante);
+          // la pieza sigue guardada en Noconformidad.piece.
+          'adjuntos': [
+            for (final attachment in attachments)
+              {
+                'nombre': attachment.fileName,
+                'contenido': '$_imageDataUriPrefix${attachment.base64Content}',
+              },
+          ],
         },
       ),
       logTag: 'Noconformidad',
@@ -59,10 +65,22 @@ class NoconformidadRemoteDatasource {
     );
   }
 
+  // Fix: el backend responde "Error de validación." genérico y el detalle
+  // real viene en `errors` (ej. "El código de la orden de producción es
+  // obligatorio."); se muestran esos mensajes.
   static String _mensajeValidacion(String body) {
     try {
       final decoded = jsonDecode(body);
       if (decoded is Map<String, dynamic>) {
+        final errors = decoded['errors'];
+        if (errors is Map) {
+          final messages = errors.values
+              .expand((value) => value is List ? value : [value])
+              .map((value) => value.toString().trim())
+              .where((value) => value.isNotEmpty)
+              .toList();
+          if (messages.isNotEmpty) return messages.join('\n');
+        }
         final message = decoded['message'];
         if (message is String && message.isNotEmpty) return message;
       }

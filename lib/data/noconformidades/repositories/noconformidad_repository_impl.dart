@@ -6,11 +6,16 @@ import 'package:skala/data/noconformidades/datasources/noconformidad_remote_data
 import 'package:skala/domain/entities/estado_noconformidad.dart';
 import 'package:skala/domain/entities/etiqueta.dart';
 import 'package:skala/domain/entities/noconformidad/noconformidad.dart';
+import 'package:skala/domain/entities/seguimiento/seguimiento_attachment.dart';
 import 'package:skala/domain/repositories/etiqueta_repository.dart';
 import 'package:skala/domain/repositories/noconformidad_repository.dart';
 
 class NoconformidadRepositoryImpl implements NoconformidadRepository {
-  NoconformidadRepositoryImpl(this._etiquetaRepository, this._local, this._remote);
+  NoconformidadRepositoryImpl(
+    this._etiquetaRepository,
+    this._local,
+    this._remote,
+  );
 
   final EtiquetaRepository _etiquetaRepository;
   final NoconformidadLocalDatasource _local;
@@ -33,16 +38,16 @@ class NoconformidadRepositoryImpl implements NoconformidadRepository {
   Future<void> guardar(Noconformidad item) => _local.guardar(item);
 
   @override
-  Future<void> enviar(Noconformidad item, List<String> imagenesBase64) async {
+  Future<void> enviar(
+    Noconformidad item,
+    List<SeguimientoAttachment> attachments,
+  ) async {
+    // Fix: descripcion = texto que escribe el usuario (campo observación).
     await _remote.enviarNoconformidad(
-      op: item.op,
-      referencia: item.referencia,
-      descripcion: item.descripcion,
-      detalle: item.detalle,
-      articulos: item.articulos,
-      observacion: item.observacion,
-      estadoCode: item.estado.code,
-      imagenesBase64: imagenesBase64,
+      productionOrder: item.displayOp,
+      fecha: item.registeredAt ?? DateTime.now(),
+      descripcion: item.observacion,
+      attachments: attachments,
     );
     await _local.marcarSincronizado(item.op);
   }
@@ -70,6 +75,7 @@ class NoconformidadRepositoryImpl implements NoconformidadRepository {
       codigoRemision: etiqueta.consecutivoRemision,
       // Fix: lo que se muestra como OP es orden_produccion, no codigo_producto.
       productionOrder: etiqueta.ordenProduccion,
+      piece: etiqueta.pieza,
     );
   }
 }

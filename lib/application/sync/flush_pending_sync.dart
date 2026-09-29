@@ -7,6 +7,7 @@ import 'package:skala/domain/entities/etiqueta_recepcion.dart';
 import 'package:skala/domain/entities/firma_digital.dart';
 import 'package:skala/domain/entities/noconformidad/noconformidad.dart';
 import 'package:skala/domain/entities/seguimiento/publicacion_seguimiento.dart';
+import 'package:skala/domain/entities/seguimiento/seguimiento_attachment.dart';
 import 'package:skala/domain/entities/tipo_firma_remision.dart';
 import 'package:skala/domain/repositories/etiqueta_repository.dart';
 import 'package:skala/domain/repositories/firma_repository.dart';
@@ -230,6 +231,7 @@ class FlushPendingSync {
     return null;
   }
 
+  // Fix: formato de EnviarNoconformidadUseCase (POST /novedades/instalacion).
   Future<void> _flushNoconformidad(Map<String, dynamic> payload) async {
     final op = (payload['op'] as String? ?? '').trim();
     if (op.isEmpty) {
@@ -237,20 +239,24 @@ class FlushPendingSync {
     }
     final item = Noconformidad(
       id: 'nc-$op',
-      referencia: (payload['referencia'] as String?) ?? '',
-      descripcion: (payload['descripcion'] as String?) ?? '',
-      detalle: (payload['detalle'] as String?) ?? '',
-      estado: EstadoNoconformidad.fromCode(
-        (payload['estadoCode'] as num?)?.toInt() ??
-            EstadoNoconformidad.noResuelto.code,
-      ),
+      referencia: '',
+      descripcion: '',
+      detalle: '',
+      estado: EstadoNoconformidad.noResuelto,
       op: op,
-      articulos: (payload['articulos'] as String?) ?? '',
-      observacion: (payload['observacion'] as String?) ?? '',
+      observacion: (payload['descripcion'] as String?) ?? '',
+      productionOrder: (payload['productionOrder'] as String?) ?? '',
+      piece: (payload['piece'] as num?)?.toInt() ?? 1,
+      registeredAt: DateTime.tryParse(payload['fechaIso'] as String? ?? ''),
     );
-    final imagenesBase64 =
-        (payload['imagenesBase64'] as List?)?.whereType<String>().toList() ??
-        const [];
-    await _noconformidad.enviar(item, imagenesBase64);
+    final attachments = [
+      for (final raw in (payload['attachments'] as List?) ?? const [])
+        if (raw is Map)
+          SeguimientoAttachment(
+            fileName: raw['fileName']?.toString() ?? '',
+            base64Content: raw['base64Content']?.toString() ?? '',
+          ),
+    ];
+    await _noconformidad.enviar(item, attachments);
   }
 }

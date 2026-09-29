@@ -53,6 +53,9 @@ class NoconformidadLocalDatasource {
     'codigoRemision': n.codigoRemision,
     'consecutivoObra': n.consecutivoObra,
     'productionOrder': n.productionOrder,
+    'piece': n.piece,
+    if (n.registeredAt != null)
+      'registeredAt': n.registeredAt!.toIso8601String(),
   };
 
   Noconformidad _fromJson(Map<String, dynamic> json) {
@@ -73,6 +76,8 @@ class NoconformidadLocalDatasource {
       codigoRemision: (json['codigoRemision'] as String?) ?? '',
       consecutivoObra: (json['consecutivoObra'] as String?) ?? '',
       productionOrder: (json['productionOrder'] as String?) ?? '',
+      piece: (json['piece'] as num?)?.toInt() ?? 1,
+      registeredAt: DateTime.tryParse(json['registeredAt'] as String? ?? ''),
     );
   }
 
@@ -96,6 +101,8 @@ class NoconformidadLocalDatasource {
         codigoRemision: actual.codigoRemision,
         consecutivoObra: actual.consecutivoObra,
         productionOrder: actual.productionOrder,
+        piece: actual.piece,
+        registeredAt: actual.registeredAt,
       );
       final prefs = await SharedPreferences.getInstance();
       await prefs.setString(_key, jsonEncode(actuales.map(_toJson).toList()));

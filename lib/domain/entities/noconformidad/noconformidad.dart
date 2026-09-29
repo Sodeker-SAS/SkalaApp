@@ -16,6 +16,8 @@ class Noconformidad {
     this.codigoRemision = '',
     this.consecutivoObra = '',
     this.productionOrder = '',
+    this.piece = 1,
+    this.registeredAt,
   });
 
   final String id;
@@ -36,6 +38,9 @@ class Noconformidad {
   // Fix: orden_produccion de la etiqueta para mostrar en "OP"; `op` sigue
   // siendo codigo_producto (clave interna, distingue piezas de una misma OP).
   final String productionOrder;
+  // Fix: POST /novedades/instalacion pide piezas y fecha/hora de la novedad.
+  final int piece;
+  final DateTime? registeredAt;
 
   // Fix: NC guardadas antes de este cambio no tienen orden_produccion.
   String get displayOp => productionOrder.isNotEmpty ? productionOrder : op;
@@ -55,6 +60,7 @@ class Noconformidad {
     EstadoNoconformidad? estado,
     String? codigoRemision,
     String? consecutivoObra,
+    DateTime? registeredAt,
   }) {
     return Noconformidad(
       id: id,
@@ -69,6 +75,8 @@ class Noconformidad {
       codigoRemision: codigoRemision ?? this.codigoRemision,
       consecutivoObra: consecutivoObra ?? this.consecutivoObra,
       productionOrder: productionOrder,
+      piece: piece,
+      registeredAt: registeredAt ?? this.registeredAt,
     );
   }
 }
