@@ -71,13 +71,51 @@ class _SeleccionarOpNoconformidadSheetState
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(
-                    'Seleccionar OP',
-                    style: TextStyle(
-                      fontSize: 20 * context.fontScale,
-                      fontWeight: FontWeight.w700,
-                      color: AppColors.textBlack,
-                    ),
+                  // Fix: total de OPs junto al título (remisión u obra);
+                  // reutiliza el mismo Future de la lista, sin otra consulta.
+                  Row(
+                    children: [
+                      Expanded(
+                        child: Text(
+                          'Seleccionar OP',
+                          style: TextStyle(
+                            fontSize: 20 * context.fontScale,
+                            fontWeight: FontWeight.w700,
+                            color: AppColors.textBlack,
+                          ),
+                        ),
+                      ),
+                      FutureBuilder<List<DetallesRemisionDetalles>>(
+                        future: _opsFuture,
+                        builder: (context, snapshot) {
+                          final total = snapshot.data?.length;
+                          if (total == null || total == 0) {
+                            return const SizedBox.shrink();
+                          }
+                          // Fix: sin fondo, gris y al tamaño del texto de
+                          // contenido (12), para no competir con el título.
+                          return Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              Icon(
+                                Icons.inventory_2_rounded,
+                                color: AppColors.textGrey,
+                                size: 13,
+                              ),
+                              const SizedBox(width: 4),
+                              Text(
+                                'Total OP: $total',
+                                style: TextStyle(
+                                  fontSize: 12 * context.fontScale,
+                                  fontWeight: FontWeight.w600,
+                                  color: AppColors.textGrey,
+                                ),
+                              ),
+                            ],
+                          );
+                        },
+                      ),
+                    ],
                   ),
                   const SizedBox(height: 4),
                   Text(
