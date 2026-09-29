@@ -15,6 +15,7 @@ class Noconformidad {
     this.syncedAt,
     this.codigoRemision = '',
     this.consecutivoObra = '',
+    this.productionOrder = '',
   });
 
   final String id;
@@ -32,6 +33,12 @@ class Noconformidad {
   // registradas antes de este cambio.
   final String codigoRemision;
   final String consecutivoObra;
+  // Fix: orden_produccion de la etiqueta para mostrar en "OP"; `op` sigue
+  // siendo codigo_producto (clave interna, distingue piezas de una misma OP).
+  final String productionOrder;
+
+  // Fix: NC guardadas antes de este cambio no tienen orden_produccion.
+  String get displayOp => productionOrder.isNotEmpty ? productionOrder : op;
 
   // Fix: filtro del tab (remisión o obra); sin contexto se muestran todas.
   bool perteneceA({String? codigoRemision, String? consecutivoObra}) {
@@ -61,6 +68,7 @@ class Noconformidad {
       imagenPaths: imagenPaths ?? this.imagenPaths,
       codigoRemision: codigoRemision ?? this.codigoRemision,
       consecutivoObra: consecutivoObra ?? this.consecutivoObra,
+      productionOrder: productionOrder,
     );
   }
 }

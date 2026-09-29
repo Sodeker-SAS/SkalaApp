@@ -83,7 +83,6 @@ class TabInfo extends StatelessWidget {
           NoconformidadesScope(
             codigoRemision: remision.codigoRemision,
             showHeader: false,
-            showActions: false,
           ),
         ],
       ),

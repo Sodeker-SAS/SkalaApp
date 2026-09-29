@@ -11,11 +11,14 @@ class SeleccionarOpNoconformidadOpsList extends StatefulWidget {
     required this.future,
     required this.errorMessage,
     required this.onSelect,
+    this.remisionDe,
   });
 
   final Future<List<DetallesRemisionDetalles>> future;
   final String? errorMessage;
   final ValueChanged<DetallesRemisionDetalles> onSelect;
+  // Fix: tab de la obra → remisión de cada OP (null en el tab de la remisión).
+  final String? Function(DetallesRemisionDetalles item)? remisionDe;
 
   @override
   State<SeleccionarOpNoconformidadOpsList> createState() =>
@@ -42,14 +45,8 @@ class _SeleccionarOpNoconformidadOpsListState
         _filteredOps = _allOps;
         return;
       }
-      // Fix: filtro en memoria por OP/descripción; no vuelve a pedir detalles.
-      _filteredOps = _allOps
-          .where(
-            (item) =>
-                item.op.toLowerCase().contains(query) ||
-                item.descripcion.toLowerCase().contains(query),
-          )
-          .toList();
+      // Fix: filtro en memoria por OP/descripción/remisión; no vuelve a pedir detalles.
+      _filteredOps = _allOps.where((item) => _matches(item, query)).toList();
     });
   }
 
@@ -59,14 +56,13 @@ class _SeleccionarOpNoconformidadOpsListState
     final query = _searchController.text.trim().toLowerCase();
     _filteredOps = query.isEmpty
         ? ops
-        : ops
-              .where(
-                (item) =>
-                    item.op.toLowerCase().contains(query) ||
-                    item.descripcion.toLowerCase().contains(query),
-              )
-              .toList();
+        : ops.where((item) => _matches(item, query)).toList();
   }
+
+  bool _matches(DetallesRemisionDetalles item, String query) =>
+      item.op.toLowerCase().contains(query) ||
+      item.descripcion.toLowerCase().contains(query) ||
+      (widget.remisionDe?.call(item)?.contains(query) ?? false);
 
   @override
   Widget build(BuildContext context) {
@@ -178,8 +174,12 @@ class _SeleccionarOpNoconformidadOpsListState
                             ),
                           ),
                           subtitle: Text(
-                            item.descripcion,
-                            maxLines: 2,
+                            [
+                              item.descripcion,
+                              if (widget.remisionDe?.call(item) case final r?)
+                                'Remisión Nº $r',
+                            ].join('\n'),
+                            maxLines: 3,
                             overflow: TextOverflow.ellipsis,
                             style: TextStyle(
                               fontSize: 12 * context.fontScale,

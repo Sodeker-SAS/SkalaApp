@@ -75,7 +75,7 @@ class _NoconformidadTilePageState extends State<NoconformidadTilePage> {
                         const SizedBox(width: 12),
                         Expanded(
                           child: Text(
-                            'OP ${item.op}',
+                            'OP ${item.displayOp}',
                             style: TextStyle(
                               fontWeight: FontWeight.w800,
                               fontSize: 14 * context.fontScale,

@@ -93,7 +93,7 @@ class _RegistrarNoconformidadPageState
               height: headerTotal,
               onBack: () => context.pop(),
               title: 'Registrar no conformidad',
-              subtitle: 'OP ${item.op}',
+              subtitle: 'OP ${item.displayOp}',
               compactTypography: true,
             ),
             Expanded(

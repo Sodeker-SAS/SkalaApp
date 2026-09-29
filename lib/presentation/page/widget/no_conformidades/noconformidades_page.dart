@@ -96,7 +96,8 @@ class NoconformidadesPage extends StatelessWidget {
       controller: controller,
     );
     if (detalle == null || !context.mounted) return;
-    await _abrirRegistroConCodigo(context, detalle.op);
+    // Fix: GET /etiqueta necesita codigo_producto; `op` es orden_produccion.
+    await _abrirRegistroConCodigo(context, detalle.recepcionKey);
   }
 
   Future<void> _abrirRegistroConCodigo(

@@ -85,7 +85,7 @@ class InfoArticuloCard extends StatelessWidget {
                             borderRadius: AppBorderRadius.circular,
                           ),
                           child: Text(
-                            'OP ${item.op}',
+                            'OP ${item.displayOp}',
                             style: TextStyle(
                               color: AppColors.secondary,
                               fontWeight: FontWeight.w700,
@@ -120,7 +120,7 @@ class InfoArticuloCard extends StatelessWidget {
                 ),
               ],
             ),
-            const SizedBox(height: 6),
+            /*const SizedBox(height: 6),
             Text(
               item.articulos.toUpperCase(),
               style: TextStyle(
@@ -128,7 +128,7 @@ class InfoArticuloCard extends StatelessWidget {
                 fontSize: 12 * context.fontScale,
                 height: 1.35,
               ),
-            ),
+            ),*/
           ],
         ],
       ),

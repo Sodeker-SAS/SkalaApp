@@ -68,6 +68,8 @@ class NoconformidadRepositoryImpl implements NoconformidadRepository {
       articulos: etiqueta.codigoProducto,
       // Fix: remisión de la etiqueta; la obra la completa el contexto (tab).
       codigoRemision: etiqueta.consecutivoRemision,
+      // Fix: lo que se muestra como OP es orden_produccion, no codigo_producto.
+      productionOrder: etiqueta.ordenProduccion,
     );
   }
 }

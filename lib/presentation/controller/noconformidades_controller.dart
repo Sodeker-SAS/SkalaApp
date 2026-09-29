@@ -191,6 +191,50 @@ class NoconformidadesController extends ChangeNotifier {
     }
   }
 
+  // Fix: tab de la obra → OPs de todas sus remisiones sin elegir remisión;
+  // guarda la remisión de cada OP para mostrarla en la lista.
+  final Map<String, String> _remisionPorOp = {};
+
+  String? remisionDeOp(DetallesRemisionDetalles item) =>
+      _remisionPorOp[item.recepcionKey];
+
+  Future<List<DetallesRemisionDetalles>> listarOpsDeObra() async {
+    final remisiones = await listarRemisionesParaRegistro();
+    if (remisiones.isEmpty) return const [];
+
+    final porRemision = await Future.wait(
+      remisiones.map((r) => _opsDeRemisionOrEmpty(r.codigoRemision)),
+    );
+    _remisionPorOp.clear();
+    final opciones = <DetallesRemisionDetalles>[];
+    for (var i = 0; i < remisiones.length; i++) {
+      for (final item in porRemision[i]) {
+        _remisionPorOp[item.recepcionKey] = remisiones[i].codigoRemision;
+        opciones.add(item);
+      }
+    }
+    errorMessage = opciones.isEmpty
+        ? 'No hay OPs en las remisiones de esta obra.'
+        : null;
+    notifyListeners();
+    return opciones;
+  }
+
+  // Fix: una remisión que falla no deja sin OPs al resto de la obra.
+  Future<List<DetallesRemisionDetalles>> _opsDeRemisionOrEmpty(
+    String codigo,
+  ) async {
+    try {
+      return await _cargarDetalles(consecutivo: codigo);
+    } on AppException catch (e) {
+      AppLogger.instance.warning(
+        'OPs de la remisión $codigo omitidas: $e',
+        tag: 'Noconformidades',
+      );
+      return const [];
+    }
+  }
+
   Future<List<DetallesRemisionDetalles>> listarOpsDeRemision(
     String codigoRemisionSeleccionada,
   ) async {
