@@ -13,6 +13,7 @@ import 'package:skala/data/auth/etiqueta/datasources/etiqueta_remote_datasource.
 import 'package:skala/data/auth/etiqueta/repositories/etiqueta_repository_impl.dart';
 import 'package:skala/data/noconformidades/datasources/noconformidad_local_datasource.dart';
 import 'package:skala/data/noconformidades/datasources/noconformidad_remote_datasource.dart';
+import 'package:skala/data/noconformidades/datasources/novedad_instalacion_local_datasource.dart';
 import 'package:skala/data/noconformidades/datasources/novedad_instalacion_remote_datasource.dart';
 import 'package:skala/data/noconformidades/repositories/noconformidad_repository_impl.dart';
 import 'package:skala/data/noconformidades/repositories/novedad_instalacion_repository_impl.dart';
@@ -37,7 +38,7 @@ NoconformidadRepository _buildNoconformidadRepository() {
   );
   return NoconformidadRepositoryImpl(
     etiquetaRepository,
-    NoconformidadLocalDatasource(),
+    NoconformidadLocalDatasource(appDatabase),
     NoconformidadRemoteDatasource(sessionStore: authSessionStore),
   );
 }
@@ -76,8 +77,10 @@ NovedadesInstalacionController createNovedadesInstalacionController({
   String? codigoRemision,
   String? consecutivoObra,
 }) {
+  // Fix: con cache SQLite para ver las NC del backend sin red.
   final repository = NovedadInstalacionRepositoryImpl(
     NovedadInstalacionRemoteDatasource(sessionStore: authSessionStore),
+    local: NovedadInstalacionLocalDatasource(appDatabase),
   );
   final cargarDetalles = CargarDetallesRemisionDetalles(
     DetallesRemisionDetallesRepositoryImpl(remisionDetalleFetchCache),

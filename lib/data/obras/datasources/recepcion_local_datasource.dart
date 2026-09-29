@@ -1,36 +1,51 @@
-import 'dart:convert';
-
-import 'package:shared_preferences/shared_preferences.dart';
 import 'package:skala/core/error/app_exception.dart';
-import 'package:skala/domain/entities/etiqueta_recepcion.dart';
+import 'package:skala/data/local/app_database.dart';
+import 'package:skala/data/obras/mappers/recepcion_local_mapper.dart';
 import 'package:skala/domain/entities/recepcion_registrada.dart';
 
+// Fix: cantidades recibidas y observación en SQLite (antes claves de prefs).
 class RecepcionLocalDatasource {
-  static const _prefijo = 'recepcion_etiquetas_';
+  RecepcionLocalDatasource(this._db);
 
-  String _keyEtiquetas(String codigo) =>
-      '$_prefijo${codigo.trim().toLowerCase()}';
-  String _keyObservacion(String codigo) =>
-      'recepcion_observacion_${codigo.trim().toLowerCase()}';
-  String _keySyncedAt(String codigo) =>
-      'recepcion_synced_at_${codigo.trim().toLowerCase()}';
+  final AppDatabase _db;
 
+  // Fix: guardar no toca synced_at (en prefs era una clave aparte que se
+  // conservaba al volver a guardar la recepción).
   Future<void> guardar(RecepcionRegistrada recepcion) async {
     try {
-      final prefs = await SharedPreferences.getInstance();
-      final codigo = recepcion.codigoRemision;
-      final encoded = jsonEncode(
-        recepcion.etiquetas
-            .map(
-              (e) => {
-                'codigo_producto': e.codigoProducto,
-                'cantidad_recibida': e.cantidadRecibida,
-              },
-            )
-            .toList(),
-      );
-      await prefs.setString(_keyEtiquetas(codigo), encoded);
-      await prefs.setString(_keyObservacion(codigo), recepcion.observacion);
+      final database = await _db.database;
+      final codigoKey = RecepcionLocalMapper.key(recepcion.codigoRemision);
+      await database.transaction((txn) async {
+        final updated = await txn.update(
+          RecepcionLocalMapper.table,
+          {
+            'codigo_remision': recepcion.codigoRemision,
+            'observacion': recepcion.observacion,
+          },
+          where: 'codigo_key = ?',
+          whereArgs: [codigoKey],
+        );
+        if (updated == 0) {
+          await txn.insert(RecepcionLocalMapper.table, {
+            'codigo_key': codigoKey,
+            'codigo_remision': recepcion.codigoRemision,
+            'observacion': recepcion.observacion,
+          });
+        }
+        await txn.delete(
+          RecepcionLocalMapper.etiquetasTable,
+          where: 'codigo_key = ?',
+          whereArgs: [codigoKey],
+        );
+        final batch = txn.batch();
+        for (final etiqueta in recepcion.etiquetas) {
+          batch.insert(
+            RecepcionLocalMapper.etiquetasTable,
+            RecepcionLocalMapper.etiquetaToRow(codigoKey, etiqueta),
+          );
+        }
+        await batch.commit(noResult: true);
+      });
     } catch (e) {
       throw StorageException('No se pudo guardar la recepción', cause: e);
     }
@@ -38,30 +53,25 @@ class RecepcionLocalDatasource {
 
   Future<RecepcionRegistrada?> leer(String codigoRemision) async {
     try {
-      final prefs = await SharedPreferences.getInstance();
-      final raw = prefs.getString(_keyEtiquetas(codigoRemision));
-      if (raw == null || raw.isEmpty) return null;
-
-      final decoded = jsonDecode(raw);
-      final etiquetas = decoded is List
-          ? decoded
-                .whereType<Map>()
-                .map(
-                  (e) => EtiquetaRecepcion(
-                    codigoProducto: (e['codigo_producto'] as String? ?? ''),
-                    cantidadRecibida:
-                        (e['cantidad_recibida'] as num?)?.toInt() ?? 0,
-                  ),
-                )
-                .toList()
-          : <EtiquetaRecepcion>[];
-
-      final syncedRaw = prefs.getString(_keySyncedAt(codigoRemision));
-      return RecepcionRegistrada(
-        codigoRemision: codigoRemision.trim(),
-        etiquetas: etiquetas,
-        observacion: prefs.getString(_keyObservacion(codigoRemision)) ?? '',
-        syncedAt: syncedRaw != null ? DateTime.tryParse(syncedRaw) : null,
+      final database = await _db.database;
+      final codigoKey = RecepcionLocalMapper.key(codigoRemision);
+      final headers = await database.query(
+        RecepcionLocalMapper.table,
+        where: 'codigo_key = ?',
+        whereArgs: [codigoKey],
+        limit: 1,
+      );
+      if (headers.isEmpty) return null;
+      final etiquetaRows = await database.query(
+        RecepcionLocalMapper.etiquetasTable,
+        where: 'codigo_key = ?',
+        whereArgs: [codigoKey],
+        orderBy: 'id ASC',
+      );
+      return RecepcionLocalMapper.fromRows(
+        codigoRemision,
+        headers.first,
+        etiquetaRows,
       );
     } catch (e) {
       throw StorageException('No se pudo leer la recepción', cause: e);
@@ -70,10 +80,12 @@ class RecepcionLocalDatasource {
 
   Future<void> marcarSincronizado(String codigoRemision) async {
     try {
-      final prefs = await SharedPreferences.getInstance();
-      await prefs.setString(
-        _keySyncedAt(codigoRemision),
-        DateTime.now().toIso8601String(),
+      final database = await _db.database;
+      await database.update(
+        RecepcionLocalMapper.table,
+        {'synced_at': DateTime.now().toIso8601String()},
+        where: 'codigo_key = ?',
+        whereArgs: [RecepcionLocalMapper.key(codigoRemision)],
       );
     } catch (e) {
       throw StorageException(
@@ -83,14 +95,15 @@ class RecepcionLocalDatasource {
     }
   }
 
+  // Fix: devuelve la clave normalizada (minúsculas), igual que el prefijo de prefs.
   Future<List<String>> listarRemisionesGuardadas() async {
     try {
-      final prefs = await SharedPreferences.getInstance();
-      return prefs
-          .getKeys()
-          .where((k) => k.startsWith(_prefijo))
-          .map((k) => k.substring(_prefijo.length))
-          .toList();
+      final database = await _db.database;
+      final rows = await database.query(
+        RecepcionLocalMapper.table,
+        columns: ['codigo_key'],
+      );
+      return rows.map((row) => (row['codigo_key'] as String?) ?? '').toList();
     } catch (e) {
       throw StorageException(
         'No se pudo listar recepciones guardadas',
@@ -101,10 +114,20 @@ class RecepcionLocalDatasource {
 
   Future<void> eliminar(String codigoRemision) async {
     try {
-      final prefs = await SharedPreferences.getInstance();
-      await prefs.remove(_keyEtiquetas(codigoRemision));
-      await prefs.remove(_keyObservacion(codigoRemision));
-      await prefs.remove(_keySyncedAt(codigoRemision));
+      final database = await _db.database;
+      final codigoKey = RecepcionLocalMapper.key(codigoRemision);
+      await database.transaction((txn) async {
+        await txn.delete(
+          RecepcionLocalMapper.etiquetasTable,
+          where: 'codigo_key = ?',
+          whereArgs: [codigoKey],
+        );
+        await txn.delete(
+          RecepcionLocalMapper.table,
+          where: 'codigo_key = ?',
+          whereArgs: [codigoKey],
+        );
+      });
     } catch (e) {
       throw StorageException('No se pudo eliminar la recepción', cause: e);
     }

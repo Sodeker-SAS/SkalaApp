@@ -42,7 +42,7 @@ final ensureRemoteSession = EnsureRemoteSession(
 );
 
 final instalacionRepository = InstalacionRepositoryImpl(
-  InstalacionLocalDatasource(),
+  InstalacionLocalDatasource(appDatabase),
 );
 
 final firmaRepository = FirmaRepositoryImpl(
@@ -51,7 +51,7 @@ final firmaRepository = FirmaRepositoryImpl(
     sessionStore: authSessionStore,
     ensureRemoteSession: ensureRemoteSession,
   ),
-  syncLocal: FirmaSyncLocalDatasource(),
+  syncLocal: FirmaSyncLocalDatasource(appDatabase),
 );
 
 final _remisionesLocalDatasource = RemisionesLocalDatasource(appDatabase);

@@ -17,6 +17,18 @@ abstract final class NovedadInstalacionMapper {
     );
   }
 
+  // Fix: mismas claves del API para que la cache SQLite se lea con fromJson.
+  static Map<String, Object?> toJson(NovedadInstalacion item) => {
+    'codigo': item.code,
+    'orden_produccion': item.productionOrder,
+    'descripcion': item.description,
+    'estado': item.statusCode,
+    'nombre_estado': item.statusName,
+    'nombre_usuario_crea': item.createdByName,
+    'cantidad_adjuntos': item.attachmentsCount,
+    'fecha': item.date?.toIso8601String(),
+  };
+
   // Fix: se usa la url (no el base64 `contenido`) para no cargar el payload.
   static SeguimientoAdjunto attachmentFromJson(Map<String, dynamic> json) {
     return SeguimientoAdjunto(

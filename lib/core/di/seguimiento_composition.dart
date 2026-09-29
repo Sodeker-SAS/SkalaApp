@@ -16,7 +16,7 @@ import 'package:skala/presentation/controller/seguimiento_controller.dart';
 // Fix: listado de seguimientos de la obra desde el backend (con cache local).
 final _seguimientoObraRepository = SeguimientoObraRepositoryImpl(
   SeguimientoObraRemoteDatasource(sessionStore: authSessionStore),
-  SeguimientoObraLocalDatasource(),
+  SeguimientoObraLocalDatasource(appDatabase),
   offlineModeStore,
   networkStatus,
   ensureRemoteSession,

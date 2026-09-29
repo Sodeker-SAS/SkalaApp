@@ -1,6 +1,7 @@
 import 'package:skala/application/sync/flush_pending_sync.dart';
 import 'package:skala/core/auth/auth_session_store.dart';
 import 'package:skala/core/auth/ensure_remote_session.dart';
+import 'package:skala/core/di/core_singletons_composition.dart';
 import 'package:skala/core/di/push_composition.dart';
 import 'package:skala/core/network/connectivity_monitor.dart';
 import 'package:skala/core/network/network_status.dart';
@@ -28,10 +29,10 @@ import 'package:skala/domain/repositories/pending_sync_repository.dart';
 final offlineModeStore = OfflineModeStore();
 final networkStatus = NetworkStatus();
 
-final recepcionLocalDatasource = RecepcionLocalDatasource();
-final seguimientoLocalDatasource = SeguimientoLocalDatasource();
+final recepcionLocalDatasource = RecepcionLocalDatasource(appDatabase);
+final seguimientoLocalDatasource = SeguimientoLocalDatasource(appDatabase);
 
-final _pendingSyncLocal = PendingSyncLocalDatasource();
+final _pendingSyncLocal = PendingSyncLocalDatasource(appDatabase);
 final PendingSyncRepository pendingSyncRepository = PendingSyncRepositoryImpl(
   _pendingSyncLocal,
   offlineModeStore,
@@ -56,7 +57,9 @@ FlushPendingSync createFlushPendingSync({
     ensureRemoteSession: ensureSession,
   );
   final firma = FirmaRepositoryImpl(FirmaLocalDatasource(), firmaRemote);
-  final instalacion = InstalacionRepositoryImpl(InstalacionLocalDatasource());
+  final instalacion = InstalacionRepositoryImpl(
+    InstalacionLocalDatasource(appDatabase),
+  );
   final seguimientoRemote = SeguimientoRemoteDatasource(
     sessionStore: sessionStore,
   );
@@ -73,7 +76,7 @@ FlushPendingSync createFlushPendingSync({
   );
   final noconformidad = NoconformidadRepositoryImpl(
     noconformidadEtiquetaRepository,
-    NoconformidadLocalDatasource(),
+    NoconformidadLocalDatasource(appDatabase),
     NoconformidadRemoteDatasource(sessionStore: sessionStore),
   );
   return FlushPendingSync(

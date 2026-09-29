@@ -1,27 +1,28 @@
-import 'dart:convert';
-
-import 'package:shared_preferences/shared_preferences.dart';
+import 'package:sqflite/sqflite.dart';
 import 'package:skala/core/error/app_exception.dart';
+import 'package:skala/data/firma/mappers/firma_registrada_local_mapper.dart';
+import 'package:skala/data/local/app_database.dart';
 import 'package:skala/domain/entities/firma_registrada.dart';
 import 'package:skala/domain/entities/tipo_firma_remision.dart';
 
+// Fix: firmas registradas por remisión en SQLite (antes una clave de prefs
+// por remisión y tipo).
 class FirmaSyncLocalDatasource {
-  static const _prefijo = 'firma_sync_';
+  FirmaSyncLocalDatasource(this._db);
 
-  String _key(String codigoRemision, TipoFirmaRemision tipo) =>
-      '$_prefijo${codigoRemision.trim().toLowerCase()}_${tipo.name}';
+  final AppDatabase _db;
 
+  static const _whereKey = 'codigo_key = ? AND tipo = ?';
+
+  // Fix: replace = mismo efecto que sobrescribir la clave de prefs.
   Future<void> guardar(FirmaRegistrada firma) async {
     try {
-      final prefs = await SharedPreferences.getInstance();
-      final encoded = jsonEncode({
-        'codigoRemision': firma.codigoRemision,
-        'tipo': firma.tipo.name,
-        'firmaB64': firma.firmaB64,
-        'fechaIso': firma.fecha.toIso8601String(),
-        'syncedAtIso': firma.syncedAt?.toIso8601String(),
-      });
-      await prefs.setString(_key(firma.codigoRemision, firma.tipo), encoded);
+      final database = await _db.database;
+      await database.insert(
+        FirmaRegistradaLocalMapper.table,
+        FirmaRegistradaLocalMapper.toRow(firma),
+        conflictAlgorithm: ConflictAlgorithm.replace,
+      );
     } catch (e) {
       throw StorageException('No se pudo guardar la firma', cause: e);
     }
@@ -32,13 +33,13 @@ class FirmaSyncLocalDatasource {
     TipoFirmaRemision tipo,
   ) async {
     try {
-      final prefs = await SharedPreferences.getInstance();
-      final key = _key(codigoRemision, tipo);
-      final raw = prefs.getString(key);
-      if (raw == null) return;
-      final decoded = jsonDecode(raw) as Map<String, dynamic>;
-      decoded['syncedAtIso'] = DateTime.now().toIso8601String();
-      await prefs.setString(key, jsonEncode(decoded));
+      final database = await _db.database;
+      await database.update(
+        FirmaRegistradaLocalMapper.table,
+        {'synced_at': DateTime.now().toIso8601String()},
+        where: _whereKey,
+        whereArgs: [FirmaRegistradaLocalMapper.key(codigoRemision), tipo.name],
+      );
     } catch (e) {
       throw StorageException(
         'No se pudo marcar la firma como sincronizada',
@@ -49,32 +50,12 @@ class FirmaSyncLocalDatasource {
 
   Future<List<FirmaRegistrada>> listar() async {
     try {
-      final prefs = await SharedPreferences.getInstance();
-      final result = <FirmaRegistrada>[];
-      for (final key in prefs.getKeys().where((k) => k.startsWith(_prefijo))) {
-        final raw = prefs.getString(key);
-        if (raw == null) continue;
-        final decoded = jsonDecode(raw);
-        if (decoded is! Map) continue;
-
-        final tipo = _tipoFromName(decoded['tipo'] as String?);
-        if (tipo == null) continue;
-
-        final fechaIso = decoded['fechaIso'] as String?;
-        final syncedIso = decoded['syncedAtIso'] as String?;
-        result.add(
-          FirmaRegistrada(
-            codigoRemision: (decoded['codigoRemision'] as String?) ?? '',
-            tipo: tipo,
-            firmaB64: (decoded['firmaB64'] as String?) ?? '',
-            fecha: fechaIso != null
-                ? (DateTime.tryParse(fechaIso) ?? DateTime.now())
-                : DateTime.now(),
-            syncedAt: syncedIso != null ? DateTime.tryParse(syncedIso) : null,
-          ),
-        );
-      }
-      return result;
+      final database = await _db.database;
+      final rows = await database.query(FirmaRegistradaLocalMapper.table);
+      return rows
+          .map(FirmaRegistradaLocalMapper.fromRow)
+          .whereType<FirmaRegistrada>()
+          .toList();
     } catch (e) {
       throw StorageException('No se pudo listar firmas guardadas', cause: e);
     }
@@ -82,18 +63,14 @@ class FirmaSyncLocalDatasource {
 
   Future<void> eliminar(String codigoRemision, TipoFirmaRemision tipo) async {
     try {
-      final prefs = await SharedPreferences.getInstance();
-      await prefs.remove(_key(codigoRemision, tipo));
+      final database = await _db.database;
+      await database.delete(
+        FirmaRegistradaLocalMapper.table,
+        where: _whereKey,
+        whereArgs: [FirmaRegistradaLocalMapper.key(codigoRemision), tipo.name],
+      );
     } catch (e) {
       throw StorageException('No se pudo eliminar la firma', cause: e);
     }
-  }
-
-  // Fix: sin extensión byName para no depender de que el nombre exista.
-  TipoFirmaRemision? _tipoFromName(String? name) {
-    for (final tipo in TipoFirmaRemision.values) {
-      if (tipo.name == name) return tipo;
-    }
-    return null;
   }
 }

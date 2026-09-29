@@ -3,6 +3,7 @@ import 'package:skala/application/firma/purgar_firmas_completadas.dart';
 import 'package:skala/application/seguimiento/purgar_publicaciones_completadas.dart';
 import 'package:skala/core/auth/auth_session_store.dart';
 import 'package:skala/core/auth/ensure_remote_session.dart';
+import 'package:skala/core/di/core_singletons_composition.dart';
 import 'package:skala/core/di/network_composition.dart';
 import 'package:skala/data/firma/datasources/firma_local_datasource.dart';
 import 'package:skala/data/firma/datasources/firma_remote_datasource.dart';
@@ -23,7 +24,7 @@ PurgarFirmasCompletadasUseCase createPurgarFirmasCompletadasWired({
       sessionStore: sessionStore,
       ensureRemoteSession: ensureSession,
     ),
-    syncLocal: FirmaSyncLocalDatasource(),
+    syncLocal: FirmaSyncLocalDatasource(appDatabase),
   );
   return PurgarFirmasCompletadasUseCase(repository, pendingSyncRepository);
 }

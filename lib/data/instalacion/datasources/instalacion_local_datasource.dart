@@ -1,34 +1,40 @@
-import 'dart:convert';
-
-import 'package:shared_preferences/shared_preferences.dart';
 import 'package:skala/core/error/app_exception.dart';
+import 'package:skala/data/instalacion/mappers/instalacion_local_mapper.dart';
+import 'package:skala/data/local/app_database.dart';
 import 'package:skala/domain/entities/instalacion.dart';
 
+// Fix: porcentaje y fechas de instalación en SQLite (antes claves de prefs).
 class InstalacionLocalDatasource {
-  static const _prefijoPorcentaje = 'instalacion_porcentaje_';
+  InstalacionLocalDatasource(this._db);
 
-  String _keyPorcentaje(String obra) =>
-      '$_prefijoPorcentaje${obra.trim().toLowerCase()}';
+  final AppDatabase _db;
 
-  String _keyFechas(String obra) =>
-      'instalacion_fechas_${obra.trim().toLowerCase()}';
-
-  // Fix: fecha en que el API confirmó el porcentaje (soporte purga 7 días).
-  String _keySyncedAt(String obra) =>
-      'instalacion_synced_at_${obra.trim().toLowerCase()}';
-
+  // Fix: guardar no toca synced_at (en prefs era una clave aparte).
   Future<void> guardar(Instalacion instalacion) async {
     try {
-      final prefs = await SharedPreferences.getInstance();
-      await prefs.setDouble(
-        _keyPorcentaje(instalacion.obra),
-        instalacion.porcentaje,
-      );
+      final database = await _db.database;
+      final obraKey = InstalacionLocalMapper.key(instalacion.obra);
       // Fix: persistir fecha/hora de cada paso registrado para mostrarla al reabrir.
-      final millis = instalacion.fechasPasos
-          .map((fecha) => fecha?.millisecondsSinceEpoch)
-          .toList();
-      await prefs.setString(_keyFechas(instalacion.obra), jsonEncode(millis));
+      final values = {
+        'porcentaje': instalacion.porcentaje,
+        'fechas_pasos': InstalacionLocalMapper.encodeFechas(
+          instalacion.fechasPasos,
+        ),
+      };
+      await database.transaction((txn) async {
+        final updated = await txn.update(
+          InstalacionLocalMapper.table,
+          values,
+          where: 'obra_key = ?',
+          whereArgs: [obraKey],
+        );
+        if (updated == 0) {
+          await txn.insert(InstalacionLocalMapper.table, {
+            'obra_key': obraKey,
+            ...values,
+          });
+        }
+      });
     } catch (e) {
       throw StorageException('No se pudo guardar la instalación', cause: e);
     }
@@ -36,34 +42,15 @@ class InstalacionLocalDatasource {
 
   Future<Instalacion?> leer(String obra) async {
     try {
-      final prefs = await SharedPreferences.getInstance();
-      final porcentaje = prefs.getDouble(_keyPorcentaje(obra));
-      if (porcentaje == null) return null;
-
-      final fechas = <DateTime?>[];
-      final raw = prefs.getString(_keyFechas(obra));
-      if (raw != null && raw.isNotEmpty) {
-        final decoded = jsonDecode(raw);
-        if (decoded is List) {
-          for (final item in decoded) {
-            if (item is int) {
-              fechas.add(DateTime.fromMillisecondsSinceEpoch(item));
-            } else {
-              fechas.add(null);
-            }
-          }
-        }
-      }
-
-      final syncedRaw = prefs.getString(_keySyncedAt(obra));
-      final syncedAt = syncedRaw != null ? DateTime.tryParse(syncedRaw) : null;
-
-      return Instalacion(
-        obra: obra.trim(),
-        porcentaje: porcentaje,
-        fechasPasos: fechas,
-        syncedAt: syncedAt,
+      final database = await _db.database;
+      final rows = await database.query(
+        InstalacionLocalMapper.table,
+        where: 'obra_key = ?',
+        whereArgs: [InstalacionLocalMapper.key(obra)],
+        limit: 1,
       );
+      if (rows.isEmpty) return null;
+      return InstalacionLocalMapper.fromRow(obra, rows.first);
     } catch (e) {
       throw StorageException('No se pudo leer la instalación', cause: e);
     }
@@ -72,10 +59,12 @@ class InstalacionLocalDatasource {
   /// Fix: marca cuándo el API confirmó este porcentaje (envío directo o flush).
   Future<void> marcarSincronizado(String obra) async {
     try {
-      final prefs = await SharedPreferences.getInstance();
-      await prefs.setString(
-        _keySyncedAt(obra),
-        DateTime.now().toIso8601String(),
+      final database = await _db.database;
+      await database.update(
+        InstalacionLocalMapper.table,
+        {'synced_at': DateTime.now().toIso8601String()},
+        where: 'obra_key = ?',
+        whereArgs: [InstalacionLocalMapper.key(obra)],
       );
     } catch (e) {
       throw StorageException(
@@ -85,15 +74,15 @@ class InstalacionLocalDatasource {
     }
   }
 
-  /// Fix: no hay índice separado; se listan por prefijo de clave en prefs.
+  /// Fix: devuelve la clave normalizada (minúsculas), igual que el prefijo de prefs.
   Future<List<String>> listarObrasGuardadas() async {
     try {
-      final prefs = await SharedPreferences.getInstance();
-      return prefs
-          .getKeys()
-          .where((k) => k.startsWith(_prefijoPorcentaje))
-          .map((k) => k.substring(_prefijoPorcentaje.length))
-          .toList();
+      final database = await _db.database;
+      final rows = await database.query(
+        InstalacionLocalMapper.table,
+        columns: ['obra_key'],
+      );
+      return rows.map((row) => (row['obra_key'] as String?) ?? '').toList();
     } catch (e) {
       throw StorageException(
         'No se pudo listar instalaciones guardadas',
@@ -104,10 +93,12 @@ class InstalacionLocalDatasource {
 
   Future<void> eliminar(String obra) async {
     try {
-      final prefs = await SharedPreferences.getInstance();
-      await prefs.remove(_keyPorcentaje(obra));
-      await prefs.remove(_keyFechas(obra));
-      await prefs.remove(_keySyncedAt(obra));
+      final database = await _db.database;
+      await database.delete(
+        InstalacionLocalMapper.table,
+        where: 'obra_key = ?',
+        whereArgs: [InstalacionLocalMapper.key(obra)],
+      );
     } catch (e) {
       throw StorageException('No se pudo eliminar la instalación', cause: e);
     }

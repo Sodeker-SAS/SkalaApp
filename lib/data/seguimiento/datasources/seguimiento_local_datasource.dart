@@ -1,14 +1,17 @@
-import 'dart:convert';
 import 'dart:io';
 import 'dart:typed_data';
 
-import 'package:shared_preferences/shared_preferences.dart';
+import 'package:sqflite/sqflite.dart';
 import 'package:skala/core/error/app_exception.dart';
+import 'package:skala/data/local/app_database.dart';
+import 'package:skala/data/seguimiento/mappers/publicacion_seguimiento_local_mapper.dart';
 import 'package:skala/domain/entities/seguimiento/publicacion_seguimiento.dart';
-import 'package:skala/domain/entities/seguimiento/seguimiento_image_source.dart';
 
+// Fix: publicaciones de seguimiento en SQLite (antes una lista JSON en prefs).
 class SeguimientoLocalDatasource {
-  static const String _key = 'seguimiento_publicaciones';
+  SeguimientoLocalDatasource(this._db);
+
+  final AppDatabase _db;
 
   Future<List<PublicacionSeguimiento>> fetchPublicaciones() async {
     return _leerTodas();
@@ -25,13 +28,14 @@ class SeguimientoLocalDatasource {
     PublicacionSeguimiento publicacion,
   ) async {
     try {
-      final actuales = await _leerTodas();
-      // Fix: más reciente primero — mismo orden que tenía el datasource en memoria.
-      actuales.insert(0, publicacion);
-
-      final prefs = await SharedPreferences.getInstance();
-      final encoded = jsonEncode(actuales.map(_toJson).toList());
-      await prefs.setString(_key, encoded);
+      final database = await _db.database;
+      // Fix: replace le asigna un seq nuevo → queda primera al leer (seq DESC),
+      // como el insert(0) de la lista en prefs.
+      await database.insert(
+        PublicacionSeguimientoLocalMapper.table,
+        PublicacionSeguimientoLocalMapper.toRow(publicacion),
+        conflictAlgorithm: ConflictAlgorithm.replace,
+      );
       return publicacion;
     } catch (e) {
       throw StorageException(
@@ -43,23 +47,13 @@ class SeguimientoLocalDatasource {
 
   Future<void> marcarSincronizado(String id) async {
     try {
-      final actuales = await _leerTodas();
-      final index = actuales.indexWhere((p) => p.id == id);
-      if (index == -1) return;
-
-      final actual = actuales[index];
-      actuales[index] = PublicacionSeguimiento(
-        id: actual.id,
-        texto: actual.texto,
-        codigosRemision: actual.codigosRemision,
-        fecha: actual.fecha,
-        rutasImagen: actual.rutasImagen,
-        syncedAt: DateTime.now(),
-        projectCode: actual.projectCode,
-        remisionCode: actual.remisionCode,
-        imageSources: actual.imageSources,
+      final database = await _db.database;
+      await database.update(
+        PublicacionSeguimientoLocalMapper.table,
+        {'synced_at': DateTime.now().toIso8601String()},
+        where: 'id = ?',
+        whereArgs: [id],
       );
-      await _guardarTodas(actuales);
     } catch (e) {
       throw StorageException(
         'No se pudo marcar la publicación como sincronizada',
@@ -71,9 +65,12 @@ class SeguimientoLocalDatasource {
   // Fix: soporte purga — elimina una publicación ya confirmada y fuera de retención.
   Future<void> eliminar(String id) async {
     try {
-      final actuales = await _leerTodas();
-      actuales.removeWhere((p) => p.id == id);
-      await _guardarTodas(actuales);
+      final database = await _db.database;
+      await database.delete(
+        PublicacionSeguimientoLocalMapper.table,
+        where: 'id = ?',
+        whereArgs: [id],
+      );
     } catch (e) {
       throw StorageException(
         'No se pudo eliminar la publicación de seguimiento',
@@ -82,68 +79,21 @@ class SeguimientoLocalDatasource {
     }
   }
 
+  // Fix: más reciente primero — mismo orden que tenía la lista en prefs.
   Future<List<PublicacionSeguimiento>> _leerTodas() async {
     try {
-      final prefs = await SharedPreferences.getInstance();
-      final raw = prefs.getString(_key);
-      if (raw == null || raw.isEmpty) return [];
-      final decoded = jsonDecode(raw);
-      if (decoded is! List) return [];
-      return decoded
-          .whereType<Map>()
-          .map((e) => _fromJson(Map<String, dynamic>.from(e)))
-          .toList();
+      final database = await _db.database;
+      final rows = await database.query(
+        PublicacionSeguimientoLocalMapper.table,
+        orderBy: 'seq DESC',
+      );
+      return rows.map(PublicacionSeguimientoLocalMapper.fromRow).toList();
     } catch (e) {
       throw StorageException(
         'No se pudieron leer las publicaciones de seguimiento',
         cause: e,
       );
     }
-  }
-
-  Map<String, dynamic> _toJson(PublicacionSeguimiento p) => {
-    'id': p.id,
-    'texto': p.texto,
-    'codigosRemision': p.codigosRemision,
-    'fecha': p.fecha.toIso8601String(),
-    'rutasImagen': p.rutasImagen,
-    // Fix: faltaba persistir syncedAt — se perdía apenas se releía la lista,
-    // dejando la purga sin nada que borrar aunque marcarSincronizado corriera.
-    'syncedAtIso': p.syncedAt?.toIso8601String(),
-    'projectCode': p.projectCode,
-    'remisionCode': p.remisionCode,
-    // Fix: origen de cada foto (gallery/camera) alineado con rutasImagen.
-    'imageSources': p.imageSources.map((source) => source.name).toList(),
-  };
-
-  PublicacionSeguimiento _fromJson(Map<String, dynamic> json) {
-    final syncedIso = json['syncedAtIso'] as String?;
-    return PublicacionSeguimiento(
-      id: (json['id'] as String?) ?? '',
-      texto: (json['texto'] as String?) ?? '',
-      codigosRemision:
-          (json['codigosRemision'] as List?)?.whereType<String>().toList() ??
-          const [],
-      fecha:
-          DateTime.tryParse((json['fecha'] as String?) ?? '') ?? DateTime.now(),
-      rutasImagen:
-          (json['rutasImagen'] as List?)?.whereType<String>().toList() ??
-          const [],
-      syncedAt: syncedIso != null ? DateTime.tryParse(syncedIso) : null,
-      projectCode: (json['projectCode'] as String?) ?? '',
-      remisionCode: json['remisionCode'] as String?,
-      imageSources:
-          (json['imageSources'] as List?)
-              ?.map((name) => SeguimientoImageSource.fromName('$name'))
-              .toList() ??
-          const [],
-    );
-  }
-
-  Future<void> _guardarTodas(List<PublicacionSeguimiento> items) async {
-    final prefs = await SharedPreferences.getInstance();
-    final encoded = jsonEncode(items.map(_toJson).toList());
-    await prefs.setString(_key, encoded);
   }
 
   Future<Uint8List> leerImagenLocal(String ruta) async {

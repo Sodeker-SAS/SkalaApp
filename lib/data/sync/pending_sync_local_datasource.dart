@@ -1,29 +1,28 @@
-import 'dart:convert';
-
-import 'package:shared_preferences/shared_preferences.dart';
 import 'package:skala/core/error/app_exception.dart';
 import 'package:skala/core/logging/app_logger.dart';
+import 'package:skala/data/local/app_database.dart';
+import 'package:skala/data/sync/mappers/pending_sync_local_mapper.dart';
 import 'package:skala/domain/repositories/pending_sync_repository.dart';
 
-// Fix: cola de envíos offline en prefs; sin UI ni HTTP.
+// Fix: cola de envíos offline en SQLite (antes una lista JSON en prefs);
+// sin UI ni HTTP. Misma interfaz list/saveAll que usa PendingSyncRepositoryImpl.
 class PendingSyncLocalDatasource {
-  PendingSyncLocalDatasource({AppLogger? logger})
+  PendingSyncLocalDatasource(this._db, {AppLogger? logger})
     : _logger = logger ?? AppLogger.instance;
 
-  static const _key = 'pending_sync_queue_v1';
-
+  final AppDatabase _db;
   final AppLogger _logger;
 
   Future<List<PendingSyncEntry>> list() async {
     try {
-      final prefs = await SharedPreferences.getInstance();
-      final raw = prefs.getString(_key);
-      if (raw == null || raw.isEmpty) return const [];
-      final decoded = jsonDecode(raw);
-      if (decoded is! List) return const [];
-      return decoded
-          .whereType<Map>()
-          .map((e) => PendingSyncEntry.fromJson(Map<String, dynamic>.from(e)))
+      final database = await _db.database;
+      // Fix: orden FIFO por seq, igual que el orden de la lista en prefs.
+      final rows = await database.query(
+        PendingSyncLocalMapper.table,
+        orderBy: 'seq ASC',
+      );
+      return rows
+          .map(PendingSyncLocalMapper.fromRow)
           .where((e) => e.id.isNotEmpty && e.type.isNotEmpty)
           .toList();
     } catch (e, st) {
@@ -37,11 +36,22 @@ class PendingSyncLocalDatasource {
     }
   }
 
+  // Fix: reemplazo completo en una transacción (mismo contrato que prefs):
+  // si falla a medias, la cola anterior queda intacta.
   Future<void> saveAll(List<PendingSyncEntry> entries) async {
     try {
-      final prefs = await SharedPreferences.getInstance();
-      final encoded = jsonEncode(entries.map((e) => e.toJson()).toList());
-      await prefs.setString(_key, encoded);
+      final database = await _db.database;
+      await database.transaction((txn) async {
+        await txn.delete(PendingSyncLocalMapper.table);
+        final batch = txn.batch();
+        for (final entry in entries) {
+          batch.insert(
+            PendingSyncLocalMapper.table,
+            PendingSyncLocalMapper.toRow(entry),
+          );
+        }
+        await batch.commit(noResult: true);
+      });
     } catch (e, st) {
       _logger.error(
         'No se pudo guardar cola pending',

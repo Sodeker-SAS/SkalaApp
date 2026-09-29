@@ -4,6 +4,7 @@ import 'package:skala/application/instalacion/guardar_instalacion.dart';
 import 'package:skala/application/instalacion/purgar_instalaciones_completadas.dart';
 import 'package:skala/core/auth/auth_session_store.dart';
 import 'package:skala/core/auth/ensure_remote_session.dart';
+import 'package:skala/core/di/core_singletons_composition.dart';
 import 'package:skala/core/di/network_composition.dart';
 import 'package:skala/data/auth/etiqueta/datasources/etiqueta_remote_datasource.dart';
 import 'package:skala/data/auth/etiqueta/repositories/etiqueta_repository_impl.dart';
@@ -49,7 +50,9 @@ InstalarController createInstalarControllerWired({
 // wrapper del mismo nombre en app_composition.dart.
 PurgarInstalacionesCompletadasUseCase
 createPurgarInstalacionesCompletadasWired() {
-  final repository = InstalacionRepositoryImpl(InstalacionLocalDatasource());
+  final repository = InstalacionRepositoryImpl(
+    InstalacionLocalDatasource(appDatabase),
+  );
   return PurgarInstalacionesCompletadasUseCase(
     repository,
     pendingSyncRepository,
