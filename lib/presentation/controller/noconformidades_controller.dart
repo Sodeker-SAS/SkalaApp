@@ -2,7 +2,7 @@ import 'package:flutter/foundation.dart';
 import 'package:skala/application/detalle_remision/cargar_detalles_remision_detalles.dart';
 import 'package:skala/application/noconformidades/buscar_noconformidad_por_codigo.dart';
 import 'package:skala/application/noconformidades/cargar_noconformidades.dart';
-import 'package:skala/application/noconformidades/guardar_noconformidad.dart';
+import 'package:skala/application/noconformidades/enviar_noconformidad.dart';
 import 'package:skala/application/remisiones/cargar_remisiones.dart';
 import 'package:skala/core/error/app_exception.dart';
 import 'package:skala/core/error/error_mapper.dart';
@@ -18,7 +18,7 @@ class NoconformidadesController extends ChangeNotifier {
     this._buscarPorCodigo,
     this._cargarDetalles,
     this._cargarRemisiones,
-    this._guardarNoconformidad, {
+    this._enviarNoconformidad, {
     this.codigoRemision,
     this.consecutivoObra,
   });
@@ -27,7 +27,7 @@ class NoconformidadesController extends ChangeNotifier {
   final BuscarNoconformidadPorCodigoUseCase _buscarPorCodigo;
   final CargarDetallesRemisionDetalles _cargarDetalles;
   final CargarRemisionesUseCase _cargarRemisiones;
-  final GuardarNoconformidadUseCase _guardarNoconformidad;
+  final EnviarNoconformidadUseCase _enviarNoconformidad;
   final String? codigoRemision;
   final String? consecutivoObra;
   List<Noconformidad> items = const [];
@@ -111,8 +111,9 @@ class NoconformidadesController extends ChangeNotifier {
     }
   }
 
-  // Fix: Guarda en local vía use case (antes solo mutaba la lista en memoria).
-  Future<void> guardar(Noconformidad registrada) async {
+  // Fix: guarda en local y envía al backend (sin red queda en cola);
+  // devuelve false si falló para que la UI muestre el error.
+  Future<bool> guardar(Noconformidad registrada) async {
     // Fix: completa obra/remisión del tab para que aparezca en ambos filtros.
     final item = registrada.copyWith(
       codigoRemision: registrada.codigoRemision.isEmpty
@@ -125,13 +126,14 @@ class NoconformidadesController extends ChangeNotifier {
     if (items.any((e) => e.op == item.op)) {
       errorMessage = 'Esta no conformidad ya está en la lista';
       notifyListeners();
-      return;
+      return false;
     }
     try {
-      await _guardarNoconformidad(item);
-      items = [...items, item];
+      final enviada = await _enviarNoconformidad(item);
+      items = [...items, enviada];
       errorMessage = null;
       notifyListeners();
+      return true;
     } on AppException catch (e, st) {
       AppLogger.instance.error(
         'Error guardando no-conformidad',
@@ -141,6 +143,7 @@ class NoconformidadesController extends ChangeNotifier {
       );
       errorMessage = ErrorMapper.toUserMessage(e);
       notifyListeners();
+      return false;
     } catch (e, st) {
       AppLogger.instance.error(
         'Error inesperado guardando no-conformidad',
@@ -150,6 +153,7 @@ class NoconformidadesController extends ChangeNotifier {
       );
       errorMessage = ErrorMapper.fromObject(e);
       notifyListeners();
+      return false;
     }
   }
 

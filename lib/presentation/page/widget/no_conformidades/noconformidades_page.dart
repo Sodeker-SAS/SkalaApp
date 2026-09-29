@@ -6,8 +6,8 @@ import 'package:skala/core/di/app_composition.dart';
 import 'package:skala/domain/entities/noconformidad/noconformidad.dart';
 import 'package:skala/domain/entities/obra.dart';
 import 'package:skala/presentation/controller/noconformidades_controller.dart';
-import 'package:skala/presentation/page/widget/no_conformidades/noconfomidad_estado_vacio_page.dart';
-import 'package:skala/presentation/page/widget/no_conformidades/noconformidad_tile_page.dart';
+import 'package:skala/presentation/controller/novedades_instalacion_controller.dart';
+import 'package:skala/presentation/page/widget/no_conformidades/noconformidades_lista.dart';
 import 'package:skala/presentation/theme/app_color.dart';
 import 'package:skala/presentation/widgets/app_alert_dialog.dart';
 import 'package:skala/presentation/widgets/remision_header.dart';
@@ -20,45 +20,57 @@ class NoconformidadesScope extends StatefulWidget {
     this.obra,
     this.codigoRemision,
     this.showHeader = true,
-    this.showActions = true,
   });
 
   final Obra? obra;
   final String? codigoRemision;
   // Fix: false dentro del tab del detalle de remisión (ya tiene su header).
   final bool showHeader;
-  // Fix: en la remisión solo se consultan; se registran desde el tab de la obra.
-  final bool showActions;
   @override
   State<NoconformidadesScope> createState() => _NoconformidadesScopeState();
 }
 
-class _NoconformidadesScopeState extends State<NoconformidadesScope> {
+// Fix: keep-alive dentro del TabBarView: al cambiar de tab no se destruye ni
+// vuelve a pedir todo al backend (repetía la ráfaga y provocaba 429).
+class _NoconformidadesScopeState extends State<NoconformidadesScope>
+    with AutomaticKeepAliveClientMixin {
+  @override
+  bool get wantKeepAlive => true;
+
   late final NoconformidadesController
   _controller = createNoconformidadesController(
     codigoRemision: widget.codigoRemision,
     // Fix: menú de obra → OPs de todas las remisiones sin abrir una remisión.
     consecutivoObra: widget.obra?.referencia,
   );
+  late final NovedadesInstalacionController _novedadesController =
+      createNovedadesInstalacionController(
+        codigoRemision: widget.codigoRemision,
+        consecutivoObra: widget.obra?.referencia,
+      );
+
   @override
   void initState() {
     super.initState();
     _controller.cargar();
+    _novedadesController.cargar();
   }
 
   @override
   void dispose() {
     _controller.dispose();
+    _novedadesController.dispose();
     super.dispose();
   }
 
   @override
   Widget build(BuildContext context) {
+    super.build(context);
     return NoconformidadesPage(
       controller: _controller,
+      novedadesController: _novedadesController,
       obra: widget.obra,
       showHeader: widget.showHeader,
-      showActions: widget.showActions,
     );
   }
 }
@@ -67,15 +79,16 @@ class NoconformidadesPage extends StatelessWidget {
   const NoconformidadesPage({
     super.key,
     required this.controller,
+    required this.novedadesController,
     this.obra,
     this.showHeader = true,
-    this.showActions = true,
   });
 
   final NoconformidadesController controller;
+  // Fix: NC del backend (por OP); `controller` queda para registro y cola.
+  final NovedadesInstalacionController novedadesController;
   final Obra? obra;
   final bool showHeader;
-  final bool showActions;
 
   // Fix: tintes alineados con registrar_noconformidad_page (módulo NC coherente).
   static final _iconBg = AppColors.secondary.withValues(alpha: 0.12);
@@ -131,7 +144,25 @@ class NoconformidadesPage extends StatelessWidget {
       extra: borrador,
     );
     if (guardada == null || !context.mounted) return;
-    controller.guardar(guardada);
+    // Fix: ahora también envía al backend (fotos incluidas); feedback + error.
+    AppAlertDialog.showCargaBloqueante(
+      context: context,
+      fontScale: context.fontScale,
+      titulo: 'Enviando...',
+      subtitulo: 'Registrando la no conformidad',
+    );
+    final ok = await controller.guardar(guardada);
+    if (navigator.canPop()) navigator.pop();
+    if (ok) {
+      // Fix: recarga locales (sale de "pendientes") y la lista del backend.
+      controller.cargar();
+      novedadesController.cargar();
+      return;
+    }
+    if (!context.mounted) return;
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(content: Text(controller.errorMessage ?? 'No se pudo guardar')),
+    );
   }
 
   @override
@@ -158,134 +189,58 @@ class NoconformidadesPage extends StatelessWidget {
                 compactTypography: true,
               ),
             Expanded(
-              child: ListenableBuilder(
-                listenable: controller,
-                builder: (context, _) => _buildBody(context),
+              child: NoconformidadesLista(
+                controller: controller,
+                novedadesController: novedadesController,
+                iconBg: _iconBg,
+                cardBorder: _cardBorder,
+                cardRadius: _cardRadius,
               ),
             ),
           ],
         ),
         // Fix: FAB + encima del escáner; abre modal de OPs sin quitar el flujo QR.
-        floatingActionButton: !showActions
-            ? null
-            : Column(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Material(
-                    elevation: 4,
-                    shadowColor: AppColors.primary.withValues(alpha: 0.3),
-                    shape: const CircleBorder(),
-                    color: AppColors.primary,
-                    child: InkWell(
-                      onTap: () => _seleccionarOpYRegistrar(context),
-                      customBorder: const CircleBorder(),
-                      child: SizedBox(
-                        width: 64,
-                        height: 64,
-                        child: Icon(
-                          Icons.add,
-                          size: 28,
-                          color: AppColors.textWhite,
-                        ),
-                      ),
-                    ),
-                  ),
-                  const SizedBox(height: 12),
-                  Material(
-                    elevation: 6,
-                    shadowColor: AppColors.secondary.withValues(alpha: 0.35),
-                    shape: const CircleBorder(),
-                    color: AppColors.secondary,
-                    child: InkWell(
-                      onTap: () => _escanearYRegistrar(context),
-                      customBorder: const CircleBorder(),
-                      child: SizedBox(
-                        width: 70,
-                        height: 70,
-                        child: Icon(
-                          Icons.qr_code_scanner,
-                          size: 30,
-                          color: AppColors.textWhite,
-                        ),
-                      ),
-                    ),
-                  ),
-                ],
+        floatingActionButton: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Material(
+              elevation: 4,
+              shadowColor: AppColors.primary.withValues(alpha: 0.3),
+              shape: const CircleBorder(),
+              color: AppColors.primary,
+              child: InkWell(
+                onTap: () => _seleccionarOpYRegistrar(context),
+                customBorder: const CircleBorder(),
+                child: SizedBox(
+                  width: 64,
+                  height: 64,
+                  child: Icon(Icons.add, size: 28, color: AppColors.textWhite),
+                ),
               ),
-      ),
-    );
-  }
-
-  Widget _buildBody(BuildContext context) {
-    if (controller.cargando) {
-      return const Center(child: CircularProgressIndicator());
-    }
-
-    // Fix: error de escaneo usa snackbar; no tapa la lista si ya hay items.
-    if (controller.errorMessage != null && controller.items.isEmpty) {
-      return NoconfomidadEstadoVacioPage(
-        icon: Icons.error_outline,
-        iconColor: AppColors.danger,
-        titulo: 'No se pudo cargar',
-        mensaje: controller.errorMessage!,
-        iconBg: AppColors.danger.withValues(alpha: 0.1),
-      );
-    }
-
-    final items = controller.items;
-    if (items.isEmpty) {
-      return NoconfomidadEstadoVacioPage(
-        icon: Icons.qr_code_scanner,
-        iconColor: AppColors.secondary,
-        titulo: 'Sin no conformidades',
-        mensaje:
-            'Escanea el código QR de un artículo para registrar una no conformidad.',
-        iconBg: _iconBg,
-      );
-    }
-
-    return ListView(
-      padding: const EdgeInsets.fromLTRB(16, 16, 16, 96),
-      children: [
-        _ResumenLista(total: items.length),
-        const SizedBox(height: 12),
-        ...items.map(
-          (item) => Padding(
-            padding: const EdgeInsets.only(bottom: 12),
-            child: NoconformidadTilePage(
-              key: ValueKey(item.id),
-              item: item,
-              iconBg: _iconBg,
-              cardBorder: _cardBorder,
-              cardRadius: _cardRadius,
             ),
-          ),
+            const SizedBox(height: 12),
+            Material(
+              elevation: 6,
+              shadowColor: AppColors.secondary.withValues(alpha: 0.35),
+              shape: const CircleBorder(),
+              color: AppColors.secondary,
+              child: InkWell(
+                onTap: () => _escanearYRegistrar(context),
+                customBorder: const CircleBorder(),
+                child: SizedBox(
+                  width: 70,
+                  height: 70,
+                  child: Icon(
+                    Icons.qr_code_scanner,
+                    size: 30,
+                    color: AppColors.textWhite,
+                  ),
+                ),
+              ),
+            ),
+          ],
         ),
-      ],
-    );
-  }
-}
-
-class _ResumenLista extends StatelessWidget {
-  const _ResumenLista({required this.total});
-
-  final int total;
-
-  @override
-  Widget build(BuildContext context) {
-    return Row(
-      children: [
-        Icon(Icons.report_problem_outlined, size: 18, color: AppColors.primary),
-        const SizedBox(width: 8),
-        Text(
-          'Registros ($total)',
-          style: TextStyle(
-            fontWeight: FontWeight.w700,
-            fontSize: 15 * context.fontScale,
-            color: AppColors.primary,
-          ),
-        ),
-      ],
+      ),
     );
   }
 }

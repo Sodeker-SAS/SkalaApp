@@ -1,7 +1,9 @@
 import 'package:skala/application/detalle_remision/cargar_detalles_remision_detalles.dart';
 import 'package:skala/application/noconformidades/buscar_noconformidad_por_codigo.dart';
+import 'package:skala/application/noconformidades/cargar_adjuntos_novedad.dart';
 import 'package:skala/application/noconformidades/cargar_noconformidades.dart';
-import 'package:skala/application/noconformidades/guardar_noconformidad.dart';
+import 'package:skala/application/noconformidades/cargar_novedades_instalacion.dart';
+import 'package:skala/application/noconformidades/enviar_noconformidad.dart';
 import 'package:skala/application/noconformidades/purgar_noconformidades_completadas.dart';
 import 'package:skala/application/remisiones/cargar_remisiones.dart';
 import 'package:skala/core/di/core_singletons_composition.dart';
@@ -11,10 +13,13 @@ import 'package:skala/data/auth/etiqueta/datasources/etiqueta_remote_datasource.
 import 'package:skala/data/auth/etiqueta/repositories/etiqueta_repository_impl.dart';
 import 'package:skala/data/noconformidades/datasources/noconformidad_local_datasource.dart';
 import 'package:skala/data/noconformidades/datasources/noconformidad_remote_datasource.dart';
+import 'package:skala/data/noconformidades/datasources/novedad_instalacion_remote_datasource.dart';
 import 'package:skala/data/noconformidades/repositories/noconformidad_repository_impl.dart';
+import 'package:skala/data/noconformidades/repositories/novedad_instalacion_repository_impl.dart';
 import 'package:skala/data/obras/repositories/detalles_remision_detalles_repository_impl.dart';
 import 'package:skala/domain/repositories/noconformidad_repository.dart';
 import 'package:skala/presentation/controller/noconformidades_controller.dart';
+import 'package:skala/presentation/controller/novedades_instalacion_controller.dart';
 
 // Refactor: auditoría 2026-09-25 (P2-1) — cableado de NC compartido entre
 // controller y purga.
@@ -49,14 +54,41 @@ NoconformidadesController createNoconformidadesController({
   final buscar = BuscarNoconformidadPorCodigoUseCase(ncRepository);
   final cargarDetalles = CargarDetallesRemisionDetalles(detallesRepository);
   final cargarRemisiones = CargarRemisionesUseCase(createRemisionRepository());
-  final guardar = GuardarNoconformidadUseCase(ncRepository);
+  // Fix: envía al backend; sin red/sesión encola (se reenvía sola).
+  final enviar = EnviarNoconformidadUseCase(
+    ncRepository,
+    pending: pendingSyncRepository,
+  );
 
   return NoconformidadesController(
     cargar,
     buscar,
     cargarDetalles,
     cargarRemisiones,
-    guardar,
+    enviar,
+    codigoRemision: codigoRemision,
+    consecutivoObra: consecutivoObra,
+  );
+}
+
+// Fix: listado de NC del backend por OP (tab de la remisión o de la obra).
+NovedadesInstalacionController createNovedadesInstalacionController({
+  String? codigoRemision,
+  String? consecutivoObra,
+}) {
+  final repository = NovedadInstalacionRepositoryImpl(
+    NovedadInstalacionRemoteDatasource(sessionStore: authSessionStore),
+  );
+  final cargarDetalles = CargarDetallesRemisionDetalles(
+    DetallesRemisionDetallesRepositoryImpl(remisionDetalleFetchCache),
+  );
+  return NovedadesInstalacionController(
+    CargarNovedadesInstalacionUseCase(
+      repository,
+      CargarRemisionesUseCase(createRemisionRepository()),
+      cargarDetalles,
+    ),
+    CargarAdjuntosNovedadUseCase(repository),
     codigoRemision: codigoRemision,
     consecutivoObra: consecutivoObra,
   );
