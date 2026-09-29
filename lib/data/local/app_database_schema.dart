@@ -1,3 +1,5 @@
+import 'package:skala/data/local/app_database_user_schema.dart';
+
 // Fix: schema SQLite separado del open; un archivo = una responsabilidad (≤300 líneas).
 abstract final class AppDatabaseSchema {
   // Fix: v5 agrega columnas de specs a remision_lineas y tabla etiquetas
@@ -6,7 +8,8 @@ abstract final class AppDatabaseSchema {
   // Fix: v7 agrega tabla remisiones_conductor (cache offline del listado "Mis remisiones").
   // Fix: v8 agrega columna nombre_obra a remisiones_conductor (tab GENERAL sin Obra real).
   // Fix: v9 agrega columna total_remisiones a obras (filtro offline del listado).
-  static const int version = 10;
+  // Fix: v11 agrega las tablas de datos del usuario (AppDatabaseUserSchema).
+  static const int version = 11;
 
   static const String tableObras = 'obras';
   static const String tableRemisiones = 'remisiones';
@@ -125,6 +128,9 @@ CREATE TABLE IF NOT EXISTS $tableEtiquetas (
     tableRemisionEncabezado,
     tableRemisionLineas,
     tableEtiquetas,
+    // Fix: logout también limpia datos del usuario (antes LocalUserDataCleaner
+    // sobre prefs); solo se llama con la cola de pendientes vacía.
+    ...AppDatabaseUserSchema.allTables,
   ];
 
   static Future<void> createAll(dynamic db) async {
@@ -134,5 +140,6 @@ CREATE TABLE IF NOT EXISTS $tableEtiquetas (
     await db.execute(createRemisionEncabezado);
     await db.execute(createRemisionLineas);
     await db.execute(createEtiquetas);
+    await AppDatabaseUserSchema.createAll(db);
   }
 }

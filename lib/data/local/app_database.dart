@@ -3,18 +3,30 @@ import 'package:sqflite/sqflite.dart';
 import 'package:skala/core/error/app_exception.dart';
 import 'package:skala/core/logging/app_logger.dart';
 import 'package:skala/data/local/app_database_schema.dart';
+import 'package:skala/data/local/app_database_user_schema.dart';
+import 'package:skala/data/local/legacy_prefs_migrator.dart';
 
 class AppDatabase {
   AppDatabase({AppLogger? logger}) : _logger = logger ?? AppLogger.instance;
 
   final AppLogger _logger;
   Database? _db;
+  Future<Database>? _opening;
 
-  Future<Database> get database async {
-    final existing = _db;
-    if (existing != null) return existing;
-    _db = await _open();
-    return _db!;
+  // Fix: dos llamadas simultáneas en el arranque abrían la base dos veces;
+  // ahora con la migración desde prefs eso la correría dos veces. Se comparte
+  // un único Future de apertura (y se descarta si falla, para reintentar).
+  Future<Database> get database => _opening ??= _openOnce();
+
+  Future<Database> _openOnce() async {
+    try {
+      final db = await _open();
+      _db = db;
+      return db;
+    } catch (_) {
+      _opening = null;
+      rethrow;
+    }
   }
 
   Future<Database> _open() async {
@@ -22,7 +34,8 @@ class AppDatabase {
       final dbPath = await getDatabasesPath();
       final path = p.join(dbPath, 'skala.db');
       _logger.info('Abriendo SQLite en $path', tag: 'AppDatabase');
-      return openDatabase(
+      // Fix: await para que un fallo al abrir caiga en este catch.
+      final db = await openDatabase(
         path,
         version: AppDatabaseSchema.version,
         onCreate: (db, version) async {
@@ -32,6 +45,10 @@ class AppDatabase {
         // Fix: onUpgrade del openDatabase debe ejecutar la migración v1→v2.
         onUpgrade: onUpgrade,
       );
+      // Fix: pasa a SQLite lo que quedó en prefs de versiones anteriores
+      // (cola offline incluida) antes de que cualquier datasource lea.
+      await LegacyPrefsMigrator(logger: _logger).migrate(db);
+      return db;
     } catch (e, st) {
       _logger.error(
         'No se pudo abrir SQLite',
@@ -60,6 +77,7 @@ class AppDatabase {
     if (db == null) return;
     await db.close();
     _db = null;
+    _opening = null;
   }
 
   Future<void> onUpgrade(Database db, int oldVersion, int newVersion) async {
@@ -147,6 +165,14 @@ class AppDatabase {
       );
       _logger.info(
         'remision_lineas con columna codigo_producto (v$oldVersion → v$newVersion)',
+        tag: 'AppDatabase',
+      );
+    }
+    // Fix: v11 crea las tablas de datos del usuario (antes en prefs).
+    if (oldVersion < 11) {
+      await AppDatabaseUserSchema.createAll(db);
+      _logger.info(
+        'Tablas de datos del usuario creadas (v$oldVersion → v$newVersion)',
         tag: 'AppDatabase',
       );
     }
