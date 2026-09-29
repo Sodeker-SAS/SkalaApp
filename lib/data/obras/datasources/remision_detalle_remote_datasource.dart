@@ -53,9 +53,7 @@ class RemisionDetalleRemoteDatasource {
           throw const NetworkException('Respuesta de detalle sin data');
         }
 
-        return RemisionDetalleMapper.fromData(
-          Map<String, dynamic>.from(data),
-        );
+        return RemisionDetalleMapper.fromData(Map<String, dynamic>.from(data));
       },
     );
   }

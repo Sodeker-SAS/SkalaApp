@@ -96,8 +96,10 @@ class AuthRemoteDatasource {
   Future<({String identificacion, String nombre, String rol})>
   _obtenerUsuarioActual(String token) {
     return _apiClient.send(
-      request: () =>
-          _apiClient.get(_apiClient.resolve('/api/v1/auth/usuario'), token: token),
+      request: () => _apiClient.get(
+        _apiClient.resolve('/api/v1/auth/usuario'),
+        token: token,
+      ),
       logTag: 'Auth',
       logMessage: 'Error de red obteniendo datos del usuario',
       onResponse: (response) {

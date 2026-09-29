@@ -63,11 +63,7 @@ class FirmaRemoteDatasource {
     };
 
     Future<void> intentarEnvio(String token) => _apiClient.send(
-      request: () => _apiClient.post(
-        uri,
-        token: token,
-        body: body,
-      ),
+      request: () => _apiClient.post(uri, token: token, body: body),
       logTag: 'Firma',
       logMessage: 'Error de red enviando firma',
       onResponse: (response) {

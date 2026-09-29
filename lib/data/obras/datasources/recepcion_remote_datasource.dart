@@ -28,9 +28,7 @@ class RecepcionRemoteDatasource {
       throw const ValidationException('Código de remisión obligatorio');
     }
     if (etiquetas.isEmpty) {
-      throw const ValidationException(
-        'No hay artículos recibidos para enviar',
-      );
+      throw const ValidationException('No hay artículos recibidos para enviar');
     }
 
     final uri = _apiClient.resolve('/api/v1/remision/$codigo/recepcion');
@@ -48,11 +46,7 @@ class RecepcionRemoteDatasource {
     };
 
     Future<void> intentarEnvio(String token) => _apiClient.send(
-      request: () => _apiClient.post(
-        uri,
-        token: token,
-        body: body,
-      ),
+      request: () => _apiClient.post(uri, token: token, body: body),
       logTag: 'Recepcion',
       logMessage: 'Error de red enviando recepción',
       onResponse: (response) {
