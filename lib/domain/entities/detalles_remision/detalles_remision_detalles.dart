@@ -20,6 +20,13 @@ class DetallesRemisionDetalles {
   final String? color;
   // Fix: cantidad_recibida del GET; si null, el campo RECIBIDO empieza vacío.
   final int? cantidadRecibida;
+  // Fix: codigo_producto de la etiqueta (ej. 603870600006PZA1MARPUE1); `op`
+  // es orden_produccion y el POST /recepcion necesita este código.
+  final String codigoProducto;
+
+  // Fix: clave de RECIBIDO por pieza (dos piezas de una OP no se pisan) y
+  // código que espera el backend; cache viejo sin código cae a `op`.
+  String get recepcionKey => codigoProducto.isNotEmpty ? codigoProducto : op;
 
   const DetallesRemisionDetalles._({
     required this.op,
@@ -36,6 +43,7 @@ class DetallesRemisionDetalles {
     required this.vidrio,
     required this.color,
     required this.cantidadRecibida,
+    required this.codigoProducto,
   });
 
   factory DetallesRemisionDetalles({
@@ -53,6 +61,7 @@ class DetallesRemisionDetalles {
     String? vidrio,
     String? color,
     int? cantidadRecibida,
+    String codigoProducto = '',
   }) {
     return DetallesRemisionDetalles._(
       op: normalizeDisplayText(op),
@@ -69,6 +78,7 @@ class DetallesRemisionDetalles {
       vidrio: vidrio == null ? null : normalizeDisplayText(vidrio),
       color: color == null ? null : normalizeDisplayText(color),
       cantidadRecibida: cantidadRecibida,
+      codigoProducto: normalizeDisplayText(codigoProducto),
     );
   }
 }

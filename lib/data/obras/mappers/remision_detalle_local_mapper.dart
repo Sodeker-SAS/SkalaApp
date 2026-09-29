@@ -63,6 +63,7 @@ abstract final class RemisionDetalleLocalMapper {
       'ancho': d.ancho,
       'vidrio': d.vidrio,
       'color': d.color,
+      'codigo_producto': d.codigoProducto,
       'synced_at': syncedAt,
     };
   }
@@ -86,6 +87,7 @@ abstract final class RemisionDetalleLocalMapper {
       ancho: (row['ancho'] as num?)?.toDouble(),
       vidrio: row['vidrio'] as String?,
       color: row['color'] as String?,
+      codigoProducto: (row['codigo_producto'] as String?) ?? '',
     );
   }
 

@@ -17,7 +17,7 @@ class DetallesRecibidoSeed {
     final receivedOps = registrada.etiquetas
         .map((e) => normalizeDisplayText(e.codigoProducto))
         .toSet();
-    return detalles.every((item) => receivedOps.contains(item.op));
+    return detalles.every((item) => receivedOps.contains(item.recepcionKey));
   }
 
   /// Copia las cantidades de la recepción local; devuelve su observación
@@ -45,7 +45,7 @@ class DetallesRecibidoSeed {
       if (received == null) continue;
       // Fix: 0 por defecto del API → vacío; con firma del instalador (RECIBIDO POR) mostrar 0.
       if (received == 0 && !hasRecibidoFirma) continue;
-      recibidoPorOp[item.op] = received.toString();
+      recibidoPorOp[item.recepcionKey] = received.toString();
     }
   }
 }

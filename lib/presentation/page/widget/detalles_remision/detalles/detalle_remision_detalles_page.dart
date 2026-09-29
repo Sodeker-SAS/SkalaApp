@@ -14,7 +14,6 @@ import 'package:skala/presentation/theme/app_color.dart';
 // Fix: banderas temporales para esconder UI de Detalles a pedido; cambiar a
 // true para restaurarlas.
 const _mostrarBotonesRecibidoMasivo = false;
-const _mostrarObservaciones = false;
 
 class DetalleRemisionDetallesPage extends StatelessWidget {
   const DetalleRemisionDetallesPage({
@@ -50,8 +49,10 @@ class DetalleRemisionDetallesPage extends StatelessWidget {
             detallesController.hydrate(
               codigoRemision: codigoRemision,
               detalles: detalles,
+              // Fix: observación del instalador, no la general de la remisión
+              // (si no, al firmar la reenviaba como observacion_recibe_obra).
               observacionEncabezado:
-                  controller.detalleRemisionGeneral?.observacion,
+                  controller.detalleRemisionGeneral?.observacionRecibeObra,
               hasRecibidoFirma: controller.firmaRecibida != null,
             );
           });
@@ -173,7 +174,7 @@ class DetalleRemisionDetallesPage extends StatelessWidget {
             ),
           ),
         ),
-        if (_mostrarObservaciones)
+        if (esInstalador)
           SliverToBoxAdapter(
             child: DetallesObservacionesPage(
               detallesController: detallesController,
@@ -197,7 +198,7 @@ class DetalleRemisionDetallesPage extends StatelessWidget {
             ),
           ),
         ),
-        if (_mostrarObservaciones)
+        if (esInstalador)
           SliverToBoxAdapter(
             child: DetallesObservacionesPage(
               detallesController: detallesController,
@@ -223,7 +224,7 @@ class DetalleRemisionDetallesPage extends StatelessWidget {
           ),
         ),
       ),
-      if (_mostrarObservaciones)
+      if (esInstalador)
         SliverToBoxAdapter(
           child: DetallesObservacionesPage(
             detallesController: detallesController,

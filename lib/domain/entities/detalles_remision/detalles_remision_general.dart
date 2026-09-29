@@ -12,6 +12,9 @@ class DetalleRemisionGeneral {
   final String selloSeguridad;
   final double valor;
   final String observacion;
+  // Fix: observación del instalador (observacion_recibe_obra); siembra el
+  // campo OBSERVACIONES del tab DETALLES en vez de la general de la remisión.
+  final String observacionRecibeObra;
 
   final FirmaDigital? firmaTransportado;
   final FirmaDigital? firmaRecibida;
@@ -26,6 +29,7 @@ class DetalleRemisionGeneral {
     required this.selloSeguridad,
     required this.valor,
     required this.observacion,
+    required this.observacionRecibeObra,
     required this.firmaTransportado,
     required this.firmaRecibida,
   });
@@ -41,6 +45,7 @@ class DetalleRemisionGeneral {
     required String selloSeguridad,
     required double valor,
     String observacion = '',
+    String observacionRecibeObra = '',
     FirmaDigital? firmaTransportado,
     FirmaDigital? firmaRecibida,
   }) {
@@ -54,6 +59,7 @@ class DetalleRemisionGeneral {
       selloSeguridad: normalizeDisplayText(selloSeguridad),
       valor: valor,
       observacion: normalizeDisplayText(observacion),
+      observacionRecibeObra: observacionRecibeObra.trim(),
       firmaTransportado: firmaTransportado,
       firmaRecibida: firmaRecibida,
     );

@@ -23,8 +23,11 @@ class EnviarRecepcionRemisionUseCase {
     final etiquetas = detalles
         .map(
           (d) => EtiquetaRecepcion(
-            codigoProducto: d.op,
-            cantidadRecibida: int.tryParse(recibidoPorOp[d.op] ?? '') ?? 0,
+            // Fix: codigo_producto real (antes orden_produccion: el backend
+            // no encontraba la etiqueta y las cantidades quedaban en 0).
+            codigoProducto: d.recepcionKey,
+            cantidadRecibida:
+                int.tryParse(recibidoPorOp[d.recepcionKey] ?? '') ?? 0,
           ),
         )
         .toList();

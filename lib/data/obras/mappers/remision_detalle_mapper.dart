@@ -39,6 +39,7 @@ class RemisionDetalleMapper {
       selloSeguridad: _asString(json['sello_seguridad']),
       valor: _asDouble(json['valor']),
       observacion: _asString(json['observacion']),
+      observacionRecibeObra: _asString(json['observacion_recibe_obra']),
       firmaTransportado: _firmaFromJson(
         json['firma_transportador'],
         json['fecha_firma_transportador'],
@@ -107,6 +108,8 @@ class RemisionDetalleMapper {
       ),
       // Fix: sembrar RECIBIDO en UI desde GET (antes se ignoraba cantidad_recibida).
       cantidadRecibida: _asOptionalInt(json['cantidad_recibida']),
+      // Fix: código real de la etiqueta para el POST /recepcion.
+      codigoProducto: _asString(json['codigo_producto']),
     );
   }
 

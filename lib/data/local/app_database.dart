@@ -138,6 +138,18 @@ class AppDatabase {
         tag: 'AppDatabase',
       );
     }
+    // Fix: v10 agrega codigo_producto a remision_lineas (POST /recepcion
+    // lo necesita; `op` es orden_produccion). Se llena en el próximo GET.
+    if (oldVersion < 10 && oldVersion >= 6) {
+      await db.execute(
+        'ALTER TABLE ${AppDatabaseSchema.tableRemisionLineas} '
+        "ADD COLUMN codigo_producto TEXT NOT NULL DEFAULT ''",
+      );
+      _logger.info(
+        'remision_lineas con columna codigo_producto (v$oldVersion → v$newVersion)',
+        tag: 'AppDatabase',
+      );
+    }
     _logger.info(
       'Upgrade SQLite $oldVersion → $newVersion',
       tag: 'AppDatabase',

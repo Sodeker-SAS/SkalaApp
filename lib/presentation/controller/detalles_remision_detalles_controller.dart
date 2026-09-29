@@ -150,7 +150,7 @@ class DetallesRemisionDetallesController extends ChangeNotifier {
   int countBlankRecibido(List<DetallesRemisionDetalles> detalles) {
     var count = 0;
     for (final item in detalles) {
-      if (recibidoDe(item.op).trim().isEmpty) {
+      if (recibidoDe(item.recepcionKey).trim().isEmpty) {
         count++;
       }
     }
@@ -191,7 +191,7 @@ class DetallesRemisionDetallesController extends ChangeNotifier {
   void fillAllRecibido(List<DetallesRemisionDetalles> detalles) {
     if (_recepcionLocked) return;
     for (final item in detalles) {
-      _recibidoPorOp[item.op] = item.cantidad.toString();
+      _recibidoPorOp[item.recepcionKey] = item.cantidad.toString();
     }
     notifyListeners();
   }
@@ -199,7 +199,7 @@ class DetallesRemisionDetallesController extends ChangeNotifier {
   void clearAllRecibido(List<DetallesRemisionDetalles> detalles) {
     if (_recepcionLocked) return;
     for (final item in detalles) {
-      _recibidoPorOp[item.op] = '';
+      _recibidoPorOp[item.recepcionKey] = '';
     }
     notifyListeners();
   }

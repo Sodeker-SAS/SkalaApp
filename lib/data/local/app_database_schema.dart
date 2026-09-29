@@ -6,7 +6,7 @@ abstract final class AppDatabaseSchema {
   // Fix: v7 agrega tabla remisiones_conductor (cache offline del listado "Mis remisiones").
   // Fix: v8 agrega columna nombre_obra a remisiones_conductor (tab GENERAL sin Obra real).
   // Fix: v9 agrega columna total_remisiones a obras (filtro offline del listado).
-  static const int version = 9;
+  static const int version = 10;
 
   static const String tableObras = 'obras';
   static const String tableRemisiones = 'remisiones';
@@ -74,6 +74,7 @@ CREATE TABLE IF NOT EXISTS $tableRemisionLineas (
   ancho REAL,
   vidrio TEXT,
   color TEXT,
+  codigo_producto TEXT NOT NULL DEFAULT '',
   synced_at TEXT NOT NULL
 )
 ''';

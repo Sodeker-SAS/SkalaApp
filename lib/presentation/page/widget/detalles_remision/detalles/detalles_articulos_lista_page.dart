@@ -86,7 +86,8 @@ class ArticulosLista extends StatelessWidget {
                     ),
                     const SizedBox(width: 8),
                     DetallesCatidadRecibidoPage(
-                      op: detalle.op,
+                      // Fix: clave de RECIBIDO por pieza (codigo_producto).
+                      op: detalle.recepcionKey,
                       cantidad: detalle.cantidad,
                       columnaAncho: _columnaAncho,
                       controlAlto: _controlAlto,

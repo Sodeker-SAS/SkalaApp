@@ -23,7 +23,7 @@ class RecibidoRemisionReglas {
   ) {
     return detalles.any((d) {
       final estado = evaluarRecibido(
-        recibidoPorOp[d.op] ?? '',
+        recibidoPorOp[d.recepcionKey] ?? '',
         d.cantidad,
       );
       return estado == RecibidoEstado.noCoincide ||
@@ -47,7 +47,7 @@ class RecibidoRemisionReglas {
 
     final todosConRecibido = detalles.every(
       (d) =>
-          evaluarRecibido(recibidoPorOp[d.op] ?? '', d.cantidad) !=
+          evaluarRecibido(recibidoPorOp[d.recepcionKey] ?? '', d.cantidad) !=
           RecibidoEstado.vacio,
     );
     if (!todosConRecibido) return false;
