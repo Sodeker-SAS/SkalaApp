@@ -15,10 +15,13 @@ class GeneralFirmaFieldPage extends StatelessWidget {
     required this.label,
     this.firma,
     this.onFirmar,
+    this.signerName,
   });
 
   final String label;
   final FirmaDigital? firma;
+  // Fix: nombre de quien firma (conductor), se muestra bajo la etiqueta.
+  final String? signerName;
   // Fix: solo se pasa para el campo que debe mostrar el botón "Firmar" (conductor).
   final Future<void> Function()? onFirmar;
 
@@ -39,6 +42,7 @@ class GeneralFirmaFieldPage extends StatelessWidget {
     final imagenFirma = _imagenDesdeFirma(firma);
     // Fix: fecha_firma_transportador / fecha_firma_recibe_obra vía FirmaDigital.fecha.
     final fechaFirma = firma?.fecha;
+    final nombreFirmante = signerName?.trim() ?? '';
     // Fix: botón "Firmar" solo cuando aún no hay firma y el padre lo habilita.
     final mostrarBotonFirmar = imagenFirma == null && onFirmar != null;
     return Center(
@@ -118,6 +122,18 @@ class GeneralFirmaFieldPage extends StatelessWidget {
                 color: AppColors.textBlack,
               ),
             ),
+            if (nombreFirmante.isNotEmpty) ...[
+              const SizedBox(height: 4),
+              Text(
+                nombreFirmante,
+                textAlign: TextAlign.center,
+                style: TextStyle(
+                  fontSize: AppFontSizes.body * fontScale,
+                  fontWeight: FontWeight.bold,
+                  color: AppColors.textBlack,
+                ),
+              ),
+            ],
             if (fechaFirma != null) ...[
               const SizedBox(height: 4),
               Text(

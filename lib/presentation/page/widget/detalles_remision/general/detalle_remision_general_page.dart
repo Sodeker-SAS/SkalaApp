@@ -109,6 +109,8 @@ class _DetalleRemisionGeneralPageState
               // Fix: 1.ª firma del botón FIRMAR → TRANSPORTADO POR.
               GeneralFirmaFieldPage(
                 label: 'TRANSPORTADO POR',
+                // Fix: nombre del conductor desde encabezado.conductor.
+                signerName: widget.detalleRemisionGeneral.conductor,
                 firma: widget.firmaTransportado,
                 onFirmar: widget.onFirmarTransportado,
               ),
