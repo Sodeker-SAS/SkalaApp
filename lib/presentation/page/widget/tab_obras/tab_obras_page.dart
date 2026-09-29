@@ -8,7 +8,8 @@ import 'package:skala/presentation/controller/listado_remisiones_obra_controller
 import 'package:skala/presentation/page/widget/seguimiento/seguimiento_page.dart';
 import 'package:skala/presentation/page/widget/tab_obras/tab_faltatantes.dart';
 import 'package:skala/presentation/page/widget/tab_obras/tab_instalar.dart';
-import 'package:skala/presentation/page/widget/tab_obras/tab_obras_name.dart';
+import 'package:skala/presentation/page/widget/no_conformidades/noconformidades_page.dart';
+import 'package:skala/presentation/page/widget/tab_obras/tab_obras_tab_bar.dart';
 import 'package:skala/presentation/theme/app_border_radius.dart';
 import 'package:skala/presentation/theme/app_color.dart';
 import 'package:skala/presentation/theme/busqueda_input_decoration.dart';
@@ -20,6 +21,7 @@ const _tabObrasContentTopPaddingSinBuscador = 62.0;
 const _tabObrasRecibirIndex = 0;
 const _tabObrasInstalarIndex = 1;
 const _tabObrasSeguimientoIndex = 2;
+const _tabObrasNoConformidadesIndex = 3;
 
 class TabObrasPage extends StatefulWidget {
   const TabObrasPage({
@@ -100,8 +102,10 @@ class _TabObrasPageState extends State<TabObrasPage> {
         body: ListenableBuilder(
           listenable: Listenable.merge([tabController, _controller]),
           builder: (context, _) {
+            // Fix: Seguimientos y No Conformidades no usan el buscador.
             final esSeguimiento =
-                tabController.index == _tabObrasSeguimientoIndex;
+                tabController.index == _tabObrasSeguimientoIndex ||
+                tabController.index == _tabObrasNoConformidadesIndex;
             final esInstalar = tabController.index == _tabObrasInstalarIndex;
             final badgeCount = _controller.remisionesFiltradas.length;
             final searchController = esInstalar
@@ -143,6 +147,11 @@ class _TabObrasPageState extends State<TabObrasPage> {
                                 showHeader: false,
                                 consecutivoObra: obra.referencia,
                               ),
+                              // Fix: NC de la obra; desde aquí se registran.
+                              NoconformidadesScope(
+                                obra: obra,
+                                showHeader: false,
+                              ),
                             ],
                           ),
                         ),
@@ -163,41 +172,7 @@ class _TabObrasPageState extends State<TabObrasPage> {
                         child: Column(
                           mainAxisSize: MainAxisSize.min,
                           children: [
-                            TabBar(
-                              onTap: (_) =>
-                                  FocusManager.instance.primaryFocus?.unfocus(),
-                              dividerColor: Colors.transparent,
-                              indicatorSize: TabBarIndicatorSize.tab,
-                              indicator: BoxDecoration(
-                                color: AppColors.primary,
-                                borderRadius: BorderRadius.circular(8),
-                              ),
-                              labelColor: AppColors.textWhite,
-                              unselectedLabelColor: AppColors.textGrey,
-                              labelPadding: EdgeInsets.zero,
-                              padding: const EdgeInsets.all(4),
-                              overlayColor: const WidgetStatePropertyAll(
-                                Colors.transparent,
-                              ),
-                              splashFactory: NoSplash.splashFactory,
-                              tabs: [
-                                TabLabel(
-                                  icon: Icons.move_to_inbox_outlined,
-                                  label: 'Recibir',
-                                  badgeCount: badgeCount > 0
-                                      ? badgeCount
-                                      : null,
-                                ),
-                                TabLabel(
-                                  icon: Icons.build_outlined,
-                                  label: 'Instalar',
-                                ),
-                                TabLabel(
-                                  icon: Icons.message,
-                                  label: 'Seguimientos',
-                                ),
-                              ],
-                            ),
+                            TabObrasTabBar(recibirBadgeCount: badgeCount),
 
                             if (!esSeguimiento) ...[
                               const SizedBox(height: 8),

@@ -165,7 +165,8 @@ List<RouteBase> buildAppRoutes() => [
     path: '/tab_list_obras',
     builder: (context, state) {
       final obra = state.extra as Obra;
-      return DefaultTabController(length: 3, child: TabObrasScope(obra: obra));
+      // Fix: Recibir, Instalar, Seguimientos y No Conformidades.
+      return DefaultTabController(length: 4, child: TabObrasScope(obra: obra));
     },
   ),
   GoRoute(
