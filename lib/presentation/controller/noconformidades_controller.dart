@@ -40,7 +40,10 @@ class NoconformidadesController extends ChangeNotifier {
     notifyListeners();
 
     try {
-      items = await _cargarNoconformidades();
+      items = await _cargarNoconformidades(
+        codigoRemision: codigoRemision,
+        consecutivoObra: consecutivoObra,
+      );
     } on AppException catch (e, st) {
       AppLogger.instance.error(
         'Error cargando no-conformidades',
@@ -109,7 +112,16 @@ class NoconformidadesController extends ChangeNotifier {
   }
 
   // Fix: Guarda en local vía use case (antes solo mutaba la lista en memoria).
-  Future<void> guardar(Noconformidad item) async {
+  Future<void> guardar(Noconformidad registrada) async {
+    // Fix: completa obra/remisión del tab para que aparezca en ambos filtros.
+    final item = registrada.copyWith(
+      codigoRemision: registrada.codigoRemision.isEmpty
+          ? codigoRemision?.trim()
+          : null,
+      consecutivoObra: registrada.consecutivoObra.isEmpty
+          ? consecutivoObra?.trim()
+          : null,
+    );
     if (items.any((e) => e.op == item.op)) {
       errorMessage = 'Esta no conformidad ya está en la lista';
       notifyListeners();

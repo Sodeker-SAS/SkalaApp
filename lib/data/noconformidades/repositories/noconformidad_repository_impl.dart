@@ -66,6 +66,8 @@ class NoconformidadRepositoryImpl implements NoconformidadRepository {
       estado: EstadoNoconformidad.noResuelto,
       op: etiqueta.codigoProducto,
       articulos: etiqueta.codigoProducto,
+      // Fix: remisión de la etiqueta; la obra la completa el contexto (tab).
+      codigoRemision: etiqueta.consecutivoRemision,
     );
   }
 }

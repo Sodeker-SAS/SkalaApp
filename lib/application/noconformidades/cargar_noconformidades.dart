@@ -7,5 +7,19 @@ class CargarNoconformidadesUseCase {
 
   final NoconformidadRepository _repository;
 
-  Future<List<Noconformidad>> call() => _repository.fetchAll();
+  // Fix: por remisión o por obra (como seguimientos); antes devolvía todas.
+  Future<List<Noconformidad>> call({
+    String? codigoRemision,
+    String? consecutivoObra,
+  }) async {
+    final all = await _repository.fetchAll();
+    return all
+        .where(
+          (n) => n.perteneceA(
+            codigoRemision: codigoRemision,
+            consecutivoObra: consecutivoObra,
+          ),
+        )
+        .toList();
+  }
 }

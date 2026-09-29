@@ -50,6 +50,8 @@ class NoconformidadLocalDatasource {
     'articulos': n.articulos,
     'observacion': n.observacion,
     'imagenPaths': n.imagenPaths,
+    'codigoRemision': n.codigoRemision,
+    'consecutivoObra': n.consecutivoObra,
   };
 
   Noconformidad _fromJson(Map<String, dynamic> json) {
@@ -67,6 +69,8 @@ class NoconformidadLocalDatasource {
       imagenPaths:
           (json['imagenPaths'] as List?)?.whereType<String>().toList() ??
           const [],
+      codigoRemision: (json['codigoRemision'] as String?) ?? '',
+      consecutivoObra: (json['consecutivoObra'] as String?) ?? '',
     );
   }
 
@@ -87,6 +91,8 @@ class NoconformidadLocalDatasource {
         observacion: actual.observacion,
         imagenPaths: actual.imagenPaths,
         syncedAt: DateTime.now(),
+        codigoRemision: actual.codigoRemision,
+        consecutivoObra: actual.consecutivoObra,
       );
       final prefs = await SharedPreferences.getInstance();
       await prefs.setString(_key, jsonEncode(actuales.map(_toJson).toList()));

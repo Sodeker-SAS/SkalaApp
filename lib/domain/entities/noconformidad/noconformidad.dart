@@ -13,6 +13,8 @@ class Noconformidad {
     this.observacion = '',
     this.imagenPaths = const [],
     this.syncedAt,
+    this.codigoRemision = '',
+    this.consecutivoObra = '',
   });
 
   final String id;
@@ -26,11 +28,26 @@ class Noconformidad {
   final String observacion;
   final List<String> imagenPaths;
   final DateTime? syncedAt;
+  // Fix: NC por obra y por remisión (como seguimientos); vacíos en las
+  // registradas antes de este cambio.
+  final String codigoRemision;
+  final String consecutivoObra;
+
+  // Fix: filtro del tab (remisión o obra); sin contexto se muestran todas.
+  bool perteneceA({String? codigoRemision, String? consecutivoObra}) {
+    final remision = codigoRemision?.trim() ?? '';
+    if (remision.isNotEmpty) return this.codigoRemision == remision;
+    final obra = consecutivoObra?.trim() ?? '';
+    if (obra.isNotEmpty) return this.consecutivoObra == obra;
+    return true;
+  }
 
   Noconformidad copyWith({
     String? observacion,
     List<String>? imagenPaths,
     EstadoNoconformidad? estado,
+    String? codigoRemision,
+    String? consecutivoObra,
   }) {
     return Noconformidad(
       id: id,
@@ -42,6 +59,8 @@ class Noconformidad {
       articulos: articulos,
       observacion: observacion ?? this.observacion,
       imagenPaths: imagenPaths ?? this.imagenPaths,
+      codigoRemision: codigoRemision ?? this.codigoRemision,
+      consecutivoObra: consecutivoObra ?? this.consecutivoObra,
     );
   }
 }
