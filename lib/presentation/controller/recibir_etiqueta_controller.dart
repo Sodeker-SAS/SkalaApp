@@ -8,10 +8,16 @@ import 'package:skala/domain/entities/recibido_estado.dart';
 import 'package:skala/domain/services/recibido_remision_reglas.dart';
 
 class RecibirEtiquetaController extends ChangeNotifier {
-  // Fix: campo en blanco si aún no hay cantidad recibida (antes mostraba 0).
+  // Fix: al escanear se precarga RECIBIDO con la cantidad de la etiqueta
+  // (caso normal: llega completa); el usuario solo corrige si llegó menos.
+  // Si ya tenía cantidad recibida se muestra esa.
   RecibirEtiquetaController(this._enviarRecepcion, this.etiqueta)
     : recibidoController = TextEditingController(
-        text: etiqueta.isReceived ? etiqueta.cantidadRecibida.toString() : '',
+        text:
+            (etiqueta.isReceived
+                    ? etiqueta.cantidadRecibida
+                    : etiqueta.cantidad)
+                .toString(),
       ) {
     // Fix: recalcula el color del botón CANTIDAD mientras se escribe.
     recibidoController.addListener(notifyListeners);
