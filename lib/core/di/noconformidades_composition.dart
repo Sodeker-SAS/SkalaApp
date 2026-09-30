@@ -4,6 +4,7 @@ import 'package:skala/application/noconformidades/cargar_adjuntos_novedad.dart';
 import 'package:skala/application/noconformidades/cargar_noconformidades.dart';
 import 'package:skala/application/noconformidades/cargar_novedades_instalacion.dart';
 import 'package:skala/application/noconformidades/enviar_noconformidad.dart';
+import 'package:skala/application/noconformidades/enviar_noconformidad_recepcion.dart';
 import 'package:skala/application/noconformidades/purgar_noconformidades_completadas.dart';
 import 'package:skala/application/remisiones/cargar_remisiones.dart';
 import 'package:skala/core/di/core_singletons_composition.dart';
@@ -105,3 +106,13 @@ createPurgarNoconformidadesCompletadas() =>
       _buildNoconformidadRepository(),
       pendingSyncRepository,
     );
+
+// Fix: NC desde la observación de recepción (piezas con RECIBIDO distinto);
+// mismo envío con cola offline que las NC del escáner.
+EnviarNoconformidadRecepcionUseCase createEnviarNoconformidadRecepcion() {
+  final repository = _buildNoconformidadRepository();
+  return EnviarNoconformidadRecepcionUseCase(
+    repository,
+    EnviarNoconformidadUseCase(repository, pending: pendingSyncRepository),
+  );
+}

@@ -2,6 +2,7 @@ import 'package:flutter/foundation.dart';
 import 'package:skala/application/detalle_remision/cargar_detalle_remision_general.dart';
 import 'package:skala/application/detalle_remision/cargar_detalles_remision_detalles.dart';
 import 'package:skala/application/firma/obtener_firma.dart';
+import 'package:skala/application/firma/obtener_siguiente_firma.dart';
 import 'package:skala/core/error/app_exception.dart';
 import 'package:skala/core/error/error_mapper.dart';
 import 'package:skala/core/logging/app_logger.dart';
@@ -9,17 +10,14 @@ import 'package:skala/domain/entities/detalles_remision/detalles_remision_detall
 import 'package:skala/domain/entities/detalles_remision/detalles_remision_general.dart';
 import 'package:skala/domain/entities/firma_digital.dart';
 import 'package:skala/domain/entities/tipo_firma_remision.dart';
-import 'package:skala/domain/services/firma_remision_reglas.dart';
 
 class InfoEstucturaController extends ChangeNotifier {
   InfoEstucturaController(
     this._cargarDetalleRemisionGeneral,
     this._cargarDetallesRemisionDetalles,
     this._obtenerFirma,
+    this._getNextSignatureSlot,
   );
-  // Fix: banderas separadas; compartir una sola "busy" entre cargarInfoEstructura
-  // y cargarDetallesRemisionDetalles causaba que la más rápida apagara el
-  // spinner y se mostrara el mensaje de error mientras la otra seguía en curso.
   bool busyGeneral = false;
   bool busyDetalles = false;
   // Fix: mensaje cuando falla carga / no hay detalle en SQLite.
@@ -34,13 +32,12 @@ class InfoEstucturaController extends ChangeNotifier {
   final CargarDetalleRemisionGeneral _cargarDetalleRemisionGeneral;
   final CargarDetallesRemisionDetalles _cargarDetallesRemisionDetalles;
   final ObtenerFirmaUseCase _obtenerFirma;
+  final ObtenerSiguienteFirmaUseCase _getNextSignatureSlot;
 
-  // Fix: 1.ª pulsación → transportado; 2.ª → recibido; null = ambas listas.
-  TipoFirmaRemision? get siguienteTipoFirma =>
-      FirmaRemisionReglas.siguienteSlot(
-        tieneTransportado: firmaTransportado != null,
-        tieneRecibido: firmaRecibida != null,
-      );
+  TipoFirmaRemision? get siguienteTipoFirma => _getNextSignatureSlot(
+    hasTransportado: firmaTransportado != null,
+    hasRecibido: firmaRecibida != null,
+  );
 
   Future<void> cargarInfoEstructura({required String consecutivo}) async {
     busyGeneral = true;

@@ -2,6 +2,7 @@ import 'package:flutter/widgets.dart';
 import 'package:skala/application/detalle_remision/enviar_recepcion_remision.dart';
 import 'package:skala/application/detalle_remision/obtener_recepcion_local.dart';
 import 'package:skala/application/detalle_remision/validar_firma_remision.dart';
+import 'package:skala/application/noconformidades/enviar_noconformidad_recepcion.dart';
 import 'package:skala/core/error/app_exception.dart';
 import 'package:skala/core/error/error_mapper.dart';
 import 'package:skala/core/logging/app_logger.dart';
@@ -14,6 +15,7 @@ class DetallesRemisionDetallesController extends ChangeNotifier {
     this._validarFirmaRemision,
     this._enviarRecepcionRemision,
     this._obtenerRecepcionLocal,
+    this._enviarNoconformidadRecepcion,
   ) {
     searchController.addListener(notifyListeners);
   }
@@ -21,8 +23,11 @@ class DetallesRemisionDetallesController extends ChangeNotifier {
   final ValidarFirmaRemisionUseCase _validarFirmaRemision;
   final EnviarRecepcionRemisionUseCase _enviarRecepcionRemision;
   final ObtenerRecepcionLocalUseCase _obtenerRecepcionLocal;
+  final EnviarNoconformidadRecepcionUseCase _enviarNoconformidadRecepcion;
   final Map<String, String> _recibidoPorOp = {};
   String _observaciones = '';
+  // Fix: fotos tomadas desde el botón de cámara de observaciones.
+  final List<String> _imagePaths = [];
   final TextEditingController searchController = TextEditingController();
 
   bool busy = false;
@@ -33,6 +38,8 @@ class DetallesRemisionDetallesController extends ChangeNotifier {
   bool _hydrationDone = false;
 
   String get observaciones => _observaciones;
+
+  List<String> get imagePaths => List.unmodifiable(_imagePaths);
 
   bool get recepcionLocked => _recepcionLocked;
 
@@ -132,6 +139,15 @@ class DetallesRemisionDetallesController extends ChangeNotifier {
         'Recepción guardada/enviada para $codigoRemision (locked)',
         tag: 'Recepcion',
       );
+      // Fix: piezas con RECIBIDO distinto → NC con la observación y fotos;
+      // solo tras una recepción nueva (no en el reintento locked).
+      await _enviarNoconformidadRecepcion(
+        codigoRemision: codigoRemision,
+        detalles: detalles,
+        recibidoPorOp: _recibidoPorOp,
+        observacion: _observaciones,
+        imagePaths: _imagePaths,
+      );
       return true;
     } on AppException catch (e, st) {
       _logError('Error enviando recepción', e, st);
@@ -185,6 +201,18 @@ class DetallesRemisionDetallesController extends ChangeNotifier {
   void actualizarObservaciones(String value) {
     if (_recepcionLocked) return;
     _observaciones = value;
+    notifyListeners();
+  }
+
+  void agregarFoto(String path) {
+    if (_recepcionLocked) return;
+    _imagePaths.add(path);
+    notifyListeners();
+  }
+
+  void quitarFoto(int index) {
+    if (_recepcionLocked) return;
+    _imagePaths.removeAt(index);
     notifyListeners();
   }
 

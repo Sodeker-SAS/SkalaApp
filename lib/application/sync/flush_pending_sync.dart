@@ -247,6 +247,11 @@ class FlushPendingSync {
       observacion: (payload['descripcion'] as String?) ?? '',
       productionOrder: (payload['productionOrder'] as String?) ?? '',
       piece: (payload['piece'] as num?)?.toInt() ?? 1,
+      // Fix: NC desde recepción encolada con su lista de piezas.
+      pieces: [
+        for (final raw in (payload['pieces'] as List?) ?? const [])
+          if (raw is num) raw.toInt(),
+      ],
       registeredAt: DateTime.tryParse(payload['fechaIso'] as String? ?? ''),
     );
     final attachments = [

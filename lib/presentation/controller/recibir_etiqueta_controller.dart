@@ -1,18 +1,18 @@
 import 'package:flutter/widgets.dart';
+import 'package:skala/application/detalle_remision/validar_firma_remision.dart';
 import 'package:skala/application/etiquetas/enviar_recepcion_etiqueta.dart';
 import 'package:skala/core/error/app_exception.dart';
 import 'package:skala/core/error/error_mapper.dart';
 import 'package:skala/core/logging/app_logger.dart';
 import 'package:skala/domain/entities/etiqueta.dart';
 import 'package:skala/domain/entities/recibido_estado.dart';
-import 'package:skala/domain/services/recibido_remision_reglas.dart';
 
 class RecibirEtiquetaController extends ChangeNotifier {
-  // Fix: al escanear se precarga RECIBIDO con la cantidad de la etiqueta
-  // (caso normal: llega completa); el usuario solo corrige si llegó menos.
-  // Si ya tenía cantidad recibida se muestra esa.
-  RecibirEtiquetaController(this._enviarRecepcion, this.etiqueta)
-    : recibidoController = TextEditingController(
+  RecibirEtiquetaController(
+    this._enviarRecepcion,
+    this._validateReception,
+    this.etiqueta,
+  ) : recibidoController = TextEditingController(
         text:
             (etiqueta.isReceived
                     ? etiqueta.cantidadRecibida
@@ -24,13 +24,15 @@ class RecibirEtiquetaController extends ChangeNotifier {
   }
 
   final EnviarRecepcionEtiquetaUseCase _enviarRecepcion;
+  // Refactor: misma regla de recibido que DetallesRemisionDetallesController, vía use case.
+  final ValidarFirmaRemisionUseCase _validateReception;
   final Etiqueta etiqueta;
   final TextEditingController recibidoController;
 
   bool busy = false;
   String? errorMessage;
 
-  RecibidoEstado get recibidoEstado => RecibidoRemisionReglas.evaluarRecibido(
+  RecibidoEstado get recibidoEstado => _validateReception.evaluarRecibido(
     recibidoController.text,
     etiqueta.cantidad,
   );
