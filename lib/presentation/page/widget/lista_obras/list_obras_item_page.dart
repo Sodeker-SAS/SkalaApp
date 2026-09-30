@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:skala/core/build_context_extension.dart';
+import 'package:skala/presentation/utils/build_context_extension.dart';
 import 'package:skala/domain/entities/estado_obra.dart';
 import 'package:skala/domain/entities/obra.dart';
 import 'package:skala/presentation/theme/app_border_radius.dart';
