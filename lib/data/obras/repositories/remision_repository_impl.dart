@@ -175,4 +175,8 @@ class RemisionRepositoryImpl implements RemisionRepository {
     _offline.markCached();
     return cached;
   }
+
+  @override
+  Future<Remision?> findCachedByCode(String remisionCode) =>
+      _local.findConductorRemisionByCode(remisionCode);
 }

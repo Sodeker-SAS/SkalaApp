@@ -5,7 +5,7 @@ import 'package:skala/domain/entities/app_notificaciones.dart';
 import 'package:skala/presentation/controller/notificaciones_controller.dart';
 import 'package:skala/presentation/page/widget/lista_notificaciones/notificacion_card.dart';
 import 'package:skala/presentation/theme/app_color.dart';
-import 'package:skala/presentation/utils/remision_from_push_data.dart';
+import 'package:skala/presentation/utils/open_remision_from_notification.dart';
 
 // Fix: bandeja de notificaciones del usuario con sesión; recarga al abrir
 // (y purga las leídas de más de 7 días vía ListNotificationsUseCase).
@@ -22,14 +22,22 @@ class _ListaNotificacionesState extends State<ListaNotificaciones> {
   @override
   void initState() {
     super.initState();
-    _controller.load();
+    // Fix: load() notifica de inmediato; esperar al primer frame evita
+    // "setState() or markNeedsBuild() called during build" (controller global).
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) _controller.load();
+    });
   }
 
   Future<void> _open(AppNotificaciones notification) async {
     await _controller.markRead(notification);
-    final remision = remisionFromPushData(notification.data);
-    if (remision == null || !mounted) return;
-    context.push('/info_estructura', extra: remision);
+    if (!mounted) return;
+    // Fix: buscar la remisión completa antes de abrir (obra, dirección, fecha).
+    await openRemisionFromNotification(
+      router: GoRouter.of(context),
+      data: notification.data,
+      loadingContext: context,
+    );
   }
 
   @override

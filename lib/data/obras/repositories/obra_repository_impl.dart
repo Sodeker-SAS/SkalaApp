@@ -88,4 +88,10 @@ class ObrasRepositoryImpl implements ObraRepository {
     _offline.markCached();
     return cached;
   }
+
+  @override
+  Future<List<Obra>> findCachedByAddress({
+    required String address,
+    String city = '',
+  }) => _local.findByAddress(address: address, city: city);
 }

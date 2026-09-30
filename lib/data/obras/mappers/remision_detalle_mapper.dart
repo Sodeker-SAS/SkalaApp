@@ -32,7 +32,10 @@ class RemisionDetalleMapper {
 
   static DetalleRemisionGeneral encabezadoFromJson(Map<String, dynamic> json) {
     return DetalleRemisionGeneral(
-      // Fix: obra/dirección no vienen en encabezado; UI usa Obra de la ruta.
+      // Fix: el encabezado trae dirección/ciudad (sin nombre de obra); la UI
+      // las usa cuando la ruta llega sin datos de obra (ej. desde notificación).
+      ciudad: _asString(json['ciudad_obra']),
+      direccion: _asString(json['direccion_obra']),
       conductor: _asString(json['conductor']),
       transportadora: _asString(json['transportadora']),
       placa: _asString(json['placa_vehiculo'] ?? json['placa']),

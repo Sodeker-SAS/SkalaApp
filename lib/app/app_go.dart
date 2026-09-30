@@ -9,11 +9,10 @@ import 'package:skala/core/di/core_singletons_composition.dart';
 import 'package:skala/core/di/notificaciones_composition.dart';
 import 'package:skala/core/di/push_composition.dart';
 import 'package:skala/domain/entities/push_opened_event.dart';
-import 'package:skala/domain/entities/remision.dart';
 import 'package:skala/presentation/theme/app_color.dart';
 import 'package:skala/presentation/theme/fecha_qx_date_picker_theme.dart';
 import 'package:skala/presentation/utils/app_lifecycle_sync_observer.dart';
-import 'package:skala/presentation/utils/remision_from_push_data.dart';
+import 'package:skala/presentation/utils/open_remision_from_notification.dart';
 import 'package:skala/presentation/widgets/connectivity_status_overlay.dart';
 import 'package:skala/presentation/widgets/sync_banner.dart';
 
@@ -28,7 +27,7 @@ class _MainAppState extends State<MainApp> {
   GoRouter? _router;
   late final AppLifecycleSyncObserver _lifecycleObserver;
   StreamSubscription<PushOpenedEvent>? _pushOpenedSub;
-  Remision? _remisionPendiente;
+  Map<String, dynamic>? _pushDataPendiente;
 
   @override
   void initState() {
@@ -49,15 +48,23 @@ class _MainAppState extends State<MainApp> {
   }
 
   void _onPushOpened(PushOpenedEvent event) {
-    final remision = remisionFromPushData(event.data);
-    if (remision == null) return;
-
     final router = _router;
     if (router == null) {
-      _remisionPendiente = remision;
+      _pushDataPendiente = event.data;
       return;
     }
-    router.push('/info_estructura', extra: remision);
+    _openRemisionFromPush(router, event.data);
+  }
+
+  // Fix: misma búsqueda que la lista de notificaciones (obra y fecha reales).
+  void _openRemisionFromPush(GoRouter router, Map<String, dynamic> data) {
+    unawaited(
+      openRemisionFromNotification(
+        router: router,
+        data: data,
+        loadingContext: router.routerDelegate.navigatorKey.currentContext,
+      ),
+    );
   }
 
   @override
@@ -81,10 +88,14 @@ class _MainAppState extends State<MainApp> {
         initialLocation: sesion != null ? '/menu' : '/login',
       );
     });
-    final pendiente = _remisionPendiente;
+    final pendiente = _pushDataPendiente;
     if (pendiente != null) {
-      _remisionPendiente = null;
-      _router!.push('/info_estructura', extra: pendiente);
+      _pushDataPendiente = null;
+      // Fix: esperar al primer frame del router para poder mostrar el loading.
+      final router = _router!;
+      WidgetsBinding.instance.addPostFrameCallback(
+        (_) => _openRemisionFromPush(router, pendiente),
+      );
     }
   }
 

@@ -1,4 +1,5 @@
 import 'package:skala/application/obras/cargar_obras.dart';
+import 'package:skala/application/remisiones/buscar_remision_por_codigo.dart';
 import 'package:skala/application/remisiones/cargar_remisiones.dart';
 import 'package:skala/application/remisiones/cargar_remisiones_por_conductor.dart';
 import 'package:skala/application/remisiones/contar_remisiones_pendientes.dart';
@@ -28,19 +29,26 @@ ListadoRemisionesObraController createListadoRemisionesObraController() {
   );
 }
 
+ObrasRepositoryImpl _createObrasRepository() => ObrasRepositoryImpl(
+  ObrasRemoteDatasource(sessionStore: authSessionStore),
+  ObrasLocalDatasource(appDatabase),
+  offlineModeStore,
+  networkStatus,
+  ensureRemoteSession,
+);
+
 ListaObrasController createListaObrasController() {
-  final remote = ObrasRemoteDatasource(sessionStore: authSessionStore);
-  final local = ObrasLocalDatasource(appDatabase);
-  final repository = ObrasRepositoryImpl(
-    remote,
-    local,
-    offlineModeStore,
-    networkStatus,
-    ensureRemoteSession,
-  );
-  final cargarObras = CargarObrasUseCase(repository);
+  final cargarObras = CargarObrasUseCase(_createObrasRepository());
   return ListaObrasController(cargarObras);
 }
+
+// Fix: abrir remisión desde notificación con obra y fecha reales.
+BuscarRemisionPorCodigoUseCase createBuscarRemisionPorCodigoUseCase() =>
+    BuscarRemisionPorCodigoUseCase(
+      detalle: DetalleRemisionGeneralRepositoryImpl(remisionDetalleFetchCache),
+      obras: _createObrasRepository(),
+      remisiones: createRemisionRepository(),
+    );
 
 ListadoRemisionController createListadoRemisionController() {
   final repository = createRemisionRepository();

@@ -8,4 +8,7 @@ abstract class RemisionRepository {
   Future<List<Remision>> fetchRemisionesPorConductor({
     required String identificacion,
   });
+
+  // Fix: remisión cacheada del conductor por código (null si no está en cache).
+  Future<Remision?> findCachedByCode(String remisionCode);
 }

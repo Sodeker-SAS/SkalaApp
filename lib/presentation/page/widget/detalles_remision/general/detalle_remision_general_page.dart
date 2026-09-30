@@ -52,13 +52,19 @@ class _DetalleRemisionGeneralPageState
               InfoRow(
                 icon: Icons.location_on_outlined,
                 text: 'DIRECCIÓN',
-                value: widget.remision.direccionObra,
+                // Fix: desde notificación la remisión llega sin dirección; usar la del encabezado.
+                value: widget.remision.direccionObra.isNotEmpty
+                    ? widget.remision.direccionObra
+                    : widget.detalleRemisionGeneral.direccion,
                 color: AppColors.secondary,
               ),
               InfoRow(
                 icon: Icons.calendar_month,
                 text: 'FECHA',
-                value: formatearFechaSinHora(widget.remision.fechaRemision),
+                // Fix: fecha desconocida (epoch 0, ej. push sin fecha_remision) → "—" en vez de hoy.
+                value: widget.remision.fechaRemision.millisecondsSinceEpoch == 0
+                    ? '—'
+                    : formatearFechaSinHora(widget.remision.fechaRemision),
                 color: AppColors.secondary,
               ),
               // Fix: valor con puntos de mil/millón y sin decimales (antes toString crudo).

@@ -101,6 +101,29 @@ class RemisionesLocalDatasource {
     }
   }
 
+  // Fix: remisión del conductor por código (nombre de obra/fecha para el push).
+  Future<Remision?> findConductorRemisionByCode(String remisionCode) async {
+    try {
+      final database = await _db.database;
+      final rows = await database.query(
+        RemisionConductorLocalMapper.table,
+        where: 'consecutivo = ?',
+        whereArgs: [remisionCode.trim()],
+        limit: 1,
+      );
+      if (rows.isEmpty) return null;
+      return RemisionConductorLocalMapper.fromRow(rows.first);
+    } catch (e, st) {
+      _logger.error(
+        'Error leyendo remisión local por código',
+        error: e,
+        stackTrace: st,
+        tag: 'RemisionesLocal',
+      );
+      throw StorageException('No se pudo leer la remisión offline', cause: e);
+    }
+  }
+
   /// Fix: reemplazo solo de ese conductor (preserva cache de otros conductores).
   Future<void> replaceForConductor(
     String identificacion,

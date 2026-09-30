@@ -33,6 +33,40 @@ class ObrasLocalDatasource {
     }
   }
 
+  // Fix: obras cuya dirección coincide con la del encabezado de una remisión
+  // (el API guarda "DIRECCION, CIUDAD" fusionado; se compara normalizado).
+  Future<List<Obra>> findByAddress({
+    required String address,
+    String city = '',
+  }) async {
+    final target = _normalizeAddress(address);
+    if (target.isEmpty) return const [];
+    final targetCity = _normalizeAddress(city);
+    try {
+      final database = await _db.database;
+      final rows = await database.query(ObraLocalMapper.table);
+      return rows.map(ObraLocalMapper.fromRow).where((obra) {
+        final obraAddress = _normalizeAddress(obra.direccion);
+        final sameAddress =
+            obraAddress == target || obraAddress.startsWith('$target,');
+        if (!sameAddress) return false;
+        final obraCity = _normalizeAddress(obra.ciudad);
+        return targetCity.isEmpty || obraCity.isEmpty || obraCity == targetCity;
+      }).toList();
+    } catch (e, st) {
+      _logger.error(
+        'Error buscando obras locales por dirección',
+        error: e,
+        stackTrace: st,
+        tag: 'ObrasLocal',
+      );
+      throw StorageException('No se pudo buscar la obra offline', cause: e);
+    }
+  }
+
+  static String _normalizeAddress(String value) =>
+      value.trim().toUpperCase().replaceAll(RegExp(r'\s+'), ' ');
+
   /// Fix: reemplazo atómico tras sync remoto (evita duplicados / lista a medias).
   Future<void> replaceAll(List<Obra> obras) async {
     try {

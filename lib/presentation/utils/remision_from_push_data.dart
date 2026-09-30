@@ -11,7 +11,8 @@ Remision? remisionFromPushData(Map<String, dynamic> data) {
 
   return Remision(
     codigoRemision: codigo,
-    fechaRemision: fecha ?? DateTime.now(),
+    // Fix: sin fecha en el push → epoch 0 (la UI muestra "—" en vez de la fecha de hoy).
+    fechaRemision: fecha ?? DateTime.fromMillisecondsSinceEpoch(0),
     estadoRemision: 0,
     nombreObra: data['nombre_obra']?.toString() ?? '',
   );
