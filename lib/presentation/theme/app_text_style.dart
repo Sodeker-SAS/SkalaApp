@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:skala/core/build_context_extension.dart';
+import 'package:skala/presentation/utils/build_context_extension.dart';
 
 // Refactor: tamaños de texto estándar; un solo lugar para título/subtítulo/normal.
 abstract final class AppFontSizes {

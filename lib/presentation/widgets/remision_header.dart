@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:skala/core/build_context_extension.dart';
+import 'package:skala/presentation/utils/build_context_extension.dart';
 import 'package:skala/presentation/theme/app_color.dart';
 
 // Refactor: constantes de layout del header azul + tarjeta flotante; antes duplicadas en cada page.
