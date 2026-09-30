@@ -1,4 +1,5 @@
 import 'package:skala/application/instalacion/cargar_instalacion.dart';
+import 'package:skala/application/instalacion/enviar_avance_instalacion_pieza.dart';
 import 'package:skala/application/instalacion/enviar_porcentaje_instalacion.dart';
 import 'package:skala/application/instalacion/guardar_instalacion.dart';
 import 'package:skala/application/instalacion/progreso_instalacion.dart';
@@ -10,6 +11,8 @@ import 'package:skala/core/di/network_composition.dart';
 import 'package:skala/data/auth/etiqueta/datasources/etiqueta_remote_datasource.dart';
 import 'package:skala/data/auth/etiqueta/repositories/etiqueta_repository_impl.dart';
 import 'package:skala/data/instalacion/datasources/instalacion_local_datasource.dart';
+import 'package:skala/data/instalacion/datasources/instalacion_pieza_remote_datasource.dart';
+import 'package:skala/data/instalacion/repositories/instalacion_pieza_repository_impl.dart';
 import 'package:skala/data/instalacion/repositories/instalacion_repository_impl.dart';
 import 'package:skala/domain/repositories/instalacion_repository.dart';
 import 'package:skala/presentation/controller/instalar_controller.dart';
@@ -21,6 +24,8 @@ InstalarController createInstalarControllerWired({
   required EnsureRemoteSession ensureSession,
   required String obra,
   double porcentajeInicial = 0,
+  String? productionOrder,
+  int? piece,
 }) {
   final etiquetaRemote = EtiquetaRemoteDatasource(sessionStore: sessionStore);
   final etiquetaRepository = EtiquetaRepositoryImpl(
@@ -30,11 +35,22 @@ InstalarController createInstalarControllerWired({
   final enviarPorcentaje = EnviarPorcentajeInstalacionUseCase(
     etiquetaRepository,
   );
+  // Fix: POST /orden-produccion/{op}/pieza/{pieza}/porcentaje-instalacion.
+  final enviarAvancePieza = EnviarAvanceInstalacionPiezaUseCase(
+    InstalacionPiezaRepositoryImpl(
+      InstalacionPiezaRemoteDatasource(
+        sessionStore: sessionStore,
+        ensureRemoteSession: ensureSession,
+      ),
+      ensureSession,
+    ),
+  );
   final cargarInstalacion = CargarInstalacionUseCase(instalacionRepository);
   // Fix: pending permite % en local si falla la red tras guardar instalación.
   final guardarInstalacion = GuardarInstalacionUseCase(
     instalacionRepository,
     enviarPorcentaje,
+    enviarAvancePieza,
     pending: pendingSyncRepository,
   );
   const installationProgress = ProgresoInstalacionUseCase();
@@ -44,6 +60,8 @@ InstalarController createInstalarControllerWired({
     installationProgress,
     obra: obra,
     porcentajeInicial: porcentajeInicial,
+    productionOrder: productionOrder,
+    piece: piece,
   );
 }
 

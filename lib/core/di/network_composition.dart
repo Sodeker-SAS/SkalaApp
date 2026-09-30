@@ -12,6 +12,8 @@ import 'package:skala/data/firma/datasources/firma_local_datasource.dart';
 import 'package:skala/data/firma/datasources/firma_remote_datasource.dart';
 import 'package:skala/data/firma/repositories/firma_repository_impl.dart';
 import 'package:skala/data/instalacion/datasources/instalacion_local_datasource.dart';
+import 'package:skala/data/instalacion/datasources/instalacion_pieza_remote_datasource.dart';
+import 'package:skala/data/instalacion/repositories/instalacion_pieza_repository_impl.dart';
 import 'package:skala/data/instalacion/repositories/instalacion_repository_impl.dart';
 import 'package:skala/data/noconformidades/datasources/noconformidad_local_datasource.dart';
 import 'package:skala/data/noconformidades/datasources/noconformidad_remote_datasource.dart';
@@ -96,6 +98,14 @@ FlushPendingSync createFlushPendingSync({
     etiqueta: etiqueta,
     firma: firma,
     instalacion: instalacion,
+    // Fix: % por pieza encolado → endpoint /orden-produccion/{op}/pieza/{n}.
+    instalacionPieza: InstalacionPiezaRepositoryImpl(
+      InstalacionPiezaRemoteDatasource(
+        sessionStore: sessionStore,
+        ensureRemoteSession: ensureSession,
+      ),
+      ensureSession,
+    ),
     seguimiento: seguimiento,
     noconformidad: noconformidad,
     notifyDriverSigned: createNotifyDriverSignedUseCase(),

@@ -43,6 +43,8 @@ ScanerController createScanerController() {
 InstalarController createInstalarController({
   required String obra,
   double porcentajeInicial = 0,
+  String? productionOrder,
+  int? piece,
 }) {
   return createInstalarControllerWired(
     instalacionRepository: instalacionRepository,
@@ -50,6 +52,8 @@ InstalarController createInstalarController({
     ensureSession: ensureRemoteSession,
     obra: obra,
     porcentajeInicial: porcentajeInicial,
+    productionOrder: productionOrder,
+    piece: piece,
   );
 }
 
