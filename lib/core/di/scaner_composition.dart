@@ -2,6 +2,7 @@ import 'package:skala/application/etiquetas/buscar_etiqueta_por_codigo.dart';
 import 'package:skala/core/auth/auth_session_store.dart';
 import 'package:skala/core/auth/ensure_remote_session.dart';
 import 'package:skala/core/di/network_composition.dart';
+import 'package:skala/core/di/piezas_composition.dart';
 import 'package:skala/data/auth/etiqueta/datasources/etiqueta_local_datasource.dart';
 import 'package:skala/data/auth/etiqueta/datasources/etiqueta_remote_datasource.dart';
 import 'package:skala/data/auth/etiqueta/repositories/etiqueta_repository_impl.dart';
@@ -25,5 +26,5 @@ ScanerController createScanerControllerWired({
     network: networkStatus,
   );
   final buscarEtiqueta = BuscarEtiquetaPorCodigoUseCase(repository);
-  return ScanerController(buscarEtiqueta);
+  return ScanerController(buscarEtiqueta, createBuscarPiezaEscaneadaUseCase());
 }
