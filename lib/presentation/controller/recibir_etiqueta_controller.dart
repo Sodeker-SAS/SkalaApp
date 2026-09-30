@@ -1,10 +1,11 @@
 import 'package:flutter/widgets.dart';
 import 'package:skala/application/detalle_remision/validar_firma_remision.dart';
-import 'package:skala/application/etiquetas/enviar_recepcion_etiqueta.dart';
+import 'package:skala/application/piezas/enviar_recepcion_pieza_escaneada.dart';
 import 'package:skala/core/error/app_exception.dart';
 import 'package:skala/core/error/error_mapper.dart';
 import 'package:skala/core/logging/app_logger.dart';
 import 'package:skala/domain/entities/etiqueta.dart';
+import 'package:skala/domain/entities/pieza_obra.dart';
 import 'package:skala/domain/entities/recibido_estado.dart';
 
 class RecibirEtiquetaController extends ChangeNotifier {
@@ -12,21 +13,22 @@ class RecibirEtiquetaController extends ChangeNotifier {
     this._enviarRecepcion,
     this._validateReception,
     this.etiqueta,
+    this.piece,
   ) : recibidoController = TextEditingController(
-        text:
-            (etiqueta.isReceived
-                    ? etiqueta.cantidadRecibida
-                    : etiqueta.cantidad)
-                .toString(),
+        // Fix: RECIBIDO abre con la cantidad de la etiqueta (escanear = llegó).
+        text: etiqueta.cantidad.toString(),
       ) {
     // Fix: recalcula el color del botón CANTIDAD mientras se escribe.
     recibidoController.addListener(notifyListeners);
   }
 
-  final EnviarRecepcionEtiquetaUseCase _enviarRecepcion;
+  // Fix: POST /api/v1/piezas/recibe-obra (antes /remision/{codigo}/recepcion).
+  final EnviarRecepcionPiezaEscaneadaUseCase _enviarRecepcion;
   // Refactor: misma regla de recibido que DetallesRemisionDetallesController, vía use case.
   final ValidarFirmaRemisionUseCase _validateReception;
   final Etiqueta etiqueta;
+  // Fix: pieza de /api/v1/piezas (total_piezas, descripción) de esta etiqueta.
+  final PiezaObra piece;
   final TextEditingController recibidoController;
 
   bool busy = false;
@@ -49,7 +51,11 @@ class RecibirEtiquetaController extends ChangeNotifier {
     errorMessage = null;
     notifyListeners();
     try {
-      await _enviarRecepcion(etiqueta: etiqueta, cantidadRecibida: cantidad);
+      await _enviarRecepcion(
+        etiqueta: etiqueta,
+        piece: piece,
+        receivedQuantity: cantidad,
+      );
       return true;
     } on AppException catch (e, st) {
       AppLogger.instance.error(

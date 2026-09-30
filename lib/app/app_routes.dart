@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:skala/core/di/app_composition.dart';
-import 'package:skala/domain/entities/etiqueta.dart';
 import 'package:skala/domain/entities/listado_estructuras.dart';
 import 'package:skala/domain/entities/noconformidad/noconformidad.dart';
 import 'package:skala/domain/entities/obra.dart';
@@ -65,13 +64,13 @@ List<RouteBase> buildAppRoutes() => [
   GoRoute(
     path: '/recibir_etiqueta',
     builder: (context, state) {
-      final etiqueta = state.extra;
-      if (etiqueta is! Etiqueta) {
+      final args = state.extra;
+      if (args is! RecibirEtiquetaRouteArgs) {
         return const Scaffold(
           body: Center(child: Text('Etiqueta no encontrada')),
         );
       }
-      return RecibirEtiquetaScope(etiqueta: etiqueta);
+      return RecibirEtiquetaScope(etiqueta: args.etiqueta, piece: args.piece);
     },
   ),
   GoRoute(

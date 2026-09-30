@@ -62,14 +62,22 @@ class DetallesRemisionDetallesController extends ChangeNotifier {
       final local = await _obtenerRecepcionLocal(codigoRemision);
       final hasLocal = local != null && local.etiquetas.isNotEmpty;
       if (hasLocal && local.syncedAt == null) {
+        // Fix: piezas recibidas por escáner (parcial) se muestran, pero solo
+        // se bloquea si la recepción local cubre todas las piezas.
+        _seedFromApi(
+          pieces: pieces,
+          observacionEncabezado: observacionEncabezado,
+          hasRecibidoFirma: hasRecibidoFirma,
+        );
         final observacion = DetallesRecibidoSeed.applyRecepcion(
           _recibidoPorOp,
           local,
         );
         if (observacion != null) _observaciones = observacion;
-        _recepcionLocked = true;
+        _recepcionLocked = DetallesRecibidoSeed.coversAllPieces(local, pieces);
         AppLogger.instance.info(
-          'Recepción local pendiente cargada para $codigoRemision (locked)',
+          'Recepción local pendiente cargada para $codigoRemision '
+          '(locked=$_recepcionLocked)',
           tag: 'Recepcion',
         );
       } else {
