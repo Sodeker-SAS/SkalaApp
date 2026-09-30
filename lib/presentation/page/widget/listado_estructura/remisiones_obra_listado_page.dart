@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:skala/core/build_context_extension.dart';
+import 'package:skala/presentation/utils/build_context_extension.dart';
 import 'package:skala/domain/entities/detalles_remision/detalles_remision_detalles.dart';
 import 'package:skala/domain/entities/remision.dart';
 import 'package:skala/presentation/controller/listado_remisiones_obra_controller.dart';
