@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:skala/core/di/app_composition.dart';
 import 'package:skala/domain/entities/obra.dart';
 import 'package:skala/presentation/controller/lista_remision_controller.dart';
-import 'package:skala/presentation/controller/listado_remisiones_obra_controller.dart';
+import 'package:skala/presentation/controller/piezas_obra_controller.dart';
 import 'package:skala/presentation/page/widget/tab_obras/tab_obras_page.dart';
 
 class TabObrasScope extends StatefulWidget {
@@ -20,8 +20,9 @@ class _TabObrasScopeState extends State<TabObrasScope> {
   late final ListadoRemisionController _controller =
       createListadoRemisionController();
 
-  late final ListadoRemisionesObraController _instalarController =
-      createListadoRemisionesObraController();
+  // Fix: Instalar lista piezas de la obra (GET /api/v1/piezas?codigo_obra=).
+  late final PiezasObraController _instalarController =
+      createPiezasObraController();
 
   @override
   void dispose() {

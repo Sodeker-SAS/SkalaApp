@@ -6,6 +6,7 @@ import 'package:skala/domain/entities/obra.dart';
 import 'package:skala/domain/entities/remision.dart';
 import 'package:skala/presentation/controller/detalles_remision_detalles_controller.dart';
 import 'package:skala/presentation/controller/detalles_remision_controller.dart';
+import 'package:skala/presentation/controller/piezas_remision_controller.dart';
 import 'package:skala/presentation/controller/seguimiento_controller.dart';
 import 'package:skala/presentation/page/widget/detalles_remision/detalles_tab_info.dart';
 import 'package:skala/presentation/page/widget/detalles_remision/detalles_tab_bar_card_page.dart';
@@ -18,6 +19,7 @@ class InfoEstructuraContent extends StatelessWidget {
     super.key,
     required this.controller,
     required this.detallesController,
+    required this.piezasController,
     required this.seguimientoController,
     required this.remision,
     required this.obra,
@@ -27,6 +29,7 @@ class InfoEstructuraContent extends StatelessWidget {
 
   final InfoEstucturaController controller;
   final DetallesRemisionDetallesController detallesController;
+  final PiezasRemisionController piezasController;
   final SeguimientoController seguimientoController;
   final Remision remision;
   final Obra obra;
@@ -58,6 +61,7 @@ class InfoEstructuraContent extends StatelessWidget {
                     tabController,
                     controller,
                     detallesController,
+                    piezasController,
                   ]),
                   builder: (context, _) {
                     final topPadding =
@@ -90,6 +94,7 @@ class InfoEstructuraContent extends StatelessWidget {
                                   topPadding: topPadding,
                                   controller: controller,
                                   detallesController: detallesController,
+                                  piezasController: piezasController,
                                   seguimientoController: seguimientoController,
                                   obra: obra,
                                   remision: remision,
@@ -106,10 +111,11 @@ class InfoEstructuraContent extends StatelessWidget {
                             right: 10,
                             child: DetallesTabBarCardPage(
                               detallesController: detallesController,
+                              // Fix: pendientes = piezas sin RECIBIDO.
                               articleCount: detallesController
-                                  .countBlankRecibido(
-                                    controller.detallesRemisionDetalles ??
-                                        const [],
+                                  .countBlankRecibidoKeys(
+                                    (piezasController.pieces ?? const [])
+                                        .map((p) => p.receptionKey),
                                   ),
                             ),
                           ),

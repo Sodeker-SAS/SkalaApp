@@ -4,7 +4,7 @@ import 'package:go_router/go_router.dart';
 import 'package:skala/domain/entities/estado_remision.dart';
 import 'package:skala/domain/entities/obra.dart';
 import 'package:skala/presentation/controller/lista_remision_controller.dart';
-import 'package:skala/presentation/controller/listado_remisiones_obra_controller.dart';
+import 'package:skala/presentation/controller/piezas_obra_controller.dart';
 import 'package:skala/presentation/page/widget/seguimiento/seguimiento_page.dart';
 import 'package:skala/presentation/page/widget/tab_obras/tab_faltatantes.dart';
 import 'package:skala/presentation/page/widget/tab_obras/tab_instalar.dart';
@@ -33,7 +33,7 @@ class TabObrasPage extends StatefulWidget {
 
   final Obra obra;
   final ListadoRemisionController controller;
-  final ListadoRemisionesObraController instalarController;
+  final PiezasObraController instalarController;
 
   @override
   State<TabObrasPage> createState() => _TabObrasPageState();
@@ -42,7 +42,7 @@ class TabObrasPage extends StatefulWidget {
 class _TabObrasPageState extends State<TabObrasPage> {
   ListadoRemisionController get _controller => widget.controller;
 
-  ListadoRemisionesObraController get _instalarController =>
+  PiezasObraController get _instalarController =>
       widget.instalarController;
 
   TabController? _tabController;
@@ -53,9 +53,8 @@ class _TabObrasPageState extends State<TabObrasPage> {
     // Fix: default (sin búsqueda) = en tránsito; buscando, ignora el estado.
     _controller.configurarEstadosPorDefecto({EstadoRemision.enTransito});
     _loadRemisiones();
-    _instalarController.cargarRemisiones(
-      consecutivoObra: widget.obra.referencia,
-    );
+    // Fix: codigo_obra = referencia de la obra (mismo consecutivo de remisiones).
+    _instalarController.loadPieces(obraCode: widget.obra.referencia);
   }
 
   // Fix: carga reutilizable; también refresca al volver del detalle.
@@ -109,7 +108,7 @@ class _TabObrasPageState extends State<TabObrasPage> {
             final esInstalar = tabController.index == _tabObrasInstalarIndex;
             final badgeCount = _controller.remisionesFiltradas.length;
             final searchController = esInstalar
-                ? _instalarController.buscarController
+                ? _instalarController.searchController
                 : _controller.buscarremisioncontroller;
             final queryTrim = _controller.buscarremisioncontroller.text.trim();
             // Fix: Instalar ya no tiene botones de filtro; mismo alto que Recibir.
@@ -183,7 +182,10 @@ class _TabObrasPageState extends State<TabObrasPage> {
                                   controller: searchController,
                                   decoration: busquedaInputDecoration(
                                     context,
-                                    hintText: 'Buscar remisión',
+                                    // Fix: Instalar ahora busca piezas (OP/descripción).
+                                    hintText: esInstalar
+                                        ? 'Buscar OP o pieza'
+                                        : 'Buscar remisión',
                                     prefixIcon: Icon(
                                       Icons.search_rounded,
                                       color: AppColors.textGrey,
