@@ -1,19 +1,19 @@
 import 'package:flutter/widgets.dart';
-import 'package:skala/application/detalle_remision/enviar_recepcion_remision.dart';
 import 'package:skala/application/detalle_remision/obtener_recepcion_local.dart';
 import 'package:skala/application/detalle_remision/validar_firma_remision.dart';
 import 'package:skala/application/noconformidades/enviar_noconformidad_recepcion.dart';
+import 'package:skala/application/piezas/enviar_recibe_obra.dart';
 import 'package:skala/core/error/app_exception.dart';
 import 'package:skala/core/error/error_mapper.dart';
 import 'package:skala/core/logging/app_logger.dart';
-import 'package:skala/domain/entities/detalles_remision/detalles_remision_detalles.dart';
+import 'package:skala/domain/entities/pieza_obra.dart';
 import 'package:skala/domain/entities/recibido_estado.dart';
 import 'package:skala/presentation/controller/detalles_recibido_seed.dart';
 
 class DetallesRemisionDetallesController extends ChangeNotifier {
   DetallesRemisionDetallesController(
     this._validarFirmaRemision,
-    this._enviarRecepcionRemision,
+    this._enviarRecibeObra,
     this._obtenerRecepcionLocal,
     this._enviarNoconformidadRecepcion,
   ) {
@@ -21,7 +21,8 @@ class DetallesRemisionDetallesController extends ChangeNotifier {
   }
 
   final ValidarFirmaRemisionUseCase _validarFirmaRemision;
-  final EnviarRecepcionRemisionUseCase _enviarRecepcionRemision;
+  // Fix: recepción por pieza (POST /piezas/recibe-obra); ya no envía cantidades.
+  final EnviarRecibeObraUseCase _enviarRecibeObra;
   final ObtenerRecepcionLocalUseCase _obtenerRecepcionLocal;
   final EnviarNoconformidadRecepcionUseCase _enviarNoconformidadRecepcion;
   final Map<String, String> _recibidoPorOp = {};
@@ -51,7 +52,7 @@ class DetallesRemisionDetallesController extends ChangeNotifier {
   // (p. ej. recepción desde la ventana de recibir), siembra desde el endpoint.
   Future<void> hydrate({
     required String codigoRemision,
-    required List<DetallesRemisionDetalles> detalles,
+    required List<PiezaObra> pieces,
     String? observacionEncabezado,
     required bool hasRecibidoFirma,
   }) async {
@@ -72,18 +73,18 @@ class DetallesRemisionDetallesController extends ChangeNotifier {
           tag: 'Recepcion',
         );
       } else {
-        _seedFromApiDetalles(
-          detalles: detalles,
+        _seedFromApi(
+          pieces: pieces,
           observacionEncabezado: observacionEncabezado,
           hasRecibidoFirma: hasRecibidoFirma,
         );
         _recepcionLocked =
-            hasLocal && DetallesRecibidoSeed.coversAllItems(local, detalles);
+            hasLocal && DetallesRecibidoSeed.coversAllPieces(local, pieces);
       }
     } on AppException catch (e, st) {
       _logError('Error leyendo recepción local', e, st);
-      _seedFromApiDetalles(
-        detalles: detalles,
+      _seedFromApi(
+        pieces: pieces,
         observacionEncabezado: observacionEncabezado,
         hasRecibidoFirma: hasRecibidoFirma,
       );
@@ -93,14 +94,14 @@ class DetallesRemisionDetallesController extends ChangeNotifier {
     }
   }
 
-  void _seedFromApiDetalles({
-    required List<DetallesRemisionDetalles> detalles,
+  void _seedFromApi({
+    required List<PiezaObra> pieces,
     String? observacionEncabezado,
     required bool hasRecibidoFirma,
   }) {
-    DetallesRecibidoSeed.seedFromApi(
+    DetallesRecibidoSeed.seedFromPieces(
       _recibidoPorOp,
-      detalles,
+      pieces,
       hasRecibidoFirma: hasRecibidoFirma,
     );
     if (observacionEncabezado != null &&
@@ -110,10 +111,10 @@ class DetallesRemisionDetallesController extends ChangeNotifier {
     }
   }
 
-  // Fix: POST recepción tras la firma RECIBIDO POR del instalador; busy evita doble tap.
+  // Fix: POST recibe-obra tras la firma RECIBIDO POR del instalador; busy evita doble tap.
   Future<bool> enviarRecepcion({
     required String codigoRemision,
-    required List<DetallesRemisionDetalles> detalles,
+    required List<PiezaObra> pieces,
   }) async {
     // Fix: ya hay recepción local → no reenviar ni sobrescribir.
     if (_recepcionLocked) {
@@ -128,10 +129,10 @@ class DetallesRemisionDetallesController extends ChangeNotifier {
     errorMessage = null;
     notifyListeners();
     try {
-      await _enviarRecepcionRemision(
+      await _enviarRecibeObra(
         codigoRemision: codigoRemision,
-        detalles: detalles,
-        recibidoPorOp: _recibidoPorOp,
+        pieces: pieces,
+        receivedByPiece: _recibidoPorOp,
         observacion: _observaciones,
       );
       _recepcionLocked = true;
@@ -143,7 +144,7 @@ class DetallesRemisionDetallesController extends ChangeNotifier {
       // solo tras una recepción nueva (no en el reintento locked).
       await _enviarNoconformidadRecepcion(
         codigoRemision: codigoRemision,
-        detalles: detalles,
+        pieces: pieces,
         recibidoPorOp: _recibidoPorOp,
         observacion: _observaciones,
         imagePaths: _imagePaths,
@@ -163,30 +164,9 @@ class DetallesRemisionDetallesController extends ChangeNotifier {
     }
   }
 
-  int countBlankRecibido(List<DetallesRemisionDetalles> detalles) {
-    var count = 0;
-    for (final item in detalles) {
-      if (recibidoDe(item.recepcionKey).trim().isEmpty) {
-        count++;
-      }
-    }
-    return count;
-  }
-
-  List<DetallesRemisionDetalles> articulosFiltrados(
-    List<DetallesRemisionDetalles> detalles,
-  ) {
-    final query = searchController.text.trim().toLowerCase();
-    if (query.isEmpty) return detalles;
-
-    return detalles
-        .where(
-          (item) =>
-              item.op.toLowerCase().contains(query) ||
-              item.descripcion.toLowerCase().contains(query),
-        )
-        .toList();
-  }
+  // Fix: RECIBIDO pendiente por clave (OP + pieza) para el badge del tab Detalles.
+  int countBlankRecibidoKeys(Iterable<String> keys) =>
+      keys.where((key) => recibidoDe(key).trim().isEmpty).length;
 
   void clearSearch() {
     searchController.clear();
@@ -216,26 +196,27 @@ class DetallesRemisionDetallesController extends ChangeNotifier {
     notifyListeners();
   }
 
-  void fillAllRecibido(List<DetallesRemisionDetalles> detalles) {
+  void fillAllRecibido(List<PiezaObra> pieces) {
     if (_recepcionLocked) return;
-    for (final item in detalles) {
-      _recibidoPorOp[item.recepcionKey] = item.cantidad.toString();
+    // Fix: cada pieza espera 1 (llegó).
+    for (final piece in pieces) {
+      _recibidoPorOp[piece.receptionKey] = '1';
     }
     notifyListeners();
   }
 
-  void clearAllRecibido(List<DetallesRemisionDetalles> detalles) {
+  void clearAllRecibido(List<PiezaObra> pieces) {
     if (_recepcionLocked) return;
-    for (final item in detalles) {
-      _recibidoPorOp[item.recepcionKey] = '';
+    for (final piece in pieces) {
+      _recibidoPorOp[piece.receptionKey] = '';
     }
     notifyListeners();
   }
 
-  bool requiereObservacion(List<DetallesRemisionDetalles> detalles) {
-    return _validarFirmaRemision.requiereObservacion(
-      detalles: detalles,
-      recibidoPorOp: _recibidoPorOp,
+  bool requiereObservacion(List<PiezaObra> pieces) {
+    return _validarFirmaRemision.requiereObservacionPorPieza(
+      pieces: pieces,
+      receivedByPiece: _recibidoPorOp,
     );
   }
 
@@ -246,10 +227,10 @@ class DetallesRemisionDetallesController extends ChangeNotifier {
     );
   }
 
-  bool activarFirma(List<DetallesRemisionDetalles> detalles) {
-    return _validarFirmaRemision.puedeActivarFirma(
-      detalles: detalles,
-      recibidoPorOp: _recibidoPorOp,
+  bool activarFirma(List<PiezaObra> pieces) {
+    return _validarFirmaRemision.puedeActivarFirmaPorPieza(
+      pieces: pieces,
+      receivedByPiece: _recibidoPorOp,
       observaciones: observaciones,
     );
   }

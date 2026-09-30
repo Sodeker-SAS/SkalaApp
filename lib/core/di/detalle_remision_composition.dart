@@ -1,9 +1,9 @@
 import 'package:skala/application/detalle_remision/cargar_detalle_remision_general.dart';
 import 'package:skala/application/detalle_remision/cargar_detalles_remision_detalles.dart';
-import 'package:skala/application/detalle_remision/enviar_recepcion_remision.dart';
 import 'package:skala/application/detalle_remision/obtener_recepcion_local.dart';
 import 'package:skala/application/detalle_remision/validar_firma_remision.dart';
 import 'package:skala/application/firma/obtener_firma.dart';
+import 'package:skala/application/piezas/enviar_recibe_obra.dart';
 import 'package:skala/application/firma/obtener_siguiente_firma.dart';
 import 'package:skala/core/di/core_singletons_composition.dart';
 import 'package:skala/core/di/noconformidades_composition.dart';
@@ -37,16 +37,14 @@ InfoEstucturaController createInfoEstructuraController() {
 
 DetallesRemisionDetallesController createDetallesRemisionDetallesController() {
   const validarFirmaRemision = ValidarFirmaRemisionUseCase();
-  // Fix: enviar + leer local para lock offline de RECIBIDO.
-  final enviarRecepcion = EnviarRecepcionRemisionUseCase(
-    recepcionRemisionRepository,
-  );
+  // Fix: recepción por OP (POST /piezas/recibe-obra) + leer local para lock.
+  final enviarRecibeObra = EnviarRecibeObraUseCase(recibeObraRepository);
   final obtenerRecepcionLocal = ObtenerRecepcionLocalUseCase(
     recepcionRemisionRepository,
   );
   return DetallesRemisionDetallesController(
     validarFirmaRemision,
-    enviarRecepcion,
+    enviarRecibeObra,
     obtenerRecepcionLocal,
     createEnviarNoconformidadRecepcion(),
   );

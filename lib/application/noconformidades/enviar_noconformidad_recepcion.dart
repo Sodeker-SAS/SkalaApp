@@ -1,15 +1,17 @@
 import 'package:skala/application/noconformidades/enviar_noconformidad.dart';
 import 'package:skala/core/error/app_exception.dart';
 import 'package:skala/core/logging/app_logger.dart';
-import 'package:skala/domain/entities/detalles_remision/detalles_remision_detalles.dart';
+import 'package:skala/domain/entities/pieza_obra.dart';
 import 'package:skala/domain/entities/estado_noconformidad.dart';
 import 'package:skala/domain/entities/noconformidad/noconformidad.dart';
 import 'package:skala/domain/repositories/noconformidad_repository.dart';
-import 'package:skala/domain/services/recibido_remision_reglas.dart';
+import 'package:skala/domain/services/recibido_pieza_reglas.dart';
 
 /// Fix: al recibir la remisión, las piezas cuyo RECIBIDO no coincide con lo
 /// enviado se registran como no conformidad con la observación y las fotos.
 /// Una NC por orden de producción (el POST acepta una sola) con sus piezas.
+/// Fix: RECIBIDO es por pieza (/api/v1/piezas); la NC de cada OP lleva solo
+/// las piezas que no llegaron.
 class EnviarNoconformidadRecepcionUseCase {
   EnviarNoconformidadRecepcionUseCase(
     this._repository,
@@ -24,12 +26,12 @@ class EnviarNoconformidadRecepcionUseCase {
 
   Future<void> call({
     required String codigoRemision,
-    required List<DetallesRemisionDetalles> detalles,
+    required List<PiezaObra> pieces,
     required Map<String, String> recibidoPorOp,
     required String observacion,
     required List<String> imagePaths,
   }) async {
-    final piecesByOrder = _groupDiscrepancies(detalles, recibidoPorOp);
+    final piecesByOrder = _groupDiscrepancies(pieces, recibidoPorOp);
     if (piecesByOrder.isEmpty) return;
 
     final existingKeys = await _existingKeys();
@@ -60,20 +62,17 @@ class EnviarNoconformidadRecepcionUseCase {
   }
 
   Map<String, List<int>> _groupDiscrepancies(
-    List<DetallesRemisionDetalles> detalles,
+    List<PiezaObra> pieces,
     Map<String, String> recibidoPorOp,
   ) {
     final result = <String, Set<int>>{};
-    for (final detalle in detalles) {
-      final productionOrder = detalle.op.trim();
+    for (final piece in pieces) {
+      final productionOrder = piece.productionOrder.trim();
       if (productionOrder.isEmpty) continue;
-      if (!RecibidoRemisionReglas.piezaConDiscrepancia(
-        detalle,
-        recibidoPorOp,
-      )) {
+      if (!RecibidoPiezaReglas.piezaConDiscrepancia(piece, recibidoPorOp)) {
         continue;
       }
-      result.putIfAbsent(productionOrder, () => <int>{}).add(detalle.pieza);
+      result.putIfAbsent(productionOrder, () => <int>{}).add(piece.piece);
     }
     return {
       for (final entry in result.entries)
