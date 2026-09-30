@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:skala/core/build_context_extension.dart';
+import 'package:skala/presentation/utils/build_context_extension.dart';
 import 'package:skala/presentation/controller/noconformidades_controller.dart';
 import 'package:skala/presentation/controller/novedades_instalacion_controller.dart';
 import 'package:skala/presentation/page/widget/no_conformidades/noconfomidad_estado_vacio_page.dart';
