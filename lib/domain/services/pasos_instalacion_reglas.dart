@@ -7,6 +7,17 @@ class PasosInstalacionReglas {
   static const int totalPasos = 5;
   // Fix: incremento de timeline (20%), distinto del +/- de 10% en PorcentajeInstalacionReglas.
   static const int incrementoEntero = 20;
+  // Fix: códigos de proceso_instalacion del API, en el orden de los pasos.
+  static const List<String> codigosPasos = [
+    'anclaje',
+    'aluminio',
+    'vidrio',
+    'sellos',
+    'finalizado',
+  ];
+  // Fix: estado_instalacion = 1 solo con la pieza instalada (100%); si no, 0.
+  static const int estadoPendiente = 0;
+  static const int estadoInstalada = 1;
 
   static bool estaCompletado({
     required Set<int> pasosCompletados,
@@ -61,4 +72,16 @@ class PasosInstalacionReglas {
     }
     return result;
   }
+
+  /// Fix: proceso_instalacion = códigos de los pasos registrados, en orden.
+  static List<String> procesoDesdePasos(Set<int> pasosCompletados) {
+    final indices =
+        pasosCompletados.where((i) => i >= 0 && i < totalPasos).toList()
+          ..sort();
+    return [for (final i in indices) codigosPasos[i]];
+  }
+
+  /// Fix: estado_instalacion según el % entero (0–100).
+  static int estadoDesdePorcentaje(int porcentajeEntero) =>
+      porcentajeEntero >= 100 ? estadoInstalada : estadoPendiente;
 }
