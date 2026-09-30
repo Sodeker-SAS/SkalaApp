@@ -1,5 +1,6 @@
 import 'package:skala/application/push/notify_driver_signed.dart';
 import 'package:skala/application/seguimiento/seguimiento_pending_attachments.dart';
+import 'package:skala/application/sync/porcentaje_pending_flush.dart';
 import 'package:skala/application/sync/recibe_obra_pending_payload.dart';
 import 'package:skala/core/error/app_exception.dart';
 import 'package:skala/core/logging/app_logger.dart';
@@ -12,6 +13,7 @@ import 'package:skala/domain/entities/seguimiento/seguimiento_attachment.dart';
 import 'package:skala/domain/entities/tipo_firma_remision.dart';
 import 'package:skala/domain/repositories/etiqueta_repository.dart';
 import 'package:skala/domain/repositories/firma_repository.dart';
+import 'package:skala/domain/repositories/instalacion_pieza_repository.dart';
 import 'package:skala/domain/repositories/instalacion_repository.dart';
 import 'package:skala/domain/repositories/noconformidad_repository.dart';
 import 'package:skala/domain/repositories/pending_sync_repository.dart';
@@ -28,6 +30,7 @@ class FlushPendingSync {
     required EtiquetaRepository etiqueta,
     required FirmaRepository firma,
     required InstalacionRepository instalacion,
+    required InstalacionPiezaRepository instalacionPieza,
     required SeguimientoRepository seguimiento,
     required NoconformidadRepository noconformidad,
     NotifyDriverSignedUseCase? notifyDriverSigned,
@@ -35,9 +38,14 @@ class FlushPendingSync {
   }) : _pending = pending,
        _recepcion = recepcion,
        _recibeObra = recibeObra,
-       _etiqueta = etiqueta,
        _firma = firma,
-       _instalacion = instalacion,
+       // Refactor: flush de % en su propio archivo (≤300 líneas).
+       _porcentaje = PorcentajePendingFlush(
+         etiqueta: etiqueta,
+         instalacion: instalacion,
+         instalacionPieza: instalacionPieza,
+         logger: logger ?? AppLogger.instance,
+       ),
        _seguimiento = seguimiento,
        _noconformidad = noconformidad,
        _notifyDriverSigned = notifyDriverSigned,
@@ -46,9 +54,8 @@ class FlushPendingSync {
   final PendingSyncRepository _pending;
   final RecepcionRemisionRepository _recepcion;
   final RecibeObraRepository _recibeObra;
-  final EtiquetaRepository _etiqueta;
   final FirmaRepository _firma;
-  final InstalacionRepository _instalacion;
+  final PorcentajePendingFlush _porcentaje;
   final SeguimientoRepository _seguimiento;
   final AppLogger _logger;
   final NoconformidadRepository _noconformidad;
@@ -102,7 +109,7 @@ class FlushPendingSync {
       case PendingSyncEntry.typeRecibeObra:
         await _flushRecibeObra(item.payload);
       case PendingSyncEntry.typePorcentaje:
-        await _flushPorcentaje(item.payload);
+        await _porcentaje(item.payload);
       case PendingSyncEntry.typeFirma:
         await _flushFirma(item.payload);
       case PendingSyncEntry.typeSeguimiento:
@@ -157,34 +164,6 @@ class FlushPendingSync {
       piezas: parseRecibeObraPiezas(payload),
       observacion: (payload['observacion'] as String? ?? '').trim(),
     );
-  }
-
-  Future<void> _flushPorcentaje(Map<String, dynamic> payload) async {
-    final codigo = (payload['codigo'] as String? ?? '').trim();
-    final porcentaje = (payload['porcentaje'] as num?)?.toDouble();
-    if (codigo.isEmpty || porcentaje == null) {
-      throw const ValidationException('Payload de porcentaje inválido');
-    }
-    await _etiqueta.actualizarPorcentajeInstalacion(
-      codigo: codigo,
-      porcentaje: porcentaje,
-    );
-    // Fix: marca sincronizado (soporte purga 7 días). Si falla, solo se loguea
-    // aquí (no se deja propagar) para no reencolar y reenviar duplicado.
-    try {
-      await _instalacion.marcarSincronizado(codigo);
-    } on StorageException catch (e, st) {
-      _logger.warning(
-        'Porcentaje flusheado; no se pudo marcar sincronizado: $e',
-        tag: 'PendingSync',
-      );
-      _logger.error(
-        'Marcar sincronizado tras flush',
-        error: e,
-        stackTrace: st,
-        tag: 'PendingSync',
-      );
-    }
   }
 
   Future<void> _flushFirma(Map<String, dynamic> payload) async {
