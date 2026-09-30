@@ -3,6 +3,7 @@ import 'package:flutter/services.dart';
 import 'package:go_router/go_router.dart';
 import 'package:skala/core/di/app_composition.dart';
 import 'package:skala/domain/entities/etiqueta.dart';
+import 'package:skala/domain/entities/pieza_obra.dart';
 import 'package:skala/presentation/controller/recibir_etiqueta_controller.dart';
 import 'package:skala/presentation/page/widget/recibir_etiqueta/recepcion_info_card.dart';
 import 'package:skala/presentation/theme/app_border_radius.dart';
@@ -14,10 +15,23 @@ import 'package:skala/presentation/widgets/remision_header.dart';
 // Fix: pantalla intermedia post-escaneo (opción "Recibir"): mismo lenguaje
 // visual del detalle de remisión (RemisionHeader + tarjetas), pero con
 // cantidad + recibido + Guardar; al guardar abre el detalle de la remisión.
-class RecibirEtiquetaScope extends StatefulWidget {
-  const RecibirEtiquetaScope({super.key, required this.etiqueta});
+// Fix: GoRouter extra lleva la etiqueta escaneada + su pieza de /api/v1/piezas.
+class RecibirEtiquetaRouteArgs {
+  const RecibirEtiquetaRouteArgs({required this.etiqueta, required this.piece});
 
   final Etiqueta etiqueta;
+  final PiezaObra piece;
+}
+
+class RecibirEtiquetaScope extends StatefulWidget {
+  const RecibirEtiquetaScope({
+    super.key,
+    required this.etiqueta,
+    required this.piece,
+  });
+
+  final Etiqueta etiqueta;
+  final PiezaObra piece;
 
   @override
   State<RecibirEtiquetaScope> createState() => _RecibirEtiquetaScopeState();
@@ -25,7 +39,7 @@ class RecibirEtiquetaScope extends StatefulWidget {
 
 class _RecibirEtiquetaScopeState extends State<RecibirEtiquetaScope> {
   late final RecibirEtiquetaController _controller =
-      createRecibirEtiquetaController(widget.etiqueta);
+      createRecibirEtiquetaController(widget.etiqueta, widget.piece);
 
   @override
   void dispose() {
@@ -70,6 +84,7 @@ class RecibirEtiquetaPage extends StatelessWidget {
     final topInset = MediaQuery.paddingOf(context).top;
     final headerTotal = topInset + remisionHeaderHeight;
     final etiqueta = controller.etiqueta;
+    final piece = controller.piece;
 
     return AnnotatedRegion<SystemUiOverlayStyle>(
       value: const SystemUiOverlayStyle(
@@ -110,10 +125,16 @@ class RecibirEtiquetaPage extends StatelessWidget {
                               text: 'OBRA',
                               value: etiqueta.nombreObra,
                             ),
+                            // Fix: pieza / total_piezas (ej. 1/3) y descripción de /piezas.
                             RecepcionInfoRow(
                               icon: Icons.widgets_outlined,
                               text: 'PIEZA',
-                              value: etiqueta.pieza.toString(),
+                              value: '${piece.piece}/${piece.totalPieces}',
+                            ),
+                            RecepcionInfoRow(
+                              icon: Icons.description_outlined,
+                              text: 'DESCRIPCIÓN',
+                              value: piece.description,
                             ),
                           ],
                         ),

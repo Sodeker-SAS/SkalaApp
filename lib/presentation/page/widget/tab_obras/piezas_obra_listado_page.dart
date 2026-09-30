@@ -58,8 +58,10 @@ class PiezasObraListadoPage extends StatelessWidget {
                       sliver: SliverList.separated(
                         itemCount: filtered.length,
                         separatorBuilder: (_, _) => const SizedBox(height: 10),
-                        itemBuilder: (context, index) =>
-                            PiezaObraCard(piece: filtered[index]),
+                        itemBuilder: (context, index) => PiezaObraCard(
+                          piece: filtered[index],
+                          onAfterInstall: controller.reload,
+                        ),
                       ),
                     ),
                 ],

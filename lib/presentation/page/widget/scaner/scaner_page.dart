@@ -4,7 +4,9 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:skala/core/di/app_composition.dart';
 import 'package:skala/domain/entities/etiqueta.dart';
+import 'package:skala/domain/entities/pieza_obra.dart';
 import 'package:skala/presentation/controller/scaner_controller.dart';
+import 'package:skala/presentation/page/widget/recibir_etiqueta/recibir_etiqueta_page.dart';
 import 'package:skala/presentation/page/widget/scaner/scaner_scaffold.dart';
 import 'package:skala/presentation/utils/accion_escaneo.dart';
 import 'package:skala/presentation/utils/etiqueta_estructura_mapper.dart';
@@ -109,18 +111,24 @@ class _ScanerPageState extends State<ScanerPage> {
 
     final etiqueta = _controller.etiquetaEncontrada;
     if (etiqueta != null) {
+      // Fix: la pieza (/api/v1/piezas) se lee antes de limpiar el resultado.
+      final scan = _ScanResult(
+        etiqueta: etiqueta,
+        piece: _controller.piezaEncontrada,
+        pieceError: _controller.pieceErrorMessage,
+      );
       _controller.clearResultado();
       _controller.resetProcessing();
       final accion = widget.accionPreseleccionada;
       if (accion != null) {
-        _navegarSegunAccion(accion == AccionEscaneo.recibir, etiqueta);
+        _navegarSegunAccion(accion == AccionEscaneo.recibir, scan);
       } else {
-        unawaited(_mostrarOpciones(etiqueta));
+        unawaited(_mostrarOpciones(scan));
       }
     }
   }
 
-  Future<void> _mostrarOpciones(Etiqueta etiqueta) async {
+  Future<void> _mostrarOpciones(_ScanResult scan) async {
     final recibir = await showModalBottomSheet<bool>(
       context: context,
       isDismissible: false,
@@ -140,32 +148,50 @@ class _ScanerPageState extends State<ScanerPage> {
       return;
     }
 
-    _navegarSegunAccion(recibir, etiqueta);
+    _navegarSegunAccion(recibir, scan);
   }
 
-  void _navegarSegunAccion(bool recibir, Etiqueta etiqueta) {
-    if (recibir && etiqueta.isReceived) {
-      unawaited(_avisarYaRecibida(etiqueta));
-      return;
-    }
-    if (recibir) {
-      context.pushReplacement('/recibir_etiqueta', extra: etiqueta);
-    } else {
+  void _navegarSegunAccion(bool recibir, _ScanResult scan) {
+    final etiqueta = scan.etiqueta;
+    if (!recibir) {
       context.pushReplacement(
         '/instalar',
         extra: estructuraDesdeEtiqueta(etiqueta),
       );
+      return;
     }
+    // Fix: Recibir necesita la pieza de /api/v1/piezas (solo en línea).
+    final piece = scan.piece;
+    if (piece == null) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(
+            scan.pieceError ?? 'No se pudo consultar la pieza escaneada',
+          ),
+        ),
+      );
+      _controller.scannerController.start();
+      return;
+    }
+    // Fix: "ya recibida" según estado_recibe_obra (antes cantidad_recibida).
+    if (piece.isReceivedAtSite) {
+      unawaited(_avisarYaRecibida(etiqueta, piece));
+      return;
+    }
+    context.pushReplacement(
+      '/recibir_etiqueta',
+      extra: RecibirEtiquetaRouteArgs(etiqueta: etiqueta, piece: piece),
+    );
   }
 
-  // Fix: etiqueta ya recibida → avisar y abrir el detalle de su remisión.
-  Future<void> _avisarYaRecibida(Etiqueta etiqueta) async {
+  // Fix: pieza ya recibida en obra → avisar y abrir el detalle de su remisión.
+  Future<void> _avisarYaRecibida(Etiqueta etiqueta, PiezaObra piece) async {
     await AppAlertDialog.showMensaje(
       context: context,
-      titulo: 'Etiqueta ya recibida',
+      titulo: 'Pieza ya recibida',
       mensaje:
-          'A esta etiqueta ya se le registró la cantidad recibida '
-          '(${etiqueta.cantidadRecibida ?? 0} de ${etiqueta.cantidad}).',
+          'La pieza ${piece.piece}/${piece.totalPieces} de la OP '
+          '${piece.productionOrder} ya fue recibida en obra.',
       botonTexto: 'OK',
     );
     if (!mounted) return;
@@ -183,4 +209,14 @@ class _ScanerPageState extends State<ScanerPage> {
       accionPreseleccionada: widget.accionPreseleccionada,
     );
   }
+}
+
+// Fix: etiqueta + pieza consultada al escanear (la pieza puede faltar si no
+// hubo conexión o no está en la remisión; solo bloquea "Recibir").
+class _ScanResult {
+  const _ScanResult({required this.etiqueta, this.piece, this.pieceError});
+
+  final Etiqueta etiqueta;
+  final PiezaObra? piece;
+  final String? pieceError;
 }
