@@ -114,7 +114,8 @@ CREATE TABLE IF NOT EXISTS $tableNoconformidades (
   consecutivo_obra TEXT NOT NULL DEFAULT '',
   production_order TEXT NOT NULL DEFAULT '',
   piece INTEGER NOT NULL DEFAULT 1,
-  registered_at TEXT
+  registered_at TEXT,
+  pieces TEXT NOT NULL DEFAULT '[]'
 )
 ''';
 

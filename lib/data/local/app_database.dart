@@ -176,6 +176,18 @@ class AppDatabase {
         tag: 'AppDatabase',
       );
     }
+    // Fix: v12 agrega pieces a noconformidades; si viene de <11 la tabla ya
+    // se creó con la columna en createAll.
+    if (oldVersion < 12 && oldVersion >= 11) {
+      await db.execute(
+        'ALTER TABLE ${AppDatabaseUserSchema.tableNoconformidades} '
+        "ADD COLUMN pieces TEXT NOT NULL DEFAULT '[]'",
+      );
+      _logger.info(
+        'noconformidades con columna pieces (v$oldVersion → v$newVersion)',
+        tag: 'AppDatabase',
+      );
+    }
     _logger.info(
       'Upgrade SQLite $oldVersion → $newVersion',
       tag: 'AppDatabase',

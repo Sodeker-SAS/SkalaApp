@@ -27,6 +27,7 @@ class NoconformidadRemoteDatasource {
     required DateTime fecha,
     required String descripcion,
     required List<SeguimientoAttachment> attachments,
+    List<int> pieces = const [],
   }) async {
     final token = ApiClient.requireToken(_sessionStore);
     final uri = _apiClient.resolve('/api/v1/novedades/instalacion');
@@ -38,8 +39,9 @@ class NoconformidadRemoteDatasource {
           'orden_produccion': productionOrder,
           'fecha': _fechaFormat.format(fecha),
           'descripcion': descripcion,
-          // Fix: 'piezas' no se envía por ahora (se agregará más adelante);
-          // la pieza sigue guardada en Noconformidad.piece.
+          // Fix: 'piezas' solo en NC desde recepción; las del escáner siguen
+          // sin enviarlo (la pieza queda en Noconformidad.piece).
+          if (pieces.isNotEmpty) 'piezas': pieces,
           'adjuntos': [
             for (final attachment in attachments)
               {

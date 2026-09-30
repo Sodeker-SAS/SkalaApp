@@ -25,11 +25,13 @@ abstract final class NoconformidadLocalMapper {
     'consecutivo_obra': item.consecutivoObra,
     'production_order': item.productionOrder,
     'piece': item.piece,
+    'pieces': jsonEncode(item.pieces),
     'registered_at': item.registeredAt?.toIso8601String(),
   };
 
   static Noconformidad fromRow(Map<String, Object?> row) {
     final decodedPaths = jsonDecode((row['imagen_paths'] as String?) ?? '[]');
+    final decodedPieces = jsonDecode((row['pieces'] as String?) ?? '[]');
     return Noconformidad(
       id: (row['id'] as String?) ?? '',
       referencia: (row['referencia'] as String?) ?? '',
@@ -49,6 +51,9 @@ abstract final class NoconformidadLocalMapper {
       consecutivoObra: (row['consecutivo_obra'] as String?) ?? '',
       productionOrder: (row['production_order'] as String?) ?? '',
       piece: (row['piece'] as num?)?.toInt() ?? 1,
+      pieces: decodedPieces is List
+          ? decodedPieces.whereType<num>().map((p) => p.toInt()).toList()
+          : const [],
       registeredAt: DateTime.tryParse((row['registered_at'] as String?) ?? ''),
     );
   }

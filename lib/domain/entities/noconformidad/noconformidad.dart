@@ -17,6 +17,7 @@ class Noconformidad {
     this.consecutivoObra = '',
     this.productionOrder = '',
     this.piece = 1,
+    this.pieces = const [],
     this.registeredAt,
   });
 
@@ -40,6 +41,9 @@ class Noconformidad {
   final String productionOrder;
   // Fix: POST /novedades/instalacion pide piezas y fecha/hora de la novedad.
   final int piece;
+  // Fix: NC desde la observación de recepción agrupa varias piezas de una OP
+  // (campo `piezas` del POST); vacío en las registradas desde el escáner.
+  final List<int> pieces;
   final DateTime? registeredAt;
 
   // Fix: NC guardadas antes de este cambio no tienen orden_produccion.
@@ -76,6 +80,7 @@ class Noconformidad {
       consecutivoObra: consecutivoObra ?? this.consecutivoObra,
       productionOrder: productionOrder,
       piece: piece,
+      pieces: pieces,
       registeredAt: registeredAt ?? this.registeredAt,
     );
   }

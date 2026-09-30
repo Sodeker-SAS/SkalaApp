@@ -60,6 +60,7 @@ class EnviarNoconformidadUseCase {
         'op': item.op,
         'productionOrder': item.displayOp,
         'piece': item.piece,
+        'pieces': item.pieces,
         'descripcion': item.observacion,
         'fechaIso': item.registeredAt!.toIso8601String(),
         'attachments': [

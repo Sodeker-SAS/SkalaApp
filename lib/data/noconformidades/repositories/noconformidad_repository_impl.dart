@@ -48,6 +48,7 @@ class NoconformidadRepositoryImpl implements NoconformidadRepository {
       fecha: item.registeredAt ?? DateTime.now(),
       descripcion: item.observacion,
       attachments: attachments,
+      pieces: item.pieces,
     );
     await _local.marcarSincronizado(item.op);
   }
