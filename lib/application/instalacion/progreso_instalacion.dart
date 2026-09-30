@@ -53,18 +53,6 @@ class ProgresoInstalacionUseCase {
   double porcentajeDesdePasos(Set<int> completedSteps) =>
       PasosInstalacionReglas.porcentajeDesdePasos(completedSteps);
 
-  double aumentar(double percentage) =>
-      PorcentajeInstalacionReglas.aumentar(percentage);
-
-  double disminuir(double percentage) =>
-      PorcentajeInstalacionReglas.disminuir(percentage);
-
-  bool puedeAumentar(double percentage) =>
-      PorcentajeInstalacionReglas.puedeAumentar(percentage);
-
-  bool puedeDisminuir(double percentage) =>
-      PorcentajeInstalacionReglas.puedeDisminuir(percentage);
-
   static int _cantidadDesdePorcentaje(double percentage) {
     final entero = PorcentajeInstalacionReglas.porcentajeEntero(percentage);
     return (entero / PasosInstalacionReglas.incrementoEntero).round().clamp(

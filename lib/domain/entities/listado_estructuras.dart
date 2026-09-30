@@ -12,6 +12,15 @@ class ListadoEstructuras {
   final String? vidrio;
   final String? ubicacion;
   final double porcentajeInstalacion;
+  // Fix: pieza de la OP (ej. 1/3) para el encabezado de /instalar; opcional
+  // porque no todos los orígenes la traen (total solo desde /piezas).
+  final int? piece;
+  final int? totalPieces;
+
+  // Fix: clave del avance local; por pieza (OP-P1) para que las piezas de una
+  // misma OP no compartan pasos. Sin pieza se mantiene la OP (legacy).
+  String get installationKey =>
+      piece == null ? referencia : '$referencia-P$piece';
 
   const ListadoEstructuras._({
     required this.referencia,
@@ -21,6 +30,8 @@ class ListadoEstructuras {
     required this.vidrio,
     required this.ubicacion,
     required this.porcentajeInstalacion,
+    this.piece,
+    this.totalPieces,
   });
 
   factory ListadoEstructuras({
@@ -31,6 +42,8 @@ class ListadoEstructuras {
     String? vidrio,
     String? ubicacion,
     required double porcentajeInstalacion,
+    int? piece,
+    int? totalPieces,
   }) {
     return ListadoEstructuras._(
       referencia: normalizeDisplayText(referencia),
@@ -40,6 +53,8 @@ class ListadoEstructuras {
       vidrio: vidrio == null ? null : normalizeDisplayText(vidrio),
       ubicacion: ubicacion == null ? null : normalizeDisplayText(ubicacion),
       porcentajeInstalacion: porcentajeInstalacion,
+      piece: piece,
+      totalPieces: totalPieces,
     );
   }
 
@@ -54,6 +69,8 @@ class ListadoEstructuras {
       ubicacion: ubicacion,
       porcentajeInstalacion:
           porcentajeInstalacion ?? this.porcentajeInstalacion,
+      piece: piece,
+      totalPieces: totalPieces,
     );
   }
 }

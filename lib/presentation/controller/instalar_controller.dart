@@ -13,7 +13,11 @@ class InstalarController extends ChangeNotifier {
     this._installationProgress, {
     required String obra,
     double porcentajeInicial = 0,
+    String? productionOrder,
+    int? piece,
   }) : _obra = obra,
+       _productionOrder = productionOrder,
+       _piece = piece,
        porcentaje = _installationProgress.normalizar(porcentajeInicial) {
     // Fix: % del listado marca cantidad de pasos; sin flujo, los índices son independientes.
     pasosCompletados = _installationProgress.pasosDesdePorcentaje(porcentaje);
@@ -27,7 +31,10 @@ class InstalarController extends ChangeNotifier {
   final GuardarInstalacionUseCase _guardarInstalacion;
   // Refactor: reglas de pasos/% vía use case (antes domain/services directo).
   final ProgresoInstalacionUseCase _installationProgress;
+  // Fix: clave local (OP-P{pieza}); OP + pieza van al endpoint por pieza.
   final String _obra;
+  final String? _productionOrder;
+  final int? _piece;
 
   double porcentaje;
   // Fix: Set de índices (no contador secuencial) para registrar pasos en cualquier orden.
@@ -101,20 +108,6 @@ class InstalarController extends ChangeNotifier {
     }
   }
 
-  void aumentarPorcentaje() {
-    porcentaje = _installationProgress.aumentar(porcentaje);
-    notifyListeners();
-  }
-
-  void disminuirPorcentaje() {
-    porcentaje = _installationProgress.disminuir(porcentaje);
-    notifyListeners();
-  }
-
-  bool get puedeAumentar => _installationProgress.puedeAumentar(porcentaje);
-
-  bool get puedeDisminuir => _installationProgress.puedeDisminuir(porcentaje);
-
   Future<bool> guardarInstalacion() async {
     busy = true;
     errorMessage = null;
@@ -125,6 +118,9 @@ class InstalarController extends ChangeNotifier {
         obra: _obra,
         porcentaje: porcentaje,
         fechasPasos: _fechasPasos,
+        productionOrder: _productionOrder,
+        piece: _piece,
+        completedSteps: pasosCompletados,
       );
       return true;
     } on AppException catch (e, st) {
@@ -157,6 +153,9 @@ class InstalarController extends ChangeNotifier {
         obra: _obra,
         porcentaje: porcentaje,
         fechasPasos: _fechasPasos,
+        productionOrder: _productionOrder,
+        piece: _piece,
+        completedSteps: pasosCompletados,
       );
       return true;
     } on AppException catch (e, st) {
