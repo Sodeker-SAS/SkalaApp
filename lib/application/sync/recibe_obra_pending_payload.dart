@@ -15,6 +15,9 @@ List<RecepcionPieza> parseRecibeObraPiezas(Map<String, dynamic> payload) {
           productionOrder: (e['orden_produccion']?.toString() ?? '').trim(),
           piece: (e['pieza'] as num?)?.toInt() ?? 0,
           receivedQuantity: (e['cantidad_recibida'] as num?)?.toInt() ?? 0,
+          expectedQuantity:
+              (e['cantidad_esperada'] as num?)?.toInt() ??
+              RecepcionPieza.defaultExpectedQuantity,
         ),
       )
       .where((p) => p.productionOrder.isNotEmpty && p.piece > 0)

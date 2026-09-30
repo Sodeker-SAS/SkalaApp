@@ -6,7 +6,8 @@ import 'package:skala/core/network/api_client.dart';
 import 'package:skala/data/piezas/mappers/pieza_obra_mapper.dart';
 import 'package:skala/domain/entities/pieza_obra.dart';
 
-/// Fix: GET /api/v1/piezas?codigo_obra=&codigo_remision=; mapeo en PiezaObraMapper.
+/// Fix: GET /api/v1/piezas?codigo_obra=&codigo_remision=&orden_produccion=&pieza=;
+/// mapeo en PiezaObraMapper.
 class PiezasRemoteDatasource {
   PiezasRemoteDatasource({
     required AuthSessionStore sessionStore,
@@ -20,12 +21,17 @@ class PiezasRemoteDatasource {
   Future<List<PiezaObra>> fetchPieces({
     String? obraCode,
     String? remissionCode,
+    String? productionOrder,
+    int? piece,
   }) async {
     final queryParameters = <String, String>{
       if (obraCode != null && obraCode.trim().isNotEmpty)
         'codigo_obra': obraCode.trim(),
       if (remissionCode != null && remissionCode.trim().isNotEmpty)
         'codigo_remision': remissionCode.trim(),
+      if (productionOrder != null && productionOrder.trim().isNotEmpty)
+        'orden_produccion': productionOrder.trim(),
+      if (piece != null) 'pieza': piece.toString(),
     };
     if (queryParameters.isEmpty) {
       throw const ValidationException('Falta el código de obra o remisión');

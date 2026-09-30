@@ -39,21 +39,7 @@ class RecibeObraRepositoryImpl implements RecibeObraRepository {
   }) async {
     final local = _local;
     if (local != null) {
-      // Fix: la tabla local guarda OP + pieza en codigo_producto (clave de RECIBIDO).
-      await local.guardar(
-        RecepcionRegistrada(
-          codigoRemision: codigoRemision,
-          etiquetas: piezas
-              .map(
-                (p) => EtiquetaRecepcion(
-                  codigoProducto: p.receptionKey,
-                  cantidadRecibida: p.receivedQuantity,
-                ),
-              )
-              .toList(),
-          observacion: observacion,
-        ),
-      );
+      await _saveLocal(local, codigoRemision, piezas, observacion);
     }
 
     final network = _network;
@@ -75,6 +61,36 @@ class RecibeObraRepositoryImpl implements RecibeObraRepository {
       _logger.warning('Recepción falló por red; encolando: $e', tag: _tag);
       await _enqueue(pending, codigoRemision, piezas, observacion);
     }
+  }
+
+  // Fix: la tabla local guarda OP + pieza en codigo_producto (clave de
+  // RECIBIDO); se combina con lo ya guardado para que recibir una pieza desde
+  // el escáner no borre las demás de la remisión.
+  Future<void> _saveLocal(
+    RecepcionLocalDatasource local,
+    String codigoRemision,
+    List<RecepcionPieza> piezas,
+    String observacion,
+  ) async {
+    final previous = await local.leer(codigoRemision);
+    final byKey = <String, EtiquetaRecepcion>{
+      for (final e in previous?.etiquetas ?? const <EtiquetaRecepcion>[])
+        e.codigoProducto.toUpperCase(): e,
+      for (final p in piezas)
+        p.receptionKey.toUpperCase(): EtiquetaRecepcion(
+          codigoProducto: p.receptionKey,
+          cantidadRecibida: p.receivedQuantity,
+        ),
+    };
+    await local.guardar(
+      RecepcionRegistrada(
+        codigoRemision: codigoRemision,
+        etiquetas: byKey.values.toList(),
+        observacion: observacion.trim().isNotEmpty
+            ? observacion
+            : previous?.observacion ?? '',
+      ),
+    );
   }
 
   Future<void> _markSynced(String codigoRemision) async {
@@ -99,7 +115,9 @@ class RecibeObraRepositoryImpl implements RecibeObraRepository {
     final code = codigoRemision.trim();
     await pending.enqueue(
       PendingSyncEntry(
-        id: 'recibe_obra_$code',
+        // Fix: la clave incluye las piezas; recibir otra pieza escaneada
+        // offline no reemplaza la anterior en la cola.
+        id: 'recibe_obra_${code}_${piezas.map((p) => p.receptionKey).join(',')}',
         type: PendingSyncEntry.typeRecibeObra,
         payload: {
           'codigoRemision': code,
@@ -111,6 +129,7 @@ class RecibeObraRepositoryImpl implements RecibeObraRepository {
                   'orden_produccion': p.productionOrder,
                   'pieza': p.piece,
                   'cantidad_recibida': p.receivedQuantity,
+                  'cantidad_esperada': p.expectedQuantity,
                 },
               )
               .toList(),

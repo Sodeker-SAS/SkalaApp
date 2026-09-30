@@ -14,7 +14,7 @@ class RecibidoPiezaReglas {
   ) {
     return RecibidoRemisionReglas.evaluarRecibido(
       receivedByPiece[piece.receptionKey] ?? '',
-      RecepcionPieza.expectedQuantity,
+      RecepcionPieza.defaultExpectedQuantity,
     );
   }
 

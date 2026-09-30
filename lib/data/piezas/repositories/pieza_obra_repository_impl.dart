@@ -15,6 +15,8 @@ class PiezaObraRepositoryImpl implements PiezaObraRepository {
   Future<List<PiezaObra>> fetchPieces({
     String? obraCode,
     String? remissionCode,
+    String? productionOrder,
+    int? piece,
   }) async {
     if (!await _ensureSession.ensureVigenteIfNeeded()) {
       throw const AuthException(
@@ -24,6 +26,8 @@ class PiezaObraRepositoryImpl implements PiezaObraRepository {
     return _remote.fetchPieces(
       obraCode: obraCode,
       remissionCode: remissionCode,
+      productionOrder: productionOrder,
+      piece: piece,
     );
   }
 }
