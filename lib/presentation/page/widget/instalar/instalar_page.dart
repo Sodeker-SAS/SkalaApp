@@ -18,9 +18,14 @@ class InstalarScope extends StatefulWidget {
 }
 
 class _InstalarScopeState extends State<InstalarScope> {
+  // Fix: avance por pieza (clave OP-P{pieza}); sin pieza sigue por OP.
   late final InstalarController _controller = createInstalarController(
-    obra: widget.estructura.referencia,
+    obra: widget.estructura.installationKey,
     porcentajeInicial: widget.estructura.porcentajeInstalacion,
+    productionOrder: widget.estructura.piece == null
+        ? null
+        : widget.estructura.referencia,
+    piece: widget.estructura.piece,
   );
 
   @override
@@ -77,7 +82,7 @@ class InstalarPage extends StatelessWidget {
                   onBack: () => context.pop(),
                   backgroundAsset: 'assets/icons/oficina.png',
                   backgroundImageHeight: 160,
-                  title: estructura.referencia.toUpperCase(),
+                  title: _headerTitle(estructura),
                   // Fix: subtítulo del header con dato API (tipo_etiqueta); mismo estilo 2 líneas.
                   subtitle: estructura.ubicacion?.toUpperCase(),
                   compactTypography: true,
@@ -103,4 +108,15 @@ class InstalarPage extends StatelessWidget {
       ),
     );
   }
+}
+
+// Fix: encabezado "OP · PIEZA n/total" (o "· PIEZA n" sin total); sin pieza,
+// solo la OP como antes.
+String _headerTitle(ListadoEstructuras estructura) {
+  final op = estructura.referencia.toUpperCase();
+  final piece = estructura.piece;
+  if (piece == null) return op;
+  final total = estructura.totalPieces;
+  final pieceLabel = total != null && total > 0 ? '$piece/$total' : '$piece';
+  return '$op · PIEZA $pieceLabel';
 }

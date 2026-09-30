@@ -91,7 +91,7 @@ class DetallesPiezaCard extends StatelessWidget {
                       // y RECIBIDO se compara contra 1 (llegó).
                       op: piece.receptionKey,
                       cantidad: piece.totalLabels,
-                      expectedQuantity: RecepcionPieza.expectedQuantity,
+                      expectedQuantity: RecepcionPieza.defaultExpectedQuantity,
                       columnaAncho: _columnWidth,
                       controlAlto: _controlHeight,
                       fontScale: fontScale,
