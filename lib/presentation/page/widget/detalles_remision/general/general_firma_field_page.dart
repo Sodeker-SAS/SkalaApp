@@ -2,7 +2,7 @@ import 'dart:convert';
 import 'dart:typed_data';
 
 import 'package:flutter/material.dart';
-import 'package:skala/core/build_context_extension.dart';
+import 'package:skala/presentation/utils/build_context_extension.dart';
 import 'package:skala/domain/entities/firma_digital.dart';
 import 'package:skala/presentation/theme/app_border_radius.dart';
 import 'package:skala/presentation/theme/app_color.dart';
@@ -64,32 +64,42 @@ class GeneralFirmaFieldPage extends StatelessWidget {
                   gaplessPlayback: true,
                 ),
               )
-            else ...[
-              Icon(
-                Icons.gesture_outlined,
-                size: 36 * fontScale,
-                color: AppColors.textGrey,
-              ),
-              const SizedBox(height: 8),
-              Text(
-                'SIN FIRMA',
-                style: TextStyle(
-                  fontSize: AppFontSizes.body * fontScale,
-                  fontWeight: FontWeight.bold,
-                  color: AppColors.textGrey,
-                ),
-              ),
-              if (mostrarBotonFirmar) ...[
-                const SizedBox(height: 6),
-                Text(
-                  'Toca para firmar',
-                  style: TextStyle(
-                    fontSize: AppFontSizes.caption * fontScale,
-                    color: AppColors.textGrey,
+            else
+              // Fix: el bloque "sin firma" se reduce si no cabe (evita overflow con fontScale alto).
+              Flexible(
+                child: FittedBox(
+                  fit: BoxFit.scaleDown,
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Icon(
+                        Icons.gesture_outlined,
+                        size: 36 * fontScale,
+                        color: AppColors.textGrey,
+                      ),
+                      const SizedBox(height: 8),
+                      Text(
+                        'SIN FIRMA',
+                        style: TextStyle(
+                          fontSize: AppFontSizes.body * fontScale,
+                          fontWeight: FontWeight.bold,
+                          color: AppColors.textGrey,
+                        ),
+                      ),
+                      if (mostrarBotonFirmar) ...[
+                        const SizedBox(height: 6),
+                        Text(
+                          'Toca para firmar',
+                          style: TextStyle(
+                            fontSize: AppFontSizes.caption * fontScale,
+                            color: AppColors.textGrey,
+                          ),
+                        ),
+                      ],
+                    ],
                   ),
                 ),
-              ],
-            ],
+              ),
             if (mostrarBotonFirmar) ...[
               const SizedBox(height: 12),
               SizedBox(
