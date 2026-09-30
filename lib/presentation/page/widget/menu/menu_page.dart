@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:go_router/go_router.dart';
-import 'package:skala/core/build_context_extension.dart';
+import 'package:skala/presentation/utils/build_context_extension.dart';
 import 'package:skala/domain/entities/user_role.dart';
 import 'package:skala/presentation/theme/app_color.dart';
 import 'package:skala/presentation/theme/app_text_style.dart';

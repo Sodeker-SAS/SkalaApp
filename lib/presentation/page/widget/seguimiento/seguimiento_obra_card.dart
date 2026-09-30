@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:skala/core/build_context_extension.dart';
+import 'package:skala/presentation/utils/build_context_extension.dart';
 import 'package:skala/domain/entities/seguimiento/seguimiento_adjunto.dart';
 import 'package:skala/domain/entities/seguimiento/seguimiento_obra.dart';
 import 'package:skala/presentation/controller/seguimiento_controller.dart';

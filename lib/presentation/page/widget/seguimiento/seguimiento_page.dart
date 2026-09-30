@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:go_router/go_router.dart';
-import 'package:skala/core/build_context_extension.dart';
+import 'package:skala/presentation/utils/build_context_extension.dart';
 import 'package:skala/core/di/app_composition.dart';
 import 'package:skala/domain/entities/seguimiento/seguimiento_obra.dart';
 import 'package:skala/presentation/controller/seguimiento_controller.dart';
