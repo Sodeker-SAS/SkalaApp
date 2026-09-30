@@ -17,18 +17,24 @@ class RecibidoRemisionReglas {
     return RecibidoEstado.noCoincide;
   }
 
+  // Fix: regla por pieza; la NC desde la observación incluye solo estas piezas.
+  static bool piezaConDiscrepancia(
+    DetallesRemisionDetalles detalle,
+    Map<String, String> recibidoPorOp,
+  ) {
+    final estado = evaluarRecibido(
+      recibidoPorOp[detalle.recepcionKey] ?? '',
+      detalle.cantidad,
+    );
+    return estado == RecibidoEstado.noCoincide ||
+        estado == RecibidoEstado.invalido;
+  }
+
   static bool hayDiscrepancia(
     List<DetallesRemisionDetalles> detalles,
     Map<String, String> recibidoPorOp,
   ) {
-    return detalles.any((d) {
-      final estado = evaluarRecibido(
-        recibidoPorOp[d.recepcionKey] ?? '',
-        d.cantidad,
-      );
-      return estado == RecibidoEstado.noCoincide ||
-          estado == RecibidoEstado.invalido;
-    });
+    return detalles.any((d) => piezaConDiscrepancia(d, recibidoPorOp));
   }
 
   static bool requiereObservacion(
