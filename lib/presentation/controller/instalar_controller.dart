@@ -1,32 +1,32 @@
 import 'package:flutter/foundation.dart';
 import 'package:skala/application/instalacion/cargar_instalacion.dart';
 import 'package:skala/application/instalacion/guardar_instalacion.dart';
+import 'package:skala/application/instalacion/progreso_instalacion.dart';
 import 'package:skala/core/error/app_exception.dart';
 import 'package:skala/core/error/error_mapper.dart';
 import 'package:skala/core/logging/app_logger.dart';
-import 'package:skala/domain/services/pasos_instalacion_reglas.dart';
-import 'package:skala/domain/services/porcentaje_instalacion_reglas.dart';
 
 class InstalarController extends ChangeNotifier {
   InstalarController(
     this._cargarInstalacion,
-    this._guardarInstalacion, {
+    this._guardarInstalacion,
+    this._installationProgress, {
     required String obra,
     double porcentajeInicial = 0,
   }) : _obra = obra,
-       porcentaje = PorcentajeInstalacionReglas.normalizar(porcentajeInicial) {
+       porcentaje = _installationProgress.normalizar(porcentajeInicial) {
     // Fix: % del listado marca cantidad de pasos; sin flujo, los índices son independientes.
-    pasosCompletados = PasosInstalacionReglas.indicesDesdeCantidad(
-      _cantidadDesdePorcentaje(porcentaje),
-    );
+    pasosCompletados = _installationProgress.pasosDesdePorcentaje(porcentaje);
     _fechasPasos = List<DateTime?>.filled(
-      PasosInstalacionReglas.totalPasos,
+      _installationProgress.totalPasos,
       null,
     );
   }
 
   final CargarInstalacionUseCase _cargarInstalacion;
   final GuardarInstalacionUseCase _guardarInstalacion;
+  // Refactor: reglas de pasos/% vía use case (antes domain/services directo).
+  final ProgresoInstalacionUseCase _installationProgress;
   final String _obra;
 
   double porcentaje;
@@ -54,20 +54,13 @@ class InstalarController extends ChangeNotifier {
       // Fix: si no hay preferencia, se conserva el % inicial de la estructura (listado).
       final guardado = await _cargarInstalacion(_obra);
       if (guardado != null) {
-        porcentaje = PorcentajeInstalacionReglas.normalizar(
-          guardado.porcentaje,
-        );
+        porcentaje = _installationProgress.normalizar(guardado.porcentaje);
         _aplicarFechasGuardadas(guardado.fechasPasos);
       }
-      // Fix: fechas guardadas mandan; si no hay, se infiere por % (legacy).
-      final desdeFechas = PasosInstalacionReglas.indicesDesdeFechas(
-        _fechasPasos,
+      pasosCompletados = _installationProgress.pasosIniciales(
+        stepDates: _fechasPasos,
+        percentage: porcentaje,
       );
-      pasosCompletados = desdeFechas.isNotEmpty
-          ? desdeFechas
-          : PasosInstalacionReglas.indicesDesdeCantidad(
-              _cantidadDesdePorcentaje(porcentaje),
-            );
     } on AppException catch (e, st) {
       AppLogger.instance.error(
         'Error cargando progreso de instalación',
@@ -90,28 +83,17 @@ class InstalarController extends ChangeNotifier {
     }
   }
 
-  bool puedeRegistrarPaso(int indicePaso) =>
-      PasosInstalacionReglas.puedeRegistrar(
-        pasosCompletados: pasosCompletados,
-        indicePaso: indicePaso,
-      );
+  bool puedeRegistrarPaso(int indicePaso) => _installationProgress
+      .puedeRegistrar(completedSteps: pasosCompletados, stepIndex: indicePaso);
 
-  bool pasoCompletado(int indicePaso) => PasosInstalacionReglas.estaCompletado(
-    pasosCompletados: pasosCompletados,
-    indicePaso: indicePaso,
+  bool pasoCompletado(int indicePaso) => _installationProgress.estaCompletado(
+    completedSteps: pasosCompletados,
+    stepIndex: indicePaso,
   );
-
-  static int _cantidadDesdePorcentaje(double porcentaje) {
-    final entero = PorcentajeInstalacionReglas.porcentajeEntero(porcentaje);
-    return (entero / PasosInstalacionReglas.incrementoEntero).round().clamp(
-      0,
-      PasosInstalacionReglas.totalPasos,
-    );
-  }
 
   void _aplicarFechasGuardadas(List<DateTime?> guardadas) {
     _fechasPasos = List<DateTime?>.filled(
-      PasosInstalacionReglas.totalPasos,
+      _installationProgress.totalPasos,
       null,
     );
     for (var i = 0; i < guardadas.length && i < _fechasPasos.length; i++) {
@@ -120,20 +102,18 @@ class InstalarController extends ChangeNotifier {
   }
 
   void aumentarPorcentaje() {
-    porcentaje = PorcentajeInstalacionReglas.aumentar(porcentaje);
+    porcentaje = _installationProgress.aumentar(porcentaje);
     notifyListeners();
   }
 
   void disminuirPorcentaje() {
-    porcentaje = PorcentajeInstalacionReglas.disminuir(porcentaje);
+    porcentaje = _installationProgress.disminuir(porcentaje);
     notifyListeners();
   }
 
-  bool get puedeAumentar =>
-      PorcentajeInstalacionReglas.puedeAumentar(porcentaje);
+  bool get puedeAumentar => _installationProgress.puedeAumentar(porcentaje);
 
-  bool get puedeDisminuir =>
-      PorcentajeInstalacionReglas.puedeDisminuir(porcentaje);
+  bool get puedeDisminuir => _installationProgress.puedeDisminuir(porcentaje);
 
   Future<bool> guardarInstalacion() async {
     busy = true;
@@ -207,11 +187,11 @@ class InstalarController extends ChangeNotifier {
     // Fix: guardar momento del registro para mostrarlo bajo el título del paso.
     _fechasPasos[indicePaso] = DateTime.now();
     // Fix: marca solo ese índice; ya no avanza un contador secuencial.
-    pasosCompletados = PasosInstalacionReglas.registrarPaso(
-      pasosCompletados: pasosCompletados,
-      indicePaso: indicePaso,
+    pasosCompletados = _installationProgress.registrarPaso(
+      completedSteps: pasosCompletados,
+      stepIndex: indicePaso,
     );
-    porcentaje = PasosInstalacionReglas.porcentajeDesdePasos(pasosCompletados);
+    porcentaje = _installationProgress.porcentajeDesdePasos(pasosCompletados);
     notifyListeners();
     await _persistirPorcentaje();
   }

@@ -1,6 +1,7 @@
 import 'package:skala/application/instalacion/cargar_instalacion.dart';
 import 'package:skala/application/instalacion/enviar_porcentaje_instalacion.dart';
 import 'package:skala/application/instalacion/guardar_instalacion.dart';
+import 'package:skala/application/instalacion/progreso_instalacion.dart';
 import 'package:skala/application/instalacion/purgar_instalaciones_completadas.dart';
 import 'package:skala/core/auth/auth_session_store.dart';
 import 'package:skala/core/auth/ensure_remote_session.dart';
@@ -36,9 +37,11 @@ InstalarController createInstalarControllerWired({
     enviarPorcentaje,
     pending: pendingSyncRepository,
   );
+  const installationProgress = ProgresoInstalacionUseCase();
   return InstalarController(
     cargarInstalacion,
     guardarInstalacion,
+    installationProgress,
     obra: obra,
     porcentajeInicial: porcentajeInicial,
   );
