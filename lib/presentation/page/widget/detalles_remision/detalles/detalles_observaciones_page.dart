@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:skala/domain/entities/detalles_remision/detalles_remision_detalles.dart';
+import 'package:skala/domain/entities/pieza_obra.dart';
 import 'package:skala/presentation/controller/detalles_remision_detalles_controller.dart';
 import 'package:skala/presentation/page/widget/detalles_remision/detalles/detalles_tomar_foto_button.dart';
 import 'package:skala/presentation/page/widget/registrar_no_conformidades/registrar_imagenes_strip.dart';
@@ -12,11 +12,12 @@ class DetallesObservacionesPage extends StatefulWidget {
   const DetallesObservacionesPage({
     super.key,
     required this.detallesController,
-    required this.detalles,
+    required this.pieces,
   });
 
   final DetallesRemisionDetallesController detallesController;
-  final List<DetallesRemisionDetalles> detalles;
+  // Fix: RECIBIDO por pieza; decide si la observación/cámara es obligatoria.
+  final List<PiezaObra> pieces;
 
   @override
   State<DetallesObservacionesPage> createState() =>
@@ -67,7 +68,7 @@ class DetallesObservacionesPageState extends State<DetallesObservacionesPage> {
         // Fix: la cámara aparece solo si RECIBIDO no coincide con lo enviado.
         final showPhotoButton =
             !controller.recepcionLocked &&
-            controller.requiereObservacion(widget.detalles);
+            controller.requiereObservacion(widget.pieces);
 
         return Padding(
           padding: const EdgeInsets.fromLTRB(12, 16, 12, 16),

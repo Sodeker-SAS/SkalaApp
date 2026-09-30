@@ -6,6 +6,7 @@ import 'package:skala/domain/entities/remision.dart';
 import 'package:skala/domain/entities/tipo_firma_remision.dart';
 import 'package:skala/presentation/controller/detalles_remision_controller.dart';
 import 'package:skala/presentation/controller/detalles_remision_detalles_controller.dart';
+import 'package:skala/presentation/controller/piezas_remision_controller.dart';
 import 'package:skala/presentation/controller/seguimiento_controller.dart';
 import 'package:skala/presentation/page/firma_page.dart';
 import 'package:skala/presentation/page/widget/detalles_remision/detalles/detalle_remision_detalles_page.dart';
@@ -19,6 +20,7 @@ class TabInfo extends StatelessWidget {
     required this.topPadding,
     required this.controller,
     required this.detallesController,
+    required this.piezasController,
     required this.seguimientoController,
     required this.obra,
     required this.remision,
@@ -29,6 +31,7 @@ class TabInfo extends StatelessWidget {
   final double topPadding;
   final InfoEstucturaController controller;
   final DetallesRemisionDetallesController detallesController;
+  final PiezasRemisionController piezasController;
   final SeguimientoController seguimientoController;
   final Obra obra;
   final Remision remision;
@@ -72,6 +75,7 @@ class TabInfo extends StatelessWidget {
           DetalleRemisionDetallesPage(
             controller: controller,
             detallesController: detallesController,
+            piezasController: piezasController,
             codigoRemision: remision.codigoRemision,
             esInstalador: esInstalador,
           ),

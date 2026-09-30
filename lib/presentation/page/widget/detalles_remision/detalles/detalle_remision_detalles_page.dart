@@ -1,14 +1,15 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
-import 'package:skala/domain/entities/detalles_remision/detalles_remision_detalles.dart';
+import 'package:skala/domain/entities/pieza_obra.dart';
 import 'package:skala/domain/entities/tipo_firma_remision.dart';
 import 'package:skala/presentation/controller/detalles_remision_detalles_controller.dart';
 import 'package:skala/presentation/controller/detalles_remision_controller.dart';
+import 'package:skala/presentation/controller/piezas_remision_controller.dart';
 import 'package:skala/presentation/page/firma_page.dart';
-import 'package:skala/presentation/page/widget/detalles_remision/detalles/detalles_articulos_lista_page.dart';
 import 'package:skala/presentation/page/widget/detalles_remision/detalles/detalles_boton_firma_page.dart';
 import 'package:skala/presentation/page/widget/detalles_remision/detalles/detalles_botones_recibido_masivo_page.dart';
 import 'package:skala/presentation/page/widget/detalles_remision/detalles/detalles_observaciones_page.dart';
+import 'package:skala/presentation/page/widget/detalles_remision/detalles/detalles_pieza_card.dart';
 import 'package:skala/presentation/theme/app_color.dart';
 
 // Fix: banderas temporales para esconder UI de Detalles a pedido; cambiar a
@@ -20,12 +21,15 @@ class DetalleRemisionDetallesPage extends StatelessWidget {
     super.key,
     required this.controller,
     required this.detallesController,
+    required this.piezasController,
     required this.codigoRemision,
     required this.esInstalador,
   });
 
   final InfoEstucturaController controller;
   final DetallesRemisionDetallesController detallesController;
+  // Fix: piezas por OP de GET /api/v1/piezas?codigo_remision=.
+  final PiezasRemisionController piezasController;
   // Fix: id de remisión para el POST /remision/{codigoRemision}/firmas.
   final String codigoRemision;
   // Fix: RECIBIDO + botón FIRMAR solo visibles para el rol instalador.
@@ -34,21 +38,32 @@ class DetalleRemisionDetallesPage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return ListenableBuilder(
-      listenable: Listenable.merge([controller, detallesController]),
+      listenable: Listenable.merge([
+        controller,
+        detallesController,
+        piezasController,
+      ]),
       builder: (context, _) {
-        final detalles = controller.detallesRemisionDetalles;
+        // Fix: RECIBIDO, firma y envío van por pieza (filas de /api/v1/piezas).
+        final pieces = piezasController.pieces;
         final keyboardInset = MediaQuery.viewInsetsOf(context).bottom;
 
-        if (detalles == null) {
-          return const Center(child: CircularProgressIndicator());
+        if (pieces == null) {
+          return piezasController.busy
+              ? const Center(child: CircularProgressIndicator())
+              : _mensaje(
+                  piezasController.errorMessage ??
+                      'No se pudieron cargar las piezas',
+                  onRetry: piezasController.reload,
+                );
         }
 
-        // Fix: hidratar local primero (lock); si no, GET. Tras el frame.
+        // Fix: hidratar local primero (lock); si no, estado de /piezas. Tras el frame.
         if (!detallesController.isHydrated) {
           WidgetsBinding.instance.addPostFrameCallback((_) {
             detallesController.hydrate(
               codigoRemision: codigoRemision,
-              detalles: detalles,
+              pieces: pieces,
               // Fix: observación del instalador, no la general de la remisión
               // (si no, al firmar la reenviaba como observacion_recibe_obra).
               observacionEncabezado:
@@ -58,9 +73,12 @@ class DetalleRemisionDetallesPage extends StatelessWidget {
           });
         }
 
-        // Fix: firma/observaciones con lista completa; la UI solo muestra filtrados.
-        final filtered = detallesController.articulosFiltrados(detalles);
-        final mostrarFirma = detallesController.activarFirma(detalles);
+        // Fix: firma/observaciones con lista completa; la UI solo muestra
+        // filtrados (búsqueda del mismo campo del tab).
+        final filteredPieces = piezasController.filterPieces(
+          detallesController.searchController.text,
+        );
+        final mostrarFirma = detallesController.activarFirma(pieces);
         // Fix: instalador solo firma RECIBIDO POR (firma_recibe_obra); nunca transportado.
         TipoFirmaRemision? tipoFirmaBoton() {
           if (esInstalador) {
@@ -77,8 +95,8 @@ class DetalleRemisionDetallesPage extends StatelessWidget {
             mostrarFirma && siguienteTipo != null && keyboardInset == 0;
         const reservaBotonFlotante = 71.0;
 
-        // Fix: FIRMAR solo navega; recepción (cantidades) tras guardar la
-        // firma RECIBIDO POR del instalador.
+        // Fix: FIRMAR solo navega; recepción por pieza (estado_recibe_obra) tras
+        // guardar la firma RECIBIDO POR del instalador.
         Future<void> abrirFirma() async {
           final tipo = tipoFirmaBoton();
           if (tipo == null || detallesController.busy) return;
@@ -102,12 +120,9 @@ class DetalleRemisionDetallesPage extends StatelessWidget {
           // POR); ya no con la del conductor/transportador.
           if (tipo != TipoFirmaRemision.recibidoPor) return;
 
-          final detallesActuales = controller.detallesRemisionDetalles;
-          if (detallesActuales == null) return;
-
           final enviado = await detallesController.enviarRecepcion(
             codigoRemision: codigoRemision,
-            detalles: detallesActuales,
+            pieces: pieces,
           );
           if (!context.mounted) return;
           if (!enviado) {
@@ -132,8 +147,8 @@ class DetalleRemisionDetallesPage extends StatelessWidget {
               // Fix: buscador vive en DetallesTabBarCardPage; aquí solo scrollea la lista.
               child: CustomScrollView(
                 slivers: _contenidoSlivers(
-                  allDetalles: detalles,
-                  filteredDetalles: filtered,
+                  allPieces: pieces,
+                  filteredPieces: filteredPieces,
                 ),
               ),
             ),
@@ -150,87 +165,79 @@ class DetalleRemisionDetallesPage extends StatelessWidget {
     );
   }
 
-  Widget _botonesRecibidoMasivo(List<DetallesRemisionDetalles> allDetalles) {
+  Widget _botonesRecibidoMasivo(List<PiezaObra> allPieces) {
     return DetallesBotonesRecibidoMasivoPage(
       // Fix: con recepción locked no permitir limpia/rellena.
       enabled: !detallesController.recepcionLocked,
-      onFillAll: () => detallesController.fillAllRecibido(allDetalles),
-      onClearAll: () => detallesController.clearAllRecibido(allDetalles),
+      onFillAll: () => detallesController.fillAllRecibido(allPieces),
+      onClearAll: () => detallesController.clearAllRecibido(allPieces),
     );
   }
 
   List<Widget> _contenidoSlivers({
-    required List<DetallesRemisionDetalles> allDetalles,
-    required List<DetallesRemisionDetalles> filteredDetalles,
+    required List<PiezaObra> allPieces,
+    required List<PiezaObra> filteredPieces,
   }) {
-    if (allDetalles.isEmpty) {
-      return [
-        SliverFillRemaining(
-          hasScrollBody: false,
-          child: Center(
-            child: Text(
-              'No hay artículos en esta remisión',
-              style: TextStyle(color: AppColors.textGrey),
-            ),
-          ),
-        ),
-        if (esInstalador)
-          SliverToBoxAdapter(
+    final observaciones = esInstalador
+        ? SliverToBoxAdapter(
             child: DetallesObservacionesPage(
               detallesController: detallesController,
-              detalles: const [],
+              pieces: allPieces,
             ),
-          ),
-      ];
-    }
+          )
+        : null;
 
-    if (filteredDetalles.isEmpty) {
+    if (filteredPieces.isEmpty) {
       return [
-        // Fix: botones visibles también con filtro vacío; actúan sobre allDetalles.
-        if (_mostrarBotonesRecibidoMasivo)
-          SliverToBoxAdapter(child: _botonesRecibidoMasivo(allDetalles)),
+        // Fix: botones visibles también con filtro vacío; actúan sobre allPieces.
+        if (_mostrarBotonesRecibidoMasivo && allPieces.isNotEmpty)
+          SliverToBoxAdapter(child: _botonesRecibidoMasivo(allPieces)),
         SliverFillRemaining(
           hasScrollBody: false,
-          child: Center(
-            child: Text(
-              'No se encontraron artículos',
-              style: TextStyle(color: AppColors.textGrey),
-            ),
+          child: _mensaje(
+            allPieces.isEmpty
+                ? 'No hay piezas en esta remisión'
+                : 'No se encontraron piezas',
           ),
         ),
-        if (esInstalador)
-          SliverToBoxAdapter(
-            child: DetallesObservacionesPage(
-              detallesController: detallesController,
-              detalles: allDetalles,
-            ),
-          ),
+        ?observaciones,
       ];
     }
 
     return [
       // Fix: botones al inicio de la lista con artículos (antes solo en rama isEmpty).
       if (_mostrarBotonesRecibidoMasivo)
-        SliverToBoxAdapter(child: _botonesRecibidoMasivo(allDetalles)),
+        SliverToBoxAdapter(child: _botonesRecibidoMasivo(allPieces)),
       SliverPadding(
         padding: const EdgeInsets.only(left: 12, right: 12, top: 3),
         sliver: SliverList.separated(
-          itemCount: filteredDetalles.length,
+          itemCount: filteredPieces.length,
           separatorBuilder: (_, _) => const SizedBox(height: 10),
-          itemBuilder: (context, index) => ArticulosLista(
-            detalle: filteredDetalles[index],
+          itemBuilder: (context, index) => DetallesPiezaCard(
+            piece: filteredPieces[index],
             detallesController: detallesController,
             esInstalador: esInstalador,
           ),
         ),
       ),
-      if (esInstalador)
-        SliverToBoxAdapter(
-          child: DetallesObservacionesPage(
-            detallesController: detallesController,
-            detalles: allDetalles,
-          ),
-        ),
+      ?observaciones,
     ];
+  }
+
+  Widget _mensaje(String text, {Future<void> Function()? onRetry}) {
+    return Center(
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Text(
+            text,
+            textAlign: TextAlign.center,
+            style: TextStyle(color: AppColors.textGrey),
+          ),
+          if (onRetry != null)
+            TextButton(onPressed: onRetry, child: const Text('Reintentar')),
+        ],
+      ),
+    );
   }
 }

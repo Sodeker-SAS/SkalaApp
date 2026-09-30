@@ -18,6 +18,7 @@ class DetallesCatidadRecibidoPage extends StatefulWidget {
     required this.fontScale,
     required this.detallesController,
     required this.mostrarRecibido,
+    this.expectedQuantity,
   });
 
   final String op;
@@ -28,6 +29,11 @@ class DetallesCatidadRecibidoPage extends StatefulWidget {
   final DetallesRemisionDetallesController detallesController;
   // Fix: columna RECIBIDO (texto + campo) solo para el rol instalador.
   final bool mostrarRecibido;
+  // Fix: valor contra el que se valida RECIBIDO y que llena el botón; si es
+  // null usa `cantidad` (en piezas el botón muestra total_etiquetas y se espera 1).
+  final int? expectedQuantity;
+
+  int get _expected => expectedQuantity ?? cantidad;
 
   @override
   State<DetallesCatidadRecibidoPage> createState() =>
@@ -110,7 +116,7 @@ class _DetallesCatidadRecibidoPageState
                     ? RecibidoEstadoColorUtils.colorDe(
                         widget.detallesController.estadoRecibido(
                           widget.op,
-                          widget.cantidad,
+                          widget._expected,
                         ),
                       )
                     : AppColors.primary;
@@ -136,7 +142,7 @@ class _DetallesCatidadRecibidoPageState
                             _cantidadHabilitado &&
                             !widget.detallesController.recepcionLocked
                         ? () {
-                            final value = widget.cantidad.toString();
+                            final value = widget._expected.toString();
                             _recibidoController.text = value;
                             widget.detallesController.actualizarRecibido(
                               widget.op,

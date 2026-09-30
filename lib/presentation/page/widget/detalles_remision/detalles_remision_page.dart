@@ -4,6 +4,7 @@ import 'package:skala/domain/entities/obra.dart';
 import 'package:skala/domain/entities/remision.dart';
 import 'package:skala/presentation/controller/detalles_remision_detalles_controller.dart';
 import 'package:skala/presentation/controller/detalles_remision_controller.dart';
+import 'package:skala/presentation/controller/piezas_remision_controller.dart';
 import 'package:skala/presentation/controller/seguimiento_controller.dart';
 import 'package:skala/presentation/page/widget/detalles_remision/info_estructura_content.dart';
 
@@ -51,6 +52,9 @@ class _InfoEstructuraScopeState extends State<InfoEstructuraScope> {
   // Fix: estado RECIBIDO y color del botón CANTIDAD en controller de la pestaña Detalles.
   late final DetallesRemisionDetallesController _detallesController =
       createDetallesRemisionDetallesController();
+  // Fix: tab Detalles lista una fila por pieza (GET /api/v1/piezas?codigo_remision=).
+  late final PiezasRemisionController _piezasController =
+      createPiezasRemisionController();
   // Fix: tab Seguimiento filtra publicaciones por el código de esta remisión.
   late final SeguimientoController _seguimientoController =
       createSeguimientoController(
@@ -68,6 +72,7 @@ class _InfoEstructuraScopeState extends State<InfoEstructuraScope> {
     _controller.cargarDetallesRemisionDetalles(consecutivo: consecutivo);
     // Fix: leer firma del cache para mostrarla en GENERAL al entrar a la remisión.
     _controller.cargarFirmaLocal();
+    _piezasController.loadPieces(remissionCode: consecutivo);
     _seguimientoController.cargarPublicaciones();
   }
 
@@ -75,6 +80,7 @@ class _InfoEstructuraScopeState extends State<InfoEstructuraScope> {
   void dispose() {
     _controller.dispose();
     _detallesController.dispose();
+    _piezasController.dispose();
     _seguimientoController.dispose();
     super.dispose();
   }
@@ -84,6 +90,7 @@ class _InfoEstructuraScopeState extends State<InfoEstructuraScope> {
     return InfoEstructuraPage(
       controller: _controller,
       detallesController: _detallesController,
+      piezasController: _piezasController,
       seguimientoController: _seguimientoController,
       remision: widget.remision,
       obra: widget.obra,
@@ -97,6 +104,7 @@ class InfoEstructuraPage extends StatelessWidget {
     super.key,
     required this.controller,
     required this.detallesController,
+    required this.piezasController,
     required this.seguimientoController,
     required this.remision,
     required this.obra,
@@ -105,6 +113,7 @@ class InfoEstructuraPage extends StatelessWidget {
 
   final InfoEstucturaController controller;
   final DetallesRemisionDetallesController detallesController;
+  final PiezasRemisionController piezasController;
   final SeguimientoController seguimientoController;
   final Remision remision;
   final Obra obra;
@@ -141,6 +150,7 @@ class InfoEstructuraPage extends StatelessWidget {
         return InfoEstructuraContent(
           controller: controller,
           detallesController: detallesController,
+          piezasController: piezasController,
           seguimientoController: seguimientoController,
           remision: remision,
           obra: obra,
