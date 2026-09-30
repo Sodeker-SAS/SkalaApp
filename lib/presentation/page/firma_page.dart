@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:go_router/go_router.dart';
 import 'package:signature/signature.dart';
-import 'package:skala/core/build_context_extension.dart';
+import 'package:skala/presentation/utils/build_context_extension.dart';
 import 'package:skala/core/di/app_composition.dart';
 import 'package:skala/domain/entities/tipo_firma_remision.dart';
 import 'package:skala/presentation/controller/firma_controller.dart';
