@@ -1,5 +1,6 @@
 import 'package:skala/application/push/notify_driver_signed.dart';
 import 'package:skala/application/seguimiento/seguimiento_pending_attachments.dart';
+import 'package:skala/application/sync/recibe_obra_pending_payload.dart';
 import 'package:skala/core/error/app_exception.dart';
 import 'package:skala/core/logging/app_logger.dart';
 import 'package:skala/domain/entities/estado_noconformidad.dart';
@@ -15,6 +16,7 @@ import 'package:skala/domain/repositories/instalacion_repository.dart';
 import 'package:skala/domain/repositories/noconformidad_repository.dart';
 import 'package:skala/domain/repositories/pending_sync_repository.dart';
 import 'package:skala/domain/repositories/recepcion_remision_repository.dart';
+import 'package:skala/domain/repositories/recibe_obra_repository.dart';
 import 'package:skala/domain/repositories/seguimiento_repository.dart';
 
 /// Fix: al recuperar red, envía recepción/%/firma pendientes guardados en local.
@@ -22,6 +24,7 @@ class FlushPendingSync {
   FlushPendingSync({
     required PendingSyncRepository pending,
     required RecepcionRemisionRepository recepcion,
+    required RecibeObraRepository recibeObra,
     required EtiquetaRepository etiqueta,
     required FirmaRepository firma,
     required InstalacionRepository instalacion,
@@ -31,6 +34,7 @@ class FlushPendingSync {
     AppLogger? logger,
   }) : _pending = pending,
        _recepcion = recepcion,
+       _recibeObra = recibeObra,
        _etiqueta = etiqueta,
        _firma = firma,
        _instalacion = instalacion,
@@ -41,6 +45,7 @@ class FlushPendingSync {
 
   final PendingSyncRepository _pending;
   final RecepcionRemisionRepository _recepcion;
+  final RecibeObraRepository _recibeObra;
   final EtiquetaRepository _etiqueta;
   final FirmaRepository _firma;
   final InstalacionRepository _instalacion;
@@ -94,6 +99,8 @@ class FlushPendingSync {
     switch (item.type) {
       case PendingSyncEntry.typeRecepcion:
         await _flushRecepcion(item.payload);
+      case PendingSyncEntry.typeRecibeObra:
+        await _flushRecibeObra(item.payload);
       case PendingSyncEntry.typePorcentaje:
         await _flushPorcentaje(item.payload);
       case PendingSyncEntry.typeFirma:
@@ -137,6 +144,18 @@ class FlushPendingSync {
       codigoRemision: codigo,
       etiquetas: etiquetas,
       observacion: observacion,
+    );
+  }
+
+  Future<void> _flushRecibeObra(Map<String, dynamic> payload) async {
+    final codigo = (payload['codigoRemision'] as String? ?? '').trim();
+    if (codigo.isEmpty) {
+      throw const ValidationException('Payload de recepción sin remisión');
+    }
+    await _recibeObra.enviarRecepcion(
+      codigoRemision: codigo,
+      piezas: parseRecibeObraPiezas(payload),
+      observacion: (payload['observacion'] as String? ?? '').trim(),
     );
   }
 

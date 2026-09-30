@@ -19,6 +19,8 @@ import 'package:skala/data/noconformidades/repositories/noconformidad_repository
 import 'package:skala/data/obras/datasources/recepcion_local_datasource.dart';
 import 'package:skala/data/obras/datasources/recepcion_remote_datasource.dart';
 import 'package:skala/data/obras/repositories/recepcion_remision_repository_impl.dart';
+import 'package:skala/data/piezas/datasources/recibe_obra_remote_datasource.dart';
+import 'package:skala/data/piezas/repositories/recibe_obra_repository_impl.dart';
 import 'package:skala/data/seguimiento/datasources/seguimiento_local_datasource.dart';
 import 'package:skala/data/seguimiento/datasources/seguimiento_remote_datasource.dart';
 import 'package:skala/data/seguimiento/repositories/seguimiento_repository_impl.dart';
@@ -48,6 +50,14 @@ FlushPendingSync createFlushPendingSync({
   );
   final recepcion = RecepcionRemisionRepositoryImpl(
     recepcionRemote,
+    local: recepcionLocalDatasource,
+  );
+  // Fix: flush de recibe-obra sin network/pending (no reencolar en el flush).
+  final recibeObra = RecibeObraRepositoryImpl(
+    RecibeObraRemoteDatasource(
+      sessionStore: sessionStore,
+      ensureRemoteSession: ensureSession,
+    ),
     local: recepcionLocalDatasource,
   );
   final etiquetaRemote = EtiquetaRemoteDatasource(sessionStore: sessionStore);
@@ -82,6 +92,7 @@ FlushPendingSync createFlushPendingSync({
   return FlushPendingSync(
     pending: pendingSyncRepository,
     recepcion: recepcion,
+    recibeObra: recibeObra,
     etiqueta: etiqueta,
     firma: firma,
     instalacion: instalacion,

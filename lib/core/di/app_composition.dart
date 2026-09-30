@@ -24,6 +24,7 @@ export 'package:skala/core/di/network_composition.dart' show offlineModeStore;
 export 'package:skala/core/di/noconformidades_composition.dart';
 export 'package:skala/core/di/notificaciones_composition.dart'
     show notificacionesController;
+export 'package:skala/core/di/piezas_composition.dart';
 export 'package:skala/core/di/recepcion_etiqueta_composition.dart';
 export 'package:skala/core/di/remisiones_composition.dart';
 export 'package:skala/core/di/seguimiento_composition.dart';

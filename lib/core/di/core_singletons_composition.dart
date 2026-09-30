@@ -20,6 +20,8 @@ import 'package:skala/data/obras/datasources/remisiones_remote_datasource.dart';
 import 'package:skala/data/obras/detalles_remision/remision_detalle_fetch_cache.dart';
 import 'package:skala/data/obras/repositories/recepcion_remision_repository_impl.dart';
 import 'package:skala/data/obras/repositories/remision_repository_impl.dart';
+import 'package:skala/data/piezas/datasources/recibe_obra_remote_datasource.dart';
+import 'package:skala/data/piezas/repositories/recibe_obra_repository_impl.dart';
 import 'package:skala/data/seguimiento/datasources/seguimiento_remote_datasource.dart';
 import 'package:skala/data/seguimiento/repositories/seguimiento_repository_impl.dart';
 
@@ -70,6 +72,17 @@ RemisionRepositoryImpl createRemisionRepository() => RemisionRepositoryImpl(
 // Fix: local durable para recepción offline (antes el repo no tenía datasource).
 final recepcionRemisionRepository = RecepcionRemisionRepositoryImpl(
   RecepcionRemoteDatasource(
+    sessionStore: authSessionStore,
+    ensureRemoteSession: ensureRemoteSession,
+  ),
+  local: recepcionLocalDatasource,
+  network: networkStatus,
+  pending: pendingSyncRepository,
+);
+
+// Fix: recepción por OP del tab Detalles (POST /api/v1/piezas/recibe-obra).
+final recibeObraRepository = RecibeObraRepositoryImpl(
+  RecibeObraRemoteDatasource(
     sessionStore: authSessionStore,
     ensureRemoteSession: ensureRemoteSession,
   ),
