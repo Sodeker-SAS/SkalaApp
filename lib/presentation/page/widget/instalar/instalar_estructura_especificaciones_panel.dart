@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:skala/core/build_context_extension.dart';
+import 'package:skala/presentation/utils/build_context_extension.dart';
 import 'package:skala/domain/entities/listado_estructuras.dart';
 import 'package:skala/presentation/page/widget/instalar/instalar_estructura_especificacion_columna_page.dart';
 import 'package:skala/presentation/theme/app_border_radius.dart';
