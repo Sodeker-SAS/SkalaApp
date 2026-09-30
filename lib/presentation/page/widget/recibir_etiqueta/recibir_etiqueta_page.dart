@@ -59,7 +59,9 @@ class RecibirEtiquetaPage extends StatelessWidget {
     }
     final error = controller.errorMessage;
     if (error != null) {
-      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(error)));
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text(error)));
     }
   }
 

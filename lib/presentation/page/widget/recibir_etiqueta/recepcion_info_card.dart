@@ -177,11 +177,19 @@ class CantidadRecibidoRow extends StatelessWidget {
         Row(
           children: [
             Expanded(
-              child: Text('CANTIDAD', textAlign: TextAlign.center, style: labelStyle),
+              child: Text(
+                'CANTIDAD',
+                textAlign: TextAlign.center,
+                style: labelStyle,
+              ),
             ),
             const SizedBox(width: 8),
             Expanded(
-              child: Text('RECIBIDO', textAlign: TextAlign.center, style: labelStyle),
+              child: Text(
+                'RECIBIDO',
+                textAlign: TextAlign.center,
+                style: labelStyle,
+              ),
             ),
           ],
         ),
@@ -199,7 +207,8 @@ class CantidadRecibidoRow extends StatelessWidget {
                       borderRadius: AppBorderRadius.circular,
                     ),
                   ),
-                  onPressed: () => recibidoController.text = cantidad.toString(),
+                  onPressed: () =>
+                      recibidoController.text = cantidad.toString(),
                   child: Text(cantidad.toString()),
                 ),
               ),
