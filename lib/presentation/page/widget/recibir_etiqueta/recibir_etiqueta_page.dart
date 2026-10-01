@@ -100,7 +100,10 @@ class RecibirEtiquetaPage extends StatelessWidget {
               height: headerTotal,
               onBack: () => context.pop(),
               title: etiqueta.ordenProduccion.toUpperCase(),
-              subtitle: etiqueta.nombreObra.toUpperCase(),
+              // Fix: remisión de la pieza debajo de la OP; la obra queda en la tarjeta.
+              subtitle: etiqueta.consecutivoRemision.isNotEmpty
+                  ? 'REMISIÓN N. ${etiqueta.consecutivoRemision}'
+                  : etiqueta.nombreObra.toUpperCase(),
               compactTypography: true,
             ),
             Expanded(
@@ -119,6 +122,14 @@ class RecibirEtiquetaPage extends StatelessWidget {
                               icon: Icons.numbers,
                               text: 'ORDEN DE PRODUCCIÓN',
                               value: etiqueta.ordenProduccion,
+                            ),
+                            // Fix: remisión a la que pertenece la pieza escaneada.
+                            RecepcionInfoRow(
+                              icon: Icons.receipt_long_outlined,
+                              text: 'REMISIÓN',
+                              value: etiqueta.consecutivoRemision.isNotEmpty
+                                  ? etiqueta.consecutivoRemision
+                                  : 'SIN REMISIÓN',
                             ),
                             RecepcionInfoRow(
                               icon: Icons.location_city,
