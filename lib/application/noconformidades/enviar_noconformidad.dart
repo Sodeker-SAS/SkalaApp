@@ -1,5 +1,6 @@
 import 'dart:convert';
 
+import 'package:skala/application/noconformidades/noconformidades_change_signal.dart';
 import 'package:skala/core/error/app_exception.dart';
 import 'package:skala/core/logging/app_logger.dart';
 import 'package:skala/core/media/seguimiento_image_compressor.dart';
@@ -15,16 +16,28 @@ class EnviarNoconformidadUseCase {
   EnviarNoconformidadUseCase(
     this._repository, {
     PendingSyncRepository? pending,
+    NoconformidadesChangeSignal? changes,
     AppLogger? logger,
   }) : _pending = pending,
+       _changes = changes,
        _logger = logger ?? AppLogger.instance;
 
   static const _tag = 'Noconformidad';
   final NoconformidadRepository _repository;
   final PendingSyncRepository? _pending;
+  final NoconformidadesChangeSignal? _changes;
   final AppLogger _logger;
 
+  // Fix: al terminar (enviada, encolada o rechazada) avisa a las listas.
   Future<Noconformidad> call(Noconformidad item) async {
+    try {
+      return await _send(item);
+    } finally {
+      _changes?.notify();
+    }
+  }
+
+  Future<Noconformidad> _send(Noconformidad item) async {
     final registrada = item.registeredAt == null
         ? item.copyWith(registeredAt: DateTime.now())
         : item;

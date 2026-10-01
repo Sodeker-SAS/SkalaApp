@@ -46,6 +46,7 @@ class _TabObrasPageState extends State<TabObrasPage> {
       widget.instalarController;
 
   TabController? _tabController;
+  int? _lastTabIndex;
 
   @override
   void initState() {
@@ -68,6 +69,7 @@ class _TabObrasPageState extends State<TabObrasPage> {
     if (_tabController != tabController) {
       _tabController?.removeListener(_onTabChanged);
       _tabController = tabController;
+      _lastTabIndex = tabController.index;
       _tabController?.addListener(_onTabChanged);
     }
   }
@@ -77,6 +79,12 @@ class _TabObrasPageState extends State<TabObrasPage> {
     final index = _tabController?.index;
     if (index != _tabObrasRecibirIndex) _controller.clearSearch();
     if (index != _tabObrasInstalarIndex) _instalarController.clearSearch();
+    // Fix: al entrar a Instalar se refrescan las piezas (una vez por entrada;
+    // el listener del TabController se dispara varias veces por cambio).
+    if (index != _lastTabIndex) {
+      _lastTabIndex = index;
+      if (index == _tabObrasInstalarIndex) _instalarController.reload();
+    }
   }
 
   @override

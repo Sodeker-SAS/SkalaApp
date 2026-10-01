@@ -9,6 +9,7 @@ import 'package:skala/application/noconformidades/purgar_noconformidades_complet
 import 'package:skala/application/remisiones/cargar_remisiones.dart';
 import 'package:skala/core/di/core_singletons_composition.dart';
 import 'package:skala/core/di/network_composition.dart';
+import 'package:skala/core/di/noconformidades_signal_composition.dart';
 import 'package:skala/data/auth/etiqueta/datasources/etiqueta_local_datasource.dart';
 import 'package:skala/data/auth/etiqueta/datasources/etiqueta_remote_datasource.dart';
 import 'package:skala/data/auth/etiqueta/repositories/etiqueta_repository_impl.dart';
@@ -60,6 +61,7 @@ NoconformidadesController createNoconformidadesController({
   final enviar = EnviarNoconformidadUseCase(
     ncRepository,
     pending: pendingSyncRepository,
+    changes: noconformidadesChangeSignal,
   );
 
   return NoconformidadesController(
@@ -113,6 +115,13 @@ EnviarNoconformidadRecepcionUseCase createEnviarNoconformidadRecepcion() {
   final repository = _buildNoconformidadRepository();
   return EnviarNoconformidadRecepcionUseCase(
     repository,
-    EnviarNoconformidadUseCase(repository, pending: pendingSyncRepository),
+    EnviarNoconformidadUseCase(
+      repository,
+      pending: pendingSyncRepository,
+      changes: noconformidadesChangeSignal,
+    ),
   );
 }
+
+// Fix: las listas de NC abiertas recargan al cambiar una NC (envío/flush).
+Stream<void> noconformidadesChanges() => noconformidadesChangeSignal.changes;

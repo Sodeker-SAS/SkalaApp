@@ -1,3 +1,4 @@
+import 'package:skala/application/noconformidades/noconformidades_change_signal.dart';
 import 'package:skala/application/push/notify_driver_signed.dart';
 import 'package:skala/application/seguimiento/seguimiento_pending_attachments.dart';
 import 'package:skala/application/sync/porcentaje_pending_flush.dart';
@@ -34,8 +35,10 @@ class FlushPendingSync {
     required SeguimientoRepository seguimiento,
     required NoconformidadRepository noconformidad,
     NotifyDriverSignedUseCase? notifyDriverSigned,
+    NoconformidadesChangeSignal? noconformidadChanges,
     AppLogger? logger,
   }) : _pending = pending,
+       _noconformidadChanges = noconformidadChanges,
        _recepcion = recepcion,
        _recibeObra = recibeObra,
        _firma = firma,
@@ -60,6 +63,7 @@ class FlushPendingSync {
   final AppLogger _logger;
   final NoconformidadRepository _noconformidad;
   final NotifyDriverSignedUseCase? _notifyDriverSigned;
+  final NoconformidadesChangeSignal? _noconformidadChanges;
 
   static Future<int>? _inFlight;
 
@@ -261,5 +265,7 @@ class FlushPendingSync {
           ),
     ];
     await _noconformidad.enviar(item, attachments);
+    // Fix: la NC encolada pasa a enviada → las listas abiertas recargan.
+    _noconformidadChanges?.notify();
   }
 }

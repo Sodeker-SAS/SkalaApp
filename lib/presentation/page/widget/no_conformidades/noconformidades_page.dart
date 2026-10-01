@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:go_router/go_router.dart';
@@ -49,15 +51,36 @@ class _NoconformidadesScopeState extends State<NoconformidadesScope>
         consecutivoObra: widget.obra?.referencia,
       );
 
+  StreamSubscription<void>? _changesSubscription;
+  Timer? _reloadDebounce;
+
   @override
   void initState() {
     super.initState();
     _controller.cargar();
     _novedadesController.cargar();
+    // Fix: si una NC termina de enviarse con el tab abierto (p. ej. la de
+    // recepción), recargar para que no quede como pendiente + enviada.
+    _changesSubscription = noconformidadesChanges().listen(
+      (_) => _scheduleReload(),
+    );
+  }
+
+  // Fix: una recepción puede generar varias NC seguidas; una sola recarga
+  // (las novedades consultan cada OP y una ráfaga provoca 429).
+  void _scheduleReload() {
+    _reloadDebounce?.cancel();
+    _reloadDebounce = Timer(const Duration(milliseconds: 600), () {
+      if (!mounted) return;
+      _controller.cargar();
+      _novedadesController.cargar();
+    });
   }
 
   @override
   void dispose() {
+    _changesSubscription?.cancel();
+    _reloadDebounce?.cancel();
     _controller.dispose();
     _novedadesController.dispose();
     super.dispose();

@@ -33,18 +33,24 @@ class NoconformidadesController extends ChangeNotifier {
   List<Noconformidad> items = const [];
   bool cargando = false;
   String? errorMessage;
+  // Fix: solo aplica la última carga (ver NovedadesInstalacionController).
+  int _loadId = 0;
 
   Future<void> cargar() async {
+    final loadId = ++_loadId;
     cargando = true;
     errorMessage = null;
     notifyListeners();
 
     try {
-      items = await _cargarNoconformidades(
+      final loaded = await _cargarNoconformidades(
         codigoRemision: codigoRemision,
         consecutivoObra: consecutivoObra,
       );
+      if (loadId != _loadId) return;
+      items = loaded;
     } on AppException catch (e, st) {
+      if (loadId != _loadId) return;
       AppLogger.instance.error(
         'Error cargando no-conformidades',
         error: e,
@@ -54,6 +60,7 @@ class NoconformidadesController extends ChangeNotifier {
       errorMessage = ErrorMapper.toUserMessage(e);
       items = const [];
     } catch (e, st) {
+      if (loadId != _loadId) return;
       AppLogger.instance.error(
         'Error inesperado cargando no-conformidades',
         error: e,
@@ -63,8 +70,10 @@ class NoconformidadesController extends ChangeNotifier {
       errorMessage = ErrorMapper.fromObject(e);
       items = const [];
     } finally {
-      cargando = false;
-      notifyListeners();
+      if (loadId == _loadId) {
+        cargando = false;
+        notifyListeners();
+      }
     }
   }
 

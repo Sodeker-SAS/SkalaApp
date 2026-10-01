@@ -28,6 +28,9 @@ class NovedadesInstalacionController extends ChangeNotifier {
   // Fix: el backend cortó por 429; la UI avisa y permite reintentar.
   bool incompleto = false;
   bool _disposed = false;
+  // Fix: si se recarga con una carga en curso, solo la última aplica (una
+  // carga vieja iniciada durante el envío de una NC pisaba la lista nueva).
+  int _loadId = 0;
 
   // Fix: fotos ya cargadas por NC; al recrear la tarjeta (scroll, recarga)
   // no se vuelven a pedir (antes aparecían y luego desaparecían por 429).
@@ -37,6 +40,7 @@ class NovedadesInstalacionController extends ChangeNotifier {
       _adjuntosPorNc[novedadCode];
 
   Future<void> cargar() async {
+    final loadId = ++_loadId;
     cargando = true;
     errorMessage = null;
     _notify();
@@ -45,9 +49,11 @@ class NovedadesInstalacionController extends ChangeNotifier {
         codigoRemision: codigoRemision,
         consecutivoObra: consecutivoObra,
       );
+      if (loadId != _loadId) return;
       items = result.items;
       incompleto = result.incomplete;
     } on AppException catch (e, st) {
+      if (loadId != _loadId) return;
       AppLogger.instance.error(
         'Error cargando no conformidades del backend',
         error: e,
@@ -56,8 +62,10 @@ class NovedadesInstalacionController extends ChangeNotifier {
       );
       errorMessage = ErrorMapper.toUserMessage(e);
     } finally {
-      cargando = false;
-      _notify();
+      if (loadId == _loadId) {
+        cargando = false;
+        _notify();
+      }
     }
   }
 

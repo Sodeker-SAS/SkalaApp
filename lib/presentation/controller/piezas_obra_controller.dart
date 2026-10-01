@@ -59,7 +59,8 @@ class PiezasObraController extends ChangeNotifier {
 
   Future<void> reload() async {
     final code = _obraCode;
-    if (code == null) return;
+    // Fix: no encimar cargas (refresh al entrar al tab + pull-to-refresh).
+    if (code == null || busy) return;
     await loadPieces(obraCode: code);
   }
 

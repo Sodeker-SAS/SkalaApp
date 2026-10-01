@@ -3,6 +3,7 @@ import 'package:skala/core/auth/auth_session_store.dart';
 import 'package:skala/core/auth/ensure_remote_session.dart';
 import 'package:skala/core/di/core_singletons_composition.dart';
 import 'package:skala/core/di/push_composition.dart';
+import 'package:skala/core/di/noconformidades_signal_composition.dart';
 import 'package:skala/core/network/connectivity_monitor.dart';
 import 'package:skala/core/network/network_status.dart';
 import 'package:skala/core/network/offline_mode_store.dart';
@@ -109,6 +110,7 @@ FlushPendingSync createFlushPendingSync({
     seguimiento: seguimiento,
     noconformidad: noconformidad,
     notifyDriverSigned: createNotifyDriverSignedUseCase(),
+    noconformidadChanges: noconformidadesChangeSignal,
   );
 }
 
