@@ -113,6 +113,7 @@ class NoconformidadesLista extends StatelessWidget {
                 child: NoconformidadTilePage(
                   key: ValueKey(item.id),
                   item: item,
+                  showRemision: novedadesController.showRemision,
                   iconBg: iconBg,
                   cardBorder: cardBorder,
                   cardRadius: cardRadius,

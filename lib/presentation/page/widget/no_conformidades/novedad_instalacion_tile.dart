@@ -58,6 +58,10 @@ class _NovedadInstalacionTileState extends State<NovedadInstalacionTile> {
       if (novedad.createdByName.isNotEmpty) novedad.createdByName,
     ].join(' • ');
     final adjuntos = _adjuntos;
+    // Fix: remisión(es) de la OP, solo en el tab de la obra.
+    final remisiones = widget.controller.showRemision
+        ? widget.controller.remisionesDe(novedad.productionOrder)
+        : const <String>[];
 
     return Container(
       decoration: BoxDecoration(
@@ -94,6 +98,29 @@ class _NovedadInstalacionTileState extends State<NovedadInstalacionTile> {
                         _EstadoChip(label: novedad.statusName, color: color),
                       ],
                     ),
+                    if (remisiones.isNotEmpty) ...[
+                      const SizedBox(height: 6),
+                      Row(
+                        children: [
+                          Icon(
+                            Icons.receipt_long_outlined,
+                            size: 16,
+                            color: AppColors.textGrey,
+                          ),
+                          const SizedBox(width: 6),
+                          Expanded(
+                            child: Text(
+                              'REMISIÓN N. ${remisiones.join(', ')}',
+                              style: TextStyle(
+                                fontSize: 12 * context.fontScale,
+                                fontWeight: FontWeight.w600,
+                                color: AppColors.textGrey,
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ],
                     if (meta.isNotEmpty) ...[
                       const SizedBox(height: 6),
                       Text(

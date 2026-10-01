@@ -13,9 +13,12 @@ class NoconformidadTilePage extends StatefulWidget {
     required this.iconBg,
     required this.cardBorder,
     required this.cardRadius,
+    this.showRemision = false,
   });
 
   final Noconformidad item;
+  // Fix: en el tab de la obra se muestra la remisión de la NC.
+  final bool showRemision;
   final Color iconBg;
   final Color cardBorder;
   final BorderRadius cardRadius;
@@ -110,6 +113,14 @@ class _NoconformidadTilePageState extends State<NoconformidadTilePage> {
                       icon: Icons.article_outlined,
                       texto: item.descripcion.toUpperCase(),
                     ),
+                    if (widget.showRemision &&
+                        item.codigoRemision.isNotEmpty) ...[
+                      const SizedBox(height: 6),
+                      _MetaFilaNc(
+                        icon: Icons.receipt_long_outlined,
+                        texto: 'REMISIÓN N. ${item.codigoRemision}',
+                      ),
+                    ],
                     const SizedBox(height: 6),
 
                     if (_tieneDetalle) ...[

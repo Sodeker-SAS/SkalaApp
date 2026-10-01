@@ -9,10 +9,17 @@ import 'package:skala/domain/repositories/novedad_instalacion_repository.dart';
 // Fix: `incomplete` = el backend cortó por límite de peticiones (429);
 // se muestra lo que alcanzó a cargar y un aviso para reintentar.
 class NovedadesInstalacionResult {
-  const NovedadesInstalacionResult(this.items, {this.incomplete = false});
+  const NovedadesInstalacionResult(
+    this.items, {
+    this.incomplete = false,
+    this.remisionesByOrder = const {},
+  });
 
   final List<NovedadInstalacion> items;
   final bool incomplete;
+  // Fix: remisiones de la consulta donde aparece cada OP; el backend no
+  // guarda la remisión en la NC (si la OP está en varias, van todas).
+  final Map<String, List<String>> remisionesByOrder;
 }
 
 /// Fix: NC del backend para el tab (remisión u obra). El endpoint filtra solo
@@ -42,10 +49,11 @@ class CargarNovedadesInstalacionUseCase {
     String? codigoRemision,
     String? consecutivoObra,
   }) async {
-    final ops = await _productionOrders(
+    final remisionesByOrder = await _remisionesByOrder(
       codigoRemision: codigoRemision?.trim() ?? '',
       consecutivoObra: consecutivoObra?.trim() ?? '',
     );
+    final ops = remisionesByOrder.keys.toSet();
 
     final byCode = <int, NovedadInstalacion>{};
     var incomplete = false;
@@ -76,10 +84,17 @@ class CargarNovedadesInstalacionUseCase {
         if (fa == null || fb == null) return b.code.compareTo(a.code);
         return fb.compareTo(fa);
       });
-    return NovedadesInstalacionResult(items, incomplete: incomplete);
+    return NovedadesInstalacionResult(
+      items,
+      incomplete: incomplete,
+      remisionesByOrder: {
+        for (final entry in remisionesByOrder.entries)
+          entry.key: entry.value.toList()..sort(),
+      },
+    );
   }
 
-  Future<Set<String>> _productionOrders({
+  Future<Map<String, Set<String>>> _remisionesByOrder({
     required String codigoRemision,
     required String consecutivoObra,
   }) async {
@@ -91,14 +106,18 @@ class CargarNovedadesInstalacionUseCase {
             consecutivoObra: consecutivoObra,
           )).map((r) => r.codigoRemision).toList();
 
-    final ops = <String>{};
+    final byOrder = <String, Set<String>>{};
     for (final chunk in _chunks(remisiones)) {
       final detalles = await Future.wait(chunk.map(_detallesOrEmpty));
-      for (final item in detalles.expand((list) => list)) {
-        if (item.op.trim().isNotEmpty) ops.add(item.op.trim());
+      for (var i = 0; i < chunk.length; i++) {
+        for (final item in detalles[i]) {
+          final op = item.op.trim();
+          if (op.isEmpty) continue;
+          byOrder.putIfAbsent(op, () => <String>{}).add(chunk[i]);
+        }
       }
     }
-    return ops;
+    return byOrder;
   }
 
   Iterable<List<String>> _chunks(List<String> values) sync* {
