@@ -1,5 +1,6 @@
 import 'package:flutter/widgets.dart';
 import 'package:skala/application/detalle_remision/obtener_recepcion_local.dart';
+import 'package:skala/application/detalle_remision/recepcion_en_cola.dart';
 import 'package:skala/application/detalle_remision/validar_firma_remision.dart';
 import 'package:skala/application/noconformidades/enviar_noconformidad_recepcion.dart';
 import 'package:skala/application/piezas/enviar_recibe_obra.dart';
@@ -16,6 +17,7 @@ class DetallesRemisionDetallesController extends ChangeNotifier {
     this._enviarRecibeObra,
     this._obtenerRecepcionLocal,
     this._enviarNoconformidadRecepcion,
+    this._recepcionEnCola,
   ) {
     searchController.addListener(notifyListeners);
   }
@@ -25,6 +27,7 @@ class DetallesRemisionDetallesController extends ChangeNotifier {
   final EnviarRecibeObraUseCase _enviarRecibeObra;
   final ObtenerRecepcionLocalUseCase _obtenerRecepcionLocal;
   final EnviarNoconformidadRecepcionUseCase _enviarNoconformidadRecepcion;
+  final RecepcionEnColaUseCase _recepcionEnCola;
   final Map<String, String> _recibidoPorOp = {};
   String _observaciones = '';
   // Fix: fotos tomadas desde el botón de cámara de observaciones.
@@ -58,6 +61,7 @@ class DetallesRemisionDetallesController extends ChangeNotifier {
   }) async {
     if (_hydrationDone) return;
 
+    var resend = false;
     try {
       final local = await _obtenerRecepcionLocal(codigoRemision);
       final hasLocal = local != null && local.etiquetas.isNotEmpty;
@@ -74,10 +78,15 @@ class DetallesRemisionDetallesController extends ChangeNotifier {
           local,
         );
         if (observacion != null) _observaciones = observacion;
-        _recepcionLocked = DetallesRecibidoSeed.coversAllPieces(local, pieces);
+        // Fix: con firma y fuera de la cola, la recepción fue rechazada antes
+        // de encolar todo rechazo → se reenvía sola (sin botón) y se bloquea.
+        final coversAll = DetallesRecibidoSeed.coversAllPieces(local, pieces);
+        final queued = coversAll && await _recepcionEnCola(codigoRemision);
+        _recepcionLocked = queued;
+        resend = coversAll && !queued && hasRecibidoFirma;
         AppLogger.instance.info(
           'Recepción local pendiente cargada para $codigoRemision '
-          '(locked=$_recepcionLocked)',
+          '(locked=$_recepcionLocked, resend=$resend)',
           tag: 'Recepcion',
         );
       } else {
@@ -99,6 +108,9 @@ class DetallesRemisionDetallesController extends ChangeNotifier {
     } finally {
       _hydrationDone = true;
       notifyListeners();
+    }
+    if (resend) {
+      await enviarRecepcion(codigoRemision: codigoRemision, pieces: pieces);
     }
   }
 
@@ -148,24 +160,45 @@ class DetallesRemisionDetallesController extends ChangeNotifier {
         'Recepción guardada/enviada para $codigoRemision (locked)',
         tag: 'Recepcion',
       );
-      // Fix: piezas con RECIBIDO distinto → NC con la observación y fotos;
-      // solo tras una recepción nueva (no en el reintento locked).
-      await _enviarNoconformidadRecepcion(
+    } catch (e, st) {
+      _logError('Error enviando recepción', e, st);
+      errorMessage = e is AppException
+          ? ErrorMapper.toUserMessage(e)
+          : ErrorMapper.fromObject(e);
+      busy = false;
+      notifyListeners();
+      return false;
+    }
+    // Fix: la NC va aparte; un fallo suyo ya no se reporta como fallo de la
+    // recepción (que sí quedó guardada/enviada).
+    await _enviarNcRecepcion(codigoRemision, pieces);
+    return true;
+  }
+
+  // Fix: piezas con RECIBIDO distinto → NC con la observación y fotos;
+  // solo tras una recepción nueva (no en el reintento locked).
+  Future<void> _enviarNcRecepcion(
+    String codigoRemision,
+    List<PiezaObra> pieces,
+  ) async {
+    try {
+      final failures = await _enviarNoconformidadRecepcion(
         codigoRemision: codigoRemision,
         pieces: pieces,
         recibidoPorOp: _recibidoPorOp,
         observacion: _observaciones,
         imagePaths: _imagePaths,
       );
-      return true;
-    } on AppException catch (e, st) {
-      _logError('Error enviando recepción', e, st);
-      errorMessage = ErrorMapper.toUserMessage(e);
-      return false;
+      if (failures.isNotEmpty) {
+        errorMessage =
+            'Recepción guardada, pero la no conformidad no se envió:\n'
+            '${failures.join('\n')}';
+      }
     } catch (e, st) {
-      _logError('Error inesperado enviando recepción', e, st);
-      errorMessage = ErrorMapper.fromObject(e);
-      return false;
+      _logError('Error enviando no conformidad de recepción', e, st);
+      errorMessage =
+          'Recepción guardada, pero la no conformidad no se envió: '
+          '${ErrorMapper.fromObject(e)}';
     } finally {
       busy = false;
       notifyListeners();

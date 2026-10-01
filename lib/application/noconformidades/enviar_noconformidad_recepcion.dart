@@ -24,7 +24,9 @@ class EnviarNoconformidadRecepcionUseCase {
   final EnviarNoconformidadUseCase _enviarNoconformidad;
   final AppLogger _logger;
 
-  Future<void> call({
+  // Fix: devuelve los mensajes de las NC rechazadas para mostrarlos en
+  // pantalla (antes solo quedaban en el log y el usuario no se enteraba).
+  Future<List<String>> call({
     required String codigoRemision,
     required List<PiezaObra> pieces,
     required Map<String, String> recibidoPorOp,
@@ -32,8 +34,9 @@ class EnviarNoconformidadRecepcionUseCase {
     required List<String> imagePaths,
   }) async {
     final piecesByOrder = _groupDiscrepancies(pieces, recibidoPorOp);
-    if (piecesByOrder.isEmpty) return;
+    if (piecesByOrder.isEmpty) return const [];
 
+    final failures = <String>[];
     final existingKeys = await _existingKeys();
     for (final entry in piecesByOrder.entries) {
       final key = 'recepcion_${codigoRemision}_${entry.key}';
@@ -57,8 +60,10 @@ class EnviarNoconformidadRecepcionUseCase {
           'NC de recepción ${entry.key} no enviada: $e',
           tag: _tag,
         );
+        failures.add('OP ${entry.key}: ${e.message}');
       }
     }
+    return failures;
   }
 
   Map<String, List<int>> _groupDiscrepancies(

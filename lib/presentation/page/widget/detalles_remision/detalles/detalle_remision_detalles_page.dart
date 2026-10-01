@@ -120,18 +120,17 @@ class DetalleRemisionDetallesPage extends StatelessWidget {
           // POR); ya no con la del conductor/transportador.
           if (tipo != TipoFirmaRemision.recibidoPor) return;
 
-          final enviado = await detallesController.enviarRecepcion(
+          await detallesController.enviarRecepcion(
             codigoRemision: codigoRemision,
             pieces: pieces,
           );
           if (!context.mounted) return;
-          if (!enviado) {
-            final error = detallesController.errorMessage;
-            if (error != null) {
-              ScaffoldMessenger.of(
-                context,
-              ).showSnackBar(SnackBar(content: Text(error)));
-            }
+          // Fix: también avisa si la recepción quedó guardada pero la NC no.
+          final error = detallesController.errorMessage;
+          if (error != null) {
+            ScaffoldMessenger.of(
+              context,
+            ).showSnackBar(SnackBar(content: Text(error)));
           }
         }
 
@@ -183,6 +182,7 @@ class DetalleRemisionDetallesPage extends StatelessWidget {
             child: DetallesObservacionesPage(
               detallesController: detallesController,
               pieces: allPieces,
+              isSigned: controller.firmaRecibida != null,
             ),
           )
         : null;

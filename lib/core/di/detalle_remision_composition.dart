@@ -1,11 +1,13 @@
 import 'package:skala/application/detalle_remision/cargar_detalle_remision_general.dart';
 import 'package:skala/application/detalle_remision/cargar_detalles_remision_detalles.dart';
 import 'package:skala/application/detalle_remision/obtener_recepcion_local.dart';
+import 'package:skala/application/detalle_remision/recepcion_en_cola.dart';
 import 'package:skala/application/detalle_remision/validar_firma_remision.dart';
 import 'package:skala/application/firma/obtener_firma.dart';
 import 'package:skala/application/piezas/enviar_recibe_obra.dart';
 import 'package:skala/application/firma/obtener_siguiente_firma.dart';
 import 'package:skala/core/di/core_singletons_composition.dart';
+import 'package:skala/core/di/network_composition.dart';
 import 'package:skala/core/di/noconformidades_composition.dart';
 import 'package:skala/data/obras/repositories/detalle_remision_general_repository_impl.dart';
 import 'package:skala/data/obras/repositories/detalles_remision_detalles_repository_impl.dart';
@@ -47,5 +49,7 @@ DetallesRemisionDetallesController createDetallesRemisionDetallesController() {
     enviarRecibeObra,
     obtenerRecepcionLocal,
     createEnviarNoconformidadRecepcion(),
+    // Fix: recepción local fuera de la cola = rechazada → reenvío automático.
+    RecepcionEnColaUseCase(pendingSyncRepository),
   );
 }

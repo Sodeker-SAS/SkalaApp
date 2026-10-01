@@ -13,11 +13,14 @@ class DetallesObservacionesPage extends StatefulWidget {
     super.key,
     required this.detallesController,
     required this.pieces,
+    this.isSigned = false,
   });
 
   final DetallesRemisionDetallesController detallesController;
   // Fix: RECIBIDO por pieza; decide si la observación/cámara es obligatoria.
   final List<PiezaObra> pieces;
+  // Fix: con firma RECIBIDO POR ya no se toman fotos.
+  final bool isSigned;
 
   @override
   State<DetallesObservacionesPage> createState() =>
@@ -67,6 +70,7 @@ class DetallesObservacionesPageState extends State<DetallesObservacionesPage> {
         final controller = widget.detallesController;
         // Fix: la cámara aparece solo si RECIBIDO no coincide con lo enviado.
         final showPhotoButton =
+            !widget.isSigned &&
             !controller.recepcionLocked &&
             controller.requiereObservacion(widget.pieces);
 
