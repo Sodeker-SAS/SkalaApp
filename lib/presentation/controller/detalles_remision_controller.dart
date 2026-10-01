@@ -3,6 +3,7 @@ import 'package:skala/application/detalle_remision/cargar_detalle_remision_gener
 import 'package:skala/application/detalle_remision/cargar_detalles_remision_detalles.dart';
 import 'package:skala/application/firma/obtener_firma.dart';
 import 'package:skala/application/firma/obtener_siguiente_firma.dart';
+import 'package:skala/application/remisiones/obtener_estado_remision.dart';
 import 'package:skala/core/error/app_exception.dart';
 import 'package:skala/core/error/error_mapper.dart';
 import 'package:skala/core/logging/app_logger.dart';
@@ -17,6 +18,7 @@ class InfoEstucturaController extends ChangeNotifier {
     this._cargarDetallesRemisionDetalles,
     this._obtenerFirma,
     this._getNextSignatureSlot,
+    this._obtenerEstadoRemision,
   );
   bool busyGeneral = false;
   bool busyDetalles = false;
@@ -33,6 +35,42 @@ class InfoEstucturaController extends ChangeNotifier {
   final CargarDetallesRemisionDetalles _cargarDetallesRemisionDetalles;
   final ObtenerFirmaUseCase _obtenerFirma;
   final ObtenerSiguienteFirmaUseCase _getNextSignatureSlot;
+  final ObtenerEstadoRemisionUseCase _obtenerEstadoRemision;
+
+  // Fix: estado leído del backend (null = aún no leído; la UI usa el de la
+  // remisión de la ruta). Se refresca tras cada firma y la recepción.
+  int? estadoRemision;
+  String _estadoCodigoRemision = '';
+  String _estadoConsecutivoObra = '';
+
+  Future<void> cargarEstado({
+    required String codigoRemision,
+    required String consecutivoObra,
+  }) {
+    _estadoCodigoRemision = codigoRemision;
+    _estadoConsecutivoObra = consecutivoObra;
+    return refrescarEstado();
+  }
+
+  Future<void> refrescarEstado() async {
+    if (_estadoCodigoRemision.isEmpty) return;
+    final estado = await _obtenerEstadoRemision(
+      codigoRemision: _estadoCodigoRemision,
+      consecutivoObra: _estadoConsecutivoObra,
+    );
+    if (_disposed || estado == null || estado == estadoRemision) return;
+    estadoRemision = estado;
+    notifyListeners();
+  }
+
+  // Fix: la consulta del estado puede terminar después de salir del detalle.
+  bool _disposed = false;
+
+  @override
+  void dispose() {
+    _disposed = true;
+    super.dispose();
+  }
 
   TipoFirmaRemision? get siguienteTipoFirma => _getNextSignatureSlot(
     hasTransportado: firmaTransportado != null,

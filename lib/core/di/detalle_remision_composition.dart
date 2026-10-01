@@ -6,9 +6,11 @@ import 'package:skala/application/detalle_remision/validar_firma_remision.dart';
 import 'package:skala/application/firma/obtener_firma.dart';
 import 'package:skala/application/piezas/enviar_recibe_obra.dart';
 import 'package:skala/application/firma/obtener_siguiente_firma.dart';
+import 'package:skala/application/remisiones/obtener_estado_remision.dart';
 import 'package:skala/core/di/core_singletons_composition.dart';
 import 'package:skala/core/di/network_composition.dart';
 import 'package:skala/core/di/noconformidades_composition.dart';
+import 'package:skala/core/di/remisiones_composition.dart';
 import 'package:skala/data/obras/repositories/detalle_remision_general_repository_impl.dart';
 import 'package:skala/data/obras/repositories/detalles_remision_detalles_repository_impl.dart';
 import 'package:skala/presentation/controller/detalles_remision_controller.dart';
@@ -34,6 +36,11 @@ InfoEstucturaController createInfoEstructuraController() {
     cargarDetalles,
     obtenerFirma,
     getNextSignatureSlot,
+    // Fix: estado actual para la fila ESTADO de GENERAL.
+    ObtenerEstadoRemisionUseCase(
+      createRemisionRepository(),
+      createBuscarRemisionPorCodigoUseCase(),
+    ),
   );
 }
 

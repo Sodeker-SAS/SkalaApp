@@ -72,6 +72,11 @@ class _InfoEstructuraScopeState extends State<InfoEstructuraScope> {
     _controller.cargarDetallesRemisionDetalles(consecutivo: consecutivo);
     // Fix: leer firma del cache para mostrarla en GENERAL al entrar a la remisión.
     _controller.cargarFirmaLocal();
+    // Fix: estado actual del backend (la remisión de la ruta puede estar vieja).
+    _controller.cargarEstado(
+      codigoRemision: consecutivo,
+      consecutivoObra: widget.obra.referencia,
+    );
     _piezasController.loadPieces(remissionCode: consecutivo);
     _seguimientoController.cargarPublicaciones();
   }

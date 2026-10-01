@@ -56,6 +56,8 @@ class TabInfo extends StatelessWidget {
     if (!context.mounted || guardado != true) return;
 
     await controller.cargarFirmaLocal();
+    // Fix: la firma del conductor puede cambiar el estado de la remisión.
+    await controller.refrescarEstado();
   }
 
   @override
@@ -67,6 +69,9 @@ class TabInfo extends StatelessWidget {
           DetalleRemisionGeneralPage(
             obra: obra,
             remision: remision,
+            // Fix: estado del backend si ya se leyó; si no, el de la ruta.
+            estadoRemision:
+                controller.estadoRemision ?? remision.estadoRemision,
             detalleRemisionGeneral: detalleRemisionGeneral,
             firmaTransportado: controller.firmaTransportado,
             firmaRecibida: controller.firmaRecibida,

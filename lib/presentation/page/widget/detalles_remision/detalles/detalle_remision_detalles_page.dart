@@ -124,6 +124,8 @@ class DetalleRemisionDetallesPage extends StatelessWidget {
             codigoRemision: codigoRemision,
             pieces: pieces,
           );
+          // Fix: la recepción cambia el estado de la remisión en el backend.
+          await controller.refrescarEstado();
           if (!context.mounted) return;
           // Fix: también avisa si la recepción quedó guardada pero la NC no.
           final error = detallesController.errorMessage;

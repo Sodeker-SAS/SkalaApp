@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:skala/domain/entities/detalles_remision/detalles_remision_general.dart';
+import 'package:skala/domain/entities/estado_remision.dart';
 import 'package:skala/domain/entities/firma_digital.dart';
 import 'package:skala/domain/entities/obra.dart';
 import 'package:skala/domain/entities/remision.dart';
@@ -7,6 +8,8 @@ import 'package:skala/presentation/page/widget/detalles_remision/general/general
 import 'package:skala/presentation/page/widget/detalles_remision/general/general_info_card.dart';
 import 'package:skala/presentation/page/widget/detalles_remision/general/general_info_row.dart';
 import 'package:skala/presentation/theme/app_color.dart';
+import 'package:skala/presentation/utils/estado_color_utils.dart';
+import 'package:skala/presentation/utils/estado_remision_ui.dart';
 import 'package:skala/presentation/utils/fecha_format_utils.dart';
 import 'package:skala/presentation/utils/moneda_format_utils.dart';
 
@@ -15,6 +18,7 @@ class DetalleRemisionGeneralPage extends StatefulWidget {
     super.key,
     required this.obra,
     required this.remision,
+    required this.estadoRemision,
     required this.detalleRemisionGeneral,
     this.firmaTransportado,
     this.firmaRecibida,
@@ -22,6 +26,8 @@ class DetalleRemisionGeneralPage extends StatefulWidget {
   });
   final Obra obra;
   final Remision remision;
+  // Fix: código de estado vigente (se actualiza tras firmas/recepción).
+  final int estadoRemision;
   final DetalleRemisionGeneral detalleRemisionGeneral;
   final FirmaDigital? firmaTransportado;
   final FirmaDigital? firmaRecibida;
@@ -34,8 +40,18 @@ class DetalleRemisionGeneralPage extends StatefulWidget {
 
 class _DetalleRemisionGeneralPageState
     extends State<DetalleRemisionGeneralPage> {
+  // Fix: fromCode lanza ArgumentError con códigos desconocidos; no romper la UI.
+  EstadoRemision? _estadoRemision(int code) {
+    try {
+      return EstadoRemision.fromCode(code);
+    } on ArgumentError {
+      return null;
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
+    final estado = _estadoRemision(widget.estadoRemision);
     return SingleChildScrollView(
       child: Column(
         children: [
@@ -43,6 +59,19 @@ class _DetalleRemisionGeneralPageState
             icon: Icons.info,
             title: 'INFORMACION GENERAL',
             rows: [
+              InfoRow(
+                icon: Icons.info,
+                text: 'ESTADO',
+                // Fix: mostraba el conductor; ahora el estado de la remisión.
+                value: estado != null
+                    ? estadoRemisionLabel(estado)
+                    : 'SIN ESTADO',
+                color: AppColors.secondary,
+                // Fix: solo el texto con el color del estado (como el listado).
+                valueColor: estado != null
+                    ? EstadoColorUtils.colorEstadoRemision(estado)
+                    : null,
+              ),
               InfoRow(
                 icon: Icons.location_city,
                 text: 'OBRA',

@@ -6,7 +6,7 @@ String estadoRemisionLabel(EstadoRemision estado) => switch (estado) {
   EstadoRemision.borrador => 'BORRADOR',
   EstadoRemision.creado => 'CREADO',
   EstadoRemision.despachado => 'DESPACHADO',
-  EstadoRemision.enTransito => 'EN TRANSITO',
+  EstadoRemision.enTransito => 'EN TRÁNSITO',
   EstadoRemision.recibidoobra => 'RECIBIDO OBRA',
   EstadoRemision.anulado => 'ANULADO',
 };
