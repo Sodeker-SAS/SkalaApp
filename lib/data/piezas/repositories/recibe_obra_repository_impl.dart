@@ -56,9 +56,17 @@ class RecibeObraRepositoryImpl implements RecibeObraRepository {
         'Recepción $codigoRemision enviada (${piezas.length} piezas)',
         tag: _tag,
       );
-    } on NetworkException catch (e) {
+    } on AppException catch (e, st) {
+      // Fix: cualquier rechazo (red, 401, 422…) se encola y se reintenta solo
+      // (resume, conectividad, WorkManager); antes solo red, y con 401/422 la
+      // recepción quedaba en local sin cola ni reintento.
       if (pending == null) rethrow;
-      _logger.warning('Recepción falló por red; encolando: $e', tag: _tag);
+      _logger.error(
+        'Recepción $codigoRemision no enviada; encolando',
+        error: e,
+        stackTrace: st,
+        tag: _tag,
+      );
       await _enqueue(pending, codigoRemision, piezas, observacion);
     }
   }
