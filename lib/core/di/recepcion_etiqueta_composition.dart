@@ -4,7 +4,7 @@ import 'package:skala/domain/entities/etiqueta.dart';
 import 'package:skala/domain/entities/pieza_obra.dart';
 import 'package:skala/presentation/controller/recibir_etiqueta_controller.dart';
 
-// Fix: recibir desde el escáner usa recibe-obra con la pieza consultada.
+// Fix: recibir desde el escáner guarda local; se envía con la firma.
 RecibirEtiquetaController createRecibirEtiquetaController(
   Etiqueta etiqueta,
   PiezaObra piece,
