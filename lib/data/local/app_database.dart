@@ -188,6 +188,18 @@ class AppDatabase {
         tag: 'AppDatabase',
       );
     }
+    // Fix: v13 agrega pasos_guardados a instalaciones (pasos que ya no se
+    // pueden revertir); filas previas quedan NULL = todo lo completado se guardó.
+    if (oldVersion < 13 && oldVersion >= 11) {
+      await db.execute(
+        'ALTER TABLE ${AppDatabaseUserSchema.tableInstalaciones} '
+        'ADD COLUMN pasos_guardados TEXT',
+      );
+      _logger.info(
+        'instalaciones con columna pasos_guardados (v$oldVersion → v$newVersion)',
+        tag: 'AppDatabase',
+      );
+    }
     _logger.info(
       'Upgrade SQLite $oldVersion → $newVersion',
       tag: 'AppDatabase',

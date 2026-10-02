@@ -10,7 +10,7 @@ abstract final class AppDatabaseSchema {
   // Fix: v9 agrega columna total_remisiones a obras (filtro offline del listado).
   // Fix: v11 agrega las tablas de datos del usuario (AppDatabaseUserSchema).
   // Fix: v12 agrega columna pieces a noconformidades (NC desde recepción).
-  static const int version = 12;
+  static const int version = 13;
 
   static const String tableObras = 'obras';
   static const String tableRemisiones = 'remisiones';

@@ -20,6 +20,12 @@ class InstalacionLocalDatasource {
         'fechas_pasos': InstalacionLocalMapper.encodeFechas(
           instalacion.fechasPasos,
         ),
+        // Fix: un cambio local queda sin sincronizar hasta que "Guardar" lo
+        // envíe (la purga de 7 días no debe borrar % sin enviar).
+        'synced_at': null,
+        'pasos_guardados': InstalacionLocalMapper.encodePasos(
+          instalacion.pasosGuardados,
+        ),
       };
       await database.transaction((txn) async {
         final updated = await txn.update(

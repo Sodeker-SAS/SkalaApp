@@ -25,6 +25,19 @@ abstract final class InstalacionLocalMapper {
         .toList();
   }
 
+  // Fix: pasos ya guardados (JSON de índices); null = registro anterior.
+  static String? encodePasos(Set<int>? pasos) {
+    if (pasos == null) return null;
+    return jsonEncode((pasos.toList()..sort()));
+  }
+
+  static Set<int>? decodePasos(String? raw) {
+    if (raw == null || raw.isEmpty) return null;
+    final decoded = jsonDecode(raw);
+    if (decoded is! List) return null;
+    return decoded.whereType<int>().toSet();
+  }
+
   static Instalacion fromRow(String obra, Map<String, Object?> row) {
     final syncedRaw = row['synced_at'] as String?;
     return Instalacion(
@@ -32,6 +45,7 @@ abstract final class InstalacionLocalMapper {
       porcentaje: (row['porcentaje'] as num?)?.toDouble() ?? 0,
       fechasPasos: decodeFechas(row['fechas_pasos'] as String?),
       syncedAt: syncedRaw != null ? DateTime.tryParse(syncedRaw) : null,
+      pasosGuardados: decodePasos(row['pasos_guardados'] as String?),
     );
   }
 }
