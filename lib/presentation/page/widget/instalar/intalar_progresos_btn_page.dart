@@ -36,6 +36,24 @@ class IntalarProgresosBtnPage extends StatelessWidget {
     controller.registrarPaso(stepIndex);
   }
 
+  // Fix: revertir un paso registrado (aún sin "Guardar instalación").
+  Future<void> _confirmarRevertir(
+    BuildContext context, {
+    required int stepIndex,
+    required String stepTitle,
+  }) async {
+    final confirmed = await AppAlertDialog.showConfirmacion(
+      context: context,
+      titulo: '¿Revertir $stepTitle?',
+      mensaje: 'El paso quedará pendiente nuevamente.',
+      cancelarTexto: 'Cancelar',
+      confirmarTexto: 'Revertir',
+      iconAsset: 'assets/icons/alerta.svg',
+    );
+    if (!context.mounted || confirmed != true) return;
+    controller.revertirPaso(stepIndex);
+  }
+
   @override
   Widget build(BuildContext context) {
     return Container(
@@ -58,6 +76,12 @@ class IntalarProgresosBtnPage extends StatelessWidget {
               completed: controller.pasoCompletado(i),
               fechaRegistro: controller.fechaRegistroPaso(i),
               onRegistrar: () => _confirmarRegistro(
+                context,
+                stepIndex: i,
+                stepTitle: _pasos[i].titulo,
+              ),
+              canRevert: controller.puedeRevertirPaso(i),
+              onRevertir: () => _confirmarRevertir(
                 context,
                 stepIndex: i,
                 stepTitle: _pasos[i].titulo,

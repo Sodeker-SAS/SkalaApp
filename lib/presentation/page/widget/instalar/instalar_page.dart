@@ -26,6 +26,8 @@ class _InstalarScopeState extends State<InstalarScope> {
         ? null
         : widget.estructura.referencia,
     piece: widget.estructura.piece,
+    remoteStepCodes: widget.estructura.installationSteps,
+    installationStatus: widget.estructura.installationStatus,
   );
 
   @override
