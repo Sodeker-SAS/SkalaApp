@@ -83,6 +83,9 @@ class TabInfo extends StatelessWidget {
             piezasController: piezasController,
             codigoRemision: remision.codigoRemision,
             esInstalador: esInstalador,
+            // Fix: estado 5 (recibido obra) bloquea RECIBIDO/observaciones.
+            estadoRemision:
+                controller.estadoRemision ?? remision.estadoRemision,
           ),
           SeguimientoPage(
             showHeader: false,

@@ -6,6 +6,7 @@ import 'package:skala/presentation/page/widget/registrar_no_conformidades/regist
 import 'package:skala/presentation/theme/app_border_radius.dart';
 import 'package:skala/presentation/theme/app_color.dart';
 import 'package:skala/presentation/theme/busqueda_input_decoration.dart';
+import 'package:skala/presentation/theme/locked_field_border.dart';
 import 'package:skala/presentation/utils/noconformidad_media_picker.dart';
 
 class DetallesObservacionesPage extends StatefulWidget {
@@ -19,7 +20,7 @@ class DetallesObservacionesPage extends StatefulWidget {
   final DetallesRemisionDetallesController detallesController;
   // Fix: RECIBIDO por pieza; decide si la observación/cámara es obligatoria.
   final List<PiezaObra> pieces;
-  // Fix: con firma RECIBIDO POR ya no se toman fotos.
+  // Fix: con firma RECIBIDO POR o estado 5 no se toman fotos ni se edita.
   final bool isSigned;
 
   @override
@@ -61,6 +62,22 @@ class DetallesObservacionesPageState extends State<DetallesObservacionesPage> {
     widget.detallesController.agregarFoto(path);
   }
 
+  // Fix: bloqueado → fondo gris claro y borde gris (también al tocarlo).
+  InputDecoration _decoration(BuildContext context, bool locked) {
+    final decoration = observacionesInputDecoration(
+      context,
+      labelText: 'OBSERVACIONES',
+      fillColor: locked ? AppColors.lockedFieldFill : AppColors.background,
+    );
+    if (!locked) return decoration;
+    final border = lockedFieldBorder(radius: AppBorderRadius.circular);
+    return decoration.copyWith(
+      border: border,
+      enabledBorder: border,
+      focusedBorder: border,
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     return ListenableBuilder(
@@ -69,6 +86,8 @@ class DetallesObservacionesPageState extends State<DetallesObservacionesPage> {
         // Fix: si RECIBIDO no coincide, observaciones obligatorias antes de mostrar FIRMAR.
         final controller = widget.detallesController;
         // Fix: la cámara aparece solo si RECIBIDO no coincide con lo enviado.
+        // Fix: firmada/estado 5 o recepción locked → observaciones bloqueadas.
+        final locked = widget.isSigned || controller.recepcionLocked;
         final showPhotoButton =
             !widget.isSigned &&
             !controller.recepcionLocked &&
@@ -82,16 +101,14 @@ class DetallesObservacionesPageState extends State<DetallesObservacionesPage> {
                 controller: _controller,
                 minLines: 2,
                 maxLines: null,
-                // Fix: recepción locked → no editar observaciones.
-                readOnly: widget.detallesController.recepcionLocked,
-                onChanged: widget.detallesController.recepcionLocked
+                readOnly: locked,
+                // Fix: bloqueado → no toma foco (sin cursor ni borde de color).
+                canRequestFocus: !locked,
+                onChanged: locked
                     ? null
                     : widget.detallesController.actualizarObservaciones,
-                decoration: observacionesInputDecoration(
-                  context,
-                  labelText: 'OBSERVACIONES',
-                  fillColor: AppColors.background,
-                ),
+                style: locked ? TextStyle(color: AppColors.textGrey) : null,
+                decoration: _decoration(context, locked),
               ),
               if (showPhotoButton) ...[
                 // Fix: miniaturas de las fotos tomadas, encima del botón de cámara.
