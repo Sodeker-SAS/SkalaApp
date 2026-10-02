@@ -2,6 +2,7 @@ import 'package:skala/application/instalacion/cargar_instalacion.dart';
 import 'package:skala/application/instalacion/enviar_avance_instalacion_pieza.dart';
 import 'package:skala/application/instalacion/enviar_porcentaje_instalacion.dart';
 import 'package:skala/application/instalacion/guardar_instalacion.dart';
+import 'package:skala/application/instalacion/guardar_instalacion_local.dart';
 import 'package:skala/application/instalacion/progreso_instalacion.dart';
 import 'package:skala/application/instalacion/purgar_instalaciones_completadas.dart';
 import 'package:skala/core/auth/auth_session_store.dart';
@@ -26,6 +27,8 @@ InstalarController createInstalarControllerWired({
   double porcentajeInicial = 0,
   String? productionOrder,
   int? piece,
+  List<String> remoteStepCodes = const [],
+  int? installationStatus,
 }) {
   final etiquetaRemote = EtiquetaRemoteDatasource(sessionStore: sessionStore);
   final etiquetaRepository = EtiquetaRepositoryImpl(
@@ -57,11 +60,16 @@ InstalarController createInstalarControllerWired({
   return InstalarController(
     cargarInstalacion,
     guardarInstalacion,
+    // Fix: "Registrar" paso solo en local; "Guardar" envía.
+    GuardarInstalacionLocalUseCase(instalacionRepository),
     installationProgress,
     obra: obra,
     porcentajeInicial: porcentajeInicial,
     productionOrder: productionOrder,
     piece: piece,
+    // Fix: proceso_instalacion de /piezas (pasos ya subidos).
+    remoteStepCodes: remoteStepCodes,
+    installationStatus: installationStatus,
   );
 }
 

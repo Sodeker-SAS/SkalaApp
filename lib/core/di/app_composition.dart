@@ -45,6 +45,8 @@ InstalarController createInstalarController({
   double porcentajeInicial = 0,
   String? productionOrder,
   int? piece,
+  List<String> remoteStepCodes = const [],
+  int? installationStatus,
 }) {
   return createInstalarControllerWired(
     instalacionRepository: instalacionRepository,
@@ -54,6 +56,8 @@ InstalarController createInstalarController({
     porcentajeInicial: porcentajeInicial,
     productionOrder: productionOrder,
     piece: piece,
+    remoteStepCodes: remoteStepCodes,
+    installationStatus: installationStatus,
   );
 }
 
