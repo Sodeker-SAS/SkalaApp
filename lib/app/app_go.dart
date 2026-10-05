@@ -13,6 +13,7 @@ import 'package:skala/presentation/theme/app_color.dart';
 import 'package:skala/presentation/theme/fecha_qx_date_picker_theme.dart';
 import 'package:skala/presentation/utils/app_lifecycle_sync_observer.dart';
 import 'package:skala/presentation/utils/open_remision_from_notification.dart';
+import 'package:skala/presentation/utils/visible_route_path.dart';
 import 'package:skala/presentation/widgets/connectivity_status_overlay.dart';
 import 'package:skala/presentation/widgets/sync_banner.dart';
 
@@ -137,14 +138,9 @@ class _MainAppState extends State<MainApp> {
           listenable: router.routerDelegate,
 
           builder: (context, _) {
-            // Fix: con push, currentConfiguration.uri sigue siendo la ruta
-            // de abajo (p.ej. /menu); la visible es la última de la pila. Por
-            // eso la campana seguía activa dentro de la lista.
-            final config = router.routerDelegate.currentConfiguration;
-            final last = config.isNotEmpty ? config.last : null;
-            final path =
-                (last is ImperativeRouteMatch ? last.matches.uri : config.uri)
-                    .path;
+            // Fix: ruta visible (incluye las abiertas con push); antes la
+            // campana seguía activa dentro de la lista.
+            final path = visibleRoutePath(router);
             return ConnectivityStatusOverlay(
               // Fix: sin campana (ni toque) en login y en la propia lista.
               // Mientras el redirect async no termina la ruta está vacía
