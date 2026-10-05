@@ -1,59 +1,62 @@
 import 'dart:convert';
 
 import 'package:http/http.dart' as http;
-import 'package:skala/core/auth/auth_session_store.dart';
 import 'package:skala/core/error/app_exception.dart';
 import 'package:skala/core/network/api_client.dart';
+import 'package:skala/core/network/authorized_request.dart';
 import 'package:skala/data/noconformidades/mappers/novedad_instalacion_mapper.dart';
 import 'package:skala/domain/entities/noconformidad/novedad_instalacion.dart';
 import 'package:skala/domain/entities/seguimiento/seguimiento_adjunto.dart';
 
-// Fix: listado de no conformidades por orden de producción y sus adjuntos.
+// Fix: listado de no conformidades por remisión y sus adjuntos.
 class NovedadInstalacionRemoteDatasource {
   NovedadInstalacionRemoteDatasource({
-    required AuthSessionStore sessionStore,
+    required AuthorizedRequest authorized,
     ApiClient? apiClient,
-  }) : _sessionStore = sessionStore,
+  }) : _authorized = authorized,
        _apiClient = apiClient ?? ApiClient();
 
-  final AuthSessionStore _sessionStore;
+  // Fix: cada petición renueva el token si venció y reintenta una vez ante
+  // 401 (AuthorizedRequest); antes iba con el token tal cual estuviera.
+  final AuthorizedRequest _authorized;
   final ApiClient _apiClient;
 
   static const int rateLimitedStatus = 429;
 
-  Future<List<NovedadInstalacion>> fetchByProductionOrder(
-    String productionOrder,
-  ) async {
-    final token = ApiClient.requireToken(_sessionStore);
+  // Fix: filtro por codigo_remision (una petición por remisión, no por OP).
+  Future<List<NovedadInstalacion>> fetchByRemision(String remisionCode) async {
     final uri = _apiClient.resolve(
       '/api/v1/novedades/instalacion',
-      queryParameters: {'orden_produccion': productionOrder},
+      queryParameters: {'codigo_remision': remisionCode},
     );
-    return _apiClient.send(
-      request: () => _apiClient.get(uri, token: token),
-      logTag: 'Noconformidad',
-      logMessage: 'Error de red cargando no conformidades',
-      onResponse: (response) => _readData(
-        response,
-        'no conformidades',
-      ).map(NovedadInstalacionMapper.fromJson).toList(),
+    return _authorized.run(
+      (token) => _apiClient.send(
+        request: () => _apiClient.get(uri, token: token),
+        logTag: 'Noconformidad',
+        logMessage: 'Error de red cargando no conformidades',
+        onResponse: (response) => _readData(
+          response,
+          'no conformidades',
+        ).map(NovedadInstalacionMapper.fromJson).toList(),
+      ),
     );
   }
 
   Future<List<SeguimientoAdjunto>> fetchAttachments(int novedadCode) async {
-    final token = ApiClient.requireToken(_sessionStore);
     final uri = _apiClient.resolve(
       '/api/v1/novedades/instalacion/adjuntos',
       queryParameters: {'codigo_novedad': '$novedadCode'},
     );
-    return _apiClient.send(
-      request: () => _apiClient.get(uri, token: token),
-      logTag: 'Noconformidad',
-      logMessage: 'Error de red cargando adjuntos de no conformidad',
-      onResponse: (response) => _readData(response, 'adjuntos')
-          .map(NovedadInstalacionMapper.attachmentFromJson)
-          .where((adjunto) => adjunto.url.isNotEmpty)
-          .toList(),
+    return _authorized.run(
+      (token) => _apiClient.send(
+        request: () => _apiClient.get(uri, token: token),
+        logTag: 'Noconformidad',
+        logMessage: 'Error de red cargando adjuntos de no conformidad',
+        onResponse: (response) => _readData(response, 'adjuntos')
+            .map(NovedadInstalacionMapper.attachmentFromJson)
+            .where((adjunto) => adjunto.url.isNotEmpty)
+            .toList(),
+      ),
     );
   }
 

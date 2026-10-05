@@ -58,9 +58,9 @@ class _NovedadInstalacionTileState extends State<NovedadInstalacionTile> {
       if (novedad.createdByName.isNotEmpty) novedad.createdByName,
     ].join(' • ');
     final adjuntos = _adjuntos;
-    // Fix: remisión(es) de la OP, solo en el tab de la obra.
+    // Fix: remisión(es) de la NC (del backend), solo en el tab de la obra.
     final remisiones = widget.controller.showRemision
-        ? widget.controller.remisionesDe(novedad.productionOrder)
+        ? novedad.remisions
         : const <String>[];
 
     return Container(

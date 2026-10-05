@@ -28,7 +28,7 @@ import 'package:skala/presentation/controller/novedades_instalacion_controller.d
 // controller y purga.
 NoconformidadRepository _buildNoconformidadRepository() {
   final etiquetaRemote = EtiquetaRemoteDatasource(
-    sessionStore: authSessionStore,
+    authorized: authorizedRequest,
   );
   // Fix: NC reutiliza el mismo cache SQLite de etiqueta que el escáner.
   final etiquetaRepository = EtiquetaRepositoryImpl(
@@ -41,7 +41,7 @@ NoconformidadRepository _buildNoconformidadRepository() {
   return NoconformidadRepositoryImpl(
     etiquetaRepository,
     NoconformidadLocalDatasource(appDatabase),
-    NoconformidadRemoteDatasource(sessionStore: authSessionStore),
+    NoconformidadRemoteDatasource(authorized: authorizedRequest),
   );
 }
 
@@ -75,24 +75,21 @@ NoconformidadesController createNoconformidadesController({
   );
 }
 
-// Fix: listado de NC del backend por OP (tab de la remisión o de la obra).
+// Fix: listado de NC del backend por remisión (tab de la remisión o de la obra).
 NovedadesInstalacionController createNovedadesInstalacionController({
   String? codigoRemision,
   String? consecutivoObra,
 }) {
   // Fix: con cache SQLite para ver las NC del backend sin red.
   final repository = NovedadInstalacionRepositoryImpl(
-    NovedadInstalacionRemoteDatasource(sessionStore: authSessionStore),
+    NovedadInstalacionRemoteDatasource(authorized: authorizedRequest),
     local: NovedadInstalacionLocalDatasource(appDatabase),
   );
-  final cargarDetalles = CargarDetallesRemisionDetalles(
-    DetallesRemisionDetallesRepositoryImpl(remisionDetalleFetchCache),
-  );
+  // Fix: ya no carga detalles/OP; el backend filtra por codigo_remision.
   return NovedadesInstalacionController(
     CargarNovedadesInstalacionUseCase(
       repository,
       CargarRemisionesUseCase(createRemisionRepository()),
-      cargarDetalles,
     ),
     CargarAdjuntosNovedadUseCase(repository),
     codigoRemision: codigoRemision,
