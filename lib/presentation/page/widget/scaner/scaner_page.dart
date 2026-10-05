@@ -1,7 +1,6 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
-import 'package:go_router/go_router.dart';
 import 'package:skala/core/di/app_composition.dart';
 import 'package:skala/domain/entities/etiqueta.dart';
 import 'package:skala/domain/entities/pieza_obra.dart';
@@ -11,6 +10,8 @@ import 'package:skala/presentation/page/widget/scaner/scaner_alertas.dart';
 import 'package:skala/presentation/page/widget/scaner/scaner_scaffold.dart';
 import 'package:skala/presentation/utils/accion_escaneo.dart';
 import 'package:skala/presentation/utils/etiqueta_estructura_mapper.dart';
+import 'package:skala/presentation/utils/open_from_scan.dart';
+import 'package:skala/presentation/utils/remision_back_stack.dart';
 import 'package:skala/presentation/utils/remision_from_etiqueta.dart';
 import 'package:skala/presentation/widgets/opciones_escaneo_sheet.dart';
 import 'package:flutter/services.dart';
@@ -174,9 +175,15 @@ class _ScanerPageState extends State<ScanerPage> {
         unawaited(_avisarNoRecibida(piece));
         return;
       }
-      context.pushReplacement(
-        '/instalar',
-        extra: estructuraDesdeEtiqueta(etiqueta, piece: piece),
+      // Fix: atrás → Obra (pestaña Instalar) → Obras → Menú.
+      unawaited(
+        openFromScan(
+          context,
+          piece: piece,
+          tab: ObraTab.instalar,
+          location: '/instalar',
+          extra: estructuraDesdeEtiqueta(etiqueta, piece: piece),
+        ),
       );
       return;
     }
@@ -192,9 +199,15 @@ class _ScanerPageState extends State<ScanerPage> {
       );
       return;
     }
-    context.pushReplacement(
-      '/recibir_etiqueta',
-      extra: RecibirEtiquetaRouteArgs(etiqueta: etiqueta, piece: piece),
+    // Fix: atrás → Obra (pestaña Recibir) → Obras → Menú.
+    unawaited(
+      openFromScan(
+        context,
+        piece: piece,
+        tab: ObraTab.recibir,
+        location: '/recibir_etiqueta',
+        extra: RecibirEtiquetaRouteArgs(etiqueta: etiqueta, piece: piece),
+      ),
     );
   }
 
@@ -210,9 +223,15 @@ class _ScanerPageState extends State<ScanerPage> {
       pendingSignature: pendingSignature,
     );
     if (!mounted) return;
-    context.pushReplacement(
-      '/info_estructura',
-      extra: remisionFromEtiqueta(etiqueta),
+    // Fix: atrás → Obra (pestaña Recibir) → Obras → Menú.
+    unawaited(
+      openFromScan(
+        context,
+        piece: piece,
+        tab: ObraTab.recibir,
+        location: '/info_estructura',
+        extra: remisionFromEtiqueta(etiqueta),
+      ),
     );
   }
 
