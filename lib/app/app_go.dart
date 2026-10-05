@@ -137,9 +137,23 @@ class _MainAppState extends State<MainApp> {
           listenable: router.routerDelegate,
 
           builder: (context, _) {
-            final path = router.routerDelegate.currentConfiguration.uri.path;
+            // Fix: con push, currentConfiguration.uri sigue siendo la ruta
+            // de abajo (p.ej. /menu); la visible es la última de la pila. Por
+            // eso la campana seguía activa dentro de la lista.
+            final config = router.routerDelegate.currentConfiguration;
+            final last = config.isNotEmpty ? config.last : null;
+            final path =
+                (last is ImperativeRouteMatch ? last.matches.uri : config.uri)
+                    .path;
             return ConnectivityStatusOverlay(
-              showNotificationBell: path != '/login',
+              // Fix: sin campana (ni toque) en login y en la propia lista.
+              // Mientras el redirect async no termina la ruta está vacía
+              // (pantalla negra); sin esa guarda la campana aparecía un
+              // instante antes del login.
+              showNotificationBell:
+                  path.isNotEmpty &&
+                  path != '/login' &&
+                  path != '/lista_notificaciones',
               // Fix: no apilar la lista si ya está abierta.
               onTap: path == '/lista_notificaciones'
                   ? null
