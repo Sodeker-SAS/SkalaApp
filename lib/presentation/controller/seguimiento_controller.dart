@@ -6,6 +6,7 @@ import 'package:skala/application/seguimiento/cargar_seguimientos_obra.dart';
 import 'package:skala/application/seguimiento/cargar_seguimientos_remision.dart';
 import 'package:skala/application/seguimiento/guardar_publicacion_seguimiento.dart';
 import 'package:skala/core/error/app_exception.dart';
+import 'package:skala/core/error/error_mapper.dart';
 import 'package:skala/core/logging/app_logger.dart';
 import 'package:skala/domain/entities/remision.dart';
 import 'package:skala/domain/entities/seguimiento/publicacion_seguimiento.dart';
@@ -59,6 +60,9 @@ class SeguimientoController extends ChangeNotifier {
   bool cargandoPublicaciones = false;
   bool cargandoRemisiones = false;
   bool publicando = false;
+  // Fix: el rechazo del backend al publicar solo se logueaba; la página lo
+  // muestra en la alerta de envíos (SendErrorAlert).
+  String? publishErrorMessage;
   String? errorRemisiones;
   String? errorPublicaciones;
 
@@ -128,6 +132,7 @@ class SeguimientoController extends ChangeNotifier {
     if (texto.isEmpty && imagenes.isEmpty) return;
 
     publicando = true;
+    publishErrorMessage = null;
     notifyListeners();
 
     try {
@@ -147,8 +152,10 @@ class SeguimientoController extends ChangeNotifier {
       await cargarPublicaciones();
     } on AppException catch (e, st) {
       _logError('Error guardando publicación de seguimiento', e, st);
+      publishErrorMessage = ErrorMapper.toUserMessage(e);
     } catch (e, st) {
       _logError('Error inesperado guardando publicación', e, st);
+      publishErrorMessage = ErrorMapper.fromObject(e);
     } finally {
       publicando = false;
       notifyListeners();

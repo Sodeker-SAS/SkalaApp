@@ -14,6 +14,7 @@ import 'package:skala/presentation/theme/app_color.dart';
 import 'package:skala/presentation/widgets/app_alert_dialog.dart';
 import 'package:skala/presentation/widgets/remision_header.dart';
 import 'package:skala/presentation/widgets/seleccionar_op_noconformidad_sheet.dart';
+import 'package:skala/presentation/widgets/send_error_alert.dart';
 
 // Fix: Scope cablea controller vía DI; la page no instancia repos ni mocks.
 class NoconformidadesScope extends StatefulWidget {
@@ -183,8 +184,10 @@ class NoconformidadesPage extends StatelessWidget {
       return;
     }
     if (!context.mounted) return;
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(content: Text(controller.errorMessage ?? 'No se pudo guardar')),
+    // Fix: alerta (no SnackBar) para que se vea qué campo pidió el backend.
+    await SendErrorAlert.show(
+      context,
+      message: controller.errorMessage ?? 'No se pudo guardar',
     );
   }
 

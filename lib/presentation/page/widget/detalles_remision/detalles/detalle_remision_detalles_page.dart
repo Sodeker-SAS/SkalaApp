@@ -12,6 +12,7 @@ import 'package:skala/presentation/page/widget/detalles_remision/detalles/detall
 import 'package:skala/presentation/page/widget/detalles_remision/detalles/detalles_observaciones_page.dart';
 import 'package:skala/presentation/page/widget/detalles_remision/detalles/detalles_pieza_card.dart';
 import 'package:skala/presentation/theme/app_color.dart';
+import 'package:skala/presentation/widgets/send_error_alert.dart';
 
 // Fix: banderas temporales para esconder UI de Detalles a pedido; cambiar a
 // true para restaurarlas.
@@ -141,9 +142,8 @@ class DetalleRemisionDetallesPage extends StatelessWidget {
           // Fix: también avisa si la recepción quedó guardada pero la NC no.
           final error = detallesController.errorMessage;
           if (error != null) {
-            ScaffoldMessenger.of(
-              context,
-            ).showSnackBar(SnackBar(content: Text(error)));
+            // Fix: alerta (no SnackBar) para que se vea qué campo pidió el backend.
+            await SendErrorAlert.show(context, message: error);
           }
         }
 

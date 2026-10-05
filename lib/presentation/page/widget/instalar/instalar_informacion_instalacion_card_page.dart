@@ -9,6 +9,7 @@ import 'package:skala/presentation/page/widget/instalar/intalar_progresos_btn_pa
 import 'package:skala/presentation/theme/app_border_radius.dart';
 import 'package:skala/presentation/theme/app_color.dart';
 import 'package:skala/presentation/widgets/app_alert_dialog.dart';
+import 'package:skala/presentation/widgets/send_error_alert.dart';
 
 class InstalarInformacionInstalacionCardPage extends StatelessWidget {
   const InstalarInformacionInstalacionCardPage({
@@ -35,9 +36,8 @@ class InstalarInformacionInstalacionCardPage extends StatelessWidget {
     if (!ok) {
       final error = controller.errorMessage;
       if (error != null) {
-        ScaffoldMessenger.of(
-          context,
-        ).showSnackBar(SnackBar(content: Text(error)));
+        // Fix: alerta (no SnackBar) para que se vea qué campo pidió el backend.
+        await SendErrorAlert.show(context, message: error);
       }
       return;
     }
