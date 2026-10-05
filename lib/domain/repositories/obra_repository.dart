@@ -10,4 +10,8 @@ abstract class ObraRepository {
     required String address,
     String city = '',
   });
+
+  // Fix: obra en cache por su consecutivo (la pieza escaneada trae codigo_obra)
+  // para reconstruir la navegación normal tras escanear; null si no está.
+  Future<Obra?> findCachedByCode(String code);
 }

@@ -64,6 +64,32 @@ class ObrasLocalDatasource {
     }
   }
 
+  // Fix: consecutivo = PK de la tabla; obras sin consecutivo API (local_*)
+  // no se pueden ubicar por código.
+  Future<Obra?> findByCode(String code) async {
+    final key = code.trim();
+    if (key.isEmpty) return null;
+    try {
+      final database = await _db.database;
+      final rows = await database.query(
+        ObraLocalMapper.table,
+        where: 'consecutivo = ?',
+        whereArgs: [key],
+        limit: 1,
+      );
+      if (rows.isEmpty) return null;
+      return ObraLocalMapper.fromRow(rows.first);
+    } catch (e, st) {
+      _logger.error(
+        'Error buscando obra local por código',
+        error: e,
+        stackTrace: st,
+        tag: 'ObrasLocal',
+      );
+      throw StorageException('No se pudo buscar la obra offline', cause: e);
+    }
+  }
+
   static String _normalizeAddress(String value) =>
       value.trim().toUpperCase().replaceAll(RegExp(r'\s+'), ' ');
 
