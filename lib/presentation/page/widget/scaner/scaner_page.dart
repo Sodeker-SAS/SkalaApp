@@ -176,7 +176,7 @@ class _ScanerPageState extends State<ScanerPage> {
       }
       context.pushReplacement(
         '/instalar',
-        extra: estructuraDesdeEtiqueta(etiqueta),
+        extra: estructuraDesdeEtiqueta(etiqueta, piece: piece),
       );
       return;
     }

@@ -30,6 +30,9 @@ class PiezaObraCard extends StatelessWidget {
         // Fix: pieza n/total en el encabezado de /instalar.
         piece: piece.piece,
         totalPieces: piece.totalPieces,
+        // Fix: pasos ya subidos (proceso_instalacion) para /instalar.
+        installationSteps: piece.installationSteps,
+        installationStatus: piece.installationStatus,
       ),
     );
     if (!context.mounted) return;

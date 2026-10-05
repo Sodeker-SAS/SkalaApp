@@ -27,6 +27,7 @@ class PiezaObraMapper {
       installationPercentage: _double(json['porcentaje_instalacion']),
       installationStatus: _int(json['estado_instalacion']),
       installedAt: _date(json['fecha_instalacion']),
+      installationSteps: _stringList(json['proceso_instalacion']),
     );
   }
 

@@ -16,6 +16,12 @@ class ListadoEstructuras {
   // porque no todos los orígenes la traen (total solo desde /piezas).
   final int? piece;
   final int? totalPieces;
+  // Fix: proceso_instalacion de /piezas (pasos ya subidos); vacío si el
+  // origen no lo trae.
+  final List<String> installationSteps;
+  // Fix: estado_instalacion de /piezas (1 = instalada); null si el origen no
+  // lo trae.
+  final int? installationStatus;
 
   // Fix: clave del avance local; por pieza (OP-P1) para que las piezas de una
   // misma OP no compartan pasos. Sin pieza se mantiene la OP (legacy).
@@ -32,6 +38,8 @@ class ListadoEstructuras {
     required this.porcentajeInstalacion,
     this.piece,
     this.totalPieces,
+    this.installationSteps = const [],
+    this.installationStatus,
   });
 
   factory ListadoEstructuras({
@@ -44,6 +52,8 @@ class ListadoEstructuras {
     required double porcentajeInstalacion,
     int? piece,
     int? totalPieces,
+    List<String> installationSteps = const [],
+    int? installationStatus,
   }) {
     return ListadoEstructuras._(
       referencia: normalizeDisplayText(referencia),
@@ -55,6 +65,8 @@ class ListadoEstructuras {
       porcentajeInstalacion: porcentajeInstalacion,
       piece: piece,
       totalPieces: totalPieces,
+      installationSteps: installationSteps,
+      installationStatus: installationStatus,
     );
   }
 
@@ -71,6 +83,8 @@ class ListadoEstructuras {
           porcentajeInstalacion ?? this.porcentajeInstalacion,
       piece: piece,
       totalPieces: totalPieces,
+      installationSteps: installationSteps,
+      installationStatus: installationStatus,
     );
   }
 }
