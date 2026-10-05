@@ -5,6 +5,7 @@ import 'package:skala/core/auth/ensure_remote_session.dart';
 import 'package:skala/core/di/core_singletons_composition.dart';
 import 'package:skala/core/di/network_composition.dart';
 import 'package:skala/core/di/piezas_composition.dart';
+import 'package:skala/core/network/authorized_request.dart';
 import 'package:skala/data/auth/etiqueta/datasources/etiqueta_local_datasource.dart';
 import 'package:skala/data/auth/etiqueta/datasources/etiqueta_remote_datasource.dart';
 import 'package:skala/data/auth/etiqueta/repositories/etiqueta_repository_impl.dart';
@@ -17,7 +18,10 @@ ScanerController createScanerControllerWired({
   required EnsureRemoteSession ensureSession,
   required AppDatabase database,
 }) {
-  final remote = EtiquetaRemoteDatasource(sessionStore: sessionStore);
+  // Fix: renovación de token + reintento ante 401 (AuthorizedRequest).
+  final remote = EtiquetaRemoteDatasource(
+    authorized: AuthorizedRequest(sessionStore, ensureSession),
+  );
   // Fix: cache SQLite del escaneo; sin red cae al último escaneo guardado.
   final local = EtiquetaLocalDatasource(database);
   final repository = EtiquetaRepositoryImpl(

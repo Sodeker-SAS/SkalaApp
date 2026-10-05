@@ -30,7 +30,7 @@ ListadoRemisionesObraController createListadoRemisionesObraController() {
 }
 
 ObrasRepositoryImpl _createObrasRepository() => ObrasRepositoryImpl(
-  ObrasRemoteDatasource(sessionStore: authSessionStore),
+  ObrasRemoteDatasource(authorized: authorizedRequest),
   ObrasLocalDatasource(appDatabase),
   offlineModeStore,
   networkStatus,

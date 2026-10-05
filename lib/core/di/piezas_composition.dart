@@ -12,7 +12,7 @@ import 'package:skala/presentation/controller/piezas_remision_controller.dart';
 
 // Fix: DI de GET /api/v1/piezas (tab Instalar de la obra + tab Detalles de la remisión).
 PiezaObraRepositoryImpl _createPiezaObraRepository() => PiezaObraRepositoryImpl(
-  PiezasRemoteDatasource(sessionStore: authSessionStore),
+  PiezasRemoteDatasource(authorized: authorizedRequest),
   ensureRemoteSession,
 );
 

@@ -1,20 +1,22 @@
 import 'dart:convert';
 
 import 'package:intl/intl.dart';
-import 'package:skala/core/auth/auth_session_store.dart';
 import 'package:skala/core/error/app_exception.dart';
 import 'package:skala/core/logging/app_logger.dart';
 import 'package:skala/core/network/api_client.dart';
+import 'package:skala/core/network/authorized_request.dart';
 import 'package:skala/domain/entities/seguimiento/seguimiento_attachment.dart';
 
 class NoconformidadRemoteDatasource {
   NoconformidadRemoteDatasource({
-    required AuthSessionStore sessionStore,
+    required AuthorizedRequest authorized,
     ApiClient? apiClient,
-  }) : _sessionStore = sessionStore,
+  }) : _authorized = authorized,
        _apiClient = apiClient ?? ApiClient();
 
-  final AuthSessionStore _sessionStore;
+  // Fix: cada petición renueva el token si venció y reintenta una vez ante
+  // 401 (AuthorizedRequest); antes iba con el token tal cual estuviera.
+  final AuthorizedRequest _authorized;
   final ApiClient _apiClient;
 
   static const String _imageDataUriPrefix = 'data:image/jpeg;base64,';
@@ -29,41 +31,43 @@ class NoconformidadRemoteDatasource {
     required List<SeguimientoAttachment> attachments,
     List<int> pieces = const [],
   }) async {
-    final token = ApiClient.requireToken(_sessionStore);
     final uri = _apiClient.resolve('/api/v1/novedades/instalacion');
-    await _apiClient.send(
-      request: () => _apiClient.post(
-        uri,
-        token: token,
-        body: {
-          'orden_produccion': productionOrder,
-          'fecha': _fechaFormat.format(fecha),
-          'descripcion': descripcion,
-          // Fix: 'piezas' solo en NC desde recepción; las del escáner siguen
-          // sin enviarlo (la pieza queda en Noconformidad.piece).
-          if (pieces.isNotEmpty) 'piezas': pieces,
-          'adjuntos': [
-            for (final attachment in attachments)
-              {
-                'nombre': attachment.fileName,
-                'contenido': '$_imageDataUriPrefix${attachment.base64Content}',
-              },
-          ],
+    await _authorized.run(
+      (token) => _apiClient.send(
+        request: () => _apiClient.post(
+          uri,
+          token: token,
+          body: {
+            'orden_produccion': productionOrder,
+            'fecha': _fechaFormat.format(fecha),
+            'descripcion': descripcion,
+            // Fix: 'piezas' solo en NC desde recepción; las del escáner siguen
+            // sin enviarlo (la pieza queda en Noconformidad.piece).
+            if (pieces.isNotEmpty) 'piezas': pieces,
+            'adjuntos': [
+              for (final attachment in attachments)
+                {
+                  'nombre': attachment.fileName,
+                  'contenido':
+                      '$_imageDataUriPrefix${attachment.base64Content}',
+                },
+            ],
+          },
+        ),
+        logTag: 'Noconformidad',
+        logMessage: 'Error de red enviando no conformidad',
+        onResponse: (response) {
+          ApiClient.ensureAuthorized(response);
+          if (response.statusCode == 422) {
+            throw ValidationException(_mensajeValidacion(response.body));
+          }
+          if (response.statusCode < 200 || response.statusCode >= 300) {
+            throw NetworkException(
+              'No se pudo enviar la no conformidad (${response.statusCode})',
+            );
+          }
         },
       ),
-      logTag: 'Noconformidad',
-      logMessage: 'Error de red enviando no conformidad',
-      onResponse: (response) {
-        ApiClient.ensureAuthorized(response);
-        if (response.statusCode == 422) {
-          throw ValidationException(_mensajeValidacion(response.body));
-        }
-        if (response.statusCode < 200 || response.statusCode >= 300) {
-          throw NetworkException(
-            'No se pudo enviar la no conformidad (${response.statusCode})',
-          );
-        }
-      },
     );
   }
 

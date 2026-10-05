@@ -1,9 +1,9 @@
 import 'dart:convert';
 
 import 'package:http/http.dart' as http;
-import 'package:skala/core/auth/auth_session_store.dart';
 import 'package:skala/core/error/app_exception.dart';
 import 'package:skala/core/network/api_client.dart';
+import 'package:skala/core/network/authorized_request.dart';
 import 'package:skala/data/seguimiento/mappers/seguimiento_obra_mapper.dart';
 import 'package:skala/domain/entities/seguimiento/seguimiento_adjunto.dart';
 import 'package:skala/domain/entities/seguimiento/seguimiento_obra.dart';
@@ -11,12 +11,14 @@ import 'package:skala/domain/entities/seguimiento/seguimiento_obra.dart';
 // Fix: listado de seguimientos por obra y sus adjuntos (GET).
 class SeguimientoObraRemoteDatasource {
   SeguimientoObraRemoteDatasource({
-    required AuthSessionStore sessionStore,
+    required AuthorizedRequest authorized,
     ApiClient? apiClient,
-  }) : _sessionStore = sessionStore,
+  }) : _authorized = authorized,
        _apiClient = apiClient ?? ApiClient();
 
-  final AuthSessionStore _sessionStore;
+  // Fix: cada petición renueva el token si venció y reintenta una vez ante
+  // 401 (AuthorizedRequest); antes iba con el token tal cual estuviera.
+  final AuthorizedRequest _authorized;
   final ApiClient _apiClient;
 
   Future<List<SeguimientoObra>> fetchByProject(String projectCode) {
@@ -38,38 +40,40 @@ class SeguimientoObraRemoteDatasource {
     Map<String, String> queryParameters,
     String logMessage,
   ) async {
-    final token = ApiClient.requireToken(_sessionStore);
     final uri = _apiClient.resolve(
       '/api/v1/seguimientos/instalacion',
       queryParameters: queryParameters,
     );
 
-    return _apiClient.send(
-      request: () => _apiClient.get(uri, token: token),
-      logTag: 'Seguimiento',
-      logMessage: logMessage,
-      onResponse: (response) => _readData(
-        response,
-        'seguimientos',
-      ).map(SeguimientoObraMapper.fromJson).toList(),
+    return _authorized.run(
+      (token) => _apiClient.send(
+        request: () => _apiClient.get(uri, token: token),
+        logTag: 'Seguimiento',
+        logMessage: logMessage,
+        onResponse: (response) => _readData(
+          response,
+          'seguimientos',
+        ).map(SeguimientoObraMapper.fromJson).toList(),
+      ),
     );
   }
 
   Future<List<SeguimientoAdjunto>> fetchAttachments(int trackingCode) async {
-    final token = ApiClient.requireToken(_sessionStore);
     final uri = _apiClient.resolve(
       '/api/v1/seguimientos/instalacion/adjuntos',
       queryParameters: {'codigo_seguimiento': '$trackingCode'},
     );
 
-    return _apiClient.send(
-      request: () => _apiClient.get(uri, token: token),
-      logTag: 'Seguimiento',
-      logMessage: 'Error de red cargando adjuntos de seguimiento',
-      onResponse: (response) => _readData(response, 'adjuntos')
-          .map(SeguimientoObraMapper.attachmentFromJson)
-          .where((adjunto) => adjunto.url.isNotEmpty)
-          .toList(),
+    return _authorized.run(
+      (token) => _apiClient.send(
+        request: () => _apiClient.get(uri, token: token),
+        logTag: 'Seguimiento',
+        logMessage: 'Error de red cargando adjuntos de seguimiento',
+        onResponse: (response) => _readData(response, 'adjuntos')
+            .map(SeguimientoObraMapper.attachmentFromJson)
+            .where((adjunto) => adjunto.url.isNotEmpty)
+            .toList(),
+      ),
     );
   }
 
