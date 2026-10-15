@@ -58,7 +58,7 @@ class _FakePending implements PendingSyncRepository {
   Future<List<PendingSyncEntry>> listPending() async => entries;
 
   @override
-  Future<void> remove(String id) async {}
+  Future<void> remove(PendingSyncEntry entry) async {}
 
   @override
   Future<int> count() async => entries.length;

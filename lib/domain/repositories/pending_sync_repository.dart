@@ -4,7 +4,9 @@ abstract class PendingSyncRepository {
 
   Future<void> enqueue(PendingSyncEntry entry);
 
-  Future<void> remove(String id);
+  // Fix: recibe la entrada enviada (no solo el id) para borrarla solo si no
+  // cambió mientras se enviaba; una versión nueva con el mismo id se conserva.
+  Future<void> remove(PendingSyncEntry entry);
 
   Future<int> count();
 }
