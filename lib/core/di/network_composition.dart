@@ -1,4 +1,5 @@
 import 'package:skala/application/sync/flush_pending_sync.dart';
+import 'package:skala/application/sync/pending_attachment_files.dart';
 import 'package:skala/core/auth/auth_session_store.dart';
 import 'package:skala/core/auth/ensure_remote_session.dart';
 import 'package:skala/core/di/core_singletons_composition.dart';
@@ -28,6 +29,7 @@ import 'package:skala/data/piezas/repositories/recibe_obra_repository_impl.dart'
 import 'package:skala/data/seguimiento/datasources/seguimiento_local_datasource.dart';
 import 'package:skala/data/seguimiento/datasources/seguimiento_remote_datasource.dart';
 import 'package:skala/data/seguimiento/repositories/seguimiento_repository_impl.dart';
+import 'package:skala/data/sync/pending_attachment_repository_impl.dart';
 import 'package:skala/data/sync/pending_sync_local_datasource.dart';
 import 'package:skala/data/sync/pending_sync_repository_impl.dart';
 import 'package:skala/domain/repositories/pending_sync_repository.dart';
@@ -42,6 +44,11 @@ final _pendingSyncLocal = PendingSyncLocalDatasource(appDatabase);
 final PendingSyncRepository pendingSyncRepository = PendingSyncRepositoryImpl(
   _pendingSyncLocal,
   offlineModeStore,
+);
+
+// Fix: fotos de la cola en archivo (error 3); compartido por envío y flush.
+final pendingAttachmentFiles = PendingAttachmentFiles(
+  PendingAttachmentRepositoryImpl(),
 );
 
 FlushPendingSync createFlushPendingSync({
@@ -99,6 +106,7 @@ FlushPendingSync createFlushPendingSync({
     ),
     seguimiento: seguimiento,
     noconformidad: noconformidad,
+    attachmentFiles: pendingAttachmentFiles,
     notifyDriverSigned: createNotifyDriverSignedUseCase(),
     noconformidadChanges: noconformidadesChangeSignal,
   );

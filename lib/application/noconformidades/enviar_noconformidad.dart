@@ -1,6 +1,7 @@
 import 'dart:convert';
 
 import 'package:skala/application/noconformidades/noconformidades_change_signal.dart';
+import 'package:skala/application/sync/pending_attachment_files.dart';
 import 'package:skala/core/error/app_exception.dart';
 import 'package:skala/core/logging/app_logger.dart';
 import 'package:skala/core/media/seguimiento_image_compressor.dart';
@@ -17,15 +18,19 @@ class EnviarNoconformidadUseCase {
     this._repository, {
     PendingSyncRepository? pending,
     NoconformidadesChangeSignal? changes,
+    PendingAttachmentFiles? attachmentFiles,
     AppLogger? logger,
   }) : _pending = pending,
        _changes = changes,
+       _attachmentFiles = attachmentFiles,
        _logger = logger ?? AppLogger.instance;
 
   static const _tag = 'Noconformidad';
   final NoconformidadRepository _repository;
   final PendingSyncRepository? _pending;
   final NoconformidadesChangeSignal? _changes;
+  // Fix: fotos de la cola en archivo (error 3); null = formato en línea.
+  final PendingAttachmentFiles? _attachmentFiles;
   final AppLogger _logger;
 
   // Fix: al terminar (enviada, encolada o rechazada) avisa a las listas.
@@ -51,7 +56,7 @@ class EnviarNoconformidadUseCase {
       final pending = _pending;
       if (pending != null && (e is NetworkException || e is AuthException)) {
         _logger.warning('No conformidad no enviada; cola local: $e', tag: _tag);
-        await pending.enqueue(_pendingEntry(registrada, attachments));
+        await pending.enqueue(await _pendingEntry(registrada, attachments));
         return registrada;
       }
       // Fix: rechazo del backend (422, etc.) → se quita de local para que el
@@ -62,12 +67,14 @@ class EnviarNoconformidadUseCase {
     return registrada;
   }
 
-  PendingSyncEntry _pendingEntry(
+  Future<PendingSyncEntry> _pendingEntry(
     Noconformidad item,
     List<SeguimientoAttachment> attachments,
-  ) {
+  ) async {
+    final id = 'noconformidad_${item.op}';
+    final files = _attachmentFiles;
     return PendingSyncEntry(
-      id: 'noconformidad_${item.op}',
+      id: id,
       type: PendingSyncEntry.typeNoconformidad,
       payload: {
         'op': item.op,
@@ -76,13 +83,10 @@ class EnviarNoconformidadUseCase {
         'pieces': item.pieces,
         'descripcion': item.observacion,
         'fechaIso': item.registeredAt!.toIso8601String(),
-        'attachments': [
-          for (final attachment in attachments)
-            {
-              'fileName': attachment.fileName,
-              'base64Content': attachment.base64Content,
-            },
-        ],
+        // Fix: en la cola solo va la clave del archivo, no el base64.
+        'attachments': files != null
+            ? await files.persist(id, attachments)
+            : PendingAttachmentFiles.inline(attachments),
       },
       createdAtIso: DateTime.now().toIso8601String(),
     );

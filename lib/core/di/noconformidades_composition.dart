@@ -62,6 +62,7 @@ NoconformidadesController createNoconformidadesController({
     ncRepository,
     pending: pendingSyncRepository,
     changes: noconformidadesChangeSignal,
+    attachmentFiles: pendingAttachmentFiles,
   );
 
   return NoconformidadesController(
@@ -116,6 +117,7 @@ EnviarNoconformidadRecepcionUseCase createEnviarNoconformidadRecepcion() {
       repository,
       pending: pendingSyncRepository,
       changes: noconformidadesChangeSignal,
+      attachmentFiles: pendingAttachmentFiles,
     ),
   );
 }

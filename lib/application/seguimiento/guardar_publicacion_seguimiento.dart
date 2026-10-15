@@ -1,5 +1,6 @@
 import 'dart:convert';
 
+import 'package:skala/application/sync/pending_attachment_files.dart';
 import 'package:skala/application/seguimiento/seguimiento_attachment_name.dart';
 import 'package:skala/core/error/app_exception.dart';
 import 'package:skala/core/logging/app_logger.dart';
@@ -13,12 +14,16 @@ class GuardarPublicacionSeguimientoUseCase {
   GuardarPublicacionSeguimientoUseCase(
     this._repository, {
     PendingSyncRepository? pending,
+    PendingAttachmentFiles? attachmentFiles,
     AppLogger? logger,
   }) : _pending = pending,
+       _attachmentFiles = attachmentFiles,
        _logger = logger ?? AppLogger.instance;
 
   final SeguimientoRepository _repository;
   final PendingSyncRepository? _pending;
+  // Fix: fotos de la cola en archivo (error 3); null = formato en línea.
+  final PendingAttachmentFiles? _attachmentFiles;
   final AppLogger _logger;
 
   static const String defaultPhotoDescription = 'Registro fotográfico';
@@ -49,9 +54,11 @@ class GuardarPublicacionSeguimientoUseCase {
         'Publicación no enviada; cola local: $e',
         tag: 'Seguimiento',
       );
+      final entryId = 'seguimiento_${guardada.id}';
+      final files = _attachmentFiles;
       await pending.enqueue(
         PendingSyncEntry(
-          id: 'seguimiento_${guardada.id}',
+          id: entryId,
           type: PendingSyncEntry.typeSeguimiento,
           payload: {
             'id': guardada.id,
@@ -61,13 +68,10 @@ class GuardarPublicacionSeguimientoUseCase {
             // Fix: codigo_obra y adjuntos con nombre para el flush (paso 5).
             'projectCode': guardada.projectCode,
             'remisionCode': guardada.remisionCode,
-            'attachments': [
-              for (final attachment in attachments)
-                {
-                  'fileName': attachment.fileName,
-                  'base64Content': attachment.base64Content,
-                },
-            ],
+            // Fix: en la cola solo va la clave del archivo, no el base64.
+            'attachments': files != null
+                ? await files.persist(entryId, attachments)
+                : PendingAttachmentFiles.inline(attachments),
           },
           createdAtIso: DateTime.now().toIso8601String(),
         ),

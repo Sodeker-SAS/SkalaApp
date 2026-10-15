@@ -33,6 +33,8 @@ SeguimientoController createSeguimientoController({
   );
   final guardarPublicacion = GuardarPublicacionSeguimientoUseCase(
     seguimientoRepository,
+    // Fix: fotos de la cola en archivo (error 3).
+    attachmentFiles: pendingAttachmentFiles,
   );
   return SeguimientoController(
     cargarRemisiones: cargarRemisiones,
