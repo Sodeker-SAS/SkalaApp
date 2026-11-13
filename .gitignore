@@ -48,4 +48,7 @@ app.*.map.json
 .cursor
 .claude
 tool
-docs
+docs/revision-sync
+docs/pruebas
+docs/App Store
+SkalaKey.jks
