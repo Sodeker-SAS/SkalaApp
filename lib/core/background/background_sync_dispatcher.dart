@@ -21,7 +21,7 @@ void backgroundSyncCallbackDispatcher() {
         'Background sync: $flushed pendiente(s) enviados',
         tag: 'BackgroundSync',
       );
-      return Future.value(true);
+      return await Future.value(true);
     } catch (e, st) {
       AppLogger.instance.warning(
         'Background sync falló: $e',
