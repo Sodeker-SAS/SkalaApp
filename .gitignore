@@ -46,3 +46,9 @@ app.*.map.json
 
 .env
 .cursor
+.claude
+tool
+docs/revision-sync
+docs/pruebas
+docs/App Store
+SkalaKey.jks

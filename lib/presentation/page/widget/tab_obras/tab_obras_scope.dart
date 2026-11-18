@@ -1,0 +1,42 @@
+import 'package:flutter/material.dart';
+import 'package:skala/core/di/app_composition.dart';
+import 'package:skala/domain/entities/obra.dart';
+import 'package:skala/presentation/controller/lista_remision_controller.dart';
+import 'package:skala/presentation/controller/piezas_obra_controller.dart';
+import 'package:skala/presentation/page/widget/tab_obras/tab_obras_page.dart';
+
+class TabObrasScope extends StatefulWidget {
+  const TabObrasScope({super.key, required this.obra});
+
+  final Obra obra;
+
+  @override
+  State<TabObrasScope> createState() => _TabObrasScopeState();
+}
+
+class _TabObrasScopeState extends State<TabObrasScope> {
+  // Fix: un solo controller de Recibir para que el badge del tab use el mismo
+  // dato (en tránsito) que ve TabFaltatantes, sin cargar dos veces.
+  late final ListadoRemisionController _controller =
+      createListadoRemisionController();
+
+  // Fix: Instalar lista piezas de la obra (GET /api/v1/piezas?codigo_obra=).
+  late final PiezasObraController _instalarController =
+      createPiezasObraController();
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    _instalarController.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return TabObrasPage(
+      obra: widget.obra,
+      controller: _controller,
+      instalarController: _instalarController,
+    );
+  }
+}
