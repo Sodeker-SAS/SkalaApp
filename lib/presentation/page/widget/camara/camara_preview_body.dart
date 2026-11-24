@@ -1,5 +1,5 @@
 import 'package:camera/camera.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 // Refactor: auditoría 2026-09-28 (P3-11) — estado de la cámara (cargando,
 // error o preview) fuera de camera_page.dart.

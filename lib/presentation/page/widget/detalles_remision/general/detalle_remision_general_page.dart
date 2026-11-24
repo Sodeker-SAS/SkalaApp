@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:skala/domain/entities/detalles_remision/detalles_remision_general.dart';
 import 'package:skala/domain/entities/estado_remision.dart';
 import 'package:skala/domain/entities/firma_digital.dart';

@@ -1,6 +1,6 @@
 import 'dart:async';
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:skala/core/di/app_composition.dart';
 import 'package:skala/domain/entities/etiqueta.dart';
 import 'package:skala/domain/entities/pieza_obra.dart';

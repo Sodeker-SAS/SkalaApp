@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:skala/presentation/widgets/app_alert_dialog_estados.dart';
 import 'package:skala/presentation/widgets/app_alert_dialog_mensajes.dart';
 import 'package:skala/presentation/widgets/app_alert_dialog_styles.dart';

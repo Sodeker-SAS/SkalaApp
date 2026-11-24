@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Configuración de una tarjeta del menú principal (textos, colores, icono, acción).
 class MenuHeroItem {

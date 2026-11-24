@@ -1,6 +1,6 @@
 import 'dart:async';
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:skala/presentation/theme/app_color.dart';
 
 // Fix: extraído de fecha_qx_picker (archivo ≤300 líneas + State con widget).

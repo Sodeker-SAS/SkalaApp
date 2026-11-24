@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 // Refactor: radio de borde estándar centralizado; un solo lugar para ajustar esquinas de la UI.
 final class AppBorderRadius {

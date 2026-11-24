@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:skala/presentation/widgets/seguimiento_imagen.dart';
 import 'package:flutter/services.dart';
 import 'package:skala/presentation/widgets/status_overlay_visibility.dart';

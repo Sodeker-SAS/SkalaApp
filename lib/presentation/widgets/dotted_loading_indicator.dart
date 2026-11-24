@@ -1,6 +1,6 @@
 import 'dart:math' as math;
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:skala/presentation/theme/app_color.dart';
 
 // Fix: indicador de carga de las alertas (círculo de puntos que gira, en el

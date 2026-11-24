@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:skala/presentation/controller/instalar_controller.dart';
 import 'package:skala/presentation/page/widget/instalar/instalar_progreso_paso_tile_page.dart';
 import 'package:skala/presentation/theme/app_color.dart';

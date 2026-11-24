@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:go_router/go_router.dart';
 import 'package:skala/core/error/error_mapper.dart';
 import 'package:skala/presentation/widgets/app_alert_dialog.dart';
