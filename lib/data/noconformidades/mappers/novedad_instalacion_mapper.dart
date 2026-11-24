@@ -1,3 +1,5 @@
+import 'dart:convert';
+
 import 'package:skala/domain/entities/noconformidad/novedad_instalacion.dart';
 import 'package:skala/domain/entities/seguimiento/seguimiento_adjunto.dart';
 
@@ -14,6 +16,7 @@ abstract final class NovedadInstalacionMapper {
       attachmentsCount: _asInt(json['cantidad_adjuntos']),
       // Fix: viene con zona horaria (-05:00); se muestra en hora local.
       date: DateTime.tryParse(_asString(json['fecha']))?.toLocal(),
+      remisions: _asStringList(json['remisiones']),
     );
   }
 
@@ -27,6 +30,8 @@ abstract final class NovedadInstalacionMapper {
     'nombre_usuario_crea': item.createdByName,
     'cantidad_adjuntos': item.attachmentsCount,
     'fecha': item.date?.toIso8601String(),
+    // Fix: SQLite no guarda listas; se guarda como JSON y fromJson lo lee.
+    'remisiones': jsonEncode(item.remisions),
   };
 
   // Fix: se usa la url (no el base64 `contenido`) para no cargar el payload.
@@ -40,6 +45,20 @@ abstract final class NovedadInstalacionMapper {
 
   static String _asString(Object? value) =>
       value == null ? '' : value.toString().trim();
+
+  // Fix: `remisiones` llega como lista del API o como JSON desde SQLite.
+  static List<String> _asStringList(Object? value) {
+    var raw = value;
+    if (raw is String) {
+      try {
+        raw = jsonDecode(raw);
+      } on FormatException {
+        return const [];
+      }
+    }
+    if (raw is! List) return const [];
+    return raw.map(_asString).where((e) => e.isNotEmpty).toList();
+  }
 
   static int _asInt(Object? value) {
     if (value is int) return value;

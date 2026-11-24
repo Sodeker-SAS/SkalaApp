@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:go_router/go_router.dart';
 import 'package:skala/core/di/app_composition.dart';
 import 'package:skala/domain/entities/listado_estructuras.dart';
@@ -164,8 +164,17 @@ List<RouteBase> buildAppRoutes() => [
     path: '/tab_list_obras',
     builder: (context, state) {
       final obra = state.extra as Obra;
+      // Fix: ?tab=instalar abre en Instalar (navegación reconstruida tras
+      // escanear); sin parámetro sigue abriendo en Recibir.
+      final initialIndex = state.uri.queryParameters['tab'] == 'instalar'
+          ? 1
+          : 0;
       // Fix: Recibir, Instalar, Seguimientos y No Conformidades.
-      return DefaultTabController(length: 4, child: TabObrasScope(obra: obra));
+      return DefaultTabController(
+        length: 4,
+        initialIndex: initialIndex,
+        child: TabObrasScope(obra: obra),
+      );
     },
   ),
   GoRoute(

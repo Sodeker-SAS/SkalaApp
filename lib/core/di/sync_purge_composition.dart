@@ -5,6 +5,7 @@ import 'package:skala/core/auth/auth_session_store.dart';
 import 'package:skala/core/auth/ensure_remote_session.dart';
 import 'package:skala/core/di/core_singletons_composition.dart';
 import 'package:skala/core/di/network_composition.dart';
+import 'package:skala/core/network/authorized_request.dart';
 import 'package:skala/data/firma/datasources/firma_local_datasource.dart';
 import 'package:skala/data/firma/datasources/firma_remote_datasource.dart';
 import 'package:skala/data/firma/datasources/firma_sync_local_datasource.dart';
@@ -21,8 +22,7 @@ PurgarFirmasCompletadasUseCase createPurgarFirmasCompletadasWired({
   final repository = FirmaRepositoryImpl(
     FirmaLocalDatasource(),
     FirmaRemoteDatasource(
-      sessionStore: sessionStore,
-      ensureRemoteSession: ensureSession,
+      authorized: AuthorizedRequest(sessionStore, ensureSession),
     ),
     syncLocal: FirmaSyncLocalDatasource(appDatabase),
   );
@@ -35,8 +35,7 @@ PurgarRecepcionesCompletadasUseCase createPurgarRecepcionesCompletadasWired({
 }) {
   final repository = RecepcionRemisionRepositoryImpl(
     RecepcionRemoteDatasource(
-      sessionStore: sessionStore,
-      ensureRemoteSession: ensureSession,
+      authorized: AuthorizedRequest(sessionStore, ensureSession),
     ),
     local: recepcionLocalDatasource,
     network: networkStatus,
@@ -48,10 +47,14 @@ PurgarRecepcionesCompletadasUseCase createPurgarRecepcionesCompletadasWired({
 PurgarPublicacionesCompletadasUseCase
 createPurgarPublicacionesSeguimientoWired({
   required AuthSessionStore sessionStore,
+  required EnsureRemoteSession ensureSession,
 }) {
+  // Fix: el envío de seguimientos también renueva el token (AuthorizedRequest).
   final repository = SeguimientoRepositoryImpl(
     seguimientoLocalDatasource,
-    SeguimientoRemoteDatasource(sessionStore: sessionStore),
+    SeguimientoRemoteDatasource(
+      authorized: AuthorizedRequest(sessionStore, ensureSession),
+    ),
   );
   return PurgarPublicacionesCompletadasUseCase(
     repository,

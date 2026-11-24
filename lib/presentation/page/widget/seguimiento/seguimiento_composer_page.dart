@@ -1,6 +1,6 @@
 import 'dart:io';
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:skala/presentation/utils/build_context_extension.dart';
 import 'package:skala/presentation/controller/seguimiento_controller.dart';
 import 'package:skala/presentation/page/seguimiento_imagen_viewer_page.dart';
@@ -8,6 +8,7 @@ import 'package:skala/presentation/theme/app_border_radius.dart';
 import 'package:skala/presentation/theme/app_color.dart';
 import 'package:skala/presentation/theme/app_text_style.dart';
 import 'package:skala/presentation/widgets/adjuntar_seguimiento_sheet.dart';
+import 'package:skala/presentation/widgets/send_error_alert.dart';
 
 // Fix: composer extraído de seguimiento_page; mostrarOpcionRemisiones viene
 // del padre (StatelessWidget no tiene `widget.showHeader`).
@@ -150,10 +151,15 @@ class SeguimientoComposerPage extends StatelessWidget {
                 IconButton(
                   onPressed: controller.publicando
                       ? null
-                      : () {
+                      : () async {
                           // Fix: ocultar el teclado al enviar el seguimiento.
                           FocusManager.instance.primaryFocus?.unfocus();
-                          controller.publicarSeguimiento();
+                          await controller.publicarSeguimiento();
+                          // Fix: antes un rechazo del backend no se mostraba.
+                          final error = controller.publishErrorMessage;
+                          if (error != null && context.mounted) {
+                            await SendErrorAlert.show(context, message: error);
+                          }
                         },
                   icon: Icon(Icons.send, color: AppColors.secondary),
                   tooltip: 'Enviar',

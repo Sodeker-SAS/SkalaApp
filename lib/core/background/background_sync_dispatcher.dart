@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:skala/core/config/app_env.dart';
 import 'package:skala/core/di/auth_composition.dart';
 import 'package:skala/core/di/sync_composition.dart';
@@ -21,7 +21,7 @@ void backgroundSyncCallbackDispatcher() {
         'Background sync: $flushed pendiente(s) enviados',
         tag: 'BackgroundSync',
       );
-      return Future.value(true);
+      return await Future.value(true);
     } catch (e, st) {
       AppLogger.instance.warning(
         'Background sync falló: $e',

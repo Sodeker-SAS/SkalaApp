@@ -16,6 +16,7 @@ class PiezaObra {
     required this.installationPercentage,
     required this.installationStatus,
     required this.installedAt,
+    this.installationSteps = const [],
   });
 
   final String productionOrder;
@@ -35,6 +36,9 @@ class PiezaObra {
   final double installationPercentage;
   final int installationStatus;
   final DateTime? installedAt;
+  // Fix: proceso_instalacion del API (códigos de pasos ya subidos, ej.
+  // ["anclaje", "sellos"]); recupera los pasos si se borran los datos locales.
+  final List<String> installationSteps;
 
   // Fix: una OP puede repetirse (pieza 1/8, 2/8...); RECIBIDO se guarda por
   // OP + pieza para que no se pisen entre sí.

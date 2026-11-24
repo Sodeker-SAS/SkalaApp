@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:skala/domain/entities/nivel_progreso_instalacion.dart';
 import 'package:skala/domain/services/porcentaje_instalacion_reglas.dart';
 import 'package:skala/presentation/theme/app_color.dart';

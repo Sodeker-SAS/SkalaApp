@@ -1,17 +1,18 @@
 import 'dart:async';
 
-import 'package:flutter/material.dart';
-import 'package:go_router/go_router.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:skala/core/di/app_composition.dart';
 import 'package:skala/domain/entities/etiqueta.dart';
 import 'package:skala/domain/entities/pieza_obra.dart';
 import 'package:skala/presentation/controller/scaner_controller.dart';
 import 'package:skala/presentation/page/widget/recibir_etiqueta/recibir_etiqueta_page.dart';
+import 'package:skala/presentation/page/widget/scaner/scaner_alertas.dart';
 import 'package:skala/presentation/page/widget/scaner/scaner_scaffold.dart';
 import 'package:skala/presentation/utils/accion_escaneo.dart';
 import 'package:skala/presentation/utils/etiqueta_estructura_mapper.dart';
+import 'package:skala/presentation/utils/open_from_scan.dart';
+import 'package:skala/presentation/utils/remision_back_stack.dart';
 import 'package:skala/presentation/utils/remision_from_etiqueta.dart';
-import 'package:skala/presentation/widgets/app_alert_dialog.dart';
 import 'package:skala/presentation/widgets/opciones_escaneo_sheet.dart';
 import 'package:flutter/services.dart';
 
@@ -116,6 +117,7 @@ class _ScanerPageState extends State<ScanerPage> {
         etiqueta: etiqueta,
         piece: _controller.piezaEncontrada,
         pieceError: _controller.pieceErrorMessage,
+        receivedLocally: _controller.piezaRecibidaLocal,
       );
       _controller.clearResultado();
       _controller.resetProcessing();
@@ -153,14 +155,8 @@ class _ScanerPageState extends State<ScanerPage> {
 
   void _navegarSegunAccion(bool recibir, _ScanResult scan) {
     final etiqueta = scan.etiqueta;
-    if (!recibir) {
-      context.pushReplacement(
-        '/instalar',
-        extra: estructuraDesdeEtiqueta(etiqueta),
-      );
-      return;
-    }
-    // Fix: Recibir necesita la pieza de /api/v1/piezas (solo en línea).
+    // Fix: Recibir e Instalar necesitan la pieza de /api/v1/piezas (solo en
+    // línea): instalar valida estado_recibe_obra; sin pieza no se sigue.
     final piece = scan.piece;
     if (piece == null) {
       ScaffoldMessenger.of(context).showSnackBar(
@@ -173,32 +169,77 @@ class _ScanerPageState extends State<ScanerPage> {
       _controller.scannerController.start();
       return;
     }
-    // Fix: "ya recibida" según estado_recibe_obra (antes cantidad_recibida).
-    if (piece.isReceivedAtSite) {
-      unawaited(_avisarYaRecibida(etiqueta, piece));
+    if (!recibir) {
+      // Fix: solo se instala con estado_recibe_obra == 1.
+      if (!piece.isReceivedAtSite) {
+        unawaited(_avisarNoRecibida(piece));
+        return;
+      }
+      // Fix: atrás → Obra (pestaña Instalar) → Obras → Menú.
+      unawaited(
+        openFromScan(
+          context,
+          piece: piece,
+          tab: ObraTab.instalar,
+          location: '/instalar',
+          extra: estructuraDesdeEtiqueta(etiqueta, piece: piece),
+        ),
+      );
       return;
     }
-    context.pushReplacement(
-      '/recibir_etiqueta',
-      extra: RecibirEtiquetaRouteArgs(etiqueta: etiqueta, piece: piece),
+    // Fix: "ya recibida" según estado_recibe_obra (antes cantidad_recibida).
+    // Fix: también si el recibido ya está guardado en local (pendiente de firma).
+    if (piece.isReceivedAtSite || scan.receivedLocally) {
+      unawaited(
+        _avisarYaRecibida(
+          etiqueta,
+          piece,
+          pendingSignature: !piece.isReceivedAtSite,
+        ),
+      );
+      return;
+    }
+    // Fix: atrás → Obra (pestaña Recibir) → Obras → Menú.
+    unawaited(
+      openFromScan(
+        context,
+        piece: piece,
+        tab: ObraTab.recibir,
+        location: '/recibir_etiqueta',
+        extra: RecibirEtiquetaRouteArgs(etiqueta: etiqueta, piece: piece),
+      ),
     );
   }
 
   // Fix: pieza ya recibida en obra → avisar y abrir el detalle de su remisión.
-  Future<void> _avisarYaRecibida(Etiqueta etiqueta, PiezaObra piece) async {
-    await AppAlertDialog.showMensaje(
-      context: context,
-      titulo: 'Pieza ya recibida',
-      mensaje:
-          'La pieza ${piece.piece}/${piece.totalPieces} de la OP '
-          '${piece.productionOrder} ya fue recibida en obra.',
-      botonTexto: 'OK',
+  Future<void> _avisarYaRecibida(
+    Etiqueta etiqueta,
+    PiezaObra piece, {
+    bool pendingSignature = false,
+  }) async {
+    await ScanerAlertas.yaRecibida(
+      context,
+      piece,
+      pendingSignature: pendingSignature,
     );
     if (!mounted) return;
-    context.pushReplacement(
-      '/info_estructura',
-      extra: remisionFromEtiqueta(etiqueta),
+    // Fix: atrás → Obra (pestaña Recibir) → Obras → Menú.
+    unawaited(
+      openFromScan(
+        context,
+        piece: piece,
+        tab: ObraTab.recibir,
+        location: '/info_estructura',
+        extra: remisionFromEtiqueta(etiqueta),
+      ),
     );
+  }
+
+  // Fix: pieza sin recibir → avisar y volver a escanear (no abre instalar).
+  Future<void> _avisarNoRecibida(PiezaObra piece) async {
+    await ScanerAlertas.noRecibida(context, piece);
+    if (!mounted) return;
+    _controller.scannerController.start();
   }
 
   @override
@@ -214,9 +255,15 @@ class _ScanerPageState extends State<ScanerPage> {
 // Fix: etiqueta + pieza consultada al escanear (la pieza puede faltar si no
 // hubo conexión o no está en la remisión; solo bloquea "Recibir").
 class _ScanResult {
-  const _ScanResult({required this.etiqueta, this.piece, this.pieceError});
+  const _ScanResult({
+    required this.etiqueta,
+    this.piece,
+    this.pieceError,
+    this.receivedLocally = false,
+  });
 
   final Etiqueta etiqueta;
   final PiezaObra? piece;
   final String? pieceError;
+  final bool receivedLocally;
 }

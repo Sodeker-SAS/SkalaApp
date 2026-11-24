@@ -188,6 +188,30 @@ class AppDatabase {
         tag: 'AppDatabase',
       );
     }
+    // Fix: v13 agrega pasos_guardados a instalaciones (pasos que ya no se
+    // pueden revertir); filas previas quedan NULL = todo lo completado se guardó.
+    if (oldVersion < 13 && oldVersion >= 11) {
+      await db.execute(
+        'ALTER TABLE ${AppDatabaseUserSchema.tableInstalaciones} '
+        'ADD COLUMN pasos_guardados TEXT',
+      );
+      _logger.info(
+        'instalaciones con columna pasos_guardados (v$oldVersion → v$newVersion)',
+        tag: 'AppDatabase',
+      );
+    }
+    // Fix: v14 la cache de NC pasa de OP a remisión (query_key) y agrega
+    // remisiones; es solo cache del backend, se recrea y se llena al consultar.
+    if (oldVersion < 14 && oldVersion >= 11) {
+      await db.execute(
+        'DROP TABLE IF EXISTS ${AppDatabaseUserSchema.tableNovedadesInstalacion}',
+      );
+      await db.execute(AppDatabaseUserSchema.createNovedadesInstalacion);
+      _logger.info(
+        'novedades_instalacion recreada por remisión (v$oldVersion → v$newVersion)',
+        tag: 'AppDatabase',
+      );
+    }
     _logger.info(
       'Upgrade SQLite $oldVersion → $newVersion',
       tag: 'AppDatabase',

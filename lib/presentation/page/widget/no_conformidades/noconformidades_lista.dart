@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:skala/presentation/utils/build_context_extension.dart';
 import 'package:skala/presentation/controller/noconformidades_controller.dart';
 import 'package:skala/presentation/controller/novedades_instalacion_controller.dart';

@@ -1,25 +1,25 @@
 import 'dart:convert';
 
-import 'package:skala/core/auth/auth_session_store.dart';
 import 'package:skala/core/error/app_exception.dart';
 import 'package:skala/core/network/api_client.dart';
+import 'package:skala/core/network/authorized_request.dart';
 import 'package:skala/data/auth/etiqueta/mappers/etiqueta_mapper.dart';
 import 'package:skala/domain/entities/etiqueta.dart';
 
 /// Fix: GET /api/v1/etiqueta/{codigo} para el escáner de piezas.
 class EtiquetaRemoteDatasource {
   EtiquetaRemoteDatasource({
-    required AuthSessionStore sessionStore,
+    required AuthorizedRequest authorized,
     ApiClient? apiClient,
-  }) : _sessionStore = sessionStore,
+  }) : _authorized = authorized,
        _apiClient = apiClient ?? ApiClient();
 
-  final AuthSessionStore _sessionStore;
+  // Fix: cada petición renueva el token si venció y reintenta una vez ante
+  // 401 (AuthorizedRequest); antes iba con el token tal cual estuviera.
+  final AuthorizedRequest _authorized;
   final ApiClient _apiClient;
 
   Future<Etiqueta> fetchByCode(String code) async {
-    final token = ApiClient.requireToken(_sessionStore);
-
     final codigo = code.trim();
     if (codigo.isEmpty) {
       throw const ValidationException('Código de etiqueta vacío');
@@ -28,33 +28,35 @@ class EtiquetaRemoteDatasource {
     final encoded = Uri.encodeComponent(codigo);
     final uri = _apiClient.resolve('/api/v1/etiqueta/$encoded');
 
-    return _apiClient.send(
-      request: () => _apiClient.get(uri, token: token),
-      logTag: 'Etiqueta',
-      logMessage: 'Error de red consultando etiqueta',
-      onResponse: (response) {
-        ApiClient.ensureAuthorized(response);
-        if (response.statusCode == 404) {
-          throw const ValidationException('Etiqueta no encontrada');
-        }
-        if (response.statusCode < 200 || response.statusCode >= 300) {
-          throw NetworkException(
-            'No se pudo consultar la etiqueta (${response.statusCode})',
-          );
-        }
+    return _authorized.run(
+      (token) => _apiClient.send(
+        request: () => _apiClient.get(uri, token: token),
+        logTag: 'Etiqueta',
+        logMessage: 'Error de red consultando etiqueta',
+        onResponse: (response) {
+          ApiClient.ensureAuthorized(response);
+          if (response.statusCode == 404) {
+            throw const ValidationException('Etiqueta no encontrada');
+          }
+          if (response.statusCode < 200 || response.statusCode >= 300) {
+            throw NetworkException(
+              'No se pudo consultar la etiqueta (${response.statusCode})',
+            );
+          }
 
-        final decoded = jsonDecode(response.body);
-        if (decoded is! Map<String, dynamic>) {
-          throw const NetworkException('Respuesta de etiqueta inválida');
-        }
+          final decoded = jsonDecode(response.body);
+          if (decoded is! Map<String, dynamic>) {
+            throw const NetworkException('Respuesta de etiqueta inválida');
+          }
 
-        final data = decoded['data'];
-        if (data is! Map) {
-          throw const NetworkException('Respuesta de etiqueta sin data');
-        }
+          final data = decoded['data'];
+          if (data is! Map) {
+            throw const NetworkException('Respuesta de etiqueta sin data');
+          }
 
-        return EtiquetaMapper.fromData(Map<String, dynamic>.from(data));
-      },
+          return EtiquetaMapper.fromData(Map<String, dynamic>.from(data));
+        },
+      ),
     );
   }
 
@@ -63,8 +65,6 @@ class EtiquetaRemoteDatasource {
     required String codigo,
     required double porcentaje,
   }) async {
-    final token = ApiClient.requireToken(_sessionStore);
-
     final code = codigo.trim();
     if (code.isEmpty) {
       throw const ValidationException('Código de etiqueta vacío');
@@ -75,28 +75,30 @@ class EtiquetaRemoteDatasource {
       '/api/v1/etiqueta/$encoded/porcentaje-instalacion',
     );
 
-    await _apiClient.send(
-      request: () => _apiClient.post(
-        uri,
-        token: token,
-        body: {'porcentaje_instalacion': porcentaje},
+    await _authorized.run(
+      (token) => _apiClient.send(
+        request: () => _apiClient.post(
+          uri,
+          token: token,
+          body: {'porcentaje_instalacion': porcentaje},
+        ),
+        logTag: 'Etiqueta',
+        logMessage: 'Error de red enviando porcentaje de instalación',
+        onResponse: (response) {
+          ApiClient.ensureAuthorized(response);
+          if (response.statusCode == 404) {
+            throw const ValidationException('Etiqueta no encontrada');
+          }
+          if (response.statusCode == 422) {
+            throw ValidationException(_mensajeValidacion(response.body));
+          }
+          if (response.statusCode < 200 || response.statusCode >= 300) {
+            throw NetworkException(
+              'No se pudo enviar el porcentaje (${response.statusCode})',
+            );
+          }
+        },
       ),
-      logTag: 'Etiqueta',
-      logMessage: 'Error de red enviando porcentaje de instalación',
-      onResponse: (response) {
-        ApiClient.ensureAuthorized(response);
-        if (response.statusCode == 404) {
-          throw const ValidationException('Etiqueta no encontrada');
-        }
-        if (response.statusCode == 422) {
-          throw ValidationException(_mensajeValidacion(response.body));
-        }
-        if (response.statusCode < 200 || response.statusCode >= 300) {
-          throw NetworkException(
-            'No se pudo enviar el porcentaje (${response.statusCode})',
-          );
-        }
-      },
     );
   }
 

@@ -71,6 +71,23 @@ class RecibeObraRepositoryImpl implements RecibeObraRepository {
     }
   }
 
+  @override
+  Future<void> guardarRecepcionLocal({
+    required String codigoRemision,
+    required List<RecepcionPieza> piezas,
+  }) async {
+    final local = _local;
+    if (local == null) {
+      throw const StorageException('Almacenamiento local no disponible');
+    }
+    await _saveLocal(local, codigoRemision, piezas, '');
+    _logger.info(
+      'Recepción $codigoRemision guardada solo en local '
+      '(${piezas.length} piezas); se envía con la firma',
+      tag: _tag,
+    );
+  }
+
   // Fix: la tabla local guarda OP + pieza en codigo_producto (clave de
   // RECIBIDO); se combina con lo ya guardado para que recibir una pieza desde
   // el escáner no borre las demás de la remisión.

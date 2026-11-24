@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:skala/domain/entities/pieza_obra.dart';
 import 'package:skala/domain/entities/recepcion_pieza.dart';
 import 'package:skala/presentation/controller/detalles_remision_detalles_controller.dart';
@@ -16,11 +16,14 @@ class DetallesPiezaCard extends StatelessWidget {
     required this.piece,
     required this.detallesController,
     required this.esInstalador,
+    this.locked = false,
   });
 
   final PiezaObra piece;
   final DetallesRemisionDetallesController detallesController;
   final bool esInstalador;
+  // Fix: remisión firmada o en estado 5 → RECIBIDO bloqueado.
+  final bool locked;
 
   static const _columnWidth = 70.0;
   static const _controlHeight = 42.0;
@@ -97,6 +100,7 @@ class DetallesPiezaCard extends StatelessWidget {
                       fontScale: fontScale,
                       detallesController: detallesController,
                       mostrarRecibido: esInstalador,
+                      locked: locked,
                     ),
                     const SizedBox(width: 12),
                   ],

@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:go_router/go_router.dart';
 import 'package:signature/signature.dart';
@@ -9,6 +9,7 @@ import 'package:skala/presentation/controller/firma_controller.dart';
 import 'package:skala/presentation/theme/app_border_radius.dart';
 import 'package:skala/presentation/theme/app_color.dart';
 import 'package:skala/presentation/widgets/app_alert_dialog.dart';
+import 'package:skala/presentation/widgets/send_error_alert.dart';
 
 // Refactor: scope inyecta use case vía DI; la page solo UI y navegación.
 class FirmaScope extends StatefulWidget {
@@ -84,14 +85,10 @@ class _FirmaPageState extends State<FirmaPage> {
     super.dispose();
   }
 
+  // Fix: el error ya no se muestra aquí (SnackBar en cada notify); lo muestra
+  // _onGuardar una sola vez con la alerta de envíos.
   void _onControllerChanged() {
     if (!mounted) return;
-    final error = _controller.errorMessage;
-    if (error != null && !_controller.busy) {
-      ScaffoldMessenger.of(
-        context,
-      ).showSnackBar(SnackBar(content: Text(error)));
-    }
     setState(() {});
   }
 
@@ -133,7 +130,15 @@ class _FirmaPageState extends State<FirmaPage> {
   Future<void> _onGuardar() async {
     final ok = await _controller.guardarFirma();
     if (!mounted) return;
-    if (ok) await _salirFirma(guardado: true);
+    if (ok) {
+      await _salirFirma(guardado: true);
+      return;
+    }
+    // Fix: alerta con el motivo (p. ej. campo obligatorio que exige el backend).
+    final error = _controller.errorMessage;
+    if (error != null) {
+      await SendErrorAlert.show(context, message: error);
+    }
   }
 
   String _tituloPorTipo(TipoFirmaRemision tipo) {

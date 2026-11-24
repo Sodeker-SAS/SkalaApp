@@ -1,9 +1,11 @@
 import 'package:skala/application/sync/flush_pending_sync.dart';
+import 'package:skala/application/sync/pending_attachment_files.dart';
 import 'package:skala/core/auth/auth_session_store.dart';
 import 'package:skala/core/auth/ensure_remote_session.dart';
 import 'package:skala/core/di/core_singletons_composition.dart';
 import 'package:skala/core/di/push_composition.dart';
 import 'package:skala/core/di/noconformidades_signal_composition.dart';
+import 'package:skala/core/network/authorized_request.dart';
 import 'package:skala/core/network/connectivity_monitor.dart';
 import 'package:skala/core/network/network_status.dart';
 import 'package:skala/core/network/offline_mode_store.dart';
@@ -27,6 +29,7 @@ import 'package:skala/data/piezas/repositories/recibe_obra_repository_impl.dart'
 import 'package:skala/data/seguimiento/datasources/seguimiento_local_datasource.dart';
 import 'package:skala/data/seguimiento/datasources/seguimiento_remote_datasource.dart';
 import 'package:skala/data/seguimiento/repositories/seguimiento_repository_impl.dart';
+import 'package:skala/data/sync/pending_attachment_repository_impl.dart';
 import 'package:skala/data/sync/pending_sync_local_datasource.dart';
 import 'package:skala/data/sync/pending_sync_repository_impl.dart';
 import 'package:skala/domain/repositories/pending_sync_repository.dart';
@@ -43,45 +46,42 @@ final PendingSyncRepository pendingSyncRepository = PendingSyncRepositoryImpl(
   offlineModeStore,
 );
 
+// Fix: fotos de la cola en archivo (error 3); compartido por envío y flush.
+final pendingAttachmentFiles = PendingAttachmentFiles(
+  PendingAttachmentRepositoryImpl(),
+);
+
 FlushPendingSync createFlushPendingSync({
   required AuthSessionStore sessionStore,
   required EnsureRemoteSession ensureSession,
 }) {
-  final recepcionRemote = RecepcionRemoteDatasource(
-    sessionStore: sessionStore,
-    ensureRemoteSession: ensureSession,
-  );
+  // Fix: todas las peticiones del flush renuevan el token y reintentan
+  // una vez ante 401 (antes seguimiento y NC iban sin renovar).
+  final authorized = AuthorizedRequest(sessionStore, ensureSession);
+  final recepcionRemote = RecepcionRemoteDatasource(authorized: authorized);
   final recepcion = RecepcionRemisionRepositoryImpl(
     recepcionRemote,
     local: recepcionLocalDatasource,
   );
   // Fix: flush de recibe-obra sin network/pending (no reencolar en el flush).
   final recibeObra = RecibeObraRepositoryImpl(
-    RecibeObraRemoteDatasource(
-      sessionStore: sessionStore,
-      ensureRemoteSession: ensureSession,
-    ),
+    RecibeObraRemoteDatasource(authorized: authorized),
     local: recepcionLocalDatasource,
   );
-  final etiquetaRemote = EtiquetaRemoteDatasource(sessionStore: sessionStore);
+  final etiquetaRemote = EtiquetaRemoteDatasource(authorized: authorized);
   final etiqueta = EtiquetaRepositoryImpl(etiquetaRemote, ensureSession);
-  final firmaRemote = FirmaRemoteDatasource(
-    sessionStore: sessionStore,
-    ensureRemoteSession: ensureSession,
-  );
+  final firmaRemote = FirmaRemoteDatasource(authorized: authorized);
   final firma = FirmaRepositoryImpl(FirmaLocalDatasource(), firmaRemote);
   final instalacion = InstalacionRepositoryImpl(
     InstalacionLocalDatasource(appDatabase),
   );
-  final seguimientoRemote = SeguimientoRemoteDatasource(
-    sessionStore: sessionStore,
-  );
+  final seguimientoRemote = SeguimientoRemoteDatasource(authorized: authorized);
   final seguimiento = SeguimientoRepositoryImpl(
     seguimientoLocalDatasource,
     seguimientoRemote,
   );
   final noconformidadEtiquetaRemote = EtiquetaRemoteDatasource(
-    sessionStore: sessionStore,
+    authorized: authorized,
   );
   final noconformidadEtiquetaRepository = EtiquetaRepositoryImpl(
     noconformidadEtiquetaRemote,
@@ -90,7 +90,7 @@ FlushPendingSync createFlushPendingSync({
   final noconformidad = NoconformidadRepositoryImpl(
     noconformidadEtiquetaRepository,
     NoconformidadLocalDatasource(appDatabase),
-    NoconformidadRemoteDatasource(sessionStore: sessionStore),
+    NoconformidadRemoteDatasource(authorized: authorized),
   );
   return FlushPendingSync(
     pending: pendingSyncRepository,
@@ -101,14 +101,12 @@ FlushPendingSync createFlushPendingSync({
     instalacion: instalacion,
     // Fix: % por pieza encolado → endpoint /orden-produccion/{op}/pieza/{n}.
     instalacionPieza: InstalacionPiezaRepositoryImpl(
-      InstalacionPiezaRemoteDatasource(
-        sessionStore: sessionStore,
-        ensureRemoteSession: ensureSession,
-      ),
+      InstalacionPiezaRemoteDatasource(authorized: authorized),
       ensureSession,
     ),
     seguimiento: seguimiento,
     noconformidad: noconformidad,
+    attachmentFiles: pendingAttachmentFiles,
     notifyDriverSigned: createNotifyDriverSignedUseCase(),
     noconformidadChanges: noconformidadesChangeSignal,
   );

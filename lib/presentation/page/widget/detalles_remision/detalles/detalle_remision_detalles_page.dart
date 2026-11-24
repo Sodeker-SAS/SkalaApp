@@ -1,6 +1,7 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:go_router/go_router.dart';
 import 'package:skala/domain/entities/pieza_obra.dart';
+import 'package:skala/domain/services/firma_remision_reglas.dart';
 import 'package:skala/domain/entities/tipo_firma_remision.dart';
 import 'package:skala/presentation/controller/detalles_remision_detalles_controller.dart';
 import 'package:skala/presentation/controller/detalles_remision_controller.dart';
@@ -11,6 +12,7 @@ import 'package:skala/presentation/page/widget/detalles_remision/detalles/detall
 import 'package:skala/presentation/page/widget/detalles_remision/detalles/detalles_observaciones_page.dart';
 import 'package:skala/presentation/page/widget/detalles_remision/detalles/detalles_pieza_card.dart';
 import 'package:skala/presentation/theme/app_color.dart';
+import 'package:skala/presentation/widgets/send_error_alert.dart';
 
 // Fix: banderas temporales para esconder UI de Detalles a pedido; cambiar a
 // true para restaurarlas.
@@ -24,6 +26,7 @@ class DetalleRemisionDetallesPage extends StatelessWidget {
     required this.piezasController,
     required this.codigoRemision,
     required this.esInstalador,
+    required this.estadoRemision,
   });
 
   final InfoEstucturaController controller;
@@ -34,6 +37,14 @@ class DetalleRemisionDetallesPage extends StatelessWidget {
   final String codigoRemision;
   // Fix: RECIBIDO + botón FIRMAR solo visibles para el rol instalador.
   final bool esInstalador;
+  // Fix: estado actual de la remisión (backend o ruta).
+  final int estadoRemision;
+
+  // Fix: firmada o en estado 5 → campos bloqueados en gris y sin FIRMAR.
+  bool get _recepcionCerrada => FirmaRemisionReglas.recepcionCerrada(
+    tieneRecibido: controller.firmaRecibida != null,
+    estadoRemision: estadoRemision,
+  );
 
   @override
   Widget build(BuildContext context) {
@@ -81,6 +92,7 @@ class DetalleRemisionDetallesPage extends StatelessWidget {
         final mostrarFirma = detallesController.activarFirma(pieces);
         // Fix: instalador solo firma RECIBIDO POR (firma_recibe_obra); nunca transportado.
         TipoFirmaRemision? tipoFirmaBoton() {
+          if (_recepcionCerrada) return null;
           if (esInstalador) {
             return controller.firmaRecibida == null
                 ? TipoFirmaRemision.recibidoPor
@@ -130,9 +142,8 @@ class DetalleRemisionDetallesPage extends StatelessWidget {
           // Fix: también avisa si la recepción quedó guardada pero la NC no.
           final error = detallesController.errorMessage;
           if (error != null) {
-            ScaffoldMessenger.of(
-              context,
-            ).showSnackBar(SnackBar(content: Text(error)));
+            // Fix: alerta (no SnackBar) para que se vea qué campo pidió el backend.
+            await SendErrorAlert.show(context, message: error);
           }
         }
 
@@ -169,7 +180,7 @@ class DetalleRemisionDetallesPage extends StatelessWidget {
   Widget _botonesRecibidoMasivo(List<PiezaObra> allPieces) {
     return DetallesBotonesRecibidoMasivoPage(
       // Fix: con recepción locked no permitir limpia/rellena.
-      enabled: !detallesController.recepcionLocked,
+      enabled: !detallesController.recepcionLocked && !_recepcionCerrada,
       onFillAll: () => detallesController.fillAllRecibido(allPieces),
       onClearAll: () => detallesController.clearAllRecibido(allPieces),
     );
@@ -184,7 +195,7 @@ class DetalleRemisionDetallesPage extends StatelessWidget {
             child: DetallesObservacionesPage(
               detallesController: detallesController,
               pieces: allPieces,
-              isSigned: controller.firmaRecibida != null,
+              isSigned: _recepcionCerrada,
             ),
           )
         : null;
@@ -219,6 +230,7 @@ class DetalleRemisionDetallesPage extends StatelessWidget {
             piece: filteredPieces[index],
             detallesController: detallesController,
             esInstalador: esInstalador,
+            locked: _recepcionCerrada,
           ),
         ),
       ),

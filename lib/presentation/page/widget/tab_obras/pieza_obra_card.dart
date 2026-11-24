@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:go_router/go_router.dart';
 import 'package:skala/domain/entities/listado_estructuras.dart';
 import 'package:skala/domain/entities/pieza_obra.dart';
@@ -30,6 +30,9 @@ class PiezaObraCard extends StatelessWidget {
         // Fix: pieza n/total en el encabezado de /instalar.
         piece: piece.piece,
         totalPieces: piece.totalPieces,
+        // Fix: pasos ya subidos (proceso_instalacion) para /instalar.
+        installationSteps: piece.installationSteps,
+        installationStatus: piece.installationStatus,
       ),
     );
     if (!context.mounted) return;

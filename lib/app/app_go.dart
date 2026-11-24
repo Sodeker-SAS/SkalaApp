@@ -1,7 +1,9 @@
 import 'dart:async';
 
-import 'package:flutter/material.dart';
-import 'package:flutter_localizations/flutter_localizations.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:cupertino_ui/cupertino_ui.dart' show GlobalCupertinoLocalizations;
+import 'package:flutter_localizations/flutter_localizations.dart'
+    show GlobalWidgetsLocalizations;
 import 'package:go_router/go_router.dart';
 import 'package:skala/app/app_routes.dart';
 import 'package:skala/core/di/app_composition.dart';
@@ -13,6 +15,7 @@ import 'package:skala/presentation/theme/app_color.dart';
 import 'package:skala/presentation/theme/fecha_qx_date_picker_theme.dart';
 import 'package:skala/presentation/utils/app_lifecycle_sync_observer.dart';
 import 'package:skala/presentation/utils/open_remision_from_notification.dart';
+import 'package:skala/presentation/utils/visible_route_path.dart';
 import 'package:skala/presentation/widgets/connectivity_status_overlay.dart';
 import 'package:skala/presentation/widgets/sync_banner.dart';
 
@@ -137,9 +140,18 @@ class _MainAppState extends State<MainApp> {
           listenable: router.routerDelegate,
 
           builder: (context, _) {
-            final path = router.routerDelegate.currentConfiguration.uri.path;
+            // Fix: ruta visible (incluye las abiertas con push); antes la
+            // campana seguía activa dentro de la lista.
+            final path = visibleRoutePath(router);
             return ConnectivityStatusOverlay(
-              showNotificationBell: path != '/login',
+              // Fix: sin campana (ni toque) en login y en la propia lista.
+              // Mientras el redirect async no termina la ruta está vacía
+              // (pantalla negra); sin esa guarda la campana aparecía un
+              // instante antes del login.
+              showNotificationBell:
+                  path.isNotEmpty &&
+                  path != '/login' &&
+                  path != '/lista_notificaciones',
               // Fix: no apilar la lista si ya está abierta.
               onTap: path == '/lista_notificaciones'
                   ? null

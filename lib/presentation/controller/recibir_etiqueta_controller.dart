@@ -22,7 +22,7 @@ class RecibirEtiquetaController extends ChangeNotifier {
     recibidoController.addListener(notifyListeners);
   }
 
-  // Fix: POST /api/v1/piezas/recibe-obra (antes /remision/{codigo}/recepcion).
+  // Fix: guarda local; recibe-obra se envía con la firma RECIBIDO POR.
   final EnviarRecepcionPiezaEscaneadaUseCase _enviarRecepcion;
   // Refactor: misma regla de recibido que DetallesRemisionDetallesController, vía use case.
   final ValidarFirmaRemisionUseCase _validateReception;

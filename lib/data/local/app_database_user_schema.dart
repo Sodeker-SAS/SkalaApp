@@ -126,7 +126,8 @@ CREATE TABLE IF NOT EXISTS $tableInstalaciones (
   obra_key TEXT PRIMARY KEY NOT NULL,
   porcentaje REAL NOT NULL,
   fechas_pasos TEXT NOT NULL DEFAULT '[]',
-  synced_at TEXT
+  synced_at TEXT,
+  pasos_guardados TEXT
 )
 ''';
 
@@ -144,7 +145,8 @@ CREATE TABLE IF NOT EXISTS $tableNovedadesInstalacion (
   nombre_estado TEXT NOT NULL DEFAULT '',
   nombre_usuario_crea TEXT NOT NULL DEFAULT '',
   cantidad_adjuntos INTEGER NOT NULL DEFAULT 0,
-  fecha TEXT
+  fecha TEXT,
+  remisiones TEXT NOT NULL DEFAULT '[]'
 )
 ''';
 

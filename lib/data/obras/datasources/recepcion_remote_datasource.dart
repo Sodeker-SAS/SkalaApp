@@ -1,22 +1,18 @@
 import 'dart:convert';
 
-import 'package:skala/core/auth/auth_session_store.dart';
-import 'package:skala/core/auth/ensure_remote_session.dart';
 import 'package:skala/core/error/app_exception.dart';
 import 'package:skala/core/network/api_client.dart';
+import 'package:skala/core/network/authorized_request.dart';
 import 'package:skala/domain/entities/etiqueta_recepcion.dart';
 
 class RecepcionRemoteDatasource {
   RecepcionRemoteDatasource({
-    required AuthSessionStore sessionStore,
-    required EnsureRemoteSession ensureRemoteSession,
+    required AuthorizedRequest authorized,
     ApiClient? apiClient,
-  }) : _sessionStore = sessionStore,
-       _ensureRemoteSession = ensureRemoteSession,
+  }) : _authorized = authorized,
        _apiClient = apiClient ?? ApiClient();
 
-  final AuthSessionStore _sessionStore;
-  final EnsureRemoteSession _ensureRemoteSession;
+  final AuthorizedRequest _authorized;
   final ApiClient _apiClient;
 
   Future<void> enviarRecepcion({
@@ -62,16 +58,9 @@ class RecepcionRemoteDatasource {
       },
     );
 
-    try {
-      await intentarEnvio(ApiClient.requireToken(_sessionStore));
-    } on AuthException {
-      // Fix: 401 con token "vigente" localmente → el backend invalidó la
-      // sesión (p.ej. se limpió la DB); reautenticar y reintentar una sola
-      // vez antes de dejar la recepción pendiente para el próximo flush.
-      final renovado = await _ensureRemoteSession.forzarRenovacion();
-      if (!renovado) rethrow;
-      await intentarEnvio(ApiClient.requireToken(_sessionStore));
-    }
+    // Fix: renovación si venció + reintento único ante 401 centralizados
+    // en AuthorizedRequest (antes try/catch propio en cada datasource).
+    await _authorized.run(intentarEnvio);
   }
 
   // Fix: el API responde {"message": "..."} en errores de validación (422).

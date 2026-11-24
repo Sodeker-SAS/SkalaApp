@@ -1,8 +1,8 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_svg/svg.dart';
 import 'package:skala/presentation/utils/build_context_extension.dart';
-import 'package:skala/presentation/theme/app_color.dart';
 import 'package:skala/presentation/widgets/app_alert_dialog_styles.dart';
+import 'package:skala/presentation/widgets/dotted_loading_indicator.dart';
 
 /// Refactor: diálogos de estado (carga, procesando, éxito) de AppAlertDialog,
 /// extraídos para bajar app_alert_dialog.dart de las 300 líneas.
@@ -25,19 +25,11 @@ class AppAlertDialogEstados {
         children: [
           Column(
             children: [
-              SizedBox(
+              // Fix: mismo círculo de puntos en todas las alertas de carga.
+              const SizedBox(
                 width: 100,
                 height: 100,
-                child: Center(
-                  child: SizedBox(
-                    width: 86,
-                    height: 86,
-                    child: CircularProgressIndicator(
-                      strokeWidth: 4,
-                      color: AppColors.primary,
-                    ),
-                  ),
-                ),
+                child: Center(child: DottedLoadingIndicator(size: 86)),
               ),
               const SizedBox(height: 16),
               Text(titulo, style: AppAlertDialogStyles.estiloTitulo(fontScale)),

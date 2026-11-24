@@ -1,9 +1,10 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:skala/presentation/controller/detalles_remision_detalles_controller.dart';
 import 'package:skala/presentation/theme/app_border_radius.dart';
 import 'package:skala/presentation/theme/app_color.dart';
 import 'package:skala/presentation/theme/app_text_style.dart';
+import 'package:skala/presentation/theme/locked_field_border.dart';
 import 'package:skala/presentation/utils/recibido_estado_color_utils.dart';
 
 const _cantidadHabilitado = true;
@@ -19,6 +20,7 @@ class DetallesCatidadRecibidoPage extends StatefulWidget {
     required this.detallesController,
     required this.mostrarRecibido,
     this.expectedQuantity,
+    this.locked = false,
   });
 
   final String op;
@@ -33,6 +35,9 @@ class DetallesCatidadRecibidoPage extends StatefulWidget {
   // null usa `cantidad` (en piezas el botón muestra total_etiquetas y se espera 1).
   final int? expectedQuantity;
 
+  // Fix: remisión firmada o en estado 5 → RECIBIDO bloqueado y en gris.
+  final bool locked;
+
   int get _expected => expectedQuantity ?? cantidad;
 
   @override
@@ -43,6 +48,9 @@ class DetallesCatidadRecibidoPage extends StatefulWidget {
 class _DetallesCatidadRecibidoPageState
     extends State<DetallesCatidadRecibidoPage> {
   late final TextEditingController _recibidoController;
+
+  bool get _isLocked =>
+      widget.locked || widget.detallesController.recepcionLocked;
 
   @override
   void initState() {
@@ -140,7 +148,7 @@ class _DetallesCatidadRecibidoPageState
                     onPressed:
                         widget.mostrarRecibido &&
                             _cantidadHabilitado &&
-                            !widget.detallesController.recepcionLocked
+                            !_isLocked
                         ? () {
                             final value = widget._expected.toString();
                             _recibidoController.text = value;
@@ -165,22 +173,34 @@ class _DetallesCatidadRecibidoPageState
                   inputFormatters: [FilteringTextInputFormatter.digitsOnly],
                   textAlign: TextAlign.center,
                   controller: _recibidoController,
-                  // Fix: recepción locked → no editar RECIBIDO.
-                  readOnly: widget.detallesController.recepcionLocked,
+                  // Fix: recepción locked, firmada o estado 5 → no editar RECIBIDO.
+                  readOnly: _isLocked,
+                  // Fix: bloqueado → no toma foco (sin cursor ni borde de color).
+                  canRequestFocus: !_isLocked,
                   enabled: true,
-                  onChanged: widget.detallesController.recepcionLocked
+                  onChanged: _isLocked
                       ? null
                       : (value) => widget.detallesController.actualizarRecibido(
                           widget.op,
                           value,
                         ),
-                  decoration: const InputDecoration(
+                  style: _isLocked
+                      ? TextStyle(color: AppColors.textGrey)
+                      : null,
+                  decoration: InputDecoration(
                     isDense: true,
-                    contentPadding: EdgeInsets.symmetric(
+                    contentPadding: const EdgeInsets.symmetric(
                       horizontal: 8,
                       vertical: 10,
                     ),
-                    border: OutlineInputBorder(),
+                    border: _isLocked
+                        ? lockedFieldBorder()
+                        : const OutlineInputBorder(),
+                    enabledBorder: _isLocked ? lockedFieldBorder() : null,
+                    focusedBorder: _isLocked ? lockedFieldBorder() : null,
+                    // Fix: bloqueado → fondo gris claro.
+                    filled: _isLocked,
+                    fillColor: _isLocked ? AppColors.lockedFieldFill : null,
                   ),
                 ),
               ),

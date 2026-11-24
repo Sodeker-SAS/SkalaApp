@@ -1,24 +1,20 @@
 import 'dart:convert';
 
-import 'package:skala/core/auth/auth_session_store.dart';
-import 'package:skala/core/auth/ensure_remote_session.dart';
 import 'package:skala/core/error/app_exception.dart';
 import 'package:skala/core/network/api_client.dart';
+import 'package:skala/core/network/authorized_request.dart';
 import 'package:skala/domain/entities/avance_instalacion_pieza.dart';
 
 /// Fix: POST /api/v1/orden-produccion/{op}/pieza/{pieza}/porcentaje-instalacion
 /// (reemplaza /etiqueta/{codigo}/porcentaje-instalacion, que iba por OP).
 class InstalacionPiezaRemoteDatasource {
   InstalacionPiezaRemoteDatasource({
-    required AuthSessionStore sessionStore,
-    required EnsureRemoteSession ensureRemoteSession,
+    required AuthorizedRequest authorized,
     ApiClient? apiClient,
-  }) : _sessionStore = sessionStore,
-       _ensureRemoteSession = ensureRemoteSession,
+  }) : _authorized = authorized,
        _apiClient = apiClient ?? ApiClient();
 
-  final AuthSessionStore _sessionStore;
-  final EnsureRemoteSession _ensureRemoteSession;
+  final AuthorizedRequest _authorized;
   final ApiClient _apiClient;
 
   Future<void> enviarAvance(AvanceInstalacionPieza avance) async {
@@ -57,14 +53,9 @@ class InstalacionPiezaRemoteDatasource {
       },
     );
 
-    try {
-      await send(ApiClient.requireToken(_sessionStore));
-    } on AuthException {
-      // Fix: 401 con token "vigente" local → reautenticar y reintentar una vez.
-      final renewed = await _ensureRemoteSession.forzarRenovacion();
-      if (!renewed) rethrow;
-      await send(ApiClient.requireToken(_sessionStore));
-    }
+    // Fix: renovación si venció + reintento único ante 401 centralizados
+    // en AuthorizedRequest (antes try/catch propio en cada datasource).
+    await _authorized.run(send);
   }
 
   static String _validationMessage(String body) {

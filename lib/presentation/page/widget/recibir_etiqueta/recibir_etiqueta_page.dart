@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:go_router/go_router.dart';
 import 'package:skala/core/di/app_composition.dart';
@@ -11,6 +11,7 @@ import 'package:skala/presentation/theme/app_color.dart';
 import 'package:skala/presentation/utils/recibido_estado_color_utils.dart';
 import 'package:skala/presentation/utils/remision_from_etiqueta.dart';
 import 'package:skala/presentation/widgets/remision_header.dart';
+import 'package:skala/presentation/widgets/send_error_alert.dart';
 
 // Fix: pantalla intermedia post-escaneo (opción "Recibir"): mismo lenguaje
 // visual del detalle de remisión (RemisionHeader + tarjetas), pero con
@@ -73,9 +74,8 @@ class RecibirEtiquetaPage extends StatelessWidget {
     }
     final error = controller.errorMessage;
     if (error != null) {
-      ScaffoldMessenger.of(
-        context,
-      ).showSnackBar(SnackBar(content: Text(error)));
+      // Fix: alerta (no SnackBar) para que se vea qué campo pidió el backend.
+      await SendErrorAlert.show(context, message: error);
     }
   }
 

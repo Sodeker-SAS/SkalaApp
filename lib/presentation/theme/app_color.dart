@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 class AppColor {}
 
@@ -24,4 +24,8 @@ final class AppColors {
   /// Fondo del día "hoy" en el calendario Fecha Qx (#E3F2FD).
   static Color fechaQxTodayBackground = const Color(0xFFE3F2FD);
   static Color remisionBodyBackground = const Color(0xFFF3F4F8);
+
+  // Fix: fondo gris claro de campos bloqueados (remisión firmada/recibida).
+  static Color lockedFieldFill = Colors.grey.shade200;
+  static Color lockedFieldBorder = Colors.grey.shade400;
 }

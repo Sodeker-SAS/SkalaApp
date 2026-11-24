@@ -31,13 +31,10 @@ class NovedadesInstalacionController extends ChangeNotifier {
   // Fix: si se recarga con una carga en curso, solo la última aplica (una
   // carga vieja iniciada durante el envío de una NC pisaba la lista nueva).
   int _loadId = 0;
-  Map<String, List<String>> _remisionesByOrder = const {};
 
   // Fix: en el tab de la obra se muestra la remisión de cada NC.
+  // Fix: las remisiones vienen en cada NC (`NovedadInstalacion.remisions`).
   bool get showRemision => (codigoRemision?.trim() ?? '').isEmpty;
-
-  List<String> remisionesDe(String productionOrder) =>
-      _remisionesByOrder[productionOrder.trim()] ?? const [];
 
   // Fix: fotos ya cargadas por NC; al recrear la tarjeta (scroll, recarga)
   // no se vuelven a pedir (antes aparecían y luego desaparecían por 429).
@@ -59,7 +56,6 @@ class NovedadesInstalacionController extends ChangeNotifier {
       if (loadId != _loadId) return;
       items = result.items;
       incompleto = result.incomplete;
-      _remisionesByOrder = result.remisionesByOrder;
     } on AppException catch (e, st) {
       if (loadId != _loadId) return;
       AppLogger.instance.error(

@@ -1,3 +1,4 @@
+import 'package:skala/application/obras/buscar_obra_por_codigo.dart';
 import 'package:skala/application/obras/cargar_obras.dart';
 import 'package:skala/application/remisiones/buscar_remision_por_codigo.dart';
 import 'package:skala/application/remisiones/cargar_remisiones.dart';
@@ -30,7 +31,7 @@ ListadoRemisionesObraController createListadoRemisionesObraController() {
 }
 
 ObrasRepositoryImpl _createObrasRepository() => ObrasRepositoryImpl(
-  ObrasRemoteDatasource(sessionStore: authSessionStore),
+  ObrasRemoteDatasource(authorized: authorizedRequest),
   ObrasLocalDatasource(appDatabase),
   offlineModeStore,
   networkStatus,
@@ -49,6 +50,10 @@ BuscarRemisionPorCodigoUseCase createBuscarRemisionPorCodigoUseCase() =>
       obras: _createObrasRepository(),
       remisiones: createRemisionRepository(),
     );
+
+// Fix: obra de la pieza escaneada (cache) para reconstruir la navegación.
+BuscarObraPorCodigoUseCase createBuscarObraPorCodigoUseCase() =>
+    BuscarObraPorCodigoUseCase(_createObrasRepository());
 
 ListadoRemisionController createListadoRemisionController() {
   final repository = createRemisionRepository();

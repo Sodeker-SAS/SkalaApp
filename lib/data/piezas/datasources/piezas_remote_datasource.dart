@@ -1,8 +1,8 @@
 import 'dart:convert';
 
-import 'package:skala/core/auth/auth_session_store.dart';
 import 'package:skala/core/error/app_exception.dart';
 import 'package:skala/core/network/api_client.dart';
+import 'package:skala/core/network/authorized_request.dart';
 import 'package:skala/data/piezas/mappers/pieza_obra_mapper.dart';
 import 'package:skala/domain/entities/pieza_obra.dart';
 
@@ -10,12 +10,14 @@ import 'package:skala/domain/entities/pieza_obra.dart';
 /// mapeo en PiezaObraMapper.
 class PiezasRemoteDatasource {
   PiezasRemoteDatasource({
-    required AuthSessionStore sessionStore,
+    required AuthorizedRequest authorized,
     ApiClient? apiClient,
-  }) : _sessionStore = sessionStore,
+  }) : _authorized = authorized,
        _apiClient = apiClient ?? ApiClient();
 
-  final AuthSessionStore _sessionStore;
+  // Fix: cada petición renueva el token si venció y reintenta una vez ante
+  // 401 (AuthorizedRequest); antes iba con el token tal cual estuviera.
+  final AuthorizedRequest _authorized;
   final ApiClient _apiClient;
 
   Future<List<PiezaObra>> fetchPieces({
@@ -37,36 +39,37 @@ class PiezasRemoteDatasource {
       throw const ValidationException('Falta el código de obra o remisión');
     }
 
-    final token = ApiClient.requireToken(_sessionStore);
     final uri = _apiClient.resolve(
       '/api/v1/piezas',
       queryParameters: queryParameters,
     );
 
-    return _apiClient.send(
-      request: () => _apiClient.get(uri, token: token),
-      logTag: 'Piezas',
-      logMessage: 'Error de red cargando piezas',
-      onResponse: (response) {
-        ApiClient.ensureAuthorized(response);
-        if (response.statusCode < 200 || response.statusCode >= 300) {
-          throw NetworkException(
-            'No se pudieron cargar las piezas (${response.statusCode})',
-          );
-        }
+    return _authorized.run(
+      (token) => _apiClient.send(
+        request: () => _apiClient.get(uri, token: token),
+        logTag: 'Piezas',
+        logMessage: 'Error de red cargando piezas',
+        onResponse: (response) {
+          ApiClient.ensureAuthorized(response);
+          if (response.statusCode < 200 || response.statusCode >= 300) {
+            throw NetworkException(
+              'No se pudieron cargar las piezas (${response.statusCode})',
+            );
+          }
 
-        final decoded = jsonDecode(response.body);
-        if (decoded is! Map<String, dynamic>) {
-          throw const NetworkException('Respuesta de piezas inválida');
-        }
+          final decoded = jsonDecode(response.body);
+          if (decoded is! Map<String, dynamic>) {
+            throw const NetworkException('Respuesta de piezas inválida');
+          }
 
-        final data = decoded['data'];
-        if (data is! List) {
-          throw const NetworkException('Respuesta de piezas sin data');
-        }
+          final data = decoded['data'];
+          if (data is! List) {
+            throw const NetworkException('Respuesta de piezas sin data');
+          }
 
-        return PiezaObraMapper.fromJsonList(data);
-      },
+          return PiezaObraMapper.fromJsonList(data);
+        },
+      ),
     );
   }
 }

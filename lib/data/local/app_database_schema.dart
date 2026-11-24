@@ -10,7 +10,8 @@ abstract final class AppDatabaseSchema {
   // Fix: v9 agrega columna total_remisiones a obras (filtro offline del listado).
   // Fix: v11 agrega las tablas de datos del usuario (AppDatabaseUserSchema).
   // Fix: v12 agrega columna pieces a noconformidades (NC desde recepción).
-  static const int version = 12;
+  // Fix: v14 cache de NC por remisión (query_key) + columna remisiones.
+  static const int version = 14;
 
   static const String tableObras = 'obras';
   static const String tableRemisiones = 'remisiones';

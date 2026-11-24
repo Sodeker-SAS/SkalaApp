@@ -15,7 +15,7 @@ import 'package:skala/presentation/controller/seguimiento_controller.dart';
 
 // Fix: listado de seguimientos de la obra desde el backend (con cache local).
 final _seguimientoObraRepository = SeguimientoObraRepositoryImpl(
-  SeguimientoObraRemoteDatasource(sessionStore: authSessionStore),
+  SeguimientoObraRemoteDatasource(authorized: authorizedRequest),
   SeguimientoObraLocalDatasource(appDatabase),
   offlineModeStore,
   networkStatus,
@@ -33,6 +33,8 @@ SeguimientoController createSeguimientoController({
   );
   final guardarPublicacion = GuardarPublicacionSeguimientoUseCase(
     seguimientoRepository,
+    // Fix: fotos de la cola en archivo (error 3).
+    attachmentFiles: pendingAttachmentFiles,
   );
   return SeguimientoController(
     cargarRemisiones: cargarRemisiones,
@@ -55,4 +57,7 @@ SeguimientoController createSeguimientoController({
 // Fix: seguimiento — mismo wrapper que firma/recepción para menu_scope.dart.
 PurgarPublicacionesCompletadasUseCase
 createPurgarPublicacionesSeguimientoCompletadas() =>
-    createPurgarPublicacionesSeguimientoWired(sessionStore: authSessionStore);
+    createPurgarPublicacionesSeguimientoWired(
+      sessionStore: authSessionStore,
+      ensureSession: ensureRemoteSession,
+    );

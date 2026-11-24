@@ -49,6 +49,27 @@ class PasosInstalacionReglas {
     return {...pasosCompletados, indicePaso};
   }
 
+  /// Fix: quita el índice (revertir un registro); no altera otros pasos.
+  static Set<int> revertirPaso({
+    required Set<int> pasosCompletados,
+    required int indicePaso,
+  }) {
+    return {...pasosCompletados}..remove(indicePaso);
+  }
+
+  /// Fix: se revierte solo si está completado y aún no se guardó.
+  static bool puedeRevertir({
+    required Set<int> pasosCompletados,
+    required Set<int> pasosGuardados,
+    required int indicePaso,
+  }) {
+    return estaCompletado(
+          pasosCompletados: pasosCompletados,
+          indicePaso: indicePaso,
+        ) &&
+        !pasosGuardados.contains(indicePaso);
+  }
+
   /// % interno 0.0–1.0 según cuántos índices distintos están hechos.
   static double porcentajeDesdePasos(Set<int> pasosCompletados) {
     final n = pasosCompletados
@@ -62,6 +83,17 @@ class PasosInstalacionReglas {
   static Set<int> indicesDesdeCantidad(int cantidad) {
     final n = cantidad.clamp(0, totalPasos);
     return {for (var i = 0; i < n; i++) i};
+  }
+
+  /// Fix: proceso_instalacion del API → índices de pasos; ignora mayúsculas,
+  /// espacios y códigos desconocidos.
+  static Set<int> indicesDesdeCodigos(List<String> codigos) {
+    final result = <int>{};
+    for (final codigo in codigos) {
+      final index = codigosPasos.indexOf(codigo.trim().toLowerCase());
+      if (index >= 0) result.add(index);
+    }
+    return result;
   }
 
   /// Índices con fecha de registro (fuente de verdad tras persistir).
@@ -80,6 +112,9 @@ class PasosInstalacionReglas {
           ..sort();
     return [for (final i in indices) codigosPasos[i]];
   }
+
+  /// Fix: estado_instalacion = 1 → instalación cerrada (no se vuelve a guardar).
+  static bool instalacionCerrada(int? estado) => estado == estadoInstalada;
 
   /// Fix: estado_instalacion según el % entero (0–100).
   static int estadoDesdePorcentaje(int porcentajeEntero) =>

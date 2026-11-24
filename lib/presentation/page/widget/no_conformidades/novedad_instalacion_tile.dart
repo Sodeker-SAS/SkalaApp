@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:skala/presentation/utils/build_context_extension.dart';
 import 'package:skala/domain/entities/noconformidad/novedad_instalacion.dart';
 import 'package:skala/domain/entities/seguimiento/seguimiento_adjunto.dart';
@@ -58,9 +58,9 @@ class _NovedadInstalacionTileState extends State<NovedadInstalacionTile> {
       if (novedad.createdByName.isNotEmpty) novedad.createdByName,
     ].join(' • ');
     final adjuntos = _adjuntos;
-    // Fix: remisión(es) de la OP, solo en el tab de la obra.
+    // Fix: remisión(es) de la NC (del backend), solo en el tab de la obra.
     final remisiones = widget.controller.showRemision
-        ? widget.controller.remisionesDe(novedad.productionOrder)
+        ? novedad.remisions
         : const <String>[];
 
     return Container(

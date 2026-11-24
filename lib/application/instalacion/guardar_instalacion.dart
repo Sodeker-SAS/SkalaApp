@@ -47,6 +47,8 @@ class GuardarInstalacionUseCase {
         obra: obraLimpia,
         porcentaje: normalizado,
         fechasPasos: fechasPasos,
+        // Fix: al guardar, los pasos registrados ya no se pueden revertir.
+        pasosGuardados: {...completedSteps},
       ),
     );
 

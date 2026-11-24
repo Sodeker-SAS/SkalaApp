@@ -94,4 +94,7 @@ class ObrasRepositoryImpl implements ObraRepository {
     required String address,
     String city = '',
   }) => _local.findByAddress(address: address, city: city);
+
+  @override
+  Future<Obra?> findCachedByCode(String code) => _local.findByCode(code);
 }

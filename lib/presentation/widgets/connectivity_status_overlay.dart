@@ -1,8 +1,11 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:skala/presentation/theme/app_color.dart';
 import 'package:skala/presentation/widgets/connectivity_status_icon.dart';
 import 'package:skala/presentation/widgets/notification_bell_button.dart';
 import 'package:skala/presentation/widgets/status_overlay_visibility.dart';
+
+// Fix: ancho reservado (píldora wifi+campana + margen) para que los headers no queden debajo.
+const statusOverlayReservedWidth = 100.0;
 
 class ConnectivityStatusOverlay extends StatelessWidget {
   const ConnectivityStatusOverlay({

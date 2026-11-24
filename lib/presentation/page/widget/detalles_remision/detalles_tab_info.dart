@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:go_router/go_router.dart';
 import 'package:skala/domain/entities/detalles_remision/detalles_remision_general.dart';
 import 'package:skala/domain/entities/obra.dart';
@@ -83,6 +83,9 @@ class TabInfo extends StatelessWidget {
             piezasController: piezasController,
             codigoRemision: remision.codigoRemision,
             esInstalador: esInstalador,
+            // Fix: estado 5 (recibido obra) bloquea RECIBIDO/observaciones.
+            estadoRemision:
+                controller.estadoRemision ?? remision.estadoRemision,
           ),
           SeguimientoPage(
             showHeader: false,

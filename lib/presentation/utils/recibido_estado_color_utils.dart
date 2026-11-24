@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:skala/domain/entities/recibido_estado.dart';
 import 'package:skala/presentation/theme/app_color.dart';
 

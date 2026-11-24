@@ -1,6 +1,7 @@
 import 'package:skala/core/auth/auth_session_store.dart';
 import 'package:skala/core/auth/ensure_remote_session.dart';
 import 'package:skala/core/di/network_composition.dart';
+import 'package:skala/core/network/authorized_request.dart';
 import 'package:skala/data/auth/datasources/auth_remote_datasource.dart';
 import 'package:skala/data/auth/datasources/sesion_local_datasource.dart';
 import 'package:skala/data/auth/repositories/auth_repository_impl.dart';
@@ -43,22 +44,25 @@ final ensureRemoteSession = EnsureRemoteSession(
   authSessionStore,
 );
 
+// Fix: punto único para peticiones con token (renueva + reintenta ante 401).
+final authorizedRequest = AuthorizedRequest(
+  authSessionStore,
+  ensureRemoteSession,
+);
+
 final instalacionRepository = InstalacionRepositoryImpl(
   InstalacionLocalDatasource(appDatabase),
 );
 
 final firmaRepository = FirmaRepositoryImpl(
   FirmaLocalDatasource(),
-  FirmaRemoteDatasource(
-    sessionStore: authSessionStore,
-    ensureRemoteSession: ensureRemoteSession,
-  ),
+  FirmaRemoteDatasource(authorized: authorizedRequest),
   syncLocal: FirmaSyncLocalDatasource(appDatabase),
 );
 
 final _remisionesLocalDatasource = RemisionesLocalDatasource(appDatabase);
 final _remisionesRemoteDatasource = RemisionesRemoteDatasource(
-  sessionStore: authSessionStore,
+  authorized: authorizedRequest,
 );
 
 RemisionRepositoryImpl createRemisionRepository() => RemisionRepositoryImpl(
@@ -71,10 +75,7 @@ RemisionRepositoryImpl createRemisionRepository() => RemisionRepositoryImpl(
 
 // Fix: local durable para recepción offline (antes el repo no tenía datasource).
 final recepcionRemisionRepository = RecepcionRemisionRepositoryImpl(
-  RecepcionRemoteDatasource(
-    sessionStore: authSessionStore,
-    ensureRemoteSession: ensureRemoteSession,
-  ),
+  RecepcionRemoteDatasource(authorized: authorizedRequest),
   local: recepcionLocalDatasource,
   network: networkStatus,
   pending: pendingSyncRepository,
@@ -82,17 +83,14 @@ final recepcionRemisionRepository = RecepcionRemisionRepositoryImpl(
 
 // Fix: recepción por OP del tab Detalles (POST /api/v1/piezas/recibe-obra).
 final recibeObraRepository = RecibeObraRepositoryImpl(
-  RecibeObraRemoteDatasource(
-    sessionStore: authSessionStore,
-    ensureRemoteSession: ensureRemoteSession,
-  ),
+  RecibeObraRemoteDatasource(authorized: authorizedRequest),
   local: recepcionLocalDatasource,
   network: networkStatus,
   pending: pendingSyncRepository,
 );
 
 final _remisionDetalleRemoteDatasource = RemisionDetalleRemoteDatasource(
-  sessionStore: authSessionStore,
+  authorized: authorizedRequest,
 );
 final _remisionDetalleLocalDatasource = RemisionDetalleLocalDatasource(
   appDatabase,
@@ -107,7 +105,7 @@ final remisionDetalleFetchCache = RemisionDetalleFetchCache(
 );
 
 final _seguimientoRemoteDatasource = SeguimientoRemoteDatasource(
-  sessionStore: authSessionStore,
+  authorized: authorizedRequest,
 );
 final seguimientoRepository = SeguimientoRepositoryImpl(
   seguimientoLocalDatasource,

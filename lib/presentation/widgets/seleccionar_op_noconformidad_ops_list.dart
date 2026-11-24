@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:skala/presentation/utils/build_context_extension.dart';
 import 'package:skala/domain/entities/detalles_remision/detalles_remision_detalles.dart';
 import 'package:skala/presentation/theme/app_color.dart';

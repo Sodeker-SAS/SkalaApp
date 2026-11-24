@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:skala/presentation/page/widget/camara/camara_cinculo_conrtol.dart';
 import 'package:skala/presentation/page/widget/camara/camara_shutter_button.dart';
 

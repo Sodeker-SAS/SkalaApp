@@ -1,6 +1,7 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:skala/presentation/utils/build_context_extension.dart';
 import 'package:skala/presentation/theme/app_color.dart';
+import 'package:skala/presentation/widgets/connectivity_status_overlay.dart';
 
 // Refactor: constantes de layout del header azul + tarjeta flotante; antes duplicadas en cada page.
 const remisionHeaderHeight = 110.0;
@@ -132,18 +133,25 @@ class RemisionHeaderBackRow extends StatelessWidget {
                 mainAxisSize: MainAxisSize.min,
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(
-                    title!,
-                    maxLines: 1,
-                    softWrap: false,
-                    overflow: TextOverflow.ellipsis,
-                    style: TextStyle(
-                      fontSize: (compactTypography ? 18 : 20) * fontScale,
-                      fontWeight: compactTypography
-                          ? FontWeight.w700
-                          : FontWeight.w800,
-                      color: AppColors.textWhite,
-                      height: compactTypography ? null : 1.15,
+                  // Fix: el título termina antes de la píldora wifi+campana
+                  // (overlay global) en vez de quedar debajo de ella.
+                  Padding(
+                    padding: const EdgeInsets.only(
+                      right: statusOverlayReservedWidth - 16,
+                    ),
+                    child: Text(
+                      title!,
+                      maxLines: 1,
+                      softWrap: false,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(
+                        fontSize: (compactTypography ? 18 : 20) * fontScale,
+                        fontWeight: compactTypography
+                            ? FontWeight.w700
+                            : FontWeight.w800,
+                        color: AppColors.textWhite,
+                        height: compactTypography ? null : 1.15,
+                      ),
                     ),
                   ),
 

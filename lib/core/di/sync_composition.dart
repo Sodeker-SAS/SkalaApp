@@ -7,7 +7,7 @@ import 'package:skala/data/obras/datasources/obras_remote_datasource.dart';
 import 'package:skala/data/obras/repositories/obra_repository_impl.dart';
 
 SincronizarCacheLectura createSincronizarCacheLectura() {
-  final obrasRemote = ObrasRemoteDatasource(sessionStore: authSessionStore);
+  final obrasRemote = ObrasRemoteDatasource(authorized: authorizedRequest);
   final obrasLocal = ObrasLocalDatasource(appDatabase);
   final obrasRepo = ObrasRepositoryImpl(
     obrasRemote,

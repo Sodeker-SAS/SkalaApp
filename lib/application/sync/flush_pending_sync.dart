@@ -1,6 +1,7 @@
 import 'package:skala/application/noconformidades/noconformidades_change_signal.dart';
 import 'package:skala/application/push/notify_driver_signed.dart';
 import 'package:skala/application/seguimiento/seguimiento_pending_attachments.dart';
+import 'package:skala/application/sync/pending_attachment_files.dart';
 import 'package:skala/application/sync/porcentaje_pending_flush.dart';
 import 'package:skala/application/sync/recibe_obra_pending_payload.dart';
 import 'package:skala/core/error/app_exception.dart';
@@ -10,7 +11,6 @@ import 'package:skala/domain/entities/etiqueta_recepcion.dart';
 import 'package:skala/domain/entities/firma_digital.dart';
 import 'package:skala/domain/entities/noconformidad/noconformidad.dart';
 import 'package:skala/domain/entities/seguimiento/publicacion_seguimiento.dart';
-import 'package:skala/domain/entities/seguimiento/seguimiento_attachment.dart';
 import 'package:skala/domain/entities/tipo_firma_remision.dart';
 import 'package:skala/domain/repositories/etiqueta_repository.dart';
 import 'package:skala/domain/repositories/firma_repository.dart';
@@ -34,6 +34,8 @@ class FlushPendingSync {
     required InstalacionPiezaRepository instalacionPieza,
     required SeguimientoRepository seguimiento,
     required NoconformidadRepository noconformidad,
+    // Fix: fotos de la cola en archivo (error 3).
+    required PendingAttachmentFiles attachmentFiles,
     NotifyDriverSignedUseCase? notifyDriverSigned,
     NoconformidadesChangeSignal? noconformidadChanges,
     AppLogger? logger,
@@ -51,6 +53,7 @@ class FlushPendingSync {
        ),
        _seguimiento = seguimiento,
        _noconformidad = noconformidad,
+       _attachmentFiles = attachmentFiles,
        _notifyDriverSigned = notifyDriverSigned,
        _logger = logger ?? AppLogger.instance;
 
@@ -62,6 +65,7 @@ class FlushPendingSync {
   final SeguimientoRepository _seguimiento;
   final AppLogger _logger;
   final NoconformidadRepository _noconformidad;
+  final PendingAttachmentFiles _attachmentFiles;
   final NotifyDriverSignedUseCase? _notifyDriverSigned;
   final NoconformidadesChangeSignal? _noconformidadChanges;
 
@@ -83,7 +87,11 @@ class FlushPendingSync {
     for (final item in items) {
       try {
         await _flushOne(item);
-        await _pending.remove(item.id);
+        // Fix: se pasa la entrada enviada; si mientras tanto se guardó una
+        // versión nueva con el mismo id, no se borra.
+        await _pending.remove(item);
+        // Fix: ya enviado → se borran sus fotos del disco.
+        await _attachmentFiles.deleteFiles(item.payload);
         flushed++;
       } catch (e, st) {
         _logger.warning(
@@ -221,7 +229,11 @@ class FlushPendingSync {
       projectCode: (payload['projectCode'] as String? ?? '').trim(),
       remisionCode: payload['remisionCode'] as String?,
     );
-    final attachments = parseSeguimientoPendingAttachments(id, payload);
+    final attachments = await parseSeguimientoPendingAttachments(
+      id,
+      payload,
+      _attachmentFiles,
+    );
 
     await _seguimiento.enviarPublicacion(publicacion, attachments);
   }
@@ -256,14 +268,11 @@ class FlushPendingSync {
       ],
       registeredAt: DateTime.tryParse(payload['fechaIso'] as String? ?? ''),
     );
-    final attachments = [
-      for (final raw in (payload['attachments'] as List?) ?? const [])
-        if (raw is Map)
-          SeguimientoAttachment(
-            fileName: raw['fileName']?.toString() ?? '',
-            base64Content: raw['base64Content']?.toString() ?? '',
-          ),
-    ];
+    // Fix: adjuntos desde archivo ('fileKey') o en línea (entradas viejas).
+    final attachments = await _attachmentFiles.load(
+      payload['attachments'] as List?,
+      (index) => 'noconformidad_${op}_${index + 1}.jpg',
+    );
     await _noconformidad.enviar(item, attachments);
     // Fix: la NC encolada pasa a enviada → las listas abiertas recargan.
     _noconformidadChanges?.notify();

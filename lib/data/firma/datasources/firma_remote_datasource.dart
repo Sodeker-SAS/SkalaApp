@@ -1,25 +1,21 @@
 import 'dart:convert';
 
 import 'package:intl/intl.dart';
-import 'package:skala/core/auth/auth_session_store.dart';
-import 'package:skala/core/auth/ensure_remote_session.dart';
 import 'package:skala/core/error/app_exception.dart';
 import 'package:skala/core/network/api_client.dart';
+import 'package:skala/core/network/authorized_request.dart';
 import 'package:skala/domain/entities/tipo_firma_remision.dart';
 
 // Fix: POST /api/v1/remision/{codigoRemision}/firmas; el API exige exactamente
 // una key por petición: firma_transportador o firma_recibe_obra.
 class FirmaRemoteDatasource {
   FirmaRemoteDatasource({
-    required AuthSessionStore sessionStore,
-    required EnsureRemoteSession ensureRemoteSession,
+    required AuthorizedRequest authorized,
     ApiClient? apiClient,
-  }) : _sessionStore = sessionStore,
-       _ensureRemoteSession = ensureRemoteSession,
+  }) : _authorized = authorized,
        _apiClient = apiClient ?? ApiClient();
 
-  final AuthSessionStore _sessionStore;
-  final EnsureRemoteSession _ensureRemoteSession;
+  final AuthorizedRequest _authorized;
   final ApiClient _apiClient;
 
   static String _bodyKey(TipoFirmaRemision tipo) => switch (tipo) {
@@ -79,16 +75,9 @@ class FirmaRemoteDatasource {
       },
     );
 
-    try {
-      await intentarEnvio(ApiClient.requireToken(_sessionStore));
-    } on AuthException {
-      // Fix: 401 con token "vigente" localmente → el backend invalidó la
-      // sesión (p.ej. se limpió la DB); reautenticar y reintentar una sola
-      // vez antes de dejar que la firma quede pendiente para el próximo flush.
-      final renovado = await _ensureRemoteSession.forzarRenovacion();
-      if (!renovado) rethrow;
-      await intentarEnvio(ApiClient.requireToken(_sessionStore));
-    }
+    // Fix: renovación si venció + reintento único ante 401 centralizados
+    // en AuthorizedRequest (antes try/catch propio en cada datasource).
+    await _authorized.run(intentarEnvio);
   }
 
   // Fix: el API responde {"message": "..."} en errores de validación (422).

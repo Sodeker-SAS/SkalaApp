@@ -4,8 +4,8 @@ import 'package:skala/data/local/app_database_user_schema.dart';
 import 'package:skala/data/noconformidades/mappers/novedad_instalacion_mapper.dart';
 import 'package:skala/domain/entities/noconformidad/novedad_instalacion.dart';
 
-// Fix: cache SQLite del GET /novedades/instalacion por orden de producción;
-// antes no se guardaba y sin red el tab de NC quedaba vacío.
+// Fix: cache SQLite del GET /novedades/instalacion por remisión
+// (query_key = codigo_remision); sin red el tab de NC no queda vacío.
 class NovedadInstalacionLocalDatasource {
   NovedadInstalacionLocalDatasource(this._db);
 
@@ -13,15 +13,13 @@ class NovedadInstalacionLocalDatasource {
 
   static const String _table = AppDatabaseUserSchema.tableNovedadesInstalacion;
 
-  Future<List<NovedadInstalacion>> fetchByProductionOrder(
-    String productionOrder,
-  ) async {
+  Future<List<NovedadInstalacion>> fetchByRemision(String remisionCode) async {
     try {
       final database = await _db.database;
       final rows = await database.query(
         _table,
         where: 'query_key = ?',
-        whereArgs: [productionOrder.trim()],
+        whereArgs: [remisionCode.trim()],
         orderBy: 'id ASC',
       );
       return rows
@@ -35,12 +33,12 @@ class NovedadInstalacionLocalDatasource {
     }
   }
 
-  // Fix: reemplazo solo de esa OP, en una transacción.
-  Future<void> replaceByProductionOrder(
-    String productionOrder,
+  // Fix: reemplazo solo de esa remisión, en una transacción.
+  Future<void> replaceByRemision(
+    String remisionCode,
     List<NovedadInstalacion> items,
   ) async {
-    final queryKey = productionOrder.trim();
+    final queryKey = remisionCode.trim();
     try {
       final database = await _db.database;
       await database.transaction((txn) async {

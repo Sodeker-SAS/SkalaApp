@@ -1,14 +1,16 @@
 import 'package:skala/application/seguimiento/seguimiento_attachment_name.dart';
+import 'package:skala/application/sync/pending_attachment_files.dart';
 import 'package:skala/domain/entities/seguimiento/seguimiento_attachment.dart';
 import 'package:skala/domain/entities/seguimiento/seguimiento_image_source.dart';
 
-// Fix: lee adjuntos del payload de la cola. Soporta el formato nuevo
-// ('attachments' con nombre) y el viejo ('imagenesBase64' sin nombre), para
-// no perder publicaciones encoladas antes de este cambio.
-List<SeguimientoAttachment> parseSeguimientoPendingAttachments(
+// Fix: lee adjuntos del payload de la cola. Soporta 'attachments' con archivo
+// ('fileKey', nuevo), con base64 en línea y el formato viejo ('imagenesBase64'),
+// para no perder publicaciones encoladas antes de cada cambio.
+Future<List<SeguimientoAttachment>> parseSeguimientoPendingAttachments(
   String publicacionId,
   Map<String, dynamic> payload,
-) {
+  PendingAttachmentFiles files,
+) async {
   // Fix: pendientes sin nombre guardado usan el formato nuevo; el origen no se
   // conoce, así que se asume galería.
   String fallbackName(int index) => buildSeguimientoAttachmentName(
@@ -20,19 +22,7 @@ List<SeguimientoAttachment> parseSeguimientoPendingAttachments(
 
   final rawAttachments = payload['attachments'];
   if (rawAttachments is List) {
-    final result = <SeguimientoAttachment>[];
-    for (final (index, raw) in rawAttachments.whereType<Map>().indexed) {
-      final content = (raw['base64Content'] as String? ?? '').trim();
-      if (content.isEmpty) continue;
-      final name = (raw['fileName'] as String? ?? '').trim();
-      result.add(
-        SeguimientoAttachment(
-          fileName: name.isNotEmpty ? name : fallbackName(index),
-          base64Content: content,
-        ),
-      );
-    }
-    return result;
+    return files.load(rawAttachments, fallbackName);
   }
 
   final legacyImages =

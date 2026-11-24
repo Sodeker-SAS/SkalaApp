@@ -1,6 +1,6 @@
 import 'dart:io';
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 // Fix: la misma grilla/visor muestran fotos locales (ruta) o del backend (url).
 class SeguimientoImagen extends StatelessWidget {
