@@ -9,9 +9,11 @@ import 'package:skala/presentation/controller/piezas_remision_controller.dart';
 import 'package:skala/presentation/page/firma_page.dart';
 import 'package:skala/presentation/page/widget/detalles_remision/detalles/detalles_boton_firma_page.dart';
 import 'package:skala/presentation/page/widget/detalles_remision/detalles/detalles_botones_recibido_masivo_page.dart';
+import 'package:skala/presentation/page/widget/detalles_remision/detalles/detalles_especificacion_card.dart';
 import 'package:skala/presentation/page/widget/detalles_remision/detalles/detalles_observaciones_page.dart';
 import 'package:skala/presentation/page/widget/detalles_remision/detalles/detalles_pieza_card.dart';
 import 'package:skala/presentation/theme/app_color.dart';
+import 'package:skala/presentation/utils/especificacion_remision_mock.dart';
 import 'package:skala/presentation/widgets/send_error_alert.dart';
 
 // Fix: banderas temporales para esconder UI de Detalles a pedido; cambiar a
@@ -186,6 +188,22 @@ class DetalleRemisionDetallesPage extends StatelessWidget {
     );
   }
 
+  // Fix: card de especificación (datos falsos) con el mismo margen que la
+  // lista de artículos: 12 a los lados, 3 arriba y 10 de separación abajo.
+  Widget _especificacionCard() {
+    return SliverPadding(
+      padding: const EdgeInsets.fromLTRB(12, 3, 12, 10),
+      sliver: SliverToBoxAdapter(
+        child: DetallesEspecificacionCard(
+          specification: especificacionRemisionMock,
+          detallesController: detallesController,
+          esInstalador: esInstalador,
+          locked: _recepcionCerrada,
+        ),
+      ),
+    );
+  }
+
   List<Widget> _contenidoSlivers({
     required List<PiezaObra> allPieces,
     required List<PiezaObra> filteredPieces,
@@ -205,6 +223,8 @@ class DetalleRemisionDetallesPage extends StatelessWidget {
         // Fix: botones visibles también con filtro vacío; actúan sobre allPieces.
         if (_mostrarBotonesRecibidoMasivo && allPieces.isNotEmpty)
           SliverToBoxAdapter(child: _botonesRecibidoMasivo(allPieces)),
+        // Fix: card de especificación visible aunque la búsqueda no encuentre piezas.
+        _especificacionCard(),
         SliverFillRemaining(
           hasScrollBody: false,
           child: _mensaje(
@@ -221,6 +241,8 @@ class DetalleRemisionDetallesPage extends StatelessWidget {
       // Fix: botones al inicio de la lista con artículos (antes solo en rama isEmpty).
       if (_mostrarBotonesRecibidoMasivo)
         SliverToBoxAdapter(child: _botonesRecibidoMasivo(allPieces)),
+      // Fix: card de especificación antes del listado de artículos.
+      _especificacionCard(),
       SliverPadding(
         padding: const EdgeInsets.only(left: 12, right: 12, top: 3),
         sliver: SliverList.separated(
