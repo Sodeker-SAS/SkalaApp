@@ -75,7 +75,11 @@ class TabInfo extends StatelessWidget {
             detalleRemisionGeneral: detalleRemisionGeneral,
             firmaTransportado: controller.firmaTransportado,
             firmaRecibida: controller.firmaRecibida,
-            onFirmarTransportado: () => _abrirFirmaConductor(context),
+            // Fix: el instalador no firma TRANSPORTADO POR; sin callback no
+            // aparece el botón "Firmar" del conductor.
+            onFirmarTransportado: esInstalador
+                ? null
+                : () => _abrirFirmaConductor(context),
           ),
           DetalleRemisionDetallesPage(
             controller: controller,
