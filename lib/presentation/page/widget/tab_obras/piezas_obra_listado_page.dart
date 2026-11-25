@@ -1,8 +1,10 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:skala/presentation/controller/piezas_obra_controller.dart';
+import 'package:skala/presentation/page/widget/tab_obras/especificacion_instalar_card.dart';
 import 'package:skala/presentation/page/widget/tab_obras/pieza_obra_card.dart';
 import 'package:skala/presentation/theme/app_color.dart';
 import 'package:skala/presentation/utils/build_context_extension.dart';
+import 'package:skala/presentation/utils/especificacion_remision_mock.dart';
 
 // Fix: listado plano de piezas recibidas en obra (tab Instalar).
 class PiezasObraListadoPage extends StatelessWidget {
@@ -21,8 +23,7 @@ class PiezasObraListadoPage extends StatelessWidget {
             return const Center(child: CircularProgressIndicator());
           }
           return _Message(
-            text:
-                controller.errorMessage ?? 'No se pudieron cargar las piezas',
+            text: controller.errorMessage ?? 'No se pudieron cargar las piezas',
             onRetry: controller.reload,
           );
         }
@@ -31,47 +32,58 @@ class PiezasObraListadoPage extends StatelessWidget {
 
         return Stack(
           children: [
-            RefreshIndicator(
-              onRefresh: controller.reload,
-              child: CustomScrollView(
-                physics: const AlwaysScrollableScrollPhysics(),
-                keyboardDismissBehavior:
-                    ScrollViewKeyboardDismissBehavior.onDrag,
-                slivers: [
-                  if (filtered.isEmpty)
-                    SliverFillRemaining(
-                      hasScrollBody: false,
-                      child: _Message(
-                        text: controller.hasActiveSearch
-                            ? 'No hay resultados'
-                            : 'No hay piezas recibidas en obra para instalar',
-                      ),
-                    )
-                  else
-                    SliverPadding(
-                      padding: EdgeInsets.fromLTRB(
-                        10,
-                        0,
-                        10,
-                        5 + MediaQuery.paddingOf(context).bottom,
-                      ),
-                      sliver: SliverList.separated(
-                        itemCount: filtered.length,
-                        separatorBuilder: (_, _) => const SizedBox(height: 10),
-                        itemBuilder: (context, index) => PiezaObraCard(
-                          piece: filtered[index],
-                          onAfterInstall: controller.reload,
-                        ),
-                      ),
+            Column(
+              children: [
+                // Fix: card fija (fuera del scroll) con la especificación.
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(10, 0, 10, 10),
+                  child: EspecificacionInstalarCard(
+                    specification: especificacionRemisionMock,
+                    onAfterInstall: controller.reload,
+                  ),
+                ),
+                Expanded(
+                  child: RefreshIndicator(
+                    onRefresh: controller.reload,
+                    child: CustomScrollView(
+                      physics: const AlwaysScrollableScrollPhysics(),
+                      keyboardDismissBehavior:
+                          ScrollViewKeyboardDismissBehavior.onDrag,
+                      slivers: [
+                        if (filtered.isEmpty)
+                          SliverFillRemaining(
+                            hasScrollBody: false,
+                            child: _Message(
+                              text: controller.hasActiveSearch
+                                  ? 'No hay resultados'
+                                  : 'No hay piezas recibidas en obra para instalar',
+                            ),
+                          )
+                        else
+                          SliverPadding(
+                            padding: EdgeInsets.fromLTRB(
+                              10,
+                              0,
+                              10,
+                              5 + MediaQuery.paddingOf(context).bottom,
+                            ),
+                            sliver: SliverList.separated(
+                              itemCount: filtered.length,
+                              separatorBuilder: (_, _) =>
+                                  const SizedBox(height: 10),
+                              itemBuilder: (context, index) => PiezaObraCard(
+                                piece: filtered[index],
+                                onAfterInstall: controller.reload,
+                              ),
+                            ),
+                          ),
+                      ],
                     ),
-                ],
-              ),
+                  ),
+                ),
+              ],
             ),
-            if (controller.busy)
-              const Align(
-                alignment: Alignment.topCenter,
-                child: LinearProgressIndicator(minHeight: 2),
-              ),
+            // Fix: sin barra de carga al refrescar (se quitó a pedido).
           ],
         );
       },
