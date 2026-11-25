@@ -28,6 +28,8 @@ class InstalarEstructuraEspecificacionesPanel extends StatelessWidget {
     final ancho = estructura.ancho;
     final vidrio = estructura.vidrio;
     final color = estructura.color;
+    final structureReference = estructura.structureReference;
+    final quantity = estructura.quantity;
 
     return Padding(
       padding: EdgeInsets.zero,
@@ -47,6 +49,20 @@ class InstalarEstructuraEspecificacionesPanel extends StatelessWidget {
           borderRadius: AppBorderRadius.circular,
           child: Column(
             children: [
+              // Fix: referencia de la estructura de primera en el panel.
+              Padding(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 28,
+                  vertical: 12,
+                ),
+                child: _SpecRow(
+                  icon: Icons.tag,
+                  label: 'Referencia',
+                  value: _specText(structureReference),
+                  fontScale: fontScale,
+                ),
+              ),
+              Divider(height: 1, thickness: 1, color: dividerColor),
               ColoredBox(
                 color: AppColors.background,
                 child: IntrinsicHeight(
@@ -93,6 +109,13 @@ class InstalarEstructuraEspecificacionesPanel extends StatelessWidget {
                       icon: Icons.palette_outlined,
                       label: 'Color y acabado',
                       value: _specText(color),
+                      fontScale: fontScale,
+                    ),
+                    Divider(height: 10, thickness: 1, color: dividerColor),
+                    _SpecRow(
+                      icon: Icons.inventory_2_outlined,
+                      label: 'Cantidad',
+                      value: quantity == null ? '—' : '$quantity',
                       fontScale: fontScale,
                     ),
                   ],

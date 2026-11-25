@@ -10,6 +10,11 @@ class ListadoEstructuras {
   final double? ancho;
   final String? color;
   final String? vidrio;
+  // Fix: referencia de la estructura (ej. V1); distinta de `referencia`, que
+  // es la OP y la clave del avance local.
+  final String? structureReference;
+  // Fix: cantidad de unidades de la estructura; null = no se conoce.
+  final int? quantity;
   final String? ubicacion;
   final double porcentajeInstalacion;
   // Fix: pieza de la OP (ej. 1/3) para el encabezado de /instalar; opcional
@@ -34,6 +39,8 @@ class ListadoEstructuras {
     required this.ancho,
     required this.color,
     required this.vidrio,
+    this.structureReference,
+    this.quantity,
     required this.ubicacion,
     required this.porcentajeInstalacion,
     this.piece,
@@ -48,6 +55,8 @@ class ListadoEstructuras {
     double? ancho,
     String? color,
     String? vidrio,
+    String? structureReference,
+    int? quantity,
     String? ubicacion,
     required double porcentajeInstalacion,
     int? piece,
@@ -61,6 +70,10 @@ class ListadoEstructuras {
       ancho: ancho,
       color: color == null ? null : normalizeDisplayText(color),
       vidrio: vidrio == null ? null : normalizeDisplayText(vidrio),
+      structureReference: structureReference == null
+          ? null
+          : normalizeDisplayText(structureReference),
+      quantity: quantity,
       ubicacion: ubicacion == null ? null : normalizeDisplayText(ubicacion),
       porcentajeInstalacion: porcentajeInstalacion,
       piece: piece,
@@ -78,6 +91,8 @@ class ListadoEstructuras {
       ancho: ancho,
       color: color,
       vidrio: vidrio,
+      structureReference: structureReference,
+      quantity: quantity,
       ubicacion: ubicacion,
       porcentajeInstalacion:
           porcentajeInstalacion ?? this.porcentajeInstalacion,
