@@ -75,7 +75,8 @@ class _ListaObrasPageState extends State<ListaObrasPage> {
       value: const SystemUiOverlayStyle(
         statusBarColor: Colors.transparent,
         statusBarIconBrightness: Brightness.light,
-        statusBarBrightness: Brightness.light,
+        // Fix: en iOS describe el fondo; dark → hora/batería en blanco.
+        statusBarBrightness: Brightness.dark,
       ),
       child: Scaffold(
         // Fix: sin fondo gris las tarjetas no contrastan como en lista_remision_page.

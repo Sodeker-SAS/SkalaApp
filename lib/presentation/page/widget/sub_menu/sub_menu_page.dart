@@ -61,7 +61,8 @@ class _SubMenuPageState extends State<SubMenuPage> {
       value: const SystemUiOverlayStyle(
         statusBarColor: Colors.transparent,
         statusBarIconBrightness: Brightness.light,
-        statusBarBrightness: Brightness.light,
+        // Fix: en iOS describe el fondo; dark → hora/batería en blanco.
+        statusBarBrightness: Brightness.dark,
       ),
       child: Scaffold(
         // Fix: Column en lugar de Stack; el scroll a pantalla completa tapaba el InkWell del atrás en landscape.

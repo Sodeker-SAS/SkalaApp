@@ -45,7 +45,8 @@ class InfoEstructuraContent extends StatelessWidget {
       value: const SystemUiOverlayStyle(
         statusBarColor: Colors.transparent,
         statusBarIconBrightness: Brightness.light,
-        statusBarBrightness: Brightness.light,
+        // Fix: en iOS describe el fondo; dark → hora/batería en blanco.
+        statusBarBrightness: Brightness.dark,
       ),
       child: DefaultTabController(
         // Fix: GENERAL, DETALLES, SEGUIMIENTO y NO CONFORMIDADES.
