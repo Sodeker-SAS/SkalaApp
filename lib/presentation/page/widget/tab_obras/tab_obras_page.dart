@@ -13,6 +13,7 @@ import 'package:skala/presentation/page/widget/tab_obras/tab_obras_tab_bar.dart'
 import 'package:skala/presentation/theme/app_border_radius.dart';
 import 'package:skala/presentation/theme/app_color.dart';
 import 'package:skala/presentation/theme/busqueda_input_decoration.dart';
+import 'package:skala/presentation/utils/app_route_observer.dart';
 import 'package:skala/presentation/widgets/remision_header.dart';
 
 // Fix: padding del contenido bajo la tarjeta TabBar+buscador (más alta que solo el TabBar).
@@ -39,7 +40,7 @@ class TabObrasPage extends StatefulWidget {
   State<TabObrasPage> createState() => _TabObrasPageState();
 }
 
-class _TabObrasPageState extends State<TabObrasPage> {
+class _TabObrasPageState extends State<TabObrasPage> with RouteAware {
   ListadoRemisionController get _controller => widget.controller;
 
   PiezasObraController get _instalarController =>
@@ -72,6 +73,9 @@ class _TabObrasPageState extends State<TabObrasPage> {
       _lastTabIndex = tabController.index;
       _tabController?.addListener(_onTabChanged);
     }
+    // Fix: escuchar cuando se cierra la pantalla de encima (p. ej. /instalar).
+    final route = ModalRoute.of(context);
+    if (route != null) appRouteObserver.subscribe(this, route);
   }
 
   // Fix: al pasar a Instalar, limpiar el buscador de Recibir.
@@ -87,8 +91,18 @@ class _TabObrasPageState extends State<TabObrasPage> {
     }
   }
 
+  // Fix: al volver de /instalar (desde card, escáner u otro origen) con el tab
+  // Instalar activo, refrescar las piezas para mostrar el % nuevo.
+  @override
+  void didPopNext() {
+    if (_tabController?.index == _tabObrasInstalarIndex) {
+      _instalarController.reload();
+    }
+  }
+
   @override
   void dispose() {
+    appRouteObserver.unsubscribe(this);
     _tabController?.removeListener(_onTabChanged);
     super.dispose();
   }
@@ -103,7 +117,8 @@ class _TabObrasPageState extends State<TabObrasPage> {
       value: const SystemUiOverlayStyle(
         statusBarColor: Colors.transparent,
         statusBarIconBrightness: Brightness.light,
-        statusBarBrightness: Brightness.light,
+        // Fix: en iOS describe el fondo; dark → hora/batería en blanco.
+        statusBarBrightness: Brightness.dark,
       ),
       child: Scaffold(
         body: ListenableBuilder(

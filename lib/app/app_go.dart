@@ -14,6 +14,7 @@ import 'package:skala/domain/entities/push_opened_event.dart';
 import 'package:skala/presentation/theme/app_color.dart';
 import 'package:skala/presentation/theme/fecha_qx_date_picker_theme.dart';
 import 'package:skala/presentation/utils/app_lifecycle_sync_observer.dart';
+import 'package:skala/presentation/utils/app_route_observer.dart';
 import 'package:skala/presentation/utils/open_remision_from_notification.dart';
 import 'package:skala/presentation/utils/visible_route_path.dart';
 import 'package:skala/presentation/widgets/connectivity_status_overlay.dart';
@@ -105,6 +106,8 @@ class _MainAppState extends State<MainApp> {
   GoRouter _createRouter({required String initialLocation}) {
     return GoRouter(
       initialLocation: initialLocation,
+      // Fix: permite a pantallas (p. ej. tab Instalar) refrescar al volver.
+      observers: [appRouteObserver],
       // Fix: renovar token vencido al entrar a cualquier pantalla; evita 401
       // silenciosos en POST (firma/recepción) que solo se resolvían al reintentar.
       redirect: (context, state) async {
