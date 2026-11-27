@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/foundation.dart';
 import 'package:mobile_scanner/mobile_scanner.dart';
 import 'package:skala/application/etiquetas/buscar_etiqueta_por_codigo.dart';
@@ -137,6 +139,8 @@ class ScanerController extends ChangeNotifier {
   @override
   void dispose() {
     scannerController.removeListener(_syncTorchState);
+    // Fix: liberar la cámara; el controller la crea y es su dueño.
+    unawaited(scannerController.dispose());
     super.dispose();
   }
 
