@@ -60,8 +60,8 @@ class MenuPage extends StatelessWidget {
       value: const SystemUiOverlayStyle(
         statusBarColor: Colors.transparent,
         statusBarIconBrightness: Brightness.dark,
-        // Fix: en iOS describe el fondo; dark → hora/batería en blanco.
-        statusBarBrightness: Brightness.dark,
+        // Fix: fondo blanco; en iOS light → hora/batería en negro.
+        statusBarBrightness: Brightness.light,
       ),
       child: Scaffold(
         backgroundColor: AppColors.background,
