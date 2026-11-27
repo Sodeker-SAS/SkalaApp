@@ -11,6 +11,7 @@ import 'package:skala/domain/entities/detalles_remision/detalles_remision_detall
 import 'package:skala/domain/entities/detalles_remision/detalles_remision_general.dart';
 import 'package:skala/domain/entities/firma_digital.dart';
 import 'package:skala/domain/entities/tipo_firma_remision.dart';
+import 'package:skala/domain/services/firma_remision_reglas.dart';
 
 class InfoEstucturaController extends ChangeNotifier {
   InfoEstucturaController(
@@ -65,6 +66,12 @@ class InfoEstucturaController extends ChangeNotifier {
 
   // Fix: la consulta del estado puede terminar después de salir del detalle.
   bool _disposed = false;
+
+  bool isReceptionClosed({required int remisionStatus}) =>
+      FirmaRemisionReglas.recepcionCerrada(
+        tieneRecibido: firmaRecibida != null,
+        estadoRemision: remisionStatus,
+      );
 
   @override
   void dispose() {
