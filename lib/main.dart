@@ -13,7 +13,7 @@ Future<void> main() async {
   await AppVersion.load();
   await initializeDateFormatting('es');
   registerAppLogger(createAppLogger());
-  await initBackgroundSync();
+  // Fix: se llamaba dos veces seguidas.
   await initBackgroundSync();
   await createInitPushUseCase()();
   runApp(MainApp());
