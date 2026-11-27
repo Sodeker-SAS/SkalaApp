@@ -24,6 +24,8 @@ class SesionLocalDatasource {
   // Fix: claves de credenciales duplicadas provocaban "already defined"; una sola declaración.
   static const _keyCredEmail = 'sesion_cred_email';
   static const _keyCredPassword = 'sesion_cred_password';
+  // Fix: tiempo máximo para leer de secure storage antes de rendirse.
+  static const _readTimeout = Duration(seconds: 8);
 
   Future<void> guardar(Sesion sesion) async {
     try {
@@ -58,36 +60,42 @@ class SesionLocalDatasource {
 
   Future<Sesion?> leer() async {
     try {
-      await _migrarDesdeSharedPreferencesSiHaceFalta();
-
-      final usuario = await _secure.read(key: _keyUsuario);
-      final token = await _secure.read(key: _keyToken);
-      final nombre = await _secure.read(key: _keyNombre);
-      final rol = await _secure.read(key: _keyRol);
-      final identificacion = await _secure.read(key: _keyIdentificacion);
-      if (usuario == null ||
-          token == null ||
-          nombre == null ||
-          rol == null ||
-          identificacion == null ||
-          usuario.isEmpty ||
-          token.isEmpty) {
-        return null;
-      }
-      final expiraRaw = await _secure.read(key: _keyExpiraEn);
-      final vigenciaRaw = await _secure.read(key: _keyVigenciaMinutos);
-      return Sesion(
-        usuario: usuario,
-        token: token,
-        nombre: nombre,
-        rol: rol,
-        identificacion: identificacion,
-        expiraEn: expiraRaw != null ? DateTime.tryParse(expiraRaw) : null,
-        vigenciaMinutos: vigenciaRaw != null ? int.tryParse(vigenciaRaw) : null,
-      );
+      // Fix: con el Keystore de Android saturado la lectura nunca respondía y
+      // el arranque quedaba en la pantalla de carga; con límite falla y sigue.
+      return await _leerSesion().timeout(_readTimeout);
     } catch (e) {
       throw StorageException('No se pudo leer la sesión guardada', cause: e);
     }
+  }
+
+  Future<Sesion?> _leerSesion() async {
+    await _migrarDesdeSharedPreferencesSiHaceFalta();
+
+    final usuario = await _secure.read(key: _keyUsuario);
+    final token = await _secure.read(key: _keyToken);
+    final nombre = await _secure.read(key: _keyNombre);
+    final rol = await _secure.read(key: _keyRol);
+    final identificacion = await _secure.read(key: _keyIdentificacion);
+    if (usuario == null ||
+        token == null ||
+        nombre == null ||
+        rol == null ||
+        identificacion == null ||
+        usuario.isEmpty ||
+        token.isEmpty) {
+      return null;
+    }
+    final expiraRaw = await _secure.read(key: _keyExpiraEn);
+    final vigenciaRaw = await _secure.read(key: _keyVigenciaMinutos);
+    return Sesion(
+      usuario: usuario,
+      token: token,
+      nombre: nombre,
+      rol: rol,
+      identificacion: identificacion,
+      expiraEn: expiraRaw != null ? DateTime.tryParse(expiraRaw) : null,
+      vigenciaMinutos: vigenciaRaw != null ? int.tryParse(vigenciaRaw) : null,
+    );
   }
 
   Future<void> guardarCredenciales(Credenciales credenciales) async {
@@ -107,23 +115,28 @@ class SesionLocalDatasource {
 
   Future<Credenciales?> leerCredenciales() async {
     try {
-      await _migrarDesdeSharedPreferencesSiHaceFalta();
-
-      final email = await _secure.read(key: _keyCredEmail);
-      final password = await _secure.read(key: _keyCredPassword);
-      if (email == null ||
-          password == null ||
-          email.isEmpty ||
-          password.isEmpty) {
-        return null;
-      }
-      return Credenciales(usuario: email, contrasena: password);
+      // Fix: mismo límite que leer(); también se llama en el arranque.
+      return await _leerCredenciales().timeout(_readTimeout);
     } catch (e) {
       throw StorageException(
         'No se pudieron leer las credenciales de sesión',
         cause: e,
       );
     }
+  }
+
+  Future<Credenciales?> _leerCredenciales() async {
+    await _migrarDesdeSharedPreferencesSiHaceFalta();
+
+    final email = await _secure.read(key: _keyCredEmail);
+    final password = await _secure.read(key: _keyCredPassword);
+    if (email == null ||
+        password == null ||
+        email.isEmpty ||
+        password.isEmpty) {
+      return null;
+    }
+    return Credenciales(usuario: email, contrasena: password);
   }
 
   Future<void> limpiar() async {

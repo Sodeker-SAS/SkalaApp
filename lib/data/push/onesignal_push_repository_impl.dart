@@ -8,6 +8,7 @@ import 'package:skala/domain/repositories/push_notification_repository.dart';
 
 class OneSignalPushRepositoryImpl implements PushNotificationRepository {
   static const _tag = 'OneSignalPush';
+  static const _linkTimeout = Duration(seconds: 10);
 
   final _openedController = StreamController<PushOpenedEvent>();
   bool _initialized = false;
@@ -44,9 +45,11 @@ class OneSignalPushRepositoryImpl implements PushNotificationRepository {
   Future<void> linkUser(String externalId) async {
     if (!_initialized || externalId.isEmpty) return;
     try {
-      await OneSignal.consentGiven(true);
-      await OneSignal.login(externalId);
-      await OneSignal.User.pushSubscription.optIn();
+      // Fix: el SDK a veces no completa el Future; con timeout queda en el
+      // log en vez de colgarse en silencio.
+      await OneSignal.consentGiven(true).timeout(_linkTimeout);
+      await OneSignal.login(externalId).timeout(_linkTimeout);
+      await OneSignal.User.pushSubscription.optIn().timeout(_linkTimeout);
     } catch (error, stackTrace) {
       AppLogger.instance.error(
         'No se pudo asociar el usuario a OneSignal',

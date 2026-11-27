@@ -1,3 +1,4 @@
+import 'package:skala/core/error/app_exception.dart';
 import 'package:skala/core/logging/app_logger.dart';
 import 'package:skala/data/auth/datasources/auth_remote_datasource.dart';
 import 'package:skala/core/auth/auth_session_store.dart';
@@ -29,7 +30,21 @@ class AuthRepositoryImpl implements AuthRepository {
 
   @override
   Future<Sesion?> restaurarSesion() async {
-    final local = await _sesionLocal.leerSesion();
+    final Sesion? local;
+    try {
+      local = await _sesionLocal.leerSesion();
+    } on StorageException catch (e, st) {
+      // Fix: si secure storage no responde (Keystore saturado), arrancar en
+      // login en vez de dejar la app en la pantalla de carga. No borra nada.
+      AppLogger.instance.error(
+        'No se pudo leer la sesión guardada; se muestra login',
+        error: e,
+        stackTrace: st,
+        tag: 'Auth',
+      );
+      _sessionStore.clear();
+      return null;
+    }
     if (local == null) {
       _sessionStore.clear();
       return null;
@@ -42,7 +57,18 @@ class AuthRepositoryImpl implements AuthRepository {
     }
 
     // Fix: API sin /refresh → re-login con credenciales guardadas.
-    final credenciales = await _sesionLocal.leerCredenciales();
+    final Credenciales? credenciales;
+    try {
+      credenciales = await _sesionLocal.leerCredenciales();
+    } on StorageException catch (e) {
+      // Fix: sin poder leer credenciales se conserva la sesión local offline.
+      AppLogger.instance.warning(
+        'No se pudieron leer las credenciales: $e',
+        tag: 'Auth',
+      );
+      _sessionStore.setSesion(local);
+      return local;
+    }
     if (credenciales == null) {
       // Fix: sesión nunca se borra salvo botón menú; token vencido sin creds → offline.
       AppLogger.instance.warning(

@@ -82,7 +82,9 @@ class _MainAppState extends State<MainApp> {
     await startAppConnectivity();
     final sesion = await createRestaurarSesionUseCase()();
     if (sesion != null) {
-      await createLinkPushUserUseCase()(sesion); // nuevo
+      // Fix: vincular OneSignal en segundo plano; si el SDK no responde, el
+      // arranque se quedaba en la pantalla de carga.
+      unawaited(createLinkPushUserUseCase()(sesion));
     }
     // Fix: después de restaurar la sesión, para guardar en la bandeja del usuario.
     await startNotificationInbox();
