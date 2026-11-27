@@ -1,22 +1,30 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:skala/presentation/controller/especificacion_remision_controller.dart';
 import 'package:skala/presentation/controller/piezas_obra_controller.dart';
 import 'package:skala/presentation/page/widget/tab_obras/especificacion_instalar_card.dart';
 import 'package:skala/presentation/page/widget/tab_obras/pieza_obra_card.dart';
 import 'package:skala/presentation/theme/app_color.dart';
 import 'package:skala/presentation/utils/build_context_extension.dart';
-import 'package:skala/presentation/utils/especificacion_remision_mock.dart';
 
 // Fix: listado plano de piezas recibidas en obra (tab Instalar).
 class PiezasObraListadoPage extends StatelessWidget {
-  const PiezasObraListadoPage({super.key, required this.controller});
+  const PiezasObraListadoPage({
+    super.key,
+    required this.controller,
+    required this.specificationController,
+  });
 
   final PiezasObraController controller;
+  final EspecificacionRemisionController specificationController;
 
   @override
   Widget build(BuildContext context) {
     return ListenableBuilder(
-      listenable: controller,
+      listenable: Listenable.merge([controller, specificationController]),
       builder: (context, _) {
+        final filtered = controller.filteredPieces;
+        final specification = specificationController.specification;
+
         final pieces = controller.pieces;
         if (pieces == null) {
           if (controller.busy) {
@@ -28,20 +36,19 @@ class PiezasObraListadoPage extends StatelessWidget {
           );
         }
 
-        final filtered = controller.filteredPieces;
-
         return Stack(
           children: [
             Column(
               children: [
                 // Fix: card fija (fuera del scroll) con la especificación.
-                Padding(
-                  padding: const EdgeInsets.fromLTRB(10, 0, 10, 10),
-                  child: EspecificacionInstalarCard(
-                    specification: especificacionRemisionMock,
-                    onAfterInstall: controller.reload,
+                if (specification != null)
+                  Padding(
+                    padding: const EdgeInsets.fromLTRB(10, 0, 10, 10),
+                    child: EspecificacionInstalarCard(
+                      specification: specification,
+                      onAfterInstall: _reloadAll,
+                    ),
                   ),
-                ),
                 Expanded(
                   child: RefreshIndicator(
                     onRefresh: controller.reload,
@@ -88,6 +95,10 @@ class PiezasObraListadoPage extends StatelessWidget {
         );
       },
     );
+  }
+
+  Future<void> _reloadAll() async {
+    await Future.wait([controller.reload(), specificationController.reload()]);
   }
 }
 

@@ -1,10 +1,10 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:go_router/go_router.dart';
 import 'package:skala/domain/entities/pieza_obra.dart';
-import 'package:skala/domain/services/firma_remision_reglas.dart';
 import 'package:skala/domain/entities/tipo_firma_remision.dart';
 import 'package:skala/presentation/controller/detalles_remision_detalles_controller.dart';
 import 'package:skala/presentation/controller/detalles_remision_controller.dart';
+import 'package:skala/presentation/controller/especificacion_remision_controller.dart';
 import 'package:skala/presentation/controller/piezas_remision_controller.dart';
 import 'package:skala/presentation/page/firma_page.dart';
 import 'package:skala/presentation/page/widget/detalles_remision/detalles/detalles_boton_firma_page.dart';
@@ -13,7 +13,6 @@ import 'package:skala/presentation/page/widget/detalles_remision/detalles/detall
 import 'package:skala/presentation/page/widget/detalles_remision/detalles/detalles_observaciones_page.dart';
 import 'package:skala/presentation/page/widget/detalles_remision/detalles/detalles_pieza_card.dart';
 import 'package:skala/presentation/theme/app_color.dart';
-import 'package:skala/presentation/utils/especificacion_remision_mock.dart';
 import 'package:skala/presentation/widgets/send_error_alert.dart';
 
 // Fix: banderas temporales para esconder UI de Detalles a pedido; cambiar a
@@ -26,6 +25,7 @@ class DetalleRemisionDetallesPage extends StatelessWidget {
     required this.controller,
     required this.detallesController,
     required this.piezasController,
+    required this.specificationController,
     required this.codigoRemision,
     required this.esInstalador,
     required this.estadoRemision,
@@ -35,6 +35,8 @@ class DetalleRemisionDetallesPage extends StatelessWidget {
   final DetallesRemisionDetallesController detallesController;
   // Fix: piezas por OP de GET /api/v1/piezas?codigo_remision=.
   final PiezasRemisionController piezasController;
+  // Fix: especificación de la remisión (fake o endpoint según el composition).
+  final EspecificacionRemisionController specificationController;
   // Fix: id de remisión para el POST /remision/{codigoRemision}/firmas.
   final String codigoRemision;
   // Fix: RECIBIDO + botón FIRMAR solo visibles para el rol instalador.
@@ -43,10 +45,8 @@ class DetalleRemisionDetallesPage extends StatelessWidget {
   final int estadoRemision;
 
   // Fix: firmada o en estado 5 → campos bloqueados en gris y sin FIRMAR.
-  bool get _recepcionCerrada => FirmaRemisionReglas.recepcionCerrada(
-    tieneRecibido: controller.firmaRecibida != null,
-    estadoRemision: estadoRemision,
-  );
+  bool get _recepcionCerrada =>
+      controller.isReceptionClosed(remisionStatus: estadoRemision);
 
   @override
   Widget build(BuildContext context) {
@@ -55,6 +55,7 @@ class DetalleRemisionDetallesPage extends StatelessWidget {
         controller,
         detallesController,
         piezasController,
+        specificationController,
       ]),
       builder: (context, _) {
         // Fix: RECIBIDO, firma y envío van por pieza (filas de /api/v1/piezas).
@@ -188,14 +189,19 @@ class DetalleRemisionDetallesPage extends StatelessWidget {
     );
   }
 
-  // Fix: card de especificación (datos falsos) con el mismo margen que la
-  // lista de artículos: 12 a los lados, 3 arriba y 10 de separación abajo.
+  // Fix: card de especificación con el mismo margen que la lista de
+  // artículos: 12 a los lados, 3 arriba y 10 de separación abajo; sin datos
+  // aún → no ocupa espacio.
   Widget _especificacionCard() {
+    final specification = specificationController.specification;
+    if (specification == null) {
+      return const SliverToBoxAdapter(child: SizedBox.shrink());
+    }
     return SliverPadding(
       padding: const EdgeInsets.fromLTRB(12, 3, 12, 10),
       sliver: SliverToBoxAdapter(
         child: DetallesEspecificacionCard(
-          specification: especificacionRemisionMock,
+          specification: specification,
           detallesController: detallesController,
           esInstalador: esInstalador,
           locked: _recepcionCerrada,

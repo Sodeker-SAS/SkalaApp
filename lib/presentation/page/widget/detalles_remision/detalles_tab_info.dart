@@ -6,6 +6,7 @@ import 'package:skala/domain/entities/remision.dart';
 import 'package:skala/domain/entities/tipo_firma_remision.dart';
 import 'package:skala/presentation/controller/detalles_remision_controller.dart';
 import 'package:skala/presentation/controller/detalles_remision_detalles_controller.dart';
+import 'package:skala/presentation/controller/especificacion_remision_controller.dart';
 import 'package:skala/presentation/controller/piezas_remision_controller.dart';
 import 'package:skala/presentation/controller/seguimiento_controller.dart';
 import 'package:skala/presentation/page/firma_page.dart';
@@ -21,6 +22,7 @@ class TabInfo extends StatelessWidget {
     required this.controller,
     required this.detallesController,
     required this.piezasController,
+    required this.specificationController,
     required this.seguimientoController,
     required this.obra,
     required this.remision,
@@ -32,6 +34,7 @@ class TabInfo extends StatelessWidget {
   final InfoEstucturaController controller;
   final DetallesRemisionDetallesController detallesController;
   final PiezasRemisionController piezasController;
+  final EspecificacionRemisionController specificationController;
   final SeguimientoController seguimientoController;
   final Obra obra;
   final Remision remision;
@@ -85,6 +88,7 @@ class TabInfo extends StatelessWidget {
             controller: controller,
             detallesController: detallesController,
             piezasController: piezasController,
+            specificationController: specificationController,
             codigoRemision: remision.codigoRemision,
             esInstalador: esInstalador,
             // Fix: estado 5 (recibido obra) bloquea RECIBIDO/observaciones.

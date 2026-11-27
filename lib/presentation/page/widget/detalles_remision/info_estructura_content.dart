@@ -6,6 +6,7 @@ import 'package:skala/domain/entities/obra.dart';
 import 'package:skala/domain/entities/remision.dart';
 import 'package:skala/presentation/controller/detalles_remision_detalles_controller.dart';
 import 'package:skala/presentation/controller/detalles_remision_controller.dart';
+import 'package:skala/presentation/controller/especificacion_remision_controller.dart';
 import 'package:skala/presentation/controller/piezas_remision_controller.dart';
 import 'package:skala/presentation/controller/seguimiento_controller.dart';
 import 'package:skala/presentation/page/widget/detalles_remision/detalles_tab_info.dart';
@@ -20,6 +21,7 @@ class InfoEstructuraContent extends StatelessWidget {
     required this.controller,
     required this.detallesController,
     required this.piezasController,
+    required this.specificationController,
     required this.seguimientoController,
     required this.remision,
     required this.obra,
@@ -30,6 +32,7 @@ class InfoEstructuraContent extends StatelessWidget {
   final InfoEstucturaController controller;
   final DetallesRemisionDetallesController detallesController;
   final PiezasRemisionController piezasController;
+  final EspecificacionRemisionController specificationController;
   final SeguimientoController seguimientoController;
   final Remision remision;
   final Obra obra;
@@ -96,6 +99,8 @@ class InfoEstructuraContent extends StatelessWidget {
                                   controller: controller,
                                   detallesController: detallesController,
                                   piezasController: piezasController,
+                                  specificationController:
+                                      specificationController,
                                   seguimientoController: seguimientoController,
                                   obra: obra,
                                   remision: remision,
