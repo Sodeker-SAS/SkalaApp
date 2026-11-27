@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:go_router/go_router.dart';
 import 'package:skala/domain/entities/especificacion_remision.dart';
+import 'package:skala/domain/services/porcentaje_instalacion_reglas.dart';
 import 'package:skala/presentation/theme/app_border_radius.dart';
 import 'package:skala/presentation/theme/app_color.dart';
 import 'package:skala/presentation/utils/build_context_extension.dart';
@@ -78,7 +79,9 @@ class EspecificacionInstalarCard extends StatelessWidget {
                       ),
                       const SizedBox(width: 8),
                       PorcentajeAvanceRing(
-                        porcentaje: specification.installationPercentage / 100,
+                        porcentaje: PorcentajeInstalacionReglas.desdeEscalaApi(
+                          specification.installationPercentage,
+                        ),
                         size: 52,
                         strokeWidth: 5,
                         fontSize: 12,

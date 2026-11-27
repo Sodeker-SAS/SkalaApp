@@ -9,6 +9,9 @@ class PorcentajeInstalacionReglas {
 
   static double normalizar(double porcentaje) => porcentaje.clamp(0.0, 1.0);
 
+  // Refactor: API/entidades en 0–100 → escala interna 0–1 (centralizado).
+  static double desdeEscalaApi(double porcentajeApi) => porcentajeApi / 100;
+
   // Fix: pasos en enteros evitan 0.999… tras sumar 0.1 diez veces (muestra 100% pero + activo).
   static double _desdeEntero(int valor) => normalizar(valor / 100.0);
 

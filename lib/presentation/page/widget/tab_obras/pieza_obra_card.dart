@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:go_router/go_router.dart';
 import 'package:skala/domain/entities/listado_estructuras.dart';
 import 'package:skala/domain/entities/pieza_obra.dart';
+import 'package:skala/domain/services/porcentaje_instalacion_reglas.dart';
 import 'package:skala/presentation/theme/app_border_radius.dart';
 import 'package:skala/presentation/theme/app_color.dart';
 import 'package:skala/presentation/utils/build_context_extension.dart';
@@ -26,7 +27,9 @@ class PiezaObraCard extends StatelessWidget {
         referencia: piece.productionOrder,
         ubicacion: description.isEmpty ? null : description,
         // Fix: API 0–100; /instalar espera fracción 0–1.
-        porcentajeInstalacion: piece.installationPercentage / 100,
+        porcentajeInstalacion: PorcentajeInstalacionReglas.desdeEscalaApi(
+          piece.installationPercentage,
+        ),
         // Fix: pieza n/total en el encabezado de /instalar.
         piece: piece.piece,
         totalPieces: piece.totalPieces,
@@ -124,7 +127,9 @@ class PiezaObraCard extends StatelessWidget {
                       const SizedBox(width: 8),
                       // Fix: API en 0-100; el anillo espera fracción 0-1.
                       PorcentajeAvanceRing(
-                        porcentaje: piece.installationPercentage / 100,
+                        porcentaje: PorcentajeInstalacionReglas.desdeEscalaApi(
+                          piece.installationPercentage,
+                        ),
                         size: 52,
                         strokeWidth: 5,
                         fontSize: 12,

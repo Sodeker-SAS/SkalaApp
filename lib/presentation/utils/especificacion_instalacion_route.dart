@@ -1,5 +1,6 @@
 import 'package:skala/domain/entities/especificacion_remision.dart';
 import 'package:skala/domain/entities/listado_estructuras.dart';
+import 'package:skala/domain/services/porcentaje_instalacion_reglas.dart';
 
 // Fix: arma el argumento de /instalar desde la especificación; medidas en
 // mm → m porque el panel de /instalar muestra metros.
@@ -16,7 +17,9 @@ ListadoEstructuras especificacionToInstalacion(
     alto: _millimetersToMeters(specification.length),
     ancho: _millimetersToMeters(specification.width),
     // Fix: entidad en 0–100; /instalar espera fracción 0–1.
-    porcentajeInstalacion: specification.installationPercentage / 100,
+    porcentajeInstalacion: PorcentajeInstalacionReglas.desdeEscalaApi(
+      specification.installationPercentage,
+    ),
   );
 }
 
