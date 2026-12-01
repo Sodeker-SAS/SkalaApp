@@ -31,6 +31,7 @@ migrate_working_dir/
 .pub-cache/
 .pub/
 /build/
+/android/build/
 /coverage/
 
 # Symbolication related
@@ -52,3 +53,4 @@ docs/revision-sync
 docs/pruebas
 docs/App Store
 SkalaKey.jks
+/Keystore
