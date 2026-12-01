@@ -6,6 +6,7 @@ import 'package:skala/application/auth/reutilizar_sesion_vigente.dart';
 import 'package:skala/core/di/core_singletons_composition.dart';
 import 'package:skala/core/di/network_composition.dart';
 import 'package:skala/core/di/push_composition.dart';
+import 'package:skala/data/auth/datasources/reinstall_session_cleaner.dart';
 import 'package:skala/data/local/local_user_data_cleaner.dart';
 import 'package:skala/domain/entities/sesion.dart';
 import 'package:skala/presentation/controller/login_controller.dart';
@@ -34,6 +35,10 @@ Future<void> Function() createCerrarSesionUseCase() {
     remisionDetalleFetchCache.clear();
   };
 }
+
+// Fix: borra la sesión heredada del Keychain cuando la app se reinstala.
+Future<void> clearSessionIfReinstalled() =>
+    ReinstallSessionCleaner(sesionLocalRepository).run();
 
 RestaurarSesionUseCase createRestaurarSesionUseCase() =>
     RestaurarSesionUseCase(authRepository);
