@@ -31,6 +31,7 @@ migrate_working_dir/
 .pub-cache/
 .pub/
 /build/
+/android/build/
 /coverage/
 
 # Symbolication related
@@ -46,3 +47,10 @@ app.*.map.json
 
 .env
 .cursor
+.claude
+tool
+docs/revision-sync
+docs/pruebas
+docs/App Store
+SkalaKey.jks
+/Keystore
