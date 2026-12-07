@@ -133,8 +133,7 @@ class _ScanerPageState extends State<ScanerPage> {
   Future<void> _mostrarOpciones(_ScanResult scan) async {
     final recibir = await showModalBottomSheet<bool>(
       context: context,
-      isDismissible: false,
-      enableDrag: false,
+      // Fix: se puede cerrar tocando fuera o deslizando, sin elegir opción.
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
       ),
