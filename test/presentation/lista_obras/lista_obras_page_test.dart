@@ -28,6 +28,48 @@ class _FakeObraRepository implements ObraRepository {
 void main() {
   setUpAll(() => registerAppLogger(NoopLogger()));
 
+  testWidgets(
+    'los filtros van en ejecución, finalizado, demás y TODAS al final',
+    (tester) async {
+      final controller = ListaObrasController(
+        CargarObrasUseCase(_FakeObraRepository()),
+      );
+      addTearDown(controller.dispose);
+
+      await tester.pumpWidget(
+        MaterialApp(home: ListaObrasPage(controller: controller)),
+      );
+      await tester.pumpAndSettle();
+
+      final etiquetas = [
+        'EN EJECUCIÓN',
+        'FINALIZADO',
+        'CREADO',
+        'ANULADO',
+        'TODAS',
+      ];
+      final posiciones = [
+        for (final etiqueta in etiquetas)
+          tester
+              .getTopLeft(
+                find.descendant(
+                  of: find.byType(Filtroboton),
+                  matching: find.text(etiqueta),
+                ),
+              )
+              .dx,
+      ];
+
+      for (var i = 1; i < posiciones.length; i++) {
+        expect(
+          posiciones[i],
+          greaterThan(posiciones[i - 1]),
+          reason: etiquetas[i],
+        );
+      }
+    },
+  );
+
   for (final escala in [1.0, 1.4]) {
     testWidgets('la primera obra queda bajo los filtros (fuente x$escala)', (
       tester,
@@ -58,6 +100,7 @@ void main() {
       final obraArriba = tester.getTopLeft(find.text('PROYECTO LUMINA')).dy;
 
       expect(obraArriba, greaterThan(filtrosAbajo));
+      expect(tester.takeException(), isNull);
     });
   }
 }
