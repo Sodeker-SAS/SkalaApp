@@ -4,4 +4,7 @@
          to allow setting breakpoints, to provide hot reload, etc.
     -->
     <uses-permission android:name="android.permission.INTERNET"/>
+    <!-- Solo en debug: permite HTTP para probar contra Skala local
+         (HOST_APP=http://10.0.2.2:8000 en el emulador). Release no cambia. -->
+    <application android:usesCleartextTraffic="true"/>
 </manifest>
