@@ -87,7 +87,7 @@ class InstalarInformacionInstalacionCardPage extends StatelessWidget {
                         style: ElevatedButton.styleFrom(
                           backgroundColor: AppColors.primary,
                           foregroundColor: AppColors.textWhite,
-                          // Fix: estado_instalacion = 1 → GUARDAR en gris.
+                          // Fix: instalación cerrada (estado 2, o 1 + 100 % viejo) → GUARDAR en gris.
                           disabledBackgroundColor: AppColors.lockedFieldBorder,
                           disabledForegroundColor: AppColors.textWhite,
                           shape: RoundedRectangleBorder(
