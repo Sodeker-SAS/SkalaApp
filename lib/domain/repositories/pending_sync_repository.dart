@@ -32,6 +32,8 @@ class PendingSyncEntry {
   static const typeNoconformidad = 'noconformidad';
   // Fix: POST /api/v1/piezas/recibe-obra (recepción por OP del tab Detalles).
   static const typeRecibeObra = 'recibe_obra';
+  // POST /api/v1/piezas/instalacion (instalación masiva por referencia).
+  static const typeInstalacionLote = 'instalacion_lote';
 
   Map<String, dynamic> toJson() => {
     'id': id,

@@ -11,7 +11,8 @@ abstract final class AppDatabaseSchema {
   // Fix: v11 agrega las tablas de datos del usuario (AppDatabaseUserSchema).
   // Fix: v12 agrega columna pieces a noconformidades (NC desde recepción).
   // Fix: v14 cache de NC por remisión (query_key) + columna remisiones.
-  static const int version = 14;
+  // v15 agrega la caché de instalación por referencia.
+  static const int version = 15;
 
   static const String tableObras = 'obras';
   static const String tableRemisiones = 'remisiones';
@@ -19,6 +20,8 @@ abstract final class AppDatabaseSchema {
   static const String tableRemisionEncabezado = 'remision_encabezado';
   static const String tableRemisionLineas = 'remision_lineas';
   static const String tableEtiquetas = 'etiquetas';
+  static const String tableInstalacionReferenciaCache =
+      'instalacion_referencia_cache';
 
   /// Fix: CREATE en v1; migraciones futuras van en onUpgrade, no aquí mezclado con UI.
   static const String createObras =
@@ -121,6 +124,17 @@ CREATE TABLE IF NOT EXISTS $tableEtiquetas (
 )
 ''';
 
+  /// Caché de instalación por referencia: el `data` del API como JSON por
+  /// consulta (referencias de una obra, unidades de una referencia).
+  static const String createInstalacionReferenciaCache =
+      '''
+CREATE TABLE IF NOT EXISTS $tableInstalacionReferenciaCache (
+  query_key TEXT PRIMARY KEY NOT NULL,
+  payload_json TEXT NOT NULL,
+  synced_at TEXT NOT NULL
+)
+''';
+
   // Fix: logout limpia todas las tablas de cache; lista única evita repetir
   // los nombres en app_database.dart y desincronizarse si se agrega una tabla.
   static const List<String> allTables = [
@@ -130,6 +144,7 @@ CREATE TABLE IF NOT EXISTS $tableEtiquetas (
     tableRemisionEncabezado,
     tableRemisionLineas,
     tableEtiquetas,
+    tableInstalacionReferenciaCache,
     // Fix: logout también limpia datos del usuario (antes LocalUserDataCleaner
     // sobre prefs); solo se llama con la cola de pendientes vacía.
     ...AppDatabaseUserSchema.allTables,
@@ -142,6 +157,7 @@ CREATE TABLE IF NOT EXISTS $tableEtiquetas (
     await db.execute(createRemisionEncabezado);
     await db.execute(createRemisionLineas);
     await db.execute(createEtiquetas);
+    await db.execute(createInstalacionReferenciaCache);
     await AppDatabaseUserSchema.createAll(db);
   }
 }

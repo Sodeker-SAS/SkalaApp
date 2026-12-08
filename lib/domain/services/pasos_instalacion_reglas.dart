@@ -122,6 +122,19 @@ class PasosInstalacionReglas {
       estado == estadoInstalada ||
       (estado == estadoEnProceso && porcentajeEntero >= 100);
 
+  /// Estado como lo lee Skala (InstalacionPiezaService::estadoLeido): el %
+  /// desempata las filas que guardaron versiones anteriores de la app
+  /// (1 con 100 % = instalada, 0 con avance = en proceso).
+  static int estadoLeido(int? estado, int porcentajeEntero) {
+    if (estado == estadoInstalada || porcentajeEntero >= 100) {
+      return estadoInstalada;
+    }
+    if (estado == estadoEnProceso || porcentajeEntero > 0) {
+      return estadoEnProceso;
+    }
+    return estadoPendiente;
+  }
+
   /// Fix: estado_instalacion según el % entero (0–100).
   static int estadoDesdePorcentaje(int porcentajeEntero) {
     if (porcentajeEntero >= 100) return estadoInstalada;

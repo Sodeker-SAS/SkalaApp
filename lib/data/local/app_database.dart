@@ -212,6 +212,14 @@ class AppDatabase {
         tag: 'AppDatabase',
       );
     }
+    // v15: caché de instalación por referencia (solo lectura del backend).
+    if (oldVersion < 15) {
+      await db.execute(AppDatabaseSchema.createInstalacionReferenciaCache);
+      _logger.info(
+        'Tabla instalacion_referencia_cache creada (v$oldVersion → v$newVersion)',
+        tag: 'AppDatabase',
+      );
+    }
     _logger.info(
       'Upgrade SQLite $oldVersion → $newVersion',
       tag: 'AppDatabase',
