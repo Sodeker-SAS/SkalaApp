@@ -5,7 +5,6 @@ import 'package:skala/domain/entities/listado_estructuras.dart';
 import 'package:skala/domain/entities/noconformidad/noconformidad.dart';
 import 'package:skala/domain/entities/obra.dart';
 import 'package:skala/domain/entities/remision.dart';
-import 'package:skala/domain/entities/user_role.dart';
 import 'package:skala/presentation/page/firma_page.dart';
 import 'package:skala/presentation/page/widget/scaner/scaner_page.dart';
 import 'package:skala/presentation/page/widget/detalles_remision/detalles_remision_page.dart';
@@ -78,7 +77,8 @@ List<RouteBase> buildAppRoutes() => [
   GoRoute(
     path: '/info_estructura',
     builder: (context, state) {
-      final isInstaller = sesionActual()?.userRole == UserRole.installer;
+      // Instalador y personal de obra reciben; el resto solo consulta.
+      final isInstaller = sesionActual()?.recibeEnObra ?? false;
       final extra = state.extra;
       final args = extra is DetalleRemisionRouteArgs
           ? extra
