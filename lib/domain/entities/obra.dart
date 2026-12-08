@@ -9,7 +9,7 @@ class Obra {
   // Fix: el API la manda aparte de direccion; se conserva sola para no
   // depender de volver a separarla del string ya fusionado para mostrar.
   final String ciudad;
-  // Fix: viene del API (total_remisiones); el listado solo muestra obras con > 0.
+  // Fix: viene del API (total_remisiones); se muestra como pendientes en la tarjeta.
   final int totalRemisiones;
 
   const Obra._({
