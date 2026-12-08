@@ -5,7 +5,7 @@ import 'package:skala/domain/entities/estado_remision.dart';
 import 'package:skala/domain/entities/obra.dart';
 import 'package:skala/presentation/controller/especificacion_remision_controller.dart';
 import 'package:skala/presentation/controller/lista_remision_controller.dart';
-import 'package:skala/presentation/controller/piezas_obra_controller.dart';
+import 'package:skala/presentation/controller/referencias_obra_controller.dart';
 import 'package:skala/presentation/page/widget/seguimiento/seguimiento_page.dart';
 import 'package:skala/presentation/page/widget/tab_obras/tab_faltatantes.dart';
 import 'package:skala/presentation/page/widget/tab_obras/tab_instalar.dart';
@@ -36,7 +36,7 @@ class TabObrasPage extends StatefulWidget {
 
   final Obra obra;
   final ListadoRemisionController controller;
-  final PiezasObraController instalarController;
+  final ReferenciasObraController instalarController;
   final EspecificacionRemisionController specificationController;
 
   @override
@@ -46,7 +46,8 @@ class TabObrasPage extends StatefulWidget {
 class _TabObrasPageState extends State<TabObrasPage> with RouteAware {
   ListadoRemisionController get _controller => widget.controller;
 
-  PiezasObraController get _instalarController => widget.instalarController;
+  ReferenciasObraController get _instalarController =>
+      widget.instalarController;
 
   EspecificacionRemisionController get _specificationController =>
       widget.specificationController;
@@ -61,7 +62,7 @@ class _TabObrasPageState extends State<TabObrasPage> with RouteAware {
     _controller.configurarEstadosPorDefecto({EstadoRemision.enTransito});
     _loadRemisiones();
     // Fix: codigo_obra = referencia de la obra (mismo consecutivo de remisiones).
-    _instalarController.loadPieces(obraCode: widget.obra.referencia);
+    _instalarController.load(obraCode: widget.obra.referencia);
     _specificationController.load(obraCode: widget.obra.referencia);
   }
 
@@ -221,9 +222,9 @@ class _TabObrasPageState extends State<TabObrasPage> with RouteAware {
                                   controller: searchController,
                                   decoration: busquedaInputDecoration(
                                     context,
-                                    // Fix: Instalar ahora busca piezas (OP/descripción).
+                                    // Instalar busca referencias (código, serie, ubicación).
                                     hintText: esInstalar
-                                        ? 'Buscar OP o pieza'
+                                        ? 'Buscar referencia (V-1, PV-2…)'
                                         : 'Buscar remisión',
                                     prefixIcon: Icon(
                                       Icons.search_rounded,

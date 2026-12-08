@@ -59,8 +59,7 @@ void main() {
     ];
     final conteos = CargarUnidadesReferenciaUseCase.conteos(unidades);
 
-    expect(conteos[FiltroUnidades.porInstalar], 2);
-    expect(conteos[FiltroUnidades.pendientes], 1);
+    expect(conteos[FiltroUnidades.porInstalar], 1);
     expect(conteos[FiltroUnidades.enProceso], 1);
     expect(conteos[FiltroUnidades.instaladas], 1);
     expect(conteos[FiltroUnidades.noRecibidas], 1);
@@ -78,7 +77,18 @@ void main() {
     expect(conteos[FiltroReferencias.todas], 4);
     expect(conteos[FiltroReferencias.porInstalar], 2);
     expect(conteos[FiltroReferencias.enProceso], 1);
-    expect(conteos[FiltroReferencias.completas], 1);
+    expect(conteos[FiltroReferencias.instaladas], 2);
+    expect(
+      CargarReferenciasObraUseCase.filtrar(
+        refs,
+        FiltroReferencias.instaladas,
+      ).map((r) => r.contractItemId),
+      [3],
+    );
+    expect(
+      CargarReferenciasObraUseCase.buscar(refs, 'v-2').single.contractItemId,
+      2,
+    );
     expect(refs.last.displayName, 'Sin referencia');
   });
 }

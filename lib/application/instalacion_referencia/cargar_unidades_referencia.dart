@@ -2,15 +2,9 @@ import 'package:skala/core/error/app_exception.dart';
 import 'package:skala/domain/entities/installable_unit.dart';
 import 'package:skala/domain/repositories/instalacion_referencia_repository.dart';
 
-/// Filtros rápidos de unidades. porInstalar = recibidas pendientes o en
-/// proceso (la lista principal); instaladas va en su propia pestaña.
-enum FiltroUnidades {
-  porInstalar,
-  pendientes,
-  enProceso,
-  instaladas,
-  noRecibidas,
-}
+/// Pestañas de unidades (como el mockup): por instalar = recibidas sin
+/// pasos; en proceso; instaladas. noRecibidas solo se cuenta (aviso).
+enum FiltroUnidades { porInstalar, enProceso, instaladas, noRecibidas }
 
 /// Unidades de una referencia (con caché offline), ordenadas por ubicación
 /// en obra y luego OP y pieza.
@@ -54,8 +48,7 @@ class CargarUnidadesReferenciaUseCase {
     FiltroUnidades filtro,
   ) {
     bool cumple(InstallableUnit u) => switch (filtro) {
-      FiltroUnidades.porInstalar => u.canInstall,
-      FiltroUnidades.pendientes => u.isReceivedAtSite && u.isPending,
+      FiltroUnidades.porInstalar => u.isReceivedAtSite && u.isPending,
       FiltroUnidades.enProceso => u.isReceivedAtSite && u.isInProgress,
       FiltroUnidades.instaladas => u.isInstalled,
       FiltroUnidades.noRecibidas => !u.isReceivedAtSite && !u.isInstalled,

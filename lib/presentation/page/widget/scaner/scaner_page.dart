@@ -4,12 +4,12 @@ import 'package:material_ui/material_ui.dart';
 import 'package:skala/core/di/app_composition.dart';
 import 'package:skala/domain/entities/etiqueta.dart';
 import 'package:skala/domain/entities/pieza_obra.dart';
+import 'package:skala/presentation/page/widget/instalacion_referencia/unidades_referencia_route_args.dart';
 import 'package:skala/presentation/controller/scaner_controller.dart';
 import 'package:skala/presentation/page/widget/recibir_etiqueta/recibir_etiqueta_page.dart';
 import 'package:skala/presentation/page/widget/scaner/scaner_alertas.dart';
 import 'package:skala/presentation/page/widget/scaner/scaner_scaffold.dart';
 import 'package:skala/presentation/utils/accion_escaneo.dart';
-import 'package:skala/presentation/utils/etiqueta_estructura_mapper.dart';
 import 'package:skala/presentation/utils/open_from_scan.dart';
 import 'package:skala/presentation/utils/remision_back_stack.dart';
 import 'package:skala/presentation/utils/remision_from_etiqueta.dart';
@@ -174,14 +174,20 @@ class _ScanerPageState extends State<ScanerPage> {
         unawaited(_avisarNoRecibida(piece));
         return;
       }
-      // Fix: atrás → Obra (pestaña Instalar) → Obras → Menú.
+      // Instalar por referencia: abre las unidades de la referencia de la
+      // pieza con esa unidad seleccionada. Atrás → Obra (Instalar) → Obras.
       unawaited(
         openFromScan(
           context,
           piece: piece,
           tab: ObraTab.instalar,
-          location: '/instalar',
-          extra: estructuraDesdeEtiqueta(etiqueta, piece: piece),
+          location: UnidadesReferenciaRouteArgs.path,
+          extra: UnidadesReferenciaRouteArgs(
+            obraCode: piece.obraCode,
+            contractItemId: piece.contractItemId,
+            title: piece.reference ?? 'Sin referencia',
+            preselectedKey: '${piece.productionOrder}-P${piece.piece}',
+          ),
         ),
       );
       return;

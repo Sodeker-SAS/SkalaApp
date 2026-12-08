@@ -9,6 +9,8 @@ import 'package:skala/domain/entities/user_role.dart';
 import 'package:skala/presentation/page/firma_page.dart';
 import 'package:skala/presentation/page/widget/scaner/scaner_page.dart';
 import 'package:skala/presentation/page/widget/detalles_remision/detalles_remision_page.dart';
+import 'package:skala/presentation/page/widget/instalacion_referencia/unidades_referencia_route_args.dart';
+import 'package:skala/presentation/page/widget/instalacion_referencia/unidades_referencia_scope.dart';
 import 'package:skala/presentation/page/widget/instalar/instalar_page.dart';
 import 'package:skala/presentation/page/widget/lista_notificaciones/lista_notificaciones.dart';
 import 'package:skala/presentation/page/widget/lista_obras/lista_obras_page.dart';
@@ -112,6 +114,18 @@ List<RouteBase> buildAppRoutes() => [
         );
       }
       return InstalarScope(estructura: estructura);
+    },
+  ),
+  GoRoute(
+    path: UnidadesReferenciaRouteArgs.path,
+    builder: (context, state) {
+      final args = state.extra;
+      if (args is! UnidadesReferenciaRouteArgs) {
+        return const Scaffold(
+          body: Center(child: Text('Referencia no encontrada')),
+        );
+      }
+      return UnidadesReferenciaScope(args: args);
     },
   ),
   GoRoute(

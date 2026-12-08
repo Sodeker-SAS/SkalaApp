@@ -7,6 +7,7 @@ import 'package:skala/data/instalacion_referencia/datasources/instalacion_refere
 import 'package:skala/data/instalacion_referencia/datasources/instalacion_referencia_remote_datasource.dart';
 import 'package:skala/data/instalacion_referencia/repositories/instalacion_referencia_repository_impl.dart';
 import 'package:skala/domain/repositories/instalacion_referencia_repository.dart';
+import 'package:skala/presentation/controller/referencias_obra_controller.dart';
 
 // DI de instalación por referencia (referencias → unidades → lote).
 final InstalacionReferenciaRepository instalacionReferenciaRepository =
@@ -27,3 +28,6 @@ CargarUnidadesReferenciaUseCase createCargarUnidadesReferencia() =>
 
 InstalarUnidadesLoteUseCase createInstalarUnidadesLote() =>
     InstalarUnidadesLoteUseCase(instalacionReferenciaRepository);
+
+ReferenciasObraController createReferenciasObraController() =>
+    ReferenciasObraController(createCargarReferenciasObra());

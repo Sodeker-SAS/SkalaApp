@@ -28,6 +28,12 @@ class PiezaObraMapper {
       installationStatus: _int(json['estado_instalacion']),
       installedAt: _date(json['fecha_instalacion']),
       installationSteps: _stringList(json['proceso_instalacion']),
+      contractItemId: json['id_item_contrato'] == null
+          ? null
+          : _int(json['id_item_contrato']),
+      reference: _string(json['referencia']).isEmpty
+          ? null
+          : _string(json['referencia']),
     );
   }
 
