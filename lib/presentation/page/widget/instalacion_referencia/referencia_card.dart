@@ -1,10 +1,12 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:skala/domain/entities/architectural_reference.dart';
+import 'package:skala/presentation/page/widget/instalacion_referencia/estado_tab_button.dart'
+    show unidades;
 import 'package:skala/presentation/page/widget/instalacion_referencia/instalacion_referencia_colores.dart';
 import 'package:skala/presentation/theme/app_color.dart';
 import 'package:skala/presentation/utils/build_context_extension.dart';
 
-/// Tarjeta de una referencia: código, serie/ubicación, barra de avance y
+/// Tarjeta de una referencia: código, serie y ubicación, barra de avance y
 /// conteos (por instalar, en proceso, instaladas, sin recibir).
 class ReferenciaCard extends StatelessWidget {
   const ReferenciaCard({
@@ -21,10 +23,13 @@ class ReferenciaCard extends StatelessWidget {
     final r = reference;
     final f = context.fontScale;
     final missing = (r.total - r.received).clamp(0, r.total);
-    final detail = [
-      if (r.series != null) r.series!,
-      if (r.location != null) r.location!,
-    ].join(' · ');
+    // Como en el mockup: título = sistema (serie) y debajo la ubicación.
+    final title = r.isUnreferenced
+        ? 'Sin referencia'
+        : (r.series ?? unidades(r.total));
+    final subtitle = r.isUnreferenced
+        ? 'OP sin ítem de contrato · se corrige en la web'
+        : r.location;
     return Material(
       color: Colors.white,
       borderRadius: BorderRadius.circular(14),
@@ -66,19 +71,17 @@ class ReferenciaCard extends StatelessWidget {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(
-                          r.isUnreferenced
-                              ? 'Órdenes sin referencia'
-                              : '${r.orders} ${r.orders == 1 ? 'orden' : 'órdenes'} · ${r.total} unidades',
+                          title,
+                          maxLines: 2,
+                          overflow: TextOverflow.ellipsis,
                           style: TextStyle(
                             fontSize: 15 * f,
                             fontWeight: FontWeight.w500,
                           ),
                         ),
-                        if (detail.isNotEmpty || r.isUnreferenced)
+                        if (subtitle != null)
                           Text(
-                            r.isUnreferenced
-                                ? 'Sin ítem de contrato · se corrige en la web'
-                                : detail,
+                            subtitle,
                             maxLines: 2,
                             overflow: TextOverflow.ellipsis,
                             style: TextStyle(

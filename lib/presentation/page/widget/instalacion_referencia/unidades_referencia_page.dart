@@ -12,6 +12,8 @@ import 'package:skala/presentation/page/widget/instalacion_referencia/instalacio
 import 'package:skala/presentation/page/widget/instalacion_referencia/unidad_card.dart';
 import 'package:skala/presentation/page/widget/instalacion_referencia/unidades_referencia_route_args.dart';
 import 'package:skala/presentation/theme/app_color.dart';
+import 'package:skala/presentation/widgets/connectivity_status_overlay.dart'
+    show statusOverlayReservedWidth;
 import 'package:skala/presentation/utils/build_context_extension.dart';
 
 class UnidadesReferenciaPage extends StatelessWidget {
@@ -97,7 +99,10 @@ class UnidadesReferenciaPage extends StatelessWidget {
             actions: [
               if (controller.canSelectInTab)
                 Padding(
-                  padding: const EdgeInsets.only(right: 8),
+                  // Deja libre la píldora de conexión/campana (esquina sup.).
+                  padding: const EdgeInsets.only(
+                    right: statusOverlayReservedWidth - 8,
+                  ),
                   child: OutlinedButton(
                     style: OutlinedButton.styleFrom(
                       foregroundColor: Colors.white,
@@ -219,7 +224,10 @@ class UnidadesReferenciaPage extends StatelessWidget {
       );
     }
     final visible = controller.visibleUnits;
-    final missing = controller.notReceived;
+    // El mayor de los dos: /piezas solo trae las remitidas.
+    final missing = controller.notReceived > args.notReceived
+        ? controller.notReceived
+        : args.notReceived;
     return RefreshIndicator(
       onRefresh: controller.load,
       child: ListView(

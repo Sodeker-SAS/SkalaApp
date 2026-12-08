@@ -3,7 +3,6 @@ import 'package:flutter/services.dart';
 import 'package:go_router/go_router.dart';
 import 'package:skala/domain/entities/estado_remision.dart';
 import 'package:skala/domain/entities/obra.dart';
-import 'package:skala/presentation/controller/especificacion_remision_controller.dart';
 import 'package:skala/presentation/controller/lista_remision_controller.dart';
 import 'package:skala/presentation/controller/referencias_obra_controller.dart';
 import 'package:skala/presentation/page/widget/seguimiento/seguimiento_page.dart';
@@ -31,13 +30,11 @@ class TabObrasPage extends StatefulWidget {
     required this.obra,
     required this.controller,
     required this.instalarController,
-    required this.specificationController,
   });
 
   final Obra obra;
   final ListadoRemisionController controller;
   final ReferenciasObraController instalarController;
-  final EspecificacionRemisionController specificationController;
 
   @override
   State<TabObrasPage> createState() => _TabObrasPageState();
@@ -48,9 +45,6 @@ class _TabObrasPageState extends State<TabObrasPage> with RouteAware {
 
   ReferenciasObraController get _instalarController =>
       widget.instalarController;
-
-  EspecificacionRemisionController get _specificationController =>
-      widget.specificationController;
 
   TabController? _tabController;
   int? _lastTabIndex;
@@ -63,7 +57,6 @@ class _TabObrasPageState extends State<TabObrasPage> with RouteAware {
     _loadRemisiones();
     // Fix: codigo_obra = referencia de la obra (mismo consecutivo de remisiones).
     _instalarController.load(obraCode: widget.obra.referencia);
-    _specificationController.load(obraCode: widget.obra.referencia);
   }
 
   // Fix: carga reutilizable; también refresca al volver del detalle.
@@ -96,11 +89,6 @@ class _TabObrasPageState extends State<TabObrasPage> with RouteAware {
       _lastTabIndex = index;
       if (index == _tabObrasInstalarIndex) _instalarController.reload();
     }
-
-    if (index == _tabObrasInstalarIndex) {
-      _instalarController.reload();
-      _specificationController.reload();
-    }
   }
 
   // Fix: al volver de /instalar (desde card, escáner u otro origen) con el tab
@@ -109,7 +97,6 @@ class _TabObrasPageState extends State<TabObrasPage> with RouteAware {
   void didPopNext() {
     if (_tabController?.index == _tabObrasInstalarIndex) {
       _instalarController.reload();
-      _specificationController.reload();
     }
   }
 
@@ -135,7 +122,11 @@ class _TabObrasPageState extends State<TabObrasPage> with RouteAware {
       ),
       child: Scaffold(
         body: ListenableBuilder(
-          listenable: Listenable.merge([tabController, _controller]),
+          listenable: Listenable.merge([
+            tabController,
+            _controller,
+            _instalarController,
+          ]),
           builder: (context, _) {
             // Fix: Seguimientos y No Conformidades no usan el buscador.
             final esSeguimiento =
@@ -146,7 +137,8 @@ class _TabObrasPageState extends State<TabObrasPage> with RouteAware {
             final searchController = esInstalar
                 ? _instalarController.searchController
                 : _controller.buscarremisioncontroller;
-            final queryTrim = _controller.buscarremisioncontroller.text.trim();
+            // La X de limpiar sigue al buscador de la pestaña visible.
+            final queryTrim = searchController.text.trim();
             // Fix: Instalar ya no tiene botones de filtro; mismo alto que Recibir.
             final contentTopPadding = esSeguimiento
                 ? _tabObrasContentTopPaddingSinBuscador
@@ -177,11 +169,7 @@ class _TabObrasPageState extends State<TabObrasPage> with RouteAware {
                                 controller: _controller,
                                 onReturnFromDetail: _loadRemisiones,
                               ),
-                              TabInstalar(
-                                controller: _instalarController,
-                                specificationController:
-                                    _specificationController,
-                              ),
+                              TabInstalar(controller: _instalarController),
                               SeguimientoScope(
                                 showHeader: false,
                                 consecutivoObra: obra.referencia,
@@ -234,7 +222,10 @@ class _TabObrasPageState extends State<TabObrasPage> with RouteAware {
                                     suffixIcon: queryTrim.isNotEmpty
                                         ? IconButton(
                                             onPressed: () {
-                                              _controller.clearSearch();
+                                              esInstalar
+                                                  ? _instalarController
+                                                        .clearSearch()
+                                                  : _controller.clearSearch();
                                               FocusManager.instance.primaryFocus
                                                   ?.unfocus();
                                             },
