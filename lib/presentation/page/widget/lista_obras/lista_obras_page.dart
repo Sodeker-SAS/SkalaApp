@@ -7,10 +7,11 @@ import 'package:skala/presentation/controller/lista_obras_controller.dart';
 import 'package:skala/presentation/page/widget/lista_obras/lista_obras_list_page.dart';
 import 'package:skala/presentation/page/widget/lista_obras/lista_remision_card_page.dart';
 import 'package:skala/presentation/widgets/fecha_qx_picker.dart';
+import 'package:skala/presentation/widgets/medidor_altura.dart';
 import 'package:skala/presentation/widgets/remision_header.dart';
 
-// Fix: padding superior del listado bajo la tarjeta de búsqueda; ajustar solo en esta pantalla.
-//const _listaObrasTopPadding = 120.0;
+// Separación entre la tarjeta de búsqueda y la primera obra.
+const _separacionBajoTarjeta = 8.0;
 
 // Refactor: scope en el mismo archivo; la ruta crea/dispose el controller, la page solo lo consume.
 class ListaObrasScope extends StatefulWidget {
@@ -48,6 +49,16 @@ class ListaObrasPage extends StatefulWidget {
 
 class _ListaObrasPageState extends State<ListaObrasPage> {
   ListaObrasController get _controller => widget.controller;
+
+  // La tarjeta flotante (buscador + filtros de estado) cambia de alto con la
+  // escala de fuente y la orientación: se mide en vez de usar un valor fijo.
+  double? _alturaTarjeta;
+
+  void _onAlturaTarjeta(double altura) {
+    if (!mounted || altura == _alturaTarjeta) return;
+    setState(() => _alturaTarjeta = altura);
+  }
+
   @override
   void initState() {
     super.initState();
@@ -94,9 +105,13 @@ class _ListaObrasPageState extends State<ListaObrasPage> {
                 Expanded(
                   child: ListaObrasListPage(
                     controller: _controller,
-                    // Fix: la lista debe empezar bajo la tarjeta de búsqueda flotante, no bajo el status bar.
-                    //topPadding: _listaObrasTopPadding,
-                    topPadding: 70,
+                    // La lista empieza bajo la tarjeta flotante, que se monta
+                    // remisionSearchCardOverlap px sobre el header.
+                    topPadding: _alturaTarjeta == null
+                        ? 70
+                        : _alturaTarjeta! -
+                              remisionSearchCardOverlap +
+                              _separacionBajoTarjeta,
                   ),
                 ),
               ],
@@ -105,9 +120,12 @@ class _ListaObrasPageState extends State<ListaObrasPage> {
               top: headerTotal - remisionSearchCardOverlap,
               left: 10,
               right: 10,
-              child: ListaRemisionCardPage(
-                controller: _controller,
-                onAbrirCalendario: () => _abrirCalendario(context),
+              child: MedidorAltura(
+                onAltura: _onAlturaTarjeta,
+                child: ListaRemisionCardPage(
+                  controller: _controller,
+                  onAbrirCalendario: () => _abrirCalendario(context),
+                ),
               ),
             ),
           ],

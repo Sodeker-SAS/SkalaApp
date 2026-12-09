@@ -18,6 +18,9 @@ import 'package:skala/data/instalacion/datasources/instalacion_local_datasource.
 import 'package:skala/data/instalacion/datasources/instalacion_pieza_remote_datasource.dart';
 import 'package:skala/data/instalacion/repositories/instalacion_pieza_repository_impl.dart';
 import 'package:skala/data/instalacion/repositories/instalacion_repository_impl.dart';
+import 'package:skala/data/instalacion_referencia/datasources/instalacion_referencia_local_datasource.dart';
+import 'package:skala/data/instalacion_referencia/datasources/instalacion_referencia_remote_datasource.dart';
+import 'package:skala/data/instalacion_referencia/repositories/instalacion_referencia_repository_impl.dart';
 import 'package:skala/data/noconformidades/datasources/noconformidad_local_datasource.dart';
 import 'package:skala/data/noconformidades/datasources/noconformidad_remote_datasource.dart';
 import 'package:skala/data/noconformidades/repositories/noconformidad_repository_impl.dart';
@@ -106,6 +109,11 @@ FlushPendingSync createFlushPendingSync({
     ),
     seguimiento: seguimiento,
     noconformidad: noconformidad,
+    // Instalación masiva encolada; sin network/pending para no reencolar.
+    instalacionReferencia: InstalacionReferenciaRepositoryImpl(
+      InstalacionReferenciaRemoteDatasource(authorized: authorized),
+      InstalacionReferenciaLocalDatasource(appDatabase),
+    ),
     attachmentFiles: pendingAttachmentFiles,
     notifyDriverSigned: createNotifyDriverSignedUseCase(),
     noconformidadChanges: noconformidadesChangeSignal,

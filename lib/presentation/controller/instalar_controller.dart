@@ -21,6 +21,7 @@ class InstalarController extends ChangeNotifier {
     int? installationStatus,
   }) : _obra = obra,
        _installationStatus = installationStatus,
+       _porcentajeRemoto = porcentajeInicial,
        _productionOrder = productionOrder,
        _piece = piece,
        porcentaje = _installationProgress.normalizar(porcentajeInicial) {
@@ -49,8 +50,10 @@ class InstalarController extends ChangeNotifier {
   final String _obra;
   final String? _productionOrder;
   final int? _piece;
-  // Fix: estado_instalacion del API; 1 = instalada → GUARDAR bloqueado.
+  // Fix: estado_instalacion del API; 2 = instalada → GUARDAR bloqueado.
   final int? _installationStatus;
+  // Fix: % del API al abrir; con estado 1 y 100 % (dato viejo) también cierra.
+  final double _porcentajeRemoto;
 
   double porcentaje;
   // Fix: Set de índices (no contador secuencial) para registrar pasos en cualquier orden.
@@ -68,7 +71,10 @@ class InstalarController extends ChangeNotifier {
   String get obra => _obra;
 
   bool get instalacionCerrada =>
-      _installationProgress.instalacionCerrada(_installationStatus);
+      _installationProgress.instalacionCerrada(
+        _installationStatus,
+        percentage: _porcentajeRemoto,
+      );
 
   DateTime? fechaRegistroPaso(int indicePaso) {
     if (indicePaso < 0 || indicePaso >= _fechasPasos.length) return null;

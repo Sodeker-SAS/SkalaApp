@@ -23,13 +23,14 @@ class Filtroboton extends StatefulWidget {
 }
 
 class _FiltrobotonState extends State<Filtroboton> {
-  // Fix: incluye TODAS como primer chip; sin filtro activo equivale a todos.
+  // Primero los que más se usan (en ejecución y finalizadas) y TODAS al
+  // final; sin filtro activo equivale a TODAS.
   static const _filtroEstados = [
-    EstadoObra.todos,
-    EstadoObra.creado,
     EstadoObra.radicado,
     EstadoObra.finalizado,
+    EstadoObra.creado,
     EstadoObra.anulado,
+    EstadoObra.todos,
   ];
 
   bool _estaSeleccionado(EstadoObra estado) {

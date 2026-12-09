@@ -28,7 +28,9 @@ class ListaFiltroPorBotonPage extends StatelessWidget {
       borderRadius: AppBorderRadius.circular,
       splashColor: color.withValues(alpha: 0.2),
       child: Container(
-        width: 100 * scale,
+        // Ancho mínimo y crece con el texto: «EN EJECUCIÓN» no cabe en 100.
+        constraints: BoxConstraints(minWidth: 100 * scale),
+        padding: const EdgeInsets.symmetric(horizontal: 12),
         height: 50 * scale,
         decoration: BoxDecoration(
           color: seleccionado

@@ -21,6 +21,9 @@ class Sesion {
   final int? vigenciaMinutos;
   UserRole get userRole => UserRole.fromRaw(rol);
 
+  /// Puede marcar RECIBIDO en el detalle de una remisión.
+  bool get recibeEnObra => UserRole.recibeEnObra(rol);
+
   // Fix: margen 30s para renovar antes de que el Bearer falle en el API.
   bool get estaVigente {
     if (token.isEmpty) return false;

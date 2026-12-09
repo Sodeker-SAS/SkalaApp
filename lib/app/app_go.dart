@@ -13,6 +13,7 @@ import 'package:skala/core/di/push_composition.dart';
 import 'package:skala/domain/entities/push_opened_event.dart';
 import 'package:skala/presentation/theme/app_color.dart';
 import 'package:skala/presentation/theme/fecha_qx_date_picker_theme.dart';
+import 'package:skala/presentation/theme/no_stretch_scroll_behavior.dart';
 import 'package:skala/presentation/utils/app_lifecycle_sync_observer.dart';
 import 'package:skala/presentation/utils/app_route_observer.dart';
 import 'package:skala/presentation/utils/open_remision_from_notification.dart';
@@ -132,6 +133,7 @@ class _MainAppState extends State<MainApp> {
     if (router == null) {
       return const MaterialApp(
         debugShowCheckedModeBanner: false,
+        scrollBehavior: NoStretchScrollBehavior(),
         home: Scaffold(body: Center(child: CircularProgressIndicator())),
       );
     }
@@ -139,6 +141,8 @@ class _MainAppState extends State<MainApp> {
     return MaterialApp.router(
       routerConfig: router,
       debugShowCheckedModeBanner: false,
+      // Sin estiramiento de Android 12+ al llegar al borde de las listas.
+      scrollBehavior: const NoStretchScrollBehavior(),
       builder: (context, child) => SyncBanner(
         // Fix: escucha la navegación para ocultar la campana en /login.
         child: ListenableBuilder(

@@ -13,7 +13,7 @@ class AvanceInstalacionPieza {
   final int piece;
   // Fix: escala del API 0–100.
   final double percentage;
-  // Fix: 1 = instalada (100%), 0 = pendiente.
+  // Fix: 0 pendiente, 1 en proceso, 2 instalada (100%).
   final int status;
   // Fix: códigos de pasos registrados (ej. ["anclaje", "aluminio"]).
   final List<String> steps;

@@ -24,7 +24,7 @@ class ListadoEstructuras {
   // Fix: proceso_instalacion de /piezas (pasos ya subidos); vacío si el
   // origen no lo trae.
   final List<String> installationSteps;
-  // Fix: estado_instalacion de /piezas (1 = instalada); null si el origen no
+  // Fix: estado_instalacion de /piezas (2 = instalada); null si el origen no
   // lo trae.
   final int? installationStatus;
 

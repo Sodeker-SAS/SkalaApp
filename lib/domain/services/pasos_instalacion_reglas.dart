@@ -15,9 +15,11 @@ class PasosInstalacionReglas {
     'sellos',
     'finalizado',
   ];
-  // Fix: estado_instalacion = 1 solo con la pieza instalada (100%); si no, 0.
+  // Fix: estado_instalacion igual que Skala (InstalacionPiezaService):
+  // 0 pendiente, 1 en proceso (0 < % < 100), 2 instalada (100%).
   static const int estadoPendiente = 0;
-  static const int estadoInstalada = 1;
+  static const int estadoEnProceso = 1;
+  static const int estadoInstalada = 2;
 
   static bool estaCompletado({
     required Set<int> pasosCompletados,
@@ -113,10 +115,30 @@ class PasosInstalacionReglas {
     return [for (final i in indices) codigosPasos[i]];
   }
 
-  /// Fix: estado_instalacion = 1 → instalación cerrada (no se vuelve a guardar).
-  static bool instalacionCerrada(int? estado) => estado == estadoInstalada;
+  /// Fix: estado_instalacion = 2 → instalación cerrada (no se vuelve a guardar).
+  /// Transición: versiones anteriores de la app guardaban 1 al llegar al 100 %;
+  /// esas piezas (1 + 100 %) también cuentan como cerradas hasta corregirlas.
+  static bool instalacionCerrada(int? estado, {int porcentajeEntero = 0}) =>
+      estado == estadoInstalada ||
+      (estado == estadoEnProceso && porcentajeEntero >= 100);
+
+  /// Estado como lo lee Skala (InstalacionPiezaService::estadoLeido): el %
+  /// desempata las filas que guardaron versiones anteriores de la app
+  /// (1 con 100 % = instalada, 0 con avance = en proceso).
+  static int estadoLeido(int? estado, int porcentajeEntero) {
+    if (estado == estadoInstalada || porcentajeEntero >= 100) {
+      return estadoInstalada;
+    }
+    if (estado == estadoEnProceso || porcentajeEntero > 0) {
+      return estadoEnProceso;
+    }
+    return estadoPendiente;
+  }
 
   /// Fix: estado_instalacion según el % entero (0–100).
-  static int estadoDesdePorcentaje(int porcentajeEntero) =>
-      porcentajeEntero >= 100 ? estadoInstalada : estadoPendiente;
+  static int estadoDesdePorcentaje(int porcentajeEntero) {
+    if (porcentajeEntero >= 100) return estadoInstalada;
+    if (porcentajeEntero > 0) return estadoEnProceso;
+    return estadoPendiente;
+  }
 }

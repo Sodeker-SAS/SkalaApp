@@ -14,7 +14,9 @@ class ListaObrasController extends ChangeNotifier {
   List<Obra>? obras;
 
   bool busy = false;
-  String? _estadoObraFiltro;
+  // Al entrar se listan las obras activas (radicadas). El chip TODAS lo
+  // limpia; con él se ven también creadas, finalizadas y anuladas.
+  String? _estadoObraFiltro = EstadoObra.radicado.code;
   EstadoObra? get estadoSeleccionado => _estadoObraFiltro == null
       ? null
       : EstadoObra.fromApiEstado(_estadoObraFiltro!);
@@ -42,15 +44,10 @@ class ListaObrasController extends ChangeNotifier {
       return a.year == b.year && a.month == b.month && a.day == b.day;
     }
 
+    // Ya no se exige tener remisiones: para instalar también cuentan las obras
+    // que aún no tienen despachos. El estado lo decide el filtro de chips.
     Iterable<Obra> resultado = todas;
-    if (termino.isEmpty) {
-      resultado = resultado.where(
-        (obra) =>
-            obra.totalRemisiones > 0 &&
-            obra.estado.toUpperCase() != EstadoObra.anulado.code &&
-            obra.estado.toUpperCase() != EstadoObra.finalizado.code,
-      );
-    } else {
+    if (termino.isNotEmpty) {
       resultado = resultado.where(
         (obra) =>
             obra.nombreobra.contains(termino) ||

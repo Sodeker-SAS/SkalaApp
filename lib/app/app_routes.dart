@@ -5,10 +5,11 @@ import 'package:skala/domain/entities/listado_estructuras.dart';
 import 'package:skala/domain/entities/noconformidad/noconformidad.dart';
 import 'package:skala/domain/entities/obra.dart';
 import 'package:skala/domain/entities/remision.dart';
-import 'package:skala/domain/entities/user_role.dart';
 import 'package:skala/presentation/page/firma_page.dart';
 import 'package:skala/presentation/page/widget/scaner/scaner_page.dart';
 import 'package:skala/presentation/page/widget/detalles_remision/detalles_remision_page.dart';
+import 'package:skala/presentation/page/widget/instalacion_referencia/unidades_referencia_route_args.dart';
+import 'package:skala/presentation/page/widget/instalacion_referencia/unidades_referencia_scope.dart';
 import 'package:skala/presentation/page/widget/instalar/instalar_page.dart';
 import 'package:skala/presentation/page/widget/lista_notificaciones/lista_notificaciones.dart';
 import 'package:skala/presentation/page/widget/lista_obras/lista_obras_page.dart';
@@ -76,7 +77,8 @@ List<RouteBase> buildAppRoutes() => [
   GoRoute(
     path: '/info_estructura',
     builder: (context, state) {
-      final isInstaller = sesionActual()?.userRole == UserRole.installer;
+      // Instalador y personal de obra reciben; el resto solo consulta.
+      final isInstaller = sesionActual()?.recibeEnObra ?? false;
       final extra = state.extra;
       final args = extra is DetalleRemisionRouteArgs
           ? extra
@@ -112,6 +114,18 @@ List<RouteBase> buildAppRoutes() => [
         );
       }
       return InstalarScope(estructura: estructura);
+    },
+  ),
+  GoRoute(
+    path: UnidadesReferenciaRouteArgs.path,
+    builder: (context, state) {
+      final args = state.extra;
+      if (args is! UnidadesReferenciaRouteArgs) {
+        return const Scaffold(
+          body: Center(child: Text('Referencia no encontrada')),
+        );
+      }
+      return UnidadesReferenciaScope(args: args);
     },
   ),
   GoRoute(

@@ -17,8 +17,14 @@ class ProgresoInstalacionUseCase {
         _cantidadDesdePorcentaje(percentage),
       );
 
-  bool instalacionCerrada(int? installationStatus) =>
-      PasosInstalacionReglas.instalacionCerrada(installationStatus);
+  // Fix: el % (fracción 0–1) cubre la transición 1 + 100 % = cerrada.
+  bool instalacionCerrada(int? installationStatus, {double percentage = 0}) =>
+      PasosInstalacionReglas.instalacionCerrada(
+        installationStatus,
+        porcentajeEntero: PorcentajeInstalacionReglas.porcentajeEntero(
+          percentage,
+        ),
+      );
 
   // Fix: proceso_instalacion del API → índices de pasos ya subidos.
   Set<int> pasosDesdeCodigos(List<String> stepCodes) =>

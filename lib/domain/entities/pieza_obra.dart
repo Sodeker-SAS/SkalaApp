@@ -17,6 +17,8 @@ class PiezaObra {
     required this.installationStatus,
     required this.installedAt,
     this.installationSteps = const [],
+    this.contractItemId,
+    this.reference,
   });
 
   final String productionOrder;
@@ -39,6 +41,10 @@ class PiezaObra {
   // Fix: proceso_instalacion del API (códigos de pasos ya subidos, ej.
   // ["anclaje", "sellos"]); recupera los pasos si se borran los datos locales.
   final List<String> installationSteps;
+  // Referencia arquitectónica (id_item_contrato / referencia del API); null =
+  // «Sin referencia». El QR abre las unidades de esta referencia.
+  final int? contractItemId;
+  final String? reference;
 
   // Fix: una OP puede repetirse (pieza 1/8, 2/8...); RECIBIDO se guarda por
   // OP + pieza para que no se pisen entre sí.

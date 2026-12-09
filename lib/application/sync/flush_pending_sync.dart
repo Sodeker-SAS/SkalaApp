@@ -1,6 +1,7 @@
 import 'package:skala/application/noconformidades/noconformidades_change_signal.dart';
 import 'package:skala/application/push/notify_driver_signed.dart';
 import 'package:skala/application/seguimiento/seguimiento_pending_attachments.dart';
+import 'package:skala/application/sync/instalacion_lote_pending_flush.dart';
 import 'package:skala/application/sync/pending_attachment_files.dart';
 import 'package:skala/application/sync/porcentaje_pending_flush.dart';
 import 'package:skala/application/sync/recibe_obra_pending_payload.dart';
@@ -15,6 +16,7 @@ import 'package:skala/domain/entities/tipo_firma_remision.dart';
 import 'package:skala/domain/repositories/etiqueta_repository.dart';
 import 'package:skala/domain/repositories/firma_repository.dart';
 import 'package:skala/domain/repositories/instalacion_pieza_repository.dart';
+import 'package:skala/domain/repositories/instalacion_referencia_repository.dart';
 import 'package:skala/domain/repositories/instalacion_repository.dart';
 import 'package:skala/domain/repositories/noconformidad_repository.dart';
 import 'package:skala/domain/repositories/pending_sync_repository.dart';
@@ -34,6 +36,8 @@ class FlushPendingSync {
     required InstalacionPiezaRepository instalacionPieza,
     required SeguimientoRepository seguimiento,
     required NoconformidadRepository noconformidad,
+    // Instalación masiva por referencia (opcional: entradas de versiones sin ella).
+    InstalacionReferenciaRepository? instalacionReferencia,
     // Fix: fotos de la cola en archivo (error 3).
     required PendingAttachmentFiles attachmentFiles,
     NotifyDriverSignedUseCase? notifyDriverSigned,
@@ -52,6 +56,9 @@ class FlushPendingSync {
          logger: logger ?? AppLogger.instance,
        ),
        _seguimiento = seguimiento,
+       _instalacionLote = instalacionReferencia == null
+           ? null
+           : InstalacionLotePendingFlush(instalacionReferencia),
        _noconformidad = noconformidad,
        _attachmentFiles = attachmentFiles,
        _notifyDriverSigned = notifyDriverSigned,
@@ -63,6 +70,7 @@ class FlushPendingSync {
   final FirmaRepository _firma;
   final PorcentajePendingFlush _porcentaje;
   final SeguimientoRepository _seguimiento;
+  final InstalacionLotePendingFlush? _instalacionLote;
   final AppLogger _logger;
   final NoconformidadRepository _noconformidad;
   final PendingAttachmentFiles _attachmentFiles;
@@ -128,6 +136,12 @@ class FlushPendingSync {
         await _flushSeguimiento(item.payload);
       case PendingSyncEntry.typeNoconformidad:
         await _flushNoconformidad(item.payload);
+      case PendingSyncEntry.typeInstalacionLote:
+        final flush = _instalacionLote;
+        if (flush == null) {
+          throw const SyncException('Instalación masiva sin repositorio');
+        }
+        await flush(item.payload);
       default:
         // Fix: antes se borraba la entrada; un tipo desconocido (p. ej. de otra
         // versión de la app) es trabajo del usuario, se conserva en la cola.
