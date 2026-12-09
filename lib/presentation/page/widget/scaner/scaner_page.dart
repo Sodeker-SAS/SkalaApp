@@ -106,7 +106,7 @@ class _ScanerPageState extends State<ScanerPage> {
       ).showSnackBar(SnackBar(content: Text(_controller.errorMessage!)));
       _controller.clearResultado();
       _controller.resetProcessing();
-      _controller.scannerController.start();
+      unawaited(_controller.restartCamera());
       return;
     }
 
@@ -145,7 +145,7 @@ class _ScanerPageState extends State<ScanerPage> {
     if (!mounted) return;
 
     if (recibir == null) {
-      _controller.scannerController.start();
+      unawaited(_controller.restartCamera());
       return;
     }
 
@@ -165,7 +165,7 @@ class _ScanerPageState extends State<ScanerPage> {
           ),
         ),
       );
-      _controller.scannerController.start();
+      unawaited(_controller.restartCamera());
       return;
     }
     if (!recibir) {
@@ -244,7 +244,7 @@ class _ScanerPageState extends State<ScanerPage> {
   Future<void> _avisarNoRecibida(PiezaObra piece) async {
     await ScanerAlertas.noRecibida(context, piece);
     if (!mounted) return;
-    _controller.scannerController.start();
+    unawaited(_controller.restartCamera());
   }
 
   @override

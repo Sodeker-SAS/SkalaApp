@@ -136,6 +136,29 @@ class ScanerController extends ChangeNotifier {
 
   void resetProcessing() => _isProcessing = false;
 
+  bool _isRestartingCamera = false;
+
+  // Fix: reiniciar la cámara de forma serializada (stop → start esperados);
+  // los start() sueltos competían con un stop() en curso y ML Kit fallaba
+  // con "Attempt to invoke virtual method ... on a null object reference".
+  Future<void> restartCamera() async {
+    if (_isRestartingCamera) return;
+    _isRestartingCamera = true;
+    try {
+      await scannerController.stop();
+      await scannerController.start();
+    } on MobileScannerException catch (e, st) {
+      AppLogger.instance.error(
+        'No se pudo reiniciar la cámara',
+        error: e,
+        stackTrace: st,
+        tag: 'Scaner',
+      );
+    } finally {
+      _isRestartingCamera = false;
+    }
+  }
+
   @override
   void dispose() {
     scannerController.removeListener(_syncTorchState);
